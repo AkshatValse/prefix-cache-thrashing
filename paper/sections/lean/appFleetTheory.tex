@@ -92,7 +92,7 @@ $\mathrm{Out}_{r,\mathrm{nf},-i}(S^-)$ for the non-final subset, and
 $L_{\poolM_r}:=\lfloor(\poolM_r-x_{\min})/x_{\min}\rfloor$.
 
 \begin{lemma}[Multi-replica miss certificate and cold-migration penalty]\label{FT:lem-cert}
-Assume \ref{FT:FL1}--\ref{FT:FL3} and \ref{FT:FL5}. On every locally finite path, let $q=(i,k+1)$ ($k\ge1$) be a
+Assume \ref{FT:FL1} to~\ref{FT:FL3} and \ref{FT:FL5}. On every locally finite path, let $q=(i,k+1)$ ($k\ge1$) be a
 follow-up sent at an event $S\ge0$ to replica $r=r(i,k+1)$ whose previous turn $(i,k)$ completed at an event $L\le S$ on
 replica $r_{\mathrm{prev}}=r(i,k)$ (or, if $(i,k)$ completed before time~$0$, had pre-$0$ replica
 $r_{\mathrm{prev}}=r(i,k)$).
@@ -132,13 +132,13 @@ gives a miss.
 
 Call a send $S$ of a follow-up $q=(i,k+1)$ in $\mathfrak L^{(R)}$ \emph{fleet-good} if $r(i,k+1)=r(i,k)=:r$ and
 $\sum_{p\in\mathrm{Out}_{r,-i}(S^-)}x_p+x_{i,k}\le\poolM_r$ in keep mode (with $\mathrm{Out}_{r,\mathrm{nf},-i}(S^-)$ in
-free mode). By Lemma~\ref{FT:lem-cert}\ref{FT:cert-mig}--\ref{FT:cert-cong}, every follow-up sent at an event that hits
+free mode). By Lemma~\ref{FT:lem-cert}\ref{FT:cert-mig} to~\ref{FT:cert-cong}, every follow-up sent at an event that hits
 had a fleet-good send. Write $Q_{\mathrm{fleet}}(t)$ for the number of fresh sessions arrived in $(0,t]$ whose final turn
 has not completed by $t$, $\mu_{*,\mathrm{tot}}:=\sum_{r=1}^R\mu_{*,r}$, and
 $\Lambda_c:=\mu_{*,\mathrm{tot}}\lmiss=\mu_{*,\mathrm{tot}}/W_m$.
 
 \begin{proposition}[Necessary fleet work-saving share]\label{FT:prop-work}
-Assume \ref{FT:FL1}--\ref{FT:FL5} with (K$_{\rm fm}$), in either retention mode.
+Assume \ref{FT:FL1} to~\ref{FT:FL5} with (K$_{\rm fm}$), in either retention mode.
 \begin{enumerate}[label=(\alph*),ref=(\alph*),leftmargin=*,itemsep=1pt]
 \item\label{FT:work-overload} If $\lambda>\mu_{*,\mathrm{tot}}/W_h$, then almost surely
 $\liminf_{t\to\infty}Q_{\mathrm{fleet}}(t)/t\ge(\lambda W_h-\mu_{*,\mathrm{tot}})/\Wmax>0$.
@@ -168,7 +168,7 @@ sessions $m\le N(t)$ have not ended by $t$.
 $\sum_{m=1}^{N(t)}W^h_m-\Wmax Q_{\mathrm{fleet}}(t)\le\mu_{*,\mathrm{tot}}t$; dividing by $t$ yields the claim.
 
 \ref{FT:work-save} Every fresh session arrives after time~$0$, so all its turns that hit by $t$ are sent at events in
-$(0,t]$; Lemma~\ref{FT:lem-cert}\ref{FT:cert-mig}--\ref{FT:cert-cong} gives $\mathrm{Hit}(t)\subseteq\mathrm{Good}(t)$ in
+$(0,t]$; Lemma~\ref{FT:lem-cert}\ref{FT:cert-mig} to~\ref{FT:cert-cong} gives $\mathrm{Hit}(t)\subseteq\mathrm{Good}(t)$ in
 both modes. Summing actual work over ended fresh sessions $m\le N(t)$ gives
 $\sum_{m=1}^{N(t)}W^m_m-\Wmax Q_{\mathrm{fleet}}(t)-\sum_{q\in\mathrm{Hit}(t)}\Delta_q\le\mu_{*,\mathrm{tot}}t$.
 Since $P(\Omega_{\mathrm{St}})>0$, evaluating on $\Omega_{\mathrm{St}}$ outside the SLLN null set along $t_i\to\infty$
@@ -276,7 +276,7 @@ progress across all $R$ replicas are i.i.d.\ $\mathrm{Exp}(\bar z)$; (ii)~the to
 event $\nu$ are i.i.d.\ $\mathrm{Exp}(\bar z)$; (iii)~the Poisson epochs after $t_\nu$, shifted by $-t_\nu$, form a
 Poisson($\lambda$) process; (iv)~the turn counts of all random-count sessions not yet ended (active on any replica,
 waiting, refused, or not yet arrived) are independent, with $T_j$ having the law of $T$ given $T>\kappa$ when $j$ has
-completed $\kappa\ge0$ turns; and families (i)--(iv) are mutually independent.
+completed $\kappa\ge0$ turns; and families (i) to (iv) are mutually independent.
 \item\label{FT:blind-marks} Fix any replica $r\in\{1,\dots,R\}$. Let $j_{r,1},j_{r,2},\dots$ be the random-count sessions
 admitted to replica $r$ in the order of their gate admissions to $r$, and $\alpha_r\le\infty$ their total number. Pad
 $(\Xi_{r,a})_{a\ge1}$ by $\Xi_{r,a}:=(T_{j_{r,a}},(Z_{j_{r,a},k})_{k<K})$ for $a\le\alpha_r$ and independent i.i.d.\
@@ -392,7 +392,7 @@ $\mu_{*,r}/n>0$ and the head waiting request on $r$ is admitted at latest when n
 every sent request on $r$ completes and every session admitted to $r$ ends in finite time almost surely
 (Lemma~\ref{GB:lem-path}\ref{GB:path-c}). At most $N_0+B$ given-count sessions exist, so $|\mathrm{NR}_{r,m}|\le C_{1,r}
 <\infty$ almost surely for all $m$. By Lemma~\ref{FT:lem-blind}\ref{FT:blind-marks}, the random-count sessions admitted
-to $r$ have i.i.d.\ turn counts $(\xi_{r,a})_{a\ge1}$ of law $T$ ($E[T-1]\ge G_2>0$); by the second Borel--Cantelli
+to $r$ have i.i.d.\ turn counts $(\xi_{r,a})_{a\ge1}$ of law $T$ ($E[T-1]\ge G_2>0$); by the second Borel-Cantelli
 lemma, $\{\alpha_r=\infty\}=\Omega_{\mathrm{fu},r}$ up to a null set, and the strong law for $(\xi_{r,a})_{a\ge1}$ yields
 (i) and (ii) exactly as in Theorem~\ref{GB:thm}\ref{GB:thm-b}, \ref{GB:thm-c}, \ref{GB:thm-e}.
 
@@ -548,7 +548,7 @@ gives the conclusions on replica~$1$.
 Poisson($p_r\lambda$) stream ($p_r\lambda<\lambda_{c,r}$, since $\lambda<\Lambda_c-\lambda_{c,1}<\Lambda_c$). Decompose the sample space of replica $r$ over $\ell=N^{\mathrm{arr}}_r(t_1)$ and the finite set
 $\Gamma_{\mathrm{ns}}\subseteq\mathcal C_{r,\le\ell}$ of unstarted tool calls at $t_1$, where
 $\mathcal C_{r,\le\ell}\subseteq\mathcal C_r\setminus\mathcal C_{0,r}$ indexes the post-$0$ tool calls of replica $r$'s
-initial, burst and first $\ell$ fresh sessions (read as in Steps~1--2 of Lemma~\ref{A:LF-Lem6} by freezing only
+initial, burst and first $\ell$ fresh sessions (read as in Steps~1 and~2 of Lemma~\ref{A:LF-Lem6} by freezing only
 $(Z_c)_{c\in\Gamma_{\mathrm{ns}}}=+\infty$, which leaves the path on $[0,t_1]$ unchanged). Let
 $\mathcal K_{\ell,\Gamma_{\mathrm{ns}}}$ be generated by $U_r$, replica $r$'s initial state and initial residuals
 $(Z_c)_{c\in\mathcal C_{0,r}}$, replica $r$'s arrival point process on $(0,t_1]$, the turn counts and size vectors of
@@ -592,7 +592,7 @@ $A^m_{r,\phi}$ is non-decreasing, $\inf_{s\ge0}(A^m_{r,\phi}(s)-\rho'_rs)>-\inft
 $\phi\in\{0,\dots,L-1\}$; choosing $C^{\mathrm{cyc}}_{G,r}\ge0$ with
 $\max_{0\le\phi<L}P(\inf_{s\ge0}(A^m_{r,\phi}(s)-\rho'_rs)<-C^{\mathrm{cyc}}_{G,r})\le\delta/3$ and $P(H^c)\le\delta/3$
 gives $P(G_{t_0,r}^c\mid\mathcal F^{(R)}_{t_0})+P(H_{t_0}^c\mid\mathcal F^{(R)}_{t_0})\le2\delta/3$.
-\item Steps~4--9 of Lemma~\ref{A:UI-LemEfminf} (with $\eta_r$ at arrival rate $p_r\lambda$, $C^{\mathrm{cyc}}_{H,r}:=p_rC_H+L_r$
+\item Steps~4 to~9 of Lemma~\ref{A:UI-LemEfminf} (with $\eta_r$ at arrival rate $p_r\lambda$, $C^{\mathrm{cyc}}_{H,r}:=p_rC_H+L_r$
 and $C^{\mathrm{cyc}}_{G,r}$) yield $v^{\mathrm{cyc}}_{r,\delta}$ such that
 $P(\mathcal T_{r,t_0}\mid\mathcal F^{(R)}_{t_0})\ge P(\mathcal B_{r,t_0}\mid\mathcal F^{(R)}_{t_0})\ge1-\delta$ almost
 surely on $\{\Lambda_r(t_0)\ge v^{\mathrm{cyc}}_{r,\delta}\}\cap\{\sigma_{0,r}<t_0\}$; a union bound over $r=1,\dots,R$
@@ -619,7 +619,7 @@ rate $\ge\mu_{*,r}/M_0>0$ per running request (head admitted when none runs), an
 finite tool calls, so $\tau_{\mathrm{pack},r}<\infty$ almost surely and $a_r(t)\le n_r$ for all
 $t\ge\tau_{\mathrm{pack},r}$.
 
-(b)--(c) Fix $r\in\{1,\dots,R-1\}$. Once $t\ge\tau_{\mathrm{pack},r}$, $a_r(t)\le n_r$, so every session active on $r$ at
+(b) and (c) Fix $r\in\{1,\dots,R-1\}$. Once $t\ge\tau_{\mathrm{pack},r}$, $a_r(t)\le n_r$, so every session active on $r$ at
 or after $\tau_{\mathrm{pack},r}$ ends in finite time almost surely; hence all (at most $N_0+B$) given-count sessions ever
 admitted to $r$ end by some finite $\tau^*_r\ge\tau_{\mathrm{pack},r}$ almost surely, every follow-up on $r$ whose window
 opens after $\tau^*_r$ is $(r,n_r)$-regular, and $|\mathrm{NR}_{r,m}|\le C_{1,r}<\infty$ almost surely for all $m$. To
@@ -633,7 +633,7 @@ $(m,m+\varepsilon_0]$ sends turn~$1$ of work $c^m_1\ge c_{\min}$ at total rate $
 $c_{\min}/\mu_{*,j}>\varepsilon_0$, so it cannot complete in $(m,m+\varepsilon_0]$; with $a_j(m+\varepsilon_0)\le n_j$,
 replica $j$ admits at most $2n_j$ sessions during $(m,m+\varepsilon_0]$. Hence replicas $1,\dots,r-1$ combined admit at
 most $2\sum_{j=1}^{r-1}n_j$ arrivals in $(m,m+\varepsilon_0]$. By independent Poisson increments on the disjoint windows
-$(m,m+\varepsilon_0]$ and the second Borel--Cantelli lemma, $N(m+\varepsilon_0)-N(m)\ge1+2\sum_{j=1}^{r-1}n_j$ occurs for
+$(m,m+\varepsilon_0]$ and the second Borel-Cantelli lemma, $N(m+\varepsilon_0)-N(m)\ge1+2\sum_{j=1}^{r-1}n_j$ occurs for
 infinitely many $m\in\mathbb N$ almost surely, hence for some integer $m>T_{\mathrm{emp}}$ almost surely on $E_0$,
 routing at least one arrival in $(m,m+\varepsilon_0]$ to replica $r$, a contradiction. Thus $\alpha_r=\infty$ almost
 surely; Lemma~\ref{FT:lem-blind}\ref{FT:blind-marks} and Proposition~\ref{FT:prop-rg-rep}\ref{FT:rg-gen} then yield~(b)
@@ -729,7 +729,7 @@ $\Omega_Q(t_1)$. Moreover,
 +\sum_{q\in\mathrm{Miss}_r(t)}\Delta_{k_q+1},
 \end{multline*}
 with $A_r(t)\le n_r+\mu_{*,r}t/c_{\min}=O(t)$. By Lemma~\ref{FT:lem-blind}\ref{FT:blind-marks} and
-Proposition~\ref{FT:prop-rg-rep}\ref{FT:rg-bounded}(ii)--(iii) (letting $\epsilon\downarrow0$ along rationals), almost
+Proposition~\ref{FT:prop-rg-rep}\ref{FT:rg-bounded}(ii) and (iii) (letting $\epsilon\downarrow0$ along rationals), almost
 surely on $\Omega_Q(t_1)$ as $t\to\infty$,
 \[
 t-t_1\ \le\ \mathrm{Busy}_r(t)+\mathrm{Idle}_{\mathrm{cap},r}(t)\ \le\ \frac{A_r(t)}{\lambda_{B,r}(n_r)}+o(t).
@@ -756,7 +756,7 @@ $\ell$ on $r$ at gate admission to $r$).
 \begin{enumerate}[label=\arabic*.,leftmargin=*,itemsep=1pt]
 \item \emph{All-replica frozen continuation and per-replica window tail.} Because $\mathfrak X^{(R)}_{n,\dots,n}$ has one
 combined endogenous candidate measurable in $(\mathcal E^{(R)}_\nu,U)$ and reveals marks under (TM) as in \ref{appS:H3},
-Proposition~\ref{C:G1-Prop}(a)--(e), Lemma~\ref{D:T1-LemR} and Lemma~\ref{appS:lem-det} apply unmodified to the joint
+Proposition~\ref{C:G1-Prop}(a) to (e), Lemma~\ref{D:T1-LemR} and Lemma~\ref{appS:lem-det} apply unmodified to the joint
 $R$-replica process on $(\mathcal F^{(R)}_t)$, where $I^{\mathrm{ALL}}_\tau$ is the list of all tool calls in progress
 across all $R$ replicas at $\tau$, $R^{\mathrm{ALL}}_{\min}(\tau)$ is their minimum residual, and $\tau+C_\tau$ is the
 first appended non-final completion (tool-call start) on any replica. Let $L$ be an $(\mathcal F^{(R)}_t)$-stopping time
@@ -788,7 +788,7 @@ every $r$ and $u\ge t_1$, so $R(t-t_1)\le\sum_{r=1}^R(\mathrm{Busy}_r(t)+\mathrm
 \item \emph{Fleet-wide miss share on $E_\infty$.} Because the gate is FCFS, if $A$ fresh sessions have passed the gate
 before the $m$-th fleet follow-up send in $R^{\mathrm{fleet}}_m$, they are the fresh labels $1,\dots,A$, at most $Rn$ of
 them have not ended, and on $E_\infty$ infinitely many fresh sessions end so $A\to\infty$, and by $G_2>0$ and
-Borel--Cantelli infinitely many follow-ups are sent almost surely. Thus $m\ge\sum_{j=1}^A(T_j-1)-Rn(K-1)$, total session
+Borel-Cantelli infinitely many follow-ups are sent almost surely. Thus $m\ge\sum_{j=1}^A(T_j-1)-Rn(K-1)$, total session
 ends before the $m$-th send are $\le A+N_0+B$, and follow-ups of index $k+1$ in $R^{\mathrm{fleet}}_m$ number at most
 $\#\{j\le A:T_j\ge k+1\}+N_0+B$; the $Rn$-slot strong law gives
 $\limsup_{m\to\infty}|\mathrm{Miss}^{\mathrm{fleet}}_m|/m\le\varepsilon^A_n(t)$ on $E_\infty$. Moreover, every request $q$

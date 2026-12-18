@@ -81,7 +81,7 @@ def main():
     here = Path(__file__).resolve().parent
     v4_root = here.parent.parent
     wt_parent = v4_root.parent.parent.parent
-    delta_rec = Path(r"<local-workspace>")
+    delta_rec = Path(r"C:\Users\Akshat\delta_record_files")
 
     per_run_rows = []
     summary = {"window_single_and_tp4_s": [3000.0, 7000.0], "window_fleet_s": [1800.0, 7000.0], "cells": {}}

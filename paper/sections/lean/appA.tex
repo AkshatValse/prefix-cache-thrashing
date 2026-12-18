@@ -313,11 +313,11 @@ $\lambda$ is covered, by (i) in either mode or by (ii).
 \begin{corollary}[Theorem~\ref{thm:threshold} for a fixed-speed server under greedy admission]\label{A:TH1-CorS}
 Assume
 \begin{itemize}[leftmargin=*,itemsep=1pt]
-\item[\textsc{Model}] \ModelK{} of Definition~\ref{A:modelK} with tool times of finite mean (K$_{\rm fm}$), the work rule (C), and
+\item[\textnormal{\textsc{Model}}] \ModelK{} of Definition~\ref{A:modelK} with tool times of finite mean (K$_{\rm fm}$), the work rule (C), and
 the size bounds (H1), (H2); the pool $\poolM\ge\Emax$ and the hit costs $0<c^h_k\le c^m_k$ are arbitrary;
-\item[\textsc{Greedy}] greedy FCFS admission: the head is admitted at the first instant at which
+\item[\textnormal{\textsc{Greedy}}] greedy FCFS admission: the head is admitted at the first instant at which
 $\sum_{\rm running}e+e_{\rm head}\le\poolM$ (no further admission constraint);
-\item[\textsc{Speed}] a fixed-speed server: there is $\mustar\in(0,\infty)$ such that the rates obey (R) and, at every $t$ of
+\item[\textnormal{\textsc{Speed}}] a fixed-speed server: there is $\mustar\in(0,\infty)$ such that the rates obey (R) and, at every $t$ of
 every path, $\sigma(t)=\mustar$ if some request runs at $t$ (and $\sigma(t)=0$ otherwise, since $\sigma_q=0$ for a
 request that does not run). Processor sharing at speed $\mustar$, $\sigma_q=\mustar/(\text{number running})$, is one
 such server.
@@ -394,7 +394,7 @@ sessions, counted at $x_{\min}$ each, and the sender's item exceed the pool (Lem
 $\mathcal F_{t_0}$ when a functional of the state at $t_0$ (a lower bound on the outstanding requests) is at least $v_\delta$ and every initial tool call has ended
 (App.~\ref{A:sub-trap}). \emph{Classical:} Little's law, here an inequality
 (Theorem~\ref{A:LL-Thm2}); the strong law and a martingale strong law (Lemma~\ref{A:TS-LemM}); the stack property
-of LRU \citep{mattson1970evaluation}, in Lemma~\ref{A:ST-A1}; L\'evy's conditional Borel--Cantelli lemma and upward
+of LRU \citep{mattson1970evaluation}, in Lemma~\ref{A:ST-A1}; L\'evy's conditional Borel-Cantelli lemma and upward
 theorem, in the proof of Proposition~\ref{A:UI-St2}. \emph{Routine:} the measurability of the construction, of its
 event times and of its stopping times (Remark~\ref{A:G0}; Lemmas~\ref{A:ST-N} and~\ref{A:T1-PathMeas}); the two
 truncations (Lemmas~\ref{A:T1-TruncAdm} and~\ref{A:UI-LemT}); and the change of units (Lemma~\ref{A:UI-Lem0p}).
@@ -426,7 +426,7 @@ App.~\ref{A:sub-A6}\\
 (ii)(a) & Corollary~\ref{A:UI-St5ii}: Proposition~\ref{A:UI-St2} with (U$_\infty$) from
 (S$_*$) and (Hi) & (K$_{\rm fm}$), keep mode, (C), (R), (Hi), (S$_*$), $\rhoK>\mustar$ & App.~\ref{A:sec-arch}\\
 \quad the trap & Proposition~\ref{A:UI-St2}: reachability (Lemma~\ref{A:FM-LemDfm}) and the
-conditional Borel--Cantelli lemma & (K$_{\rm fm}$), keep mode, (C), (R), (Hi), (U$_\infty$), $\lambda>\muinf\lmiss$ &
+conditional Borel-Cantelli lemma & (K$_{\rm fm}$), keep mode, (C), (R), (Hi), (U$_\infty$), $\lambda>\muinf\lmiss$ &
 App.~\ref{A:sub-trap}\\
 \quad the exit bound & Lemma~\ref{A:UI-LemEfminf}, with Lemmas~\ref{A:UI-LemA}
 to~\ref{A:FM-Eq01} and~\ref{A:LF-Lem6} & as the trap, in normalized units, at a deterministic $t_0>t_B$ &
@@ -538,8 +538,8 @@ $\epsilon>0$, and the upper side assumes $\rhoK>\mustar$. In free mode, (ii)(a),
 \subsection{The hypotheses and the engines}\label{app:hypotheses}
 Table~\ref{tab:mapping} sets the model's rules beside both engines. Table~\ref{tab:hyp} gives each
 hypothesis of Theorem~\ref{thm:threshold} in full in words, what it asks of an engine, and its status on the engines
-tested, and maps the model's quantities to the engines'. No engine is shown to meet the hypotheses. No engine test was designed to test Theorem~\ref{thm:threshold}, and all but the lifetime
-and shared-prefix tests were run before it. The threshold holds unchanged in a variant with partial matches and
+tested, and maps the model's quantities to the engines'. No engine is shown to meet the hypotheses. The burst tests and the coarse cuts were run before Theorem~\ref{thm:threshold} was proved; the deep-queue
+measurement, the 12\,h cuts, the lifetime tests and the shared-prefix test were run after it. The threshold holds unchanged in a variant with partial matches and
 eviction from a context's tail, under first come, first served admission and no refresh, with a hit read as full reuse
 below the threshold and no reuse in the trap (App.~\ref{PP:sec}).
 
@@ -1729,7 +1729,7 @@ surely there is an integer $k$ with $Y_m\le k$ for infinitely many $m$.
 $\{\sigma_0\le m\}\in\mathcal F_m$, $P(A''_m\mid\mathcal F_m)\ge\pi_k\mathbf 1\{\sigma_0\le m,\ Y_m\le k\}$ for every
 $k$. On $\{\sigma_0<\infty\}\cap\{Y_m\le k\text{ for infinitely many }m\}$, $\sum_mP(A''_m\mid\mathcal F_m)=\infty$; by
 Step U2 and $\sigma_0<\infty$ almost surely, the union over $k$ of these events has probability 1. By L\'evy's
-extension of the Borel--Cantelli lemma \citep[see][Ch.~12]{williams1991probability} (filtration $(\mathcal
+extension of the Borel-Cantelli lemma \citep[see][Ch.~12]{williams1991probability} (filtration $(\mathcal
 F_{m+1})_m$, events $A''_m\in\mathcal F_{m+1}$), $A''_m$ occurs for infinitely many $m$, almost surely. On $A''_m$,
 $\Lambda_\eta(m+1)\ge v$ and $\sigma_0\le m<m+1$, with $t_0=m+1>t_B$ deterministic: $A''_m\subseteq D_{m+1}$, the event
 of Lemma~\ref{A:UI-LemEfminf} at $t_0=m+1$. $\mathcal B$ is an event of the path, so
@@ -1791,7 +1791,7 @@ Theorem units. Assume the rules of \modelK{} (items~5 to 10 of Definition~\ref{A
 
 \begin{proof}
 Let $\zeta(n)=\max_{m\le n,\,k\le K}Z_{m,k}$. \emph{$\zeta(n)/n\to0$ almost surely:} for $\eta>0$,
-$\sum_mP(\max_kZ_{m,k}>\eta m)\le K\sum_m\bar G_>(\eta m)\le KEZ/\eta<\infty$, so by the first Borel--Cantelli lemma
+$\sum_mP(\max_kZ_{m,k}>\eta m)\le K\sum_m\bar G_>(\eta m)\le KEZ/\eta<\infty$, so by the first Borel-Cantelli lemma
 (no independence needed) there is $m_\eta(\omega)$ with $\max_kZ_{m,k}\le\eta m$ for $m\ge m_\eta$; then
 $\zeta(n)\le\max(\zeta(m_\eta),\eta n)$ for $n\ge m_\eta$ and $\limsup_n\zeta(n)/n\le\eta$; let $\eta\downarrow0$ along
 the rationals. Since $N(t)/t\to\lambda$ almost surely and $\zeta$ is non-decreasing, $\zeta(N(t))/t\to0$ almost surely.

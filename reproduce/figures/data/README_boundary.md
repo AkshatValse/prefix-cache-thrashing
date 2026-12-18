@@ -31,15 +31,15 @@ sha, SUBMISSION_FINE.md L100). Owner K's README in that folder lists the copy.
 | boundary_fine_summary.csv (new) | `L4.centre`, `L4.interval`, `L4.n_decided`, `L4.status` (Firth centre 1.0055, 95% profile interval 0.9709 to 1.0371, as the record prints them) | 26faa963bc72f0eeece29609572164f9968806e616b3610e1c202976bf5d9c4b |
 
 The other CSV files are rewritten by `--prep` byte for byte as before (boundary_sat_runs.csv d5a749cb..., boundary_sat_summary.csv 6c3a891b...).
-Per-level counts and the keys they equal: `<local-workspace>`.
+Per-level counts and the keys they equal: `C:/Users/Akshat/base_wait/paper_pass_2026-12-06/stageB/fine_per_level_counts.md`.
 
 Drawing: the default form is `draw_b` (top row: FINE at the 300,000-token pool on x 0.87 to 1.13 and at the native pool on x 0.965 to
 1.085; open diamond = share classed below, filled circle = share with hits back, counts of both printed above each level; bracket =
 the fine test's centre and interval; below it stage P's four panels). Printed size 3.25 in by 4.05 in (stage P: 2.62 in). The stage P
 form stays reachable with `--stage-p`. Rebuild, from this `figures/` directory:
 
-    "python3" make_fig_boundary.py --prep
-    "python3" make_fig_boundary.py
+    "C:/Users/Akshat/Desktop/Claude Code/.venvs/nova-research/Scripts/python.exe" make_fig_boundary.py --prep
+    "C:/Users/Akshat/Desktop/Claude Code/.venvs/nova-research/Scripts/python.exe" make_fig_boundary.py
 
 (`--prep` needs the vLLM score file under `Nova-Research-wt/vcut-reg/`; the plain run reads only the CSV files.)
 
@@ -63,5 +63,5 @@ filled circle, `k_fell` open diamond, shifted by 0.0085 on x), the bracket (boun
 in the appendix figure only. The stage B form stays reachable with `--stage-b` (writes `fig_boundary` in the old form);
 `--stage-p` etc. as before.
 
-Every plotted count equals this file's CSV and the keys: `<local-workspace>`
+Every plotted count equals this file's CSV and the keys: `C:/Users/Akshat/base_wait/paper_pass_2026-12-06/stageB2/fig_counts_check.md`
 (made by `stageB2/f2_check.py`).

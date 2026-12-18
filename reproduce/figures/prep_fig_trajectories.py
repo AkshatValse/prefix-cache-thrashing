@@ -27,7 +27,7 @@ FLEET_JSON = os.path.join(NRW, "fleet-reg", "paper_icml", "fleet_2026-12-03", "s
 FLEET_SHA = "36c4ca6765a535eb5116e845a02bcd1910c38d5548ec5a5354cc9ad101c7ca6b"
 T8_JSON = os.path.join(V4, "analysis_2026-11-30", "t8_celle", "t8_summary.json")
 T8_SHA = "edb96c5f176952d6b3f78f463fe1b4c9f8d55fc98c115150381ed75de81f87a1"
-T8_PULLS = r"<local-workspace>"
+T8_PULLS = r"C:\Users\Akshat\delta_record_files\t8celle_pulls"
 
 BIN = 100.0
 RUN_LEN = 8700.0

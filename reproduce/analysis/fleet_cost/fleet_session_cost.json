@@ -8,266 +8,614 @@
     8700
   ],
   "n_gpus": 4,
+  "clock": "arrival_s to t_end including gate wait, shared base arrivals, half-open windows",
+  "null": "No point estimate. Upper latency bound is unbounded when upper_s is null.",
   "arms": {
-    "E2": {
-      "n_seeds": 3,
-      "median_all_s": 15.8,
-      "median_all_unfin_pct": 0.0,
-      "median_agent_s": 66.4,
-      "median_agent_unfin_pct": 0.0,
-      "median_uncached_tok": 751,
-      "median_sess_per_gpuh": 1023,
-      "per_seed": [
-        {
-          "seed": "s820",
-          "all_med_s": 15.6,
-          "all_unfin_pct": 0.0,
-          "agent_med_s": 68.88,
-          "agent_unfin_pct": 0.0,
-          "uncached_tok_per_req": 751.4,
-          "sessions_per_gpuh": 1030.9
-        },
-        {
-          "seed": "s821",
-          "all_med_s": 16.76,
-          "all_unfin_pct": 0.0,
-          "agent_med_s": 66.37,
-          "agent_unfin_pct": 0.0,
-          "uncached_tok_per_req": 745.5,
-          "sessions_per_gpuh": 1018.6
-        },
-        {
-          "seed": "s822",
-          "all_med_s": 15.75,
-          "all_unfin_pct": 0.0,
-          "agent_med_s": 63.05,
-          "agent_unfin_pct": 0.0,
-          "uncached_tok_per_req": 755.2,
-          "sessions_per_gpuh": 1023.0
-        }
-      ]
-    },
-    "E4": {
-      "n_seeds": 3,
-      "median_all_s": 255.8,
-      "median_all_unfin_pct": 6.3,
-      "median_agent_s": 922.1,
-      "median_agent_unfin_pct": 17.8,
-      "median_uncached_tok": 7756,
-      "median_sess_per_gpuh": 954,
-      "per_seed": [
-        {
-          "seed": "s820",
-          "all_med_s": 260.16,
-          "all_unfin_pct": 6.48,
-          "agent_med_s": 989.8,
-          "agent_unfin_pct": 18.53,
-          "uncached_tok_per_req": 7741.7,
-          "sessions_per_gpuh": 953.7
-        },
-        {
-          "seed": "s821",
-          "all_med_s": 255.76,
-          "all_unfin_pct": 6.32,
-          "agent_med_s": 922.09,
-          "agent_unfin_pct": 17.79,
-          "uncached_tok_per_req": 7848.8,
-          "sessions_per_gpuh": 934.3
-        },
-        {
-          "seed": "s822",
-          "all_med_s": 214.1,
-          "all_unfin_pct": 4.19,
-          "agent_med_s": 744.46,
-          "agent_unfin_pct": 12.22,
-          "uncached_tok_per_req": 7755.5,
-          "sessions_per_gpuh": 971.4
-        }
-      ]
-    },
-    "EC4": {
-      "n_seeds": 3,
-      "median_all_s": 18.7,
-      "median_all_unfin_pct": 0.0,
-      "median_agent_s": 72.5,
-      "median_agent_unfin_pct": 0.0,
-      "median_uncached_tok": 991,
-      "median_sess_per_gpuh": 1116,
-      "per_seed": [
-        {
-          "seed": "s820",
-          "all_med_s": 17.61,
-          "all_unfin_pct": 0.0,
-          "agent_med_s": 72.45,
-          "agent_unfin_pct": 0.0,
-          "uncached_tok_per_req": 962.9,
-          "sessions_per_gpuh": 1115.7
-        },
-        {
-          "seed": "s821",
-          "all_med_s": 19.64,
-          "all_unfin_pct": 0.0,
-          "agent_med_s": 73.24,
-          "agent_unfin_pct": 0.0,
-          "uncached_tok_per_req": 990.9,
-          "sessions_per_gpuh": 1120.4
-        },
-        {
-          "seed": "s822",
-          "all_med_s": 18.67,
-          "all_unfin_pct": 0.0,
-          "agent_med_s": 67.76,
-          "agent_unfin_pct": 0.0,
-          "uncached_tok_per_req": 1086.2,
-          "sessions_per_gpuh": 1108.1
-        }
-      ]
-    },
-    "G": {
-      "n_seeds": 1,
-      "median_all_s": 51.4,
-      "median_all_unfin_pct": 1.1,
-      "median_agent_s": 92.7,
-      "median_agent_unfin_pct": 3.0,
-      "median_uncached_tok": 3354,
-      "median_sess_per_gpuh": 523,
-      "per_seed": [
-        {
-          "seed": "s820",
-          "all_med_s": 51.42,
-          "all_unfin_pct": 1.13,
-          "agent_med_s": 92.72,
-          "agent_unfin_pct": 3.04,
-          "uncached_tok_per_req": 3354.0,
-          "sessions_per_gpuh": 522.9
-        }
-      ]
-    },
-    "LO": {
-      "n_seeds": 1,
-      "median_all_s": 16.1,
-      "median_all_unfin_pct": 0.0,
-      "median_agent_s": 70.2,
-      "median_agent_unfin_pct": 0.0,
-      "median_uncached_tok": 1556,
-      "median_sess_per_gpuh": 1053,
-      "per_seed": [
-        {
-          "seed": "s820",
-          "all_med_s": 16.05,
-          "all_unfin_pct": 0.0,
-          "agent_med_s": 70.15,
-          "agent_unfin_pct": 0.0,
-          "uncached_tok_per_req": 1555.7,
-          "sessions_per_gpuh": 1053.2
-        }
-      ]
-    },
     "N": {
       "n_seeds": 1,
-      "median_all_s": 15.7,
-      "median_all_unfin_pct": 0.0,
-      "median_agent_s": 69.1,
-      "median_agent_unfin_pct": 0.0,
-      "median_uncached_tok": 752,
-      "median_sess_per_gpuh": 1029,
       "per_seed": [
         {
           "seed": "s820",
-          "all_med_s": 15.68,
-          "all_unfin_pct": 0.0,
-          "agent_med_s": 69.13,
-          "agent_unfin_pct": 0.0,
-          "uncached_tok_per_req": 751.6,
-          "sessions_per_gpuh": 1028.7
+          "all": {
+            "n": 4584,
+            "completed": 4584,
+            "never_admitted": 0,
+            "completed_only_s": 15.684751476746897,
+            "lower_s": 15.684751476746897,
+            "upper_s": 15.684751476746897
+          },
+          "gate": {
+            "waited": 0,
+            "median_wait_s": null,
+            "max_wait_s": null
+          },
+          "agent": {
+            "n": 1603,
+            "completed": 1603,
+            "never_admitted": 0,
+            "completed_only_s": 69.13409297308363,
+            "lower_s": 69.13409297308363,
+            "upper_s": 69.13409297308363
+          },
+          "sessions_finished": 6515,
+          "requests": 42691,
+          "uncached_tokens": 32085564
         }
-      ]
+      ],
+      "median_all_s": 15.684751476746897,
+      "median_all_unfin_pct": 0.0,
+      "median_agent_s": 69.13409297308363,
+      "median_agent_unfin_pct": 0.0,
+      "gate_waited_pct": 0.0,
+      "gate_median_wait_s": null,
+      "median_uncached_tok": 751.576772621864,
+      "median_sess_per_gpuh": 1028.6842105263158
     },
     "S2": {
       "n_seeds": 3,
-      "median_all_s": 45.3,
-      "median_all_unfin_pct": 2.5,
-      "median_agent_s": 88.2,
-      "median_agent_unfin_pct": 7.1,
-      "median_uncached_tok": 2279,
-      "median_sess_per_gpuh": 1000,
       "per_seed": [
         {
           "seed": "s820",
-          "all_med_s": 46.06,
-          "all_unfin_pct": 1.9,
-          "agent_med_s": 88.25,
-          "agent_unfin_pct": 5.43,
-          "uncached_tok_per_req": 2253.9,
-          "sessions_per_gpuh": 1011.8
+          "all": {
+            "n": 4584,
+            "completed": 4497,
+            "never_admitted": 0,
+            "completed_only_s": 46.055453414282056,
+            "lower_s": 49.264871308610054,
+            "upper_s": 49.264871308610054
+          },
+          "gate": {
+            "waited": 0,
+            "median_wait_s": null,
+            "max_wait_s": null
+          },
+          "agent": {
+            "n": 1603,
+            "completed": 1516,
+            "never_admitted": 0,
+            "completed_only_s": 88.25267030318037,
+            "lower_s": 97.3856112559406,
+            "upper_s": 97.3856112559406
+          },
+          "sessions_finished": 6408,
+          "requests": 40916,
+          "uncached_tokens": 92219292
         },
         {
           "seed": "s821",
-          "all_med_s": 45.27,
-          "all_unfin_pct": 2.52,
-          "agent_med_s": 90.89,
-          "agent_unfin_pct": 7.12,
-          "uncached_tok_per_req": 2279.3,
-          "sessions_per_gpuh": 994.9
+          "all": {
+            "n": 4523,
+            "completed": 4409,
+            "never_admitted": 0,
+            "completed_only_s": 45.274743466210566,
+            "lower_s": 48.55874032104657,
+            "upper_s": 48.55874032104657
+          },
+          "gate": {
+            "waited": 0,
+            "median_wait_s": null,
+            "max_wait_s": null
+          },
+          "agent": {
+            "n": 1602,
+            "completed": 1488,
+            "never_admitted": 0,
+            "completed_only_s": 90.8878818275266,
+            "lower_s": 102.9405572518574,
+            "upper_s": 102.9405572518574
+          },
+          "sessions_finished": 6301,
+          "requests": 39763,
+          "uncached_tokens": 90633554
         },
         {
           "seed": "s822",
-          "all_med_s": 43.05,
-          "all_unfin_pct": 2.91,
-          "agent_med_s": 83.04,
-          "agent_unfin_pct": 8.49,
-          "uncached_tok_per_req": 2363.6,
-          "sessions_per_gpuh": 1000.1
+          "all": {
+            "n": 4535,
+            "completed": 4403,
+            "never_admitted": 0,
+            "completed_only_s": 43.054738753249694,
+            "lower_s": 47.772560601002624,
+            "upper_s": 47.772560601002624
+          },
+          "gate": {
+            "waited": 0,
+            "median_wait_s": null,
+            "max_wait_s": null
+          },
+          "agent": {
+            "n": 1555,
+            "completed": 1423,
+            "never_admitted": 0,
+            "completed_only_s": 83.03860002504734,
+            "lower_s": 95.1909205424281,
+            "upper_s": 95.1909205424281
+          },
+          "sessions_finished": 6334,
+          "requests": 38599,
+          "uncached_tokens": 91233501
         }
-      ]
+      ],
+      "median_all_s": 48.55874032104657,
+      "median_all_unfin_pct": 2.5204510280787087,
+      "median_agent_s": 97.3856112559406,
+      "median_agent_unfin_pct": 7.116104868913857,
+      "gate_waited_pct": 0.0,
+      "gate_median_wait_s": null,
+      "median_uncached_tok": 2279.3439629806603,
+      "median_sess_per_gpuh": 1000.1052631578947
+    },
+    "E2": {
+      "n_seeds": 3,
+      "per_seed": [
+        {
+          "seed": "s820",
+          "all": {
+            "n": 4584,
+            "completed": 4584,
+            "never_admitted": 0,
+            "completed_only_s": 15.59623408816924,
+            "lower_s": 15.59623408816924,
+            "upper_s": 15.59623408816924
+          },
+          "gate": {
+            "waited": 0,
+            "median_wait_s": null,
+            "max_wait_s": null
+          },
+          "agent": {
+            "n": 1603,
+            "completed": 1603,
+            "never_admitted": 0,
+            "completed_only_s": 68.88357706198622,
+            "lower_s": 68.88357706198622,
+            "upper_s": 68.88357706198622
+          },
+          "sessions_finished": 6529,
+          "requests": 42804,
+          "uncached_tokens": 32162322
+        },
+        {
+          "seed": "s821",
+          "all": {
+            "n": 4523,
+            "completed": 4523,
+            "never_admitted": 0,
+            "completed_only_s": 16.756328981387014,
+            "lower_s": 16.756328981387014,
+            "upper_s": 16.756328981387014
+          },
+          "gate": {
+            "waited": 0,
+            "median_wait_s": null,
+            "max_wait_s": null
+          },
+          "agent": {
+            "n": 1602,
+            "completed": 1602,
+            "never_admitted": 0,
+            "completed_only_s": 66.36669827240712,
+            "lower_s": 66.36669827240712,
+            "upper_s": 66.36669827240712
+          },
+          "sessions_finished": 6451,
+          "requests": 41372,
+          "uncached_tokens": 30841369
+        },
+        {
+          "seed": "s822",
+          "all": {
+            "n": 4535,
+            "completed": 4535,
+            "never_admitted": 0,
+            "completed_only_s": 15.745297274324912,
+            "lower_s": 15.745297274324912,
+            "upper_s": 15.745297274324912
+          },
+          "gate": {
+            "waited": 0,
+            "median_wait_s": null,
+            "max_wait_s": null
+          },
+          "agent": {
+            "n": 1555,
+            "completed": 1555,
+            "never_admitted": 0,
+            "completed_only_s": 63.04943960687888,
+            "lower_s": 63.04943960687888,
+            "upper_s": 63.04943960687888
+          },
+          "sessions_finished": 6479,
+          "requests": 40210,
+          "uncached_tokens": 30367227
+        }
+      ],
+      "median_all_s": 15.745297274324912,
+      "median_all_unfin_pct": 0.0,
+      "median_agent_s": 66.36669827240712,
+      "median_agent_unfin_pct": 0.0,
+      "gate_waited_pct": 0.0,
+      "gate_median_wait_s": null,
+      "median_uncached_tok": 751.3858985141576,
+      "median_sess_per_gpuh": 1023.0
     },
     "S4": {
       "n_seeds": 3,
-      "median_all_s": 44.0,
-      "median_all_unfin_pct": 3.4,
-      "median_agent_s": 84.5,
-      "median_agent_unfin_pct": 9.4,
-      "median_uncached_tok": 2300,
-      "median_sess_per_gpuh": 1010,
       "per_seed": [
         {
           "seed": "s820",
-          "all_med_s": 43.95,
-          "all_unfin_pct": 3.21,
-          "agent_med_s": 84.55,
-          "agent_unfin_pct": 9.05,
-          "uncached_tok_per_req": 2266.7,
-          "sessions_per_gpuh": 1013.4
+          "all": {
+            "n": 4584,
+            "completed": 4437,
+            "never_admitted": 0,
+            "completed_only_s": 43.95070074399746,
+            "lower_s": 49.19105306800361,
+            "upper_s": 49.19105306800361
+          },
+          "gate": {
+            "waited": 0,
+            "median_wait_s": null,
+            "max_wait_s": null
+          },
+          "agent": {
+            "n": 1603,
+            "completed": 1458,
+            "never_admitted": 0,
+            "completed_only_s": 84.55071859066948,
+            "lower_s": 97.52280283998653,
+            "upper_s": 97.52280283998653
+          },
+          "sessions_finished": 6418,
+          "requests": 41069,
+          "uncached_tokens": 93090350
         },
         {
           "seed": "s821",
-          "all_med_s": 44.15,
-          "all_unfin_pct": 3.38,
-          "agent_med_s": 87.37,
-          "agent_unfin_pct": 9.36,
-          "uncached_tok_per_req": 2300.3,
-          "sessions_per_gpuh": 999.8
+          "all": {
+            "n": 4523,
+            "completed": 4370,
+            "never_admitted": 0,
+            "completed_only_s": 44.14529775192341,
+            "lower_s": 48.638848828760274,
+            "upper_s": 48.638848828760274
+          },
+          "gate": {
+            "waited": 0,
+            "median_wait_s": null,
+            "max_wait_s": null
+          },
+          "agent": {
+            "n": 1602,
+            "completed": 1452,
+            "never_admitted": 0,
+            "completed_only_s": 87.37197817002425,
+            "lower_s": 102.80154311217916,
+            "upper_s": 102.80154311217916
+          },
+          "sessions_finished": 6332,
+          "requests": 40150,
+          "uncached_tokens": 92357255
         },
         {
           "seed": "s822",
-          "all_med_s": 41.71,
-          "all_unfin_pct": 3.97,
-          "agent_med_s": 79.11,
-          "agent_unfin_pct": 11.32,
-          "uncached_tok_per_req": 2362.1,
-          "sessions_per_gpuh": 1010.2
+          "all": {
+            "n": 4535,
+            "completed": 4355,
+            "never_admitted": 0,
+            "completed_only_s": 41.713785431900305,
+            "lower_s": 47.71688353355921,
+            "upper_s": 47.71688353355921
+          },
+          "gate": {
+            "waited": 0,
+            "median_wait_s": null,
+            "max_wait_s": null
+          },
+          "agent": {
+            "n": 1555,
+            "completed": 1379,
+            "never_admitted": 0,
+            "completed_only_s": 79.10966644065229,
+            "lower_s": 95.20192575218698,
+            "upper_s": 95.20192575218698
+          },
+          "sessions_finished": 6398,
+          "requests": 38814,
+          "uncached_tokens": 91683621
         }
-      ]
+      ],
+      "median_all_s": 48.638848828760274,
+      "median_all_unfin_pct": 3.382710590316162,
+      "median_agent_s": 97.52280283998653,
+      "median_agent_unfin_pct": 9.363295880149813,
+      "gate_waited_pct": 0.0,
+      "gate_median_wait_s": null,
+      "median_uncached_tok": 2300.3052303860522,
+      "median_sess_per_gpuh": 1010.2105263157895
+    },
+    "E4": {
+      "n_seeds": 3,
+      "per_seed": [
+        {
+          "seed": "s820",
+          "all": {
+            "n": 4584,
+            "completed": 4287,
+            "never_admitted": 0,
+            "completed_only_s": 260.1643204978741,
+            "lower_s": 293.4747985983563,
+            "upper_s": 293.4747985983563
+          },
+          "gate": {
+            "waited": 0,
+            "median_wait_s": null,
+            "max_wait_s": null
+          },
+          "agent": {
+            "n": 1603,
+            "completed": 1306,
+            "never_admitted": 0,
+            "completed_only_s": 989.8034073337158,
+            "lower_s": 1312.484672666401,
+            "upper_s": 1312.484672666401
+          },
+          "sessions_finished": 6040,
+          "requests": 35301,
+          "uncached_tokens": 273291286
+        },
+        {
+          "seed": "s821",
+          "all": {
+            "n": 4523,
+            "completed": 4237,
+            "never_admitted": 0,
+            "completed_only_s": 255.75533195896332,
+            "lower_s": 283.4786254216333,
+            "upper_s": 283.4786254216333
+          },
+          "gate": {
+            "waited": 0,
+            "median_wait_s": null,
+            "max_wait_s": null
+          },
+          "agent": {
+            "n": 1602,
+            "completed": 1317,
+            "never_admitted": 0,
+            "completed_only_s": 922.0854229254128,
+            "lower_s": 1196.7614976672894,
+            "upper_s": 1196.7614976672894
+          },
+          "sessions_finished": 5917,
+          "requests": 35317,
+          "uncached_tokens": 277195172
+        },
+        {
+          "seed": "s822",
+          "all": {
+            "n": 4535,
+            "completed": 4345,
+            "never_admitted": 0,
+            "completed_only_s": 214.0959595554914,
+            "lower_s": 226.53967700790054,
+            "upper_s": 226.53967700790054
+          },
+          "gate": {
+            "waited": 0,
+            "median_wait_s": null,
+            "max_wait_s": null
+          },
+          "agent": {
+            "n": 1555,
+            "completed": 1365,
+            "never_admitted": 0,
+            "completed_only_s": 744.461431549883,
+            "lower_s": 886.4866332437778,
+            "upper_s": 886.4866332437778
+          },
+          "sessions_finished": 6152,
+          "requests": 35571,
+          "uncached_tokens": 275869368
+        }
+      ],
+      "median_all_s": 283.4786254216333,
+      "median_all_unfin_pct": 6.323236789741322,
+      "median_agent_s": 1196.7614976672894,
+      "median_agent_unfin_pct": 17.790262172284645,
+      "gate_waited_pct": 0.0,
+      "gate_median_wait_s": null,
+      "median_uncached_tok": 7755.457198279498,
+      "median_sess_per_gpuh": 953.6842105263158
+    },
+    "EC4": {
+      "n_seeds": 3,
+      "per_seed": [
+        {
+          "seed": "s820",
+          "all": {
+            "n": 4584,
+            "completed": 4584,
+            "never_admitted": 0,
+            "completed_only_s": 35.6877830119015,
+            "lower_s": 35.6877830119015,
+            "upper_s": 35.6877830119015
+          },
+          "gate": {
+            "waited": 849,
+            "median_wait_s": 676.5231778458892,
+            "max_wait_s": 1499.8251040968275
+          },
+          "agent": {
+            "n": 1603,
+            "completed": 1603,
+            "never_admitted": 0,
+            "completed_only_s": 85.57414107523527,
+            "lower_s": 85.57414107523527,
+            "upper_s": 85.57414107523527
+          },
+          "sessions_finished": 7066,
+          "requests": 46647,
+          "uncached_tokens": 44915970
+        },
+        {
+          "seed": "s821",
+          "all": {
+            "n": 4523,
+            "completed": 4523,
+            "never_admitted": 0,
+            "completed_only_s": 46.079335780244946,
+            "lower_s": 46.079335780244946,
+            "upper_s": 46.079335780244946
+          },
+          "gate": {
+            "waited": 1073,
+            "median_wait_s": 968.2427016272031,
+            "max_wait_s": 1941.7358534359682
+          },
+          "agent": {
+            "n": 1602,
+            "completed": 1602,
+            "never_admitted": 0,
+            "completed_only_s": 100.84611266365937,
+            "lower_s": 100.84611266365937,
+            "upper_s": 100.84611266365937
+          },
+          "sessions_finished": 7096,
+          "requests": 46987,
+          "uncached_tokens": 46561682
+        },
+        {
+          "seed": "s822",
+          "all": {
+            "n": 4535,
+            "completed": 4535,
+            "never_admitted": 0,
+            "completed_only_s": 44.642910071310325,
+            "lower_s": 44.642910071310325,
+            "upper_s": 44.642910071310325
+          },
+          "gate": {
+            "waited": 1102,
+            "median_wait_s": 555.267542282983,
+            "max_wait_s": 1320.3181227569517
+          },
+          "agent": {
+            "n": 1555,
+            "completed": 1555,
+            "never_admitted": 0,
+            "completed_only_s": 91.91823201132866,
+            "lower_s": 91.91823201132866,
+            "upper_s": 91.91823201132866
+          },
+          "sessions_finished": 7018,
+          "requests": 44064,
+          "uncached_tokens": 47862546
+        }
+      ],
+      "median_all_s": 44.642910071310325,
+      "median_all_unfin_pct": 0.0,
+      "median_agent_s": 91.91823201132866,
+      "median_agent_unfin_pct": 0.0,
+      "gate_waited_pct": 22.166837707081072,
+      "gate_median_wait_s": 676.5231778458892,
+      "median_uncached_tok": 990.9481771553834,
+      "median_sess_per_gpuh": 1115.6842105263158
+    },
+    "LO": {
+      "n_seeds": 1,
+      "per_seed": [
+        {
+          "seed": "s820",
+          "all": {
+            "n": 4584,
+            "completed": 4584,
+            "never_admitted": 0,
+            "completed_only_s": 16.05001320691622,
+            "lower_s": 16.05001320691622,
+            "upper_s": 16.05001320691622
+          },
+          "gate": {
+            "waited": 0,
+            "median_wait_s": null,
+            "max_wait_s": null
+          },
+          "agent": {
+            "n": 1603,
+            "completed": 1603,
+            "never_admitted": 0,
+            "completed_only_s": 70.14658446784642,
+            "lower_s": 70.14658446784642,
+            "upper_s": 70.14658446784642
+          },
+          "sessions_finished": 6670,
+          "requests": 44647,
+          "uncached_tokens": 69457107
+        }
+      ],
+      "median_all_s": 16.05001320691622,
+      "median_all_unfin_pct": 0.0,
+      "median_agent_s": 70.14658446784642,
+      "median_agent_unfin_pct": 0.0,
+      "gate_waited_pct": 0.0,
+      "gate_median_wait_s": null,
+      "median_uncached_tok": 1555.694828319932,
+      "median_sess_per_gpuh": 1053.157894736842
+    },
+    "G": {
+      "n_seeds": 1,
+      "per_seed": [
+        {
+          "seed": "s820",
+          "all": {
+            "n": 4584,
+            "completed": 1108,
+            "never_admitted": 3371,
+            "completed_only_s": 4397.59300044133,
+            "lower_s": 3696.786929476112,
+            "upper_s": null
+          },
+          "gate": {
+            "waited": 4584,
+            "median_wait_s": 4316.216316314343,
+            "max_wait_s": 4655.829959714729
+          },
+          "agent": {
+            "n": 1603,
+            "completed": 370,
+            "never_admitted": 1159,
+            "completed_only_s": 4428.68904093649,
+            "lower_s": 3763.372813793495,
+            "upper_s": null
+          },
+          "sessions_finished": 3312,
+          "requests": 22500,
+          "uncached_tokens": 75464445
+        }
+      ],
+      "median_all_s": null,
+      "median_all_unfin_pct": 75.82897033158814,
+      "median_agent_s": null,
+      "median_agent_unfin_pct": 76.9182782283219,
+      "gate_waited_pct": 100.0,
+      "gate_median_wait_s": 4316.216316314343,
+      "median_uncached_tok": 3353.9753333333333,
+      "median_sess_per_gpuh": 522.9473684210526
     }
   },
   "ratios": {
-    "E4_over_N_all_lat": 16.3,
-    "E4_over_EC4_all_lat": 13.7,
-    "E4_over_EC4_agent_lat": 12.7,
-    "S4_over_EC4_all_lat": 2.4,
-    "G_over_EC4_all_lat": 2.7,
-    "E4_over_N_tok": 10.3,
-    "E4_over_EC4_tok": 7.8,
-    "G_over_EC4_tok": 3.4
+    "E4_over_N_all_lat": 18.073517189092772,
+    "E4_over_N_agent_lat": 17.31072827025056,
+    "E4_over_N_tok": 10.318915486470802,
+    "E4_over_EC4_all_lat": 6.349913681003745,
+    "E4_over_EC4_agent_lat": 13.019848962279779,
+    "E4_over_EC4_tok": 7.826299474652973,
+    "S4_over_EC4_all_lat": 1.089508922045338,
+    "S4_over_EC4_agent_lat": 1.060973440263376,
+    "S4_over_EC4_tok": 2.3213173841131733,
+    "G_over_EC4_all_lat": null,
+    "G_over_EC4_agent_lat": null,
+    "G_over_EC4_tok": 3.3846122437615835,
+    "E4_over_EC4_all_lat_seed_min": 5.074482748683666,
+    "E4_over_EC4_all_lat_seed_max": 8.223396743375332
   }
 }

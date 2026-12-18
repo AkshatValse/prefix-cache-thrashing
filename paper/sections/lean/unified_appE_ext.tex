@@ -94,7 +94,7 @@ $\sum_nP(I=n)(\gamma\sum_k\tfrac{\nu_k}\nu e^{\theta\varepsilon_k})^n$ is the st
 
 \begin{lemma}[Floating-point rounding; assumes IEEE 754 binary64 in the library]\label{SH:lem-fp}
 Let $u=2^{-53}$ and $\ell=-\ln(1-u)$. Assume every operation of the evaluation is a binary64 operation rounded to
-nearest (a fused multiply--add rounded once is allowed), and every convolution output is formed as a sum of the
+nearest (a fused multiply-add rounded once is allowed), and every convolution output is formed as a sum of the
 products $\alpha_i\beta_{y-i}$ in some order (no transform). (a) If $\hat s$ is the computed value of
 $\sum_{i\le n}\alpha_i\beta_i$, with $\alpha_i,\beta_i\ge0$ binary64 numbers and the additions in any order, and
 $\hat s\ge2^{-1021}$, then $\sum_i\alpha_i\beta_i\le e^{2n\ell}\hat s$. (b) If $\hat r$ is the computed $\hat s/y$,
@@ -615,7 +615,7 @@ if $n\le n_\zeta$ then, with $t^+_n=\max(t_n,t_0)$, $\Psi^\circ(X_n)>\Lambda_W+\
 \begin{proof}
 Such an $n$ is a point of the skeleton, so $\mathsf A^\circ_{t^+_n}Q^\circ_{l_n}<e^{\theta y}$. As in
 Corollary~\ref{BU:S-cor-low} (Lemma~\ref{BU:S-lem-null}), $A^{\rm tr}_{n_0}=B+N(t_b,t_0]$ and
-$A^{\rm tr}_n-A^{\rm tr}_{n_0}=N(t_0,t^+_n]$. By (W1)--(W3),
+$A^{\rm tr}_n-A^{\rm tr}_{n_0}=N(t_0,t^+_n]$. By (W1) to (W3),
 \begin{multline*}
 \Psi^\circ(X_n)\ge v_1A^{\rm tr}_{n_0}+\psi_1(A^{\rm tr}_n-A^{\rm tr}_{n_0})-\theta^{-1}\log Q^\circ_{l_n}\\
 -\kappa(1+\mu)\sum_{\tau_l\le t_0}\hat c_l-\kappa S^\circ_n,

@@ -4,7 +4,7 @@
 Assume:
 \begin{description}[leftmargin=0.8em,itemsep=0pt,parsep=0pt,topsep=1pt,font=\normalfont]
 \item[\textsc{Model}:] the queueing system of Definition~\ref{def:modelK};
-\item[\textsc{Greedy}:] first-come-first-served admission without skipping or capping, so the oldest waiting request enters as soon as its reservation fits beside running requests;
+\item[\textsc{Greedy}:] first-come, first-served admission without skipping or capping, so the oldest waiting request enters as soon as its reservation fits beside running requests;
 \item[\textsc{Speed}:] whenever at least one request runs, total service rate equals \mustar, allocated by any non-anticipating rule (e.g., processor sharing).
 \end{description}
 Let $G_k=P(T\ge k)$ and define
@@ -22,4 +22,4 @@ Starting from any finite initial state:
 \end{theorem}
 \endgroup
 \addtocounter{theorem}{-1}%
-Not covered: the critical case $\lambda=\lambda_c$ and, above $\lambda_c$, free mode with $G_2=0$. Part~(i) establishes positive empty-time fraction and hit persistence below $\lambda_c$; part~(ii) establishes permanent hit cessation and linear backlog growth above $\lambda_c$. While subcritical emptying of an all-miss server is classical, the key result is that $\lambda_c$ is completely invariant to hit costs $c^h_k>0$, however small, via the miss certificate~\eqref{sec5:eq-miss}. Both parts are asymptotic, providing no finite-time bound on collapse onset and subcritical constants far from engine scale; session caps violate \textsc{Greedy} and are analyzed in Sec.~\ref{sec:cap}. Appendix~\ref{app:model} proves the general theorem with explicit constants for any server bounded by $\mu_{\rm hi}$, bounded below by $\mu_1>0$ when busy, saturating at \mustar{}, and admitting the head request when idle below threshold (Theorem~\ref{thm:threshold-full}).
+The theorem leaves open the critical case $\lambda=\lambda_c$ and, above $\lambda_c$, free mode with $G_2=0$. Appendix~\ref{app:model} states and proves the theorem in full, with explicit constants, for any non-anticipating server whose total rate is at most $\mu_{\rm hi}$ and saturates at \mustar{}; part~(i) also needs a rate of at least $\mu_1>0$ when busy and admission of the head request when idle.

@@ -1,0 +1,17 @@
+{
+  "arm": "G",
+  "seed": "s820",
+  "window_s": [
+    3000.0,
+    7000.0
+  ],
+  "source": "F1_25147623/F-G-s820/20261213-170453/sessions.csv",
+  "n_window": 4584,
+  "n_never_admitted": 3371,
+  "never_admitted_pct": 73.54,
+  "n_completed": 1108,
+  "completed_pct": 24.17,
+  "median_arrival_to_end_completed_s": 4397.6,
+  "median_gate_wait_completed_s": 4299.5,
+  "median_first_send_to_end_completed_s": 34.91
+}

@@ -1,0 +1,19 @@
+\begin{table}[t]
+\caption{Deep-queue throughput, which Theorem~\ref{thm:threshold} predicts to be the limit, beside the boundary measured by rate cuts, in multiples of each platform's \lref{}. Brackets are 95\% intervals. The last column counts decided runs classed below and above.}\label{tab:predmeas}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Platform, & Deep-queue & Boundary & Runs below,\\
+pool (tokens) & throughput & from cuts & above\\
+\midrule
+A100, 300,000 & \num{SATXSTAR}$^a$ & \num{FINEL4C} & \num{FINEL3BELOW}, \num{FINEL3ABOVE}\\
+ & \num{SATXSTARCI} & \num{FINEL4CI} & \\
+A40, 300,000 & \num{DCALC1XSTAR}$^b$ & \num{T5AFIRTHC} & \num{T5AL3BELOW}, \num{T5AL3ABOVE}\\
+ & [\num{DCALC1XLO}, \num{DCALC1XHI}] & \num{T5AFIRTHCI} & \\
+A40, 200,000 & \num{DCALC3XSTAR}$^b$ & \num{T5BMAXBELOW} to \num{T5BMINABOVE}$^c$ & \num{T5BL3BELOW}, \num{T5BL3ABOVE}\\
+ & [\num{DCALC3XLO}, \num{DCALC3XHI}] & & \\
+\bottomrule
+\end{tabular}
+\par\raggedright\footnotesize $^a$Caching on, with \num{SATNLO} and \num{SATNHI} sessions in the loop (\num{SATRUNS} runs); at \num{SATNHI}, caching on minus caching off is \num{SATDD} \num{SATDDCI}. $^b$Caching off, \num{SATNHI} sessions (\num{DCALC1XK} and \num{DCALC3XK} runs); whether throughput is flat in queue depth was not established. $^c$No fit: the backlog shrank in the two decided runs that received up to $\num{T5BMAXBELOW}\,\lref$ and grew in the \num{T5BL3ABOVE} that received $\num{T5BMINABOVE}\,\lref$ or more.
+\end{table}

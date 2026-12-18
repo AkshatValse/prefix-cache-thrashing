@@ -47,7 +47,7 @@ def main():
                           top=1 - 0.24 / H, bottom=0.36 / H)
     axh = fig.add_subplot(gs[0])
     axo = fig.add_subplot(gs[1], sharex=axh)
-    for arm, label, col, ls, lw in ARMS:
+    for arm, _label, col, ls, lw in ARMS:
         g = d[d["arm"] == arm].sort_values("t_s")
         x = g["t_s"].values + BIN / 2
         axh.plot(x, g["fu_hit"].values, color=col, ls=ls, lw=lw, solid_capstyle="butt", dash_capstyle="butt")
@@ -62,19 +62,19 @@ def main():
     axh.set_ylim(-0.06, 1.08)
     axh.set_yticks([0, 0.5, 1.0])
     axh.set_yticklabels(["0", "0.5", "1"])
-    axh.set_ylabel("Hit ratio of\nfollow-ups", labelpad=3)
+    axh.set_ylabel("Follow-up\nhit fraction", labelpad=3)
     axh.tick_params(labelbottom=False)
     ymax = d["requests_outstanding"].max()
     axo.set_ylim(-14, 100 * (int(ymax) // 100 + 1))        # room below zero, so that the lines near zero are not clipped
     axo.set_yticks(range(0, 100 * (int(ymax) // 100 + 1) + 1, 100))
-    axo.set_ylabel("Queue length\n(requests)", labelpad=3)
+    axo.set_ylabel("Requests\noutstanding", labelpad=3)
     axo.set_xticks([0, 2000, 4000, 6000, 8000])
     axo.xaxis.set_major_formatter(FuncFormatter(S.thousands))
     axo.set_xlabel("Time since the start of the run (s)", labelpad=2)
     fig.align_ylabels([axh, axo])
     # stage T (2026-12-06, PLAN_T_ADDENDA B3): direct labels on the series instead of a legend, and the arrival rate
     # named on the plot. Same data; only the text changes.
-    fig.text(0.575, 1 - 0.03 / H, "Arrivals at 1.65 times the all-miss rate", ha="center", va="top", fontsize=S.FS_LAB)
+    fig.text(0.575, 1 - 0.03 / H, "Arrivals at 1.65 times the cache-off rate", ha="center", va="top", fontsize=S.FS_LAB)
     axh.annotate("burst of 200 sessions", xy=(T_BURST[1], 0.32), xytext=(T_BURST[1] + 520, 0.32), fontsize=S.FS,
                  ha="left", va="center", color=S.INK,
                  arrowprops=dict(arrowstyle="-", lw=0.5, color=S.SOFT, shrinkA=1.5, shrinkB=0))

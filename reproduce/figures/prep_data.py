@@ -34,7 +34,7 @@ import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
-TREE_DEFAULT = "<local-workspace> Code/Nova-Research-wt/icml-cut8"
+TREE_DEFAULT = "C:/Users/Akshat/Desktop/Claude Code/Nova-Research-wt/icml-cut8"
 
 # (name in data/, path in the work tree, what the figures use it for)
 COPIES = [

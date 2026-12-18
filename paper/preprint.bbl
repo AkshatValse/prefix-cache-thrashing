@@ -1,9 +1,14 @@
-\begin{thebibliography}{42}
+\begin{thebibliography}{50}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
   \providecommand{\doi}[1]{doi: #1}\else
   \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Ao et~al.(2026)Ao, Dong, Luo, and Simchi-Levi]{ao2026service}
+Ao, R., Dong, J., Luo, G., and Simchi-Levi, D.
+\newblock Service-induced congestion in memory-constrained {LLM} serving.
+\newblock arXiv preprint arXiv:2606.15555, 2026.
 
 \bibitem[Baccelli \& Foss(1995)Baccelli and Foss]{baccelli1995saturation}
 Baccelli, F. and Foss, S.
@@ -38,6 +43,14 @@ Chen, Q., Ye, Z., Tang, T., Sun, P., Tian, B., Wang, G., Li, S., Wen, Y., Han,
   Learning}, volume 306 of \emph{Proceedings of Machine Learning Research},
   pp.\  17881--17891, 2026.
 \newblock arXiv:2601.22705.
+
+\bibitem[Cherkasova \& Phaal(2002)Cherkasova and Phaal]{cherkasova2002session}
+Cherkasova, L. and Phaal, P.
+\newblock Session-based admission control: A mechanism for peak load management
+  of commercial web sites.
+\newblock \emph{IEEE Transactions on Computers}, 51\penalty0 (6):\penalty0
+  669--685, 2002.
+\newblock \doi{10.1109/TC.2002.1009151}.
 
 \bibitem[Chowdhury et~al.(2024)Chowdhury, Aung, Chan, Jaffe, Sherburn, Starace,
   Mays, Dias, Aljubeh, Glaese, Jimenez, Yang, Ho, Patwardhan, Liu, and
@@ -87,6 +100,12 @@ Denning, P.~J. and Buzen, J.~P.
   September 1978.
 \newblock \doi{10.1145/356733.356735}.
 
+\bibitem[Dong \& Cao(2026)Dong and Cao]{dong2026flow}
+Dong, Z. and Cao, J.
+\newblock Flow-controlled scheduling for {LLM} inference with provable
+  stability guarantees.
+\newblock arXiv preprint arXiv:2604.11001, 2026.
+
 \bibitem[Fayolle et~al.(1976)Fayolle, Gelenbe, and
   Labetoulle]{fayolle1975stability}
 Fayolle, G., Gelenbe, E., and Labetoulle, J.
@@ -116,6 +135,18 @@ Gibbens, R.~J., Hunt, P.~J., and Kelly, F.~P.
 Grattafiori, A., Dubey, A., Jauhri, A., et~al.
 \newblock The {Llama} 3 herd of models.
 \newblock arXiv preprint arXiv:2407.21783, 2024.
+
+\bibitem[He(2026)]{he2026robotfleets}
+He, S.
+\newblock Serving agentic robot fleets: Workload characterization, {KV}-cache
+  thrashing, and admission control.
+\newblock arXiv:2611.01404 (1 November 2026), 2026.
+
+\bibitem[Heiss \& Wagner(1991)Heiss and Wagner]{heiss1991adaptive}
+Heiss, H.-U. and Wagner, R.
+\newblock Adaptive load control in transaction processing systems.
+\newblock In \emph{Proceedings of the 17th International Conference on Very
+  Large Data Bases (VLDB '91)}, pp.\  47--54, Barcelona, 1991. Morgan Kaufmann.
 
 \bibitem[Hong et~al.(2026)Hong, Shan, Pang, Lu, Guo, Shivaraman, Luo, Choukse,
   Lin, and Ustiugov]{hong2026contexture}
@@ -257,6 +288,23 @@ Ross, S.~M.
   York, second edition, 1996.
 \newblock ISBN 0-471-12062-6.
 
+\bibitem[Schroeder et~al.(2006)Schroeder, Harchol-Balter, Iyengar, Nahum, and
+  Wierman]{schroeder2006mpl}
+Schroeder, B., Harchol-Balter, M., Iyengar, A., Nahum, E., and Wierman, A.
+\newblock How to determine a good multi-programming level for external
+  scheduling.
+\newblock In \emph{Proceedings of the 22nd International Conference on Data
+  Engineering (ICDE '06)}, pp.\ ~60, 2006.
+\newblock \doi{10.1109/ICDE.2006.78}.
+
+\bibitem[Srivatsa et~al.(2025)Srivatsa, He, Abhyankar, Li, and
+  Zhang]{srivatsa2025preble}
+Srivatsa, V., He, Z., Abhyankar, R., Li, D., and Zhang, Y.
+\newblock Preble: Efficient distributed prompt scheduling for {LLM} serving.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2025.
+\newblock arXiv:2407.00023.
+
 \bibitem[Stojkovic et~al.(2025)]{stojkovic2025dynamollm}
 Stojkovic, J. et~al.
 \newblock {DynamoLLM}: Designing {LLM} inference clusters for performance and
@@ -300,6 +348,14 @@ Williams, D.
   Cambridge, 1991.
 \newblock ISBN 978-0-521-40605-5.
 \newblock \doi{10.1017/CBO9780511813658}.
+
+\bibitem[Xia et~al.(2025)Xia, Mao, Kerney, Jackson, Li, Xing, Shenker, and
+  Stoica]{xia2025skywalker}
+Xia, T., Mao, Z., Kerney, J., Jackson, E.~J., Li, Z., Xing, J., Shenker, S.,
+  and Stoica, I.
+\newblock {SkyWalker}: A locality-aware cross-region load balancer for {LLM}
+  inference.
+\newblock arXiv preprint arXiv:2505.24095, 2025.
 
 \bibitem[Yang et~al.(2024)Yang, Yang, Zhang, Hui, et~al.]{qwen2024qwen25}
 Yang, A., Yang, B., Zhang, B., Hui, B., et~al.

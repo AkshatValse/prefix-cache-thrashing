@@ -6,28 +6,28 @@
 \toprule
 Term or symbol & Definition & Scope\\
 \midrule
-\textit{session}, turn & Multi-turn interaction sequence of an LLM agent; each request--response round is a turn. & design\\
+\textit{session}, turn & Multi-turn interaction sequence of an LLM agent; each request-response round is a turn. & design\\
 \textit{follow-up} & Any turn $k\ge2$ of a session. & design\\
 \textit{active session} & A session between its first submitted request and the completion of its final turn. & empirical\\
 \textit{hit} & Empirically, a follow-up with $>50\%$ of prompt tokens served from prefix cache; in the model, a follow-up whose session entry remains cached at admission. & empirical; model\\
-\textit{default configuration} & Qwen2.5-7B-Instruct on SGLang 0.5.22 over one A100 80GB PCIe GPU with a 300,000-token KV pool. & design\\
+\textit{default configuration} & Qwen2.5-7B-Instruct on SGLang 0.5.22 over one A100 80\,GB PCIe GPU with a 300,000-token KV pool. & design\\
 $\lambda$ & Exogenous Poisson session arrival rate (sessions/s). & design; model\\
 \poolM & Prefix-cache memory pool capacity in tokens (``native pool'' denotes the engine's unpinned default allocation). & design; model\\
-\textit{all-miss rate}, \lref & Closed-loop session completion throughput measured with prefix caching disabled at 32 active sessions ($0.07153$ sessions/s on the default configuration); unit for normalized arrival rates. & empirical\\
+\textit{cache-off rate} (all-miss rate), \lref & Closed-loop session completion throughput measured with prefix caching disabled at 32 active sessions ($0.07153$ sessions/s on the default configuration); unit for normalized arrival rates. & empirical\\
 \textit{cache-sustained load} & Throughput region above \lref{} sustainable only while follow-up turns achieve cache hits. & empirical; model\\
 \lmiss & Theoretical unit-speed all-miss capacity $(\sum_{k\ge1}G_k c^m_k)^{-1}$, calibrated to equal \lref. & model\\
 \textit{saturated rate}, \mustar & Asymptotic miss-valued service rate of the theoretical server at large backlog (Theorem~\ref{thm:threshold}). & model\\
 $\hat\mu_*$ ($x_*$) & Empirically measured deep-queue all-miss service throughput in multiples of \lref{} (identified with \mustar{} in Sec.~\ref{sec:mapping}). & empirical\\
 $\lambda_c=\mustar\lmiss$ & Exact stability threshold of Theorem~\ref{thm:threshold}. & model\\
 $\outreq(t)$ & Total outstanding requests at time $t$ (waiting in queue plus actively running). & empirical; model\\
-\textit{burst} & Injection of extra sessions within a 60\,s window starting at $1{,}200$\,s (200 sessions by default; \num{TRTBURSTN} on replay; \num{DOSELEVLO}--\num{DOSELEVHI} in dose-response tests; 10 or 30\,min in spread tests). & design\\
-\textit{hit state} & High-efficiency regime: $>80\%$ all-turn hit share and $<20$ mean outstanding requests plus gated sessions over the final 300\,s. & empirical\\
-\textit{trap} & Collapsed regime: $<20\%$ follow-up hit share over the final 3,000\,s (initial five-setup and 32B suites also check backlog-growth slope). In the model: eventual cessation of all hits. & empirical; model\\
+\textit{burst} & Injection of extra sessions within a 60\,s window starting at $1{,}200$\,s (200 sessions by default; \num{TRTBURSTN} on replay; \num{DOSELEVLO} to \num{DOSELEVHI} in dose-response tests; 10 or 30\,min in spread tests). & design\\
+\textit{high-hit regime} (hit state) & High-efficiency regime: $>80\%$ all-turn hit share and $<20$ mean outstanding requests plus gated sessions over the final 300\,s. & empirical\\
+\textit{collapsed regime} (trap) & Collapsed regime: $<20\%$ follow-up hit share over the final 3,000\,s (the 32B tests also require a growing backlog; for the five setups the growth criterion is reported separately, App.~\ref{app:limits}). In the model: eventual cessation of all hits. & empirical; model\\
 \textit{recovered} (returned) & Trajectory entering the trap that terminates in the hit state. & empirical\\
-\textit{classed below / above} & Post-cut classification: \emph{below} if hits recover or active-session slope is $<-0.0005$/s; \emph{above} if no hit recovery and slope is $>+0.0005$/s. & empirical\\
+\textit{classed below / above} & Post-cut classification: \emph{below} if hits recover or the backlog (sessions in the system) falls faster than $0.0005$ sessions/s ($0.007\,\lref$ on the default platform; on the A40, $0.007$ of its \lref); \emph{above} if hits do not recover and it rises faster than that; \emph{undecided} otherwise. & empirical\\
 \textit{session cap}, $n$ & Client-side lossless gate holding new arrivals whenever $n$ sessions are active; in mid-trap rescue, active sessions also pause between turns while concurrency exceeds $n$ and the gate auto-releases after queues stay empty for 300\,s. & design\\
 \textit{rate cut} & Step reduction of the arrival rate to a target multiple of \lref{} at $2{,}400$\,s ($1{,}200$\,s after burst start). & design\\
-\textit{on-time goodput} & Sessions completing within twice the unbursted p95 session duration per second over a fixed arrival window. & empirical\\
+\textit{on-time goodput} & Sessions of a fixed arrival window whose time from arrival to finish, less tool time, is at most twice the no-burst p95 of that time. & empirical\\
 \textit{replication} (seed) & Shared random seed fixing arrival timestamps, turn counts, and tool think times across paired arms. & design\\
 $\tau_1$ & First eviction of a still-needed session context or blocked follow-up send in the finite-horizon persistence analysis. & model\\
 \bottomrule

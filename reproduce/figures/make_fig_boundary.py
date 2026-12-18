@@ -446,15 +446,15 @@ def draw_b(out, name="fig_boundary"):
         ax.set_yticks([0, 0.5, 1])
         ax.set_yticklabels(["0", "0.5", "1"] if i % 2 == 0 else [])
         ax.set_title(title, fontsize=S.FS, pad=1.5)
-    fig.text(0.56, 0.64 / H, "Arrival rate after the cut (× all-miss rate)", ha="center", va="bottom",
+    fig.text(0.56, 0.64 / H, "Arrival rate after the cut (× cache-off rate)", ha="center", va="bottom",
              fontsize=S.FS)
     fig.text(ylab_x, 0.5 * (top + bot), "Share of runs", rotation=90, ha="left", va="center", fontsize=S.FS)
     handles = [Line2D([], [], marker="o", ls="", ms=3.8, color=col, label="hits back"),
                Line2D([], [], marker="D", ls="", ms=4.2, mfc="white", mec=S.INK, mew=0.8,
                       label="classed below"),
-               Line2D([], [], color=S.SOFT, lw=0.6, ls=(0, (1, 1.5)), label="all-miss rate"),
+               Line2D([], [], color=S.SOFT, lw=0.6, ls=(0, (1, 1.5)), label="cache-off rate"),
                Line2D([], [], color=S.INK, lw=1.0, marker="|", ms=7, mew=1.4, label="fine-test boundary, 95%"),
-               Patch(color=S.BAND, lw=0, label="measured rate, 95%")]   # stage FX m16: was "measured boundary"
+               Patch(color=S.BAND, lw=0, label="deep-queue throughput, 95%")]   # stage FX m16: was "measured boundary"
     print("band: measured saturated service rate, 95%% interval [%.3f, %.3f] from %d runs" % (lo, hi, nx))
     print("bracket: fine test centre %.4f, interval [%.4f, %.4f]" % (l4c, l4lo, l4hi))
     fig.legend(handles=handles, loc="lower center", ncol=2, bbox_to_anchor=(0.53, 0.0), fontsize=S.FS,
@@ -462,13 +462,13 @@ def draw_b(out, name="fig_boundary"):
     S.save(fig, name, out)
 
 
-def draw_two(out):
-    """Fig. 2 (stage B2): two stacked panels, printed height 2.5 in. (a) the coarse cuts, one series per test, share
-    of runs whose hits came back (filled marks, k/N); the replay's classed-below mark (open diamond) stays. (b) the
-    fine cuts at the 300,000-token pool: per level the share classed below (open diamond) and the share with hits
-    back (filled circle), k/N; the fine test's boundary (bracket), the measured band, the all-miss rate. In (a) the
-    marks of the different series at one level are shifted sideways by a fixed step (series order below) so that they
-    do not cover each other; the labels sit on two heights for the same reason."""
+def draw_two(out, coarse=False):
+    """Fig. 3. Default: the fine cuts at the 300,000-token pool alone, printed height 1.34 in: per nominal level the
+    share of runs classed below (open diamond) and the share with hits back (filled circle), k/N; the fitted boundary
+    (bar), the band of the deep-queue throughput, the cache-off rate (dotted). With coarse=True a panel (a) with the
+    coarse cuts stands above it (one row per test, round marks filled by the share of runs whose hits came back, k/N;
+    the replay's classed-below mark as an open diamond), printed height 2.75 in; the appendix figure
+    fig_boundary_full shows those cuts in every case."""
     plt = S.setup()
     from matplotlib.lines import Line2D
     from matplotlib.patches import Patch, Rectangle
@@ -480,68 +480,70 @@ def draw_two(out):
         sys.exit("the 300k summary is not an x_* with S SATURATED")
     lo, hi = float(xs["lo"]), float(xs["hi"])
     l4c, l4lo, l4hi = float(fsum["centre"]), float(fsum["lo"]), float(fsum["hi"])
-    H = 2.75
+    H = 2.75 if coarse else 1.34
+    yb0 = 1.02 if coarse else 0.74          # bottom of the fine-cut axes, inches
     fig = plt.figure(figsize=(S.W, H))
     left, right = 0.16, 0.965
 
     def ax_at(y0, h):
         return fig.add_axes([left, y0 / H, right - left, h / H])
-    axb = ax_at(1.02, 0.56)
+    axb = ax_at(yb0, 0.56)
     ink, soft = S.INK, S.SOFT
-    # ---- panel (a): a grid of counts. Rows = the four tests, columns = the cut levels that occur (equally spaced
-    # categories, increasing). A cell with runs: one round mark whose filled share is the share of runs with hits back
-    # (k_recovered / n) and the count k/N beside it; where the data file holds a classed-below count (k_fell) that differs
-    # from the hits-back count, also an open diamond with its own k/N, right of the round mark. An empty cell stays empty.
-    from matplotlib.patches import Wedge
-    from matplotlib.transforms import ScaledTranslation
-    GRID = [("sgl300", "SGLang (300k)"), ("sglnat", "SGLang (native)"), ("vllm", "vLLM (300k)"),
-            ("replay", "replay (SGLang)")]
-    LEVELS = sorted({float(r["level"]) for r in cuts if r["row"] in dict(GRID)})
-    ax = fig.add_axes([0.305, 1.98 / H, right - 0.305, 0.75 / H])
-    S.open_axes(ax)
-    ax.spines["left"].set_visible(False)
-    RAD = 0.052                       # radius of the round mark, inches
-    col = S.C_HITS
-    nrow = len(GRID)
-    for ri, (row, _name) in enumerate(GRID):
-        y = nrow - 1 - ri
-        for r in cuts:
-            if r["row"] != row:
-                continue
-            ci = LEVELS.index(float(r["level"]))
-            n, k = int(r["n"]), int(r["k_recovered"])
-            kf = r["k_fell"]
-            dual = kf != "" and int(kf) != k
-            # stage FX (2026-12-09, FAULTS_RANKED m17): a cell with both marks (the replay at 0.80) keeps the pair
-            # centred on its own tick (circle at -0.62, diamond at +0.16), so that neither mark nor count drifts toward
-            # the next level's column (was -0.55 and +0.34)
-            cx = ci - (0.62 if dual else 0.30)
-            ring = Wedge((0, 0), RAD, 0, 360, facecolor="white", edgecolor=col, lw=0.8,
-                         transform=fig.dpi_scale_trans + ScaledTranslation(cx, y, ax.transData), clip_on=False,
-                         zorder=3)
-            ax.add_patch(ring)
-            if k > 0:
-                share = k / n
-                wd = Wedge((0, 0), RAD, 90 - 360 * share, 90, facecolor=col, edgecolor=col, lw=0.8,
-                           transform=fig.dpi_scale_trans + ScaledTranslation(cx, y, ax.transData), clip_on=False,
-                           zorder=4)
-                ax.add_patch(wd)
-            ax.text(cx + 0.16, y, "%d/%d" % (k, n), ha="left", va="center", fontsize=S.FS, color=ink)
-            if dual:
-                qx = ci + 0.16
-                ax.plot([qx], [y], "D", ms=4.2, mfc="white", mec=ink, mew=0.8, zorder=4, clip_on=False)
-                ax.text(qx + 0.15, y, "%d/%d" % (int(kf), n), ha="left", va="center", fontsize=S.FS, color=ink)
-    ax.axvline(3.5, ymin=0.0, ymax=0.80, color=soft, lw=0.6, ls=(0, (1, 1.5)), zorder=0)
-    ax.text(3.5, nrow - 0.35, "all-miss rate", ha="center", va="bottom", fontsize=S.FS, color=ink)
-    ax.set_xlim(-0.55, 4.95)
-    ax.set_ylim(-0.6, nrow + 0.65)
-    ax.set_xticks(range(len(LEVELS)))
-    ax.set_xticklabels(["%.2f" % v for v in LEVELS])
-    ax.set_yticks(range(nrow))
-    ax.set_yticklabels([name for _r, name in reversed(GRID)])
-    ax.tick_params(axis="y", length=0, pad=3)
-    ax.set_xlabel("arrival rate after the cut (× all-miss rate)", fontsize=S.FS, labelpad=1.0)
-    fig.text(0.005, 1.0 - 0.02, "(a)", fontsize=S.FS_LAB, fontweight="bold", ha="left", va="top")
+    if coarse:
+        # ---- panel (a): a grid of counts. Rows = the four tests, columns = the cut levels that occur (equally spaced
+        # categories, increasing). A cell with runs: one round mark whose filled share is the share of runs with hits back
+        # (k_recovered / n) and the count k/N beside it; where the data file holds a classed-below count (k_fell) that differs
+        # from the hits-back count, also an open diamond with its own k/N, right of the round mark. An empty cell stays empty.
+        from matplotlib.patches import Wedge
+        from matplotlib.transforms import ScaledTranslation
+        GRID = [("sgl300", "SGLang (300k)"), ("sglnat", "SGLang (native)"), ("vllm", "vLLM (300k)"),
+                ("replay", "replay (SGLang)")]
+        LEVELS = sorted({float(r["level"]) for r in cuts if r["row"] in dict(GRID)})
+        ax = fig.add_axes([0.305, 1.98 / H, right - 0.305, 0.75 / H])
+        S.open_axes(ax)
+        ax.spines["left"].set_visible(False)
+        RAD = 0.052                       # radius of the round mark, inches
+        col = S.C_HITS
+        nrow = len(GRID)
+        for ri, (row, _name) in enumerate(GRID):
+            y = nrow - 1 - ri
+            for r in cuts:
+                if r["row"] != row:
+                    continue
+                ci = LEVELS.index(float(r["level"]))
+                n, k = int(r["n"]), int(r["k_recovered"])
+                kf = r["k_fell"]
+                dual = kf != "" and int(kf) != k
+                # stage FX (2026-12-09, FAULTS_RANKED m17): a cell with both marks (the replay at 0.80) keeps the pair
+                # centred on its own tick (circle at -0.62, diamond at +0.16), so that neither mark nor count drifts toward
+                # the next level's column (was -0.55 and +0.34)
+                cx = ci - (0.62 if dual else 0.30)
+                ring = Wedge((0, 0), RAD, 0, 360, facecolor="white", edgecolor=col, lw=0.8,
+                             transform=fig.dpi_scale_trans + ScaledTranslation(cx, y, ax.transData), clip_on=False,
+                             zorder=3)
+                ax.add_patch(ring)
+                if k > 0:
+                    share = k / n
+                    wd = Wedge((0, 0), RAD, 90 - 360 * share, 90, facecolor=col, edgecolor=col, lw=0.8,
+                               transform=fig.dpi_scale_trans + ScaledTranslation(cx, y, ax.transData), clip_on=False,
+                               zorder=4)
+                    ax.add_patch(wd)
+                ax.text(cx + 0.16, y, "%d/%d" % (k, n), ha="left", va="center", fontsize=S.FS, color=ink)
+                if dual:
+                    qx = ci + 0.16
+                    ax.plot([qx], [y], "D", ms=4.2, mfc="white", mec=ink, mew=0.8, zorder=4, clip_on=False)
+                    ax.text(qx + 0.15, y, "%d/%d" % (int(kf), n), ha="left", va="center", fontsize=S.FS, color=ink)
+        ax.axvline(3.5, ymin=0.0, ymax=0.80, color=soft, lw=0.6, ls=(0, (1, 1.5)), zorder=0)
+        ax.text(3.5, nrow - 0.35, "cache-off rate", ha="center", va="bottom", fontsize=S.FS, color=ink)
+        ax.set_xlim(-0.55, 4.95)
+        ax.set_ylim(-0.6, nrow + 0.65)
+        ax.set_xticks(range(len(LEVELS)))
+        ax.set_xticklabels(["%.2f" % v for v in LEVELS])
+        ax.set_yticks(range(nrow))
+        ax.set_yticklabels([name for _r, name in reversed(GRID)])
+        ax.tick_params(axis="y", length=0, pad=3)
+        ax.set_xlabel("arrival rate after the cut (× cache-off rate)", fontsize=S.FS, labelpad=1.0)
+        fig.text(0.005, 1.0 - 0.02, "(a)", fontsize=S.FS_LAB, fontweight="bold", ha="left", va="top")
 
     # ---- panel (b). One rule for the labels: the count of an open "classed below" mark stands above it, the count of a
     # filled "hits back" mark stands under it, each clear of the lines; the exceptions (nudged sideways) are listed in LAB.
@@ -583,21 +585,26 @@ def draw_two(out):
     ax.set_yticks([0, 1])
     ax.set_yticklabels(["0", "1"])
     ax.spines["left"].set_bounds(0, 1)
-    ax.set_xlabel("arrival rate after the cut (× all-miss rate)", fontsize=S.FS, labelpad=1.0)
+    ax.set_xlabel("arrival rate after the cut (× cache-off rate)", fontsize=S.FS, labelpad=1.0)
     ax.set_ylabel("share" + chr(10) + "of runs", fontsize=S.FS, labelpad=2, linespacing=0.95)
     ax.yaxis.set_label_coords(-0.115, 0.38)
-    fig.text(0.005, (1.02 + 0.56) / H, "(b)", fontsize=S.FS_LAB, fontweight="bold", ha="left", va="top")
+    if coarse:
+        fig.text(0.005, (yb0 + 0.56) / H, "(b)", fontsize=S.FS_LAB, fontweight="bold", ha="left", va="top")
 
     # ---- one legend for the marks
     col = S.C_HITS
-    handles = [Line2D([], [], marker="o", ls="", ms=3.8, color=col, label="hits back within\nthe run"),
+    wide = coarse
+    handles = [Line2D([], [], marker="o", ls="", ms=3.8, color=col,
+                      label="hits back within\nthe run" if wide else "hits back in the run"),
                Line2D([], [], marker="D", ls="", ms=4.2, mfc="white", mec=ink, mew=0.8,
-                      label="classed below: hits back,\nor active sessions\nfalling"),   # stage FX m17 (Sec. 2's words)
-               Line2D([], [], color=soft, lw=0.6, ls=(0, (1, 1.5)), label="all-miss rate"),
+                      label="classed below: hits back,\nor backlog falling" if wide else "classed below"),
+               Line2D([], [], color=soft, lw=0.6, ls=(0, (1, 1.5)), label="cache-off rate"),
                Line2D([], [], color=ink, lw=1.0, marker="|", ms=7, mew=1.4,
-                      label="boundary of the fine\ncuts, 95%"),
-               Patch(color=S.BAND, lw=0, label="measured rate, 95%")]
-    fig.legend(handles=[handles[0], handles[2], handles[4], handles[1], handles[3]], loc="lower left", ncol=2,
+                      label="boundary of the fine\ncuts, 95%" if wide else "fitted boundary, 95%"),
+               Patch(color=S.BAND, lw=0,
+                     label="deep-queue\nthroughput, 95%" if wide else "deep-queue throughput, 95%")]
+    fig.legend(handles=[handles[0], handles[2], handles[4], handles[1], handles[3]] if wide else
+               [handles[0], handles[1], handles[2], handles[3], handles[4]], loc="lower left", ncol=2,
                bbox_to_anchor=(0.0, 0.0), fontsize=S.FS, columnspacing=1.0, handlelength=1.5, borderaxespad=0.1,
                labelspacing=0.22)
     S.save(fig, "fig_boundary", out)
@@ -713,6 +720,7 @@ def main():
     ap.add_argument("--stage-t", action="store_true", help="the stage T form (broken axis)")
     ap.add_argument("--stage-p", action="store_true", help="the stage P form (four panels, no fine cut test)")
     ap.add_argument("--stage-b", action="store_true", help="the stage B seven-panel form, written as fig_boundary")
+    ap.add_argument("--with-coarse", action="store_true", help="Fig. 3 with the coarse-cut panel (a) above the fine cuts")
     a = ap.parse_args()
     if a.prep:
         prep()
@@ -725,7 +733,7 @@ def main():
     elif a.stage_b:
         draw_b(a.out)
     else:
-        draw_two(a.out)
+        draw_two(a.out, a.with_coarse)
         draw_b(a.out, "fig_boundary_full")
 
 

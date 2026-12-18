@@ -143,7 +143,7 @@ active at $t$, at most $n$ of them. Hence
 \end{equation}
 The $Y_j$ are i.i.d.\ ((P), (P5)) with $EY_j=W_h+D<\infty$. On $\{A(t)\to\infty\}$ the strong law gives
 $A(t)^{-1}\sum_{j\le A(t)}Y_j\to W_h+D$, and $\max_{j\le m}Y_j/m\to0$ almost surely (since
-$\sum_mP(Y_1>\varepsilon m)<\infty$, Borel--Cantelli gives $Y_m/m\to0$). So $\limsup_tA(t)/t\le n/(W_h+D)$ almost
+$\sum_mP(Y_1>\varepsilon m)<\infty$, Borel-Cantelli gives $Y_m/m\to0$). So $\limsup_tA(t)/t\le n/(W_h+D)$ almost
 surely; on the complement $A(t)/t\to0$. The fresh sessions that arrived by $t$ and are not admitted are in the queue:
 $Q(t)\ge N(t)-A(t)$, and $N(t)/t\to\lambda>n/(W_h+D)$. So $\liminf_tQ(t)/t\ge\lambda-n/(W_h+D)>0$ almost surely.
 \end{proof}
@@ -1180,7 +1180,7 @@ and \num{CSGAP956} percent. At the caps of Theorem~\ref{C:T3S}'s table and of th
 Table~\ref{appS:tab-caps} holds.
 \end{corollary}
 
-\begin{table}[h]
+\begin{table}[ht]
 \caption{The rule in the calibrated model (keep mode, exponential tool times; rates in units of \lref; model numbers,
 not engine measurements).
 PS: Theorem~\ref{appS:thm-ps}, unit-rate processor sharing, return to empty. Any server: Theorem~\ref{appS:thm-any},
@@ -1204,7 +1204,7 @@ ceiling at $n^*$ & \num{CSCEIL150} & \num{CSCEIL300} & \num{CSCEIL600} & \num{CS
 \end{tabular}
 \end{table}
 
-\begin{table}[h]
+\begin{table}[ht]
 \caption{The certificates at the caps of Theorem~\ref{C:T3S}'s table (Table~\ref{appC1:tab}) and of the
 engine tests (calibrated model, keep mode, exponential tool times of mean 5\,s; rates in units of \lref; model numbers). Ceiling: $\min(n/(D+W_h),1/W_h)$. Certified rates
 rounded down, ceilings up.}\label{appS:tab-caps}
@@ -1317,13 +1317,13 @@ item~\ref{A:modelK-init}: running requests owe $>0$ work and any waiting head fa
 sessions (whose turn counts, together with those of any ended sessions holding idle items in the pool, are fixed in
 $\mathcal F_{t_{\mathrm{on}}}$), $R_0$ outstanding requests, and $\mathcal P(t_{\mathrm{on}})=\mathcal Q(t_{\mathrm{on}})=\emptyset$.
 Applying Lemma~\ref{D:T1-LemR} at deterministic $t_{\mathrm{on}}$ to every finite prefix of the
-$\mathcal F_{t_{\mathrm{on}}}$-measurable unended tool-call indices---the $N_0-R_0$ tool calls in progress at
+$\mathcal F_{t_{\mathrm{on}}}$-measurable unended tool-call indices (the $N_0-R_0$ tool calls in progress at
 $t_{\mathrm{on}}$, the unstarted tool calls of those $N_0$ active sessions, and the tool calls
-$(N(t_{\mathrm{on}})+\ell,k)$ ($\ell\ge1$, $1\le k\le K$) of post-$t_{\mathrm{on}}$ arrivals---together with
+$(N(t_{\mathrm{on}})+\ell,k)$ with $\ell\ge1$ and $1\le k\le K$, of post-$t_{\mathrm{on}}$ arrivals), together with
 Lemma~\ref{A:ST-A0p}(i) for the shifted marked Poisson($\lambda$) stream $\Pi_{t_{\mathrm{on}}}$ on
 $(t_{\mathrm{on}},\infty)$, shows that given $\mathcal F_{t_{\mathrm{on}}}$ all four families are jointly independent with
 the exact laws of \ref{appS:H5} ($B=0$ bursts). Shifting time by $-t_{\mathrm{on}}$ (which leaves part~(ii)'s long-run
-miss share invariant since $[0,t_{\mathrm{on}}]$ has finitely many follow-ups a.s.), it suffices to prove (i)--(iii) for
+miss share invariant since $[0,t_{\mathrm{on}}]$ has finitely many follow-ups a.s.), it suffices to prove (i) to (iii) for
 $t_{\mathrm{on}}=0$ from an arbitrary finite deterministic greedy-reduced initial state $X_0$ of \modelK{}
 (item~\ref{A:modelK-init}) driven under ($\mathrm{G}_{\mathrm{pause}}$) by the data of \ref{appS:H5}, \ref{appS:H6} with
 $B=0$, $N_0$ initial given-count active sessions, $R_0$ initial outstanding requests, and $\mathcal P_0=\mathcal Q_0=\emptyset$.
@@ -1458,7 +1458,7 @@ Proposition~\ref{appS:prop-rescue} proves recovery and auto-release for one enga
 at a cap $n$ satisfying $\lambda<\lambda_B(n)$ (such as $n^*(\poolM)$ below $r(n^*)\lref$). At $\tau_{\mathrm{rel}}$ the
 system returns to uncapped \modelK{} from a low-occupancy state ($N_{\mathrm{act}}(\tau_{\mathrm{rel}})\le n$,
 $\mathcal P=\mathcal Q=\emptyset$); over an infinite horizon at $\lambda>\lmiss$ ($\mustar=1$ in \ref{appS:H5}), uncapped
-\modelK{} eventually re-enters the trap almost surely (Theorem~\ref{thm:threshold-full}(ii)), so repeated surges or
+\modelK{} eventually re-enters the trap almost surely (Theorem~\ref{thm:threshold-full}(ii)), so repeated bursts or
 infinite horizons require re-engaging ($\mathrm{G}_{\mathrm{pause}}$) on demand. Zero-trap and above-\lref{} auto-release
 guarantees do not cover caps above $\hat n_\poolM$ (such as cap \num{CAPSTD} at 300{,}000 tokens, where
 $\varepsilon_{\num{CAPSTD}}\ge1$ and $\lambda_B(\num{CAPSTD})=\num{CNNOFIT20}\,\lref<\lref$), and token-budget
@@ -1468,7 +1468,7 @@ parking/headroom gates remain outside Proposition~\ref{appS:prop-rescue}.
 \subsection{The miss certificate holds for every lossless remedy}\label{appN:cert}
 
 \begin{lemma}[Miss certificate in $\mathfrak L$]\label{appN:lem-cert}
-Assume \ref{appN:L1}--\ref{appN:L3}. On every path, every follow-up sent at an event of the path whose send is bad
+Assume \ref{appN:L1} to~\ref{appN:L3}. On every path, every follow-up sent at an event of the path whose send is bad
 misses. Equivalently, a follow-up sent at an event of the path that hits had a good send.
 \end{lemma}
 
@@ -1515,7 +1515,7 @@ if eviction is changed (pins), or if requests are admitted out of send order.
 \subsection{What forces the trap, and what does not}\label{appN:trap}
 
 \begin{theorem}[Outstanding mass above the pool traps every lossless remedy]\label{appN:thm-trap}
-Assume \ref{appN:L1}--\ref{appN:L5}. Let $t_0\ge0$ be a random variable with values in $[0,\infty)$ (a deterministic
+Assume \ref{appN:L1} to~\ref{appN:L5}. Let $t_0\ge0$ be a random variable with values in $[0,\infty)$ (a deterministic
 time is allowed). Let $\mathcal E_{t_0}$ be the set of paths on which every follow-up sent at a time $>t_0$ has a bad
 send. It is an event: it is the countable intersection over request labels $(j,k)$, $k\ge2$, of the events
 $\{(j,k)\text{ not sent}\}\cup\{S_{j,k}\le t_0\}\cup\{(j,k)\text{ sent with a bad send}\}$, each measurable by
@@ -1565,7 +1565,7 @@ $\bigcup_m\mathcal E_m$.
 \subsection{What every lossless remedy that keeps up must do}\label{appN:work}
 
 \begin{theorem}[Keeping up above the all-miss rate needs good sends]\label{appN:thm-work}
-Assume \ref{appN:L1}--\ref{appN:L5} and (St) at the rate $\lambda$. For $t\ge0$ let $E(t)$ be the set of fresh sessions
+Assume \ref{appN:L1} to~\ref{appN:L5} and (St) at the rate $\lambda$. For $t\ge0$ let $E(t)$ be the set of fresh sessions
 $j\le N(t)$ that have ended by $t$, $\mathrm{Hit}(t)$ the set of follow-ups of sessions in $E(t)$ that hit, and
 $\mathrm{Good}(t)$ the set of follow-ups $(j,k)$ of fresh sessions $j\le N(t)$ that are sent by $t$ with a good send.
 Then $\mathrm{Hit}(t)\subseteq\mathrm{Good}(t)$ for every $t$, and almost surely on $\Omega_{\rm St}$, along the times

@@ -1,5 +1,5 @@
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{figures/fig_pair.pdf}
-  \caption{Matched trajectories at $1.65\,\lref$ on the default configuration (seed 0; 60\,s rolling follow-up hit ratio). An uncapped one-minute burst drives cache hits to zero and causes unbounded queue growth until run end, whereas both the unbursted baseline and the session-capped run sustain high hit rates and short queues.}\label{fig:pair}
+  \caption{Matched runs at $1.65\,\lref$ on the default platform (seed 0; 60\,s bins). A one-minute burst of 200 sessions drives the hit fraction of follow-ups to zero, and outstanding requests then grow until the run ends. Without the burst, or with it under a session cap, hits stay high and few requests are outstanding.}\label{fig:pair}
 \end{figure}

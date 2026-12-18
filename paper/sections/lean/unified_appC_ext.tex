@@ -576,7 +576,7 @@ $E[\liminf_mn_{\rm tool}(m)]\le C_Y$.
 
 (b) Let $\zeta(n)=\max_{m\le n,\,k\le K}Z_{m,k}$ over the fresh labels. For $\epsilon>0$,
 $\sum_mP(\max_kZ_{m,k}>\epsilon m)\le K\sum_m\bar G_>(\epsilon m)\le K\bar z/\epsilon<\infty$, so by the first
-Borel--Cantelli lemma $\limsup_n\zeta(n)/n\le\epsilon$ almost surely, for every rational $\epsilon$; with
+Borel-Cantelli lemma $\limsup_n\zeta(n)/n\le\epsilon$ almost surely, for every rational $\epsilon$; with
 $N(t)/t\to\lambda$, $\zeta(N(t))/t\to0$ almost surely. In an event state current at $t$ the sessions in a tool call
 are initial or burst sessions, at most $n(0)+B$, or fresh sessions $m\le N(t)$ in a tool call $c=(m,k)$ with
 $L_c\le t\le L_c+Z_c$, so with $L_c\in[t-h,t]\cap[0,\infty)$, $h=\zeta(N(t))$; by~\eqref{PE:S-win} there are at
@@ -840,7 +840,7 @@ preempt. When a non-final turn $(i,k)$ completes in the mode \textsc{normal}, at
 \textsc{protect}$(i)$, until the follow-up $r=(i,k+1)$ is admitted; in this mode every other request that is
 admitted is preempted when its run has lasted $\varsigma$, leaves nothing, re-enters at the back, and has the miss
 work again. When $r$ is admitted the mode is \textsc{normal} again.
-(1) \emph{In the mode \textsc{protect}$(i)$ the item of $i$ is not evicted.} A request admitted in this mode other
+(1) \emph{In the mode \textnormal{\textsc{protect}}$(i)$ the item of $i$ is not evicted.} A request admitted in this mode other
 than $r$ is preempted before it completes, since its work is at least $c_{\min}>\varsigma$ and the rate is~1. So no
 turn completes in this mode, the preemptions leave nothing, and the item of $i$, inserted at $L$, stays the most
 recent idle item. Every admission in this mode happens with no request running and evicts idle items in increasing

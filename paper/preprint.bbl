@@ -233,14 +233,14 @@ Nie, C., Si, N., and Zhou, Z.
   pp.\  93016--93031, 2026.
 \newblock arXiv:2605.04595.
 
-\bibitem[Pan et~al.(2026)Pan, Patel, Shen, Hu, Guan, Li, Qin, Wang, and
+\bibitem[Pan et~al.(2025)Pan, Patel, Shen, Hu, Guan, Li, Qin, Wang, and
   Ding]{pan2026kvflow}
 Pan, Z., Patel, A.~D., Shen, Y., Hu, Z., Guan, Y., Li, W.-L., Qin, L., Wang,
   Y., and Ding, Y.
 \newblock {KVFlow}: Efficient prefix caching for accelerating {LLM}-based
   multi-agent workflows.
 \newblock In \emph{Advances in Neural Information Processing Systems
-  (NeurIPS)}, 2026.
+  (NeurIPS)}, 2025.
 
 \bibitem[Ravi et~al.(2026)Ravi, Hong, Wang, Zhu, Ye, Franke, Lai, and
   Torrellas]{ravi2026aggron}

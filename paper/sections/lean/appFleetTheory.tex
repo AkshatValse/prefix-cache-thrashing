@@ -13,8 +13,8 @@ $\Lambda_c:=\lmiss\sum_{r=1}^R\mu_{*,r}$ (Proposition~\ref{FT:prop-work});
 (3)~an uncapped routing dichotomy showing that while proportional sticky routing (and subcritical burst diversion) keeps
 every replica empty a positive fraction of the time below $\Lambda_c$, above $\Lambda_c$ load-oblivious proportional
 sticky and deterministic cyclic/round-robin routing trap all $R$ replicas simultaneously almost surely, whereas an
-uncapped asymmetric pack-and-spill session router recovers from every finite initial and burst state and protects $R-1$
-replicas at every arrival rate $\lambda>0$ (Theorem~\ref{FT:thm-uncapped});
+uncapped asymmetric pack-and-spill session router recovers from every finite initial and burst state and, where the
+hit-share bound is below one, protects $R-1$ replicas at every arrival rate $\lambda>0$ (Theorem~\ref{FT:thm-uncapped});
 (4)~pooled free-slot per-replica caps without refusals, achieving the per-replica long-run hit-share bound at every
 $\lambda>0$ and additive weak stability below $\Lambda_B(n_1,\dots,n_R)=\sum_{r=1}^R\lambda_{B,r}(n_r)$ under processor
 sharing and below $R\,\lambda_A(n,\theta)$ on homogeneous fleets for every server obeying (W$_\mu$) and (I), together
@@ -508,7 +508,7 @@ $r\in\{1,\dots,R-1\}$. Then at every arrival rate $\lambda>0$ (including every $
   \begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=1pt]
   \item almost surely, for every $r\in\{1,\dots,R-1\}$, $a_r(t)$ drops to $\le n_r$ at a finite random time
   $\tau_{\mathrm{pack},r}<\infty$ and obeys $a_r(t)\le n_r$ for all $t\ge\tau_{\mathrm{pack},r}$;
-  \item almost surely, $P(\Omega_{\mathrm{fu},r})=1$ and
+  \item $P(\Omega_{\mathrm{fu},r})=1$ and, almost surely,
   $\limsup_{m\to\infty}|\mathrm{Miss}_{r,m}|/m\le\varepsilon_{n_r}^{(r)}(\theta^{(r)})$ for every
   $r\in\{1,\dots,R-1\}$ and every $\theta^{(r)}\in\{0,\dots,n_r-1\}^{K-1}$;
   \item if $\varepsilon_{n_r}^{(r)}(\theta^{(r)})<1$ for some $\theta^{(r)}$ for each $r\in\{1,\dots,R-1\}$ (in
@@ -596,7 +596,9 @@ gives $P(G_{t_0,r}^c\mid\mathcal F^{(R)}_{t_0})+P(H_{t_0}^c\mid\mathcal F^{(R)}_
 and $C^{\mathrm{cyc}}_{G,r}$) yield $v^{\mathrm{cyc}}_{r,\delta}$ such that
 $P(\mathcal T_{r,t_0}\mid\mathcal F^{(R)}_{t_0})\ge P(\mathcal B_{r,t_0}\mid\mathcal F^{(R)}_{t_0})\ge1-\delta$ almost
 surely on $\{\Lambda_r(t_0)\ge v^{\mathrm{cyc}}_{r,\delta}\}\cap\{\sigma_{0,r}<t_0\}$; a union bound over $r=1,\dots,R$
-with $\delta/R$ proves the second half of~\ref{FT:unc-sup}(c).
+with $\delta/R$ proves the second half of~\ref{FT:unc-sup}(c) for the periodic map. For proportional sticky routing,
+thinning makes replica $r$'s input an independent Poisson($p_r\lambda$) stream of sessions, so the same bound follows
+replica by replica from Lemma~\ref{A:UI-LemEfminf} itself, with the same union bound.
 \end{itemize}
 For reachability on replica $r$, Lemma~\ref{A:FM-LemDfm} uses only (Hi) and (K$_{\rm fm}$), giving
 $\liminf_{m\to\infty}n_{\mathrm{tool},r}(m)<\infty$ almost surely. In any unit window $(m,m+1]$ ($m\ge t_B$), if
@@ -670,7 +672,7 @@ processor-sharing speeds $\mu_{*,1},\dots,\mu_{*,R}>0$, keep or free mode, and c
 work-conserving free-slot record gate of the class $\mathfrak Y^{(R)}_{n_1,\dots,n_R}$ and at every arrival rate
 $\lambda>0$:
   \begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=1pt]
-  \item almost surely $P(\Omega_{\mathrm{fu},r})=1$ and
+  \item $P(\Omega_{\mathrm{fu},r})=1$ and, almost surely,
   $\limsup_{m\to\infty}m^{-1}|\mathrm{Miss}_{r,m}|\le\varepsilon_{n_r}^{(r)}(\theta^{(r)})$ on every replica
   $r\in\{1,\dots,R\}$ and for every $\theta^{(r)}\in\{0,\dots,n_r-1\}^{K-1}$;
   \item if for each $r\in\{1,\dots,R\}$ there exists $\theta^{(r)}$ with $\varepsilon_{n_r}^{(r)}(\theta^{(r)})<1$ (in
@@ -797,7 +799,7 @@ excludes a fleet-wide trap on $E_\infty$.
 \end{enumerate}
 \end{proof}
 
-\begin{proposition}[Failure of a global fleet cap ahead of sticky routing]\label{FT:prop-global}
+\begin{proposition}[A global fleet cap does not protect a replica under load-oblivious routing]\label{FT:prop-global}
 Consider $R\ge2$ parallel replicas in $\mathfrak L^{(R)}$ with pools $\poolM_1,\dots,\poolM_R\ge\Emax$ behind a single
 global FCFS gate of cap $N_{\mathrm{glob}}\ge1$ (a waiting session passes the global gate at once whenever
 $\sum_{r=1}^Ra_r<N_{\mathrm{glob}}$, and waits in $Q_{\mathrm{glob}}(t)$ otherwise).
@@ -807,7 +809,9 @@ independently to replica $r$ with probability $p_r>0$ ($\sum_{r=1}^Rp_r=1$, sess
 \ref{FT:FL1} with (K$_{\rm fm}$), and $\sigma_r(t)\le\mu_{*,r}$. Whenever $p_r\lambda>\mu_{*,r}/W_h$ for some
 $r\in\{1,\dots,R\}$, almost surely
 $\liminf_{t\to\infty}Q_{\mathrm{glob}}(t)/t\ge\lambda-\mu_{*,r}/(p_rW_h)>0$, regardless of how large $N_{\mathrm{glob}}$
-or $\mu_{*,j}$ ($j\ne r$) are (in particular even when $\lambda<\Lambda_B(n_1^*,\dots,n_R^*)$).
+or $\mu_{*,j}$ ($j\ne r$) are (in particular even when $\lambda<\Lambda_B(n_1^*,\dots,n_R^*)$, where $n_r^*$ is the
+pool-sized cap of replica $r$). For weights proportional to speed, $p_r=\mu_{*,r}/\sum_j\mu_{*,j}$, the condition reads
+$\lambda>\sum_j\mu_{*,j}/W_h$, above every fleet ceiling, so this part binds only for skewed weights.
 \item\label{FT:glob-aimed} \emph{(Single-replica pool overflow inside the global budget.)} Under session-sticky execution
 in keep mode, if $N_{\mathrm{glob}}\ge L_{\poolM_1}+1$, then on every locally finite path and every interval $(t_0,t_1]$
 ($t_0\ge0$) such that every event state on replica~$1$ in $(t_0,t_1]$ satisfies $\outreq_1\ge L_{\poolM_1}+1$ (compatible
@@ -853,4 +857,11 @@ tool laws (two tool-time means), its escape router migrates sessions before late
 miss of Lemma~\ref{FT:lem-cert}\ref{FT:cert-mig} rather than obeying \ref{FT:FRG2}), and its per-engine cap
 $n_{\mathrm{cap}}=\num{FLTNCAP}$ at \num{FLTPOOL} tokens exceeds $\hat n_\poolM=\num{CSNHAT300}$, where
 $\varepsilon_n^{(r)}(\theta)\ge1$.
+\item \emph{Failure of a global cap with state-dependent dispatch.} Proposition~\ref{FT:prop-global}\ref{FT:glob-hol} is
+a property of load-oblivious routing with skewed weights and holds equally behind per-replica caps fed by the same
+routing. Part~\ref{FT:glob-aimed} is conditional on $\outreq_1\ge L_{\poolM_1}+1$, which the proposition does not derive
+from $N_{\mathrm{glob}}=R\,n^*$, and its last sentence shows only that the hit-share bound is lost
+($\varepsilon\ge1$) when the whole budget sits on one replica, not that follow-ups miss. No result here shows that a
+global gate of $R\,n^*$ slots with load-aware or free-slot dispatch fails; the global-cap arm of App.~\ref{app:fleet} is
+an empirical observation.
 \end{enumerate}

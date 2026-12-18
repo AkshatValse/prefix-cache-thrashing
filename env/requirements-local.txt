@@ -1,0 +1,7 @@
+numpy==1.26.4
+scipy==1.13.1
+pandas==2.2.2
+pyyaml==6.0.1
+matplotlib==3.9.2
+aiohttp==3.10.5
+pytest==7.4.4

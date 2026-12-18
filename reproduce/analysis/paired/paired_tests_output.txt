@@ -1,0 +1,42 @@
+Units of evidence and paired exact tests (post hoc; computed 2026-11-30 from printed counts only)
+
+1. Units behind each count the paper prints
+count | runs | distinct plans | distinct seed values | what the plans share
+burst arm at zero hits 30/30; no-burst good 30/30; capped recovered 30/30; called trapped 23/30 | 30 per arm | 30 (each shared by the three arms) | 3 (0, 1, 2) | one seed value gives the same turn counts, tool times and burst times in all five cells and both rates
+trace-fitted cell 8/8 per arm | 8 per arm | 8 | 4 (0 to 3) | as above, within the cell
+rescued 9/9 | 9 | 9 (the burst plans of standard 1.35, 1.65 and own pool 4.0) | 3 (0, 1, 2) | the same plans as 9 of the 30 burst-arm runs
+deep cut drained 6/6 at 0.15 and 6/6 at 0.30 | 12 | 12 | 6 (0 to 5) | the two levels share each seed's plan up to the cut
+cut test in place 3/3 at 0.85 and 3/3 at 1.15 | 6 | 6 | 3 (0, 1, 2) | as the deep cut; the same seed values as the burst tests
+bracket: 300k 0.80 drained 6/6, 1.15 in place 3/3; own pool 3/3 and 3/3 | 15 | 15 | 9 (6 to 9, 46 to 50) | at 300k seeds 6 to 8 carry both cuts; at the own pool seeds 48 to 50 carry both
+lifetime: 300k 2.0 lost 0/5, 2.5 lost 5/5; 600k 2.5 lost 0/5 | 15 | 15 (the 600k arm reuses the 2.5 plans) | 5 (101, 108, 127, 128, 129) | each seed carries one run in every arm
+
+Distinct seed values over all these tests: 20. Seeds 0 to 2 carry the burst, rescue, cut and (with 3 to 5) the deep-cut counts.
+
+2. Paired exact tests (same plan or same seed; outcome binary; one-sided in the direction the design names)
+burst tests, burst arm (zero hits) against no-burst arm (good), 30 same-plan pairs | discordant pairs 30 for, 0 against | one-sided p = 2^-30 (two-sided 2^-29)
+burst tests, capped arm (recovered) against burst arm (zero hits), 30 same-plan pairs | discordant pairs 30 for, 0 against | one-sided p = 2^-30 (two-sided 2^-29)
+burst tests with each of the 5 cells as one unit (all 6 pairs of a cell agree) | discordant pairs 5 for, 0 against | one-sided p = 1/32 (two-sided 1/16)
+burst tests with each seed value as one unit (all 10 pairs of a seed agree) | discordant pairs 3 for, 0 against | one-sided p = 1/8 (two-sided 1/4)  <- the floor when the seed value is the unit
+trace-fitted cell, burst against no-burst arm, 8 same-plan pairs | discordant pairs 8 for, 0 against | one-sided p = 1/256 (two-sided 1/128)
+rescue against the burst arm on the same plan, 9 pairs | discordant pairs 9 for, 0 against | one-sided p = 1/512 (two-sided 1/256)
+bracket 300k, 0.80 drained and 1.15 in place, same seeds 6 to 8 | discordant pairs 3 for, 0 against | one-sided p = 1/8 (two-sided 1/4)
+bracket own pool, 0.80 drained and 1.15 in place, same seeds 48 to 50 | discordant pairs 3 for, 0 against | one-sided p = 1/8 (two-sided 1/4)
+bracket, both pools, 6 same-seed pairs | discordant pairs 6 for, 0 against | one-sided p = 1/64 (two-sided 1/32)
+lifetime 300k, 2.5 lost and 2.0 kept, 5 same-seed pairs | discordant pairs 5 for, 0 against | one-sided p = 1/32 (two-sided 1/16)
+lifetime at 2.5, 300k lost and 600k kept, 5 same-plan pairs | discordant pairs 5 for, 0 against | one-sided p = 1/32 (two-sided 1/16)
+deep cut (0.15 against 0.30) and cut test (0.85 against 1.15): no discordant pair, so no contrast to test.
+
+For comparison, unpaired one-sided Fisher tests on the same counts:
+lifetime 5/5 against 0/5: 1/252 (= 0.0040; the registered value printed is 0.0040)
+bracket 300k 6/6 against 0/3: 1/84
+
+3. Floors: with k same-seed pairs the one-sided sign test cannot go below 2^-k: 3 pairs 1/8, 5 pairs 1/32, 6 pairs 1/64.
+
+4. Clopper-Pearson 95% intervals of the printed all-or-none counts (as if runs were independent; appendix only):
+  3/3: 0.2924 to 1.0000
+  6/6: 0.5407 to 1.0000
+  8/8: 0.6306 to 1.0000
+  9/9: 0.6637 to 1.0000
+  30/30: 0.8843 to 1.0000
+  0/5: 0.0000 to 0.5218
+  5/5: 0.4782 to 1.0000

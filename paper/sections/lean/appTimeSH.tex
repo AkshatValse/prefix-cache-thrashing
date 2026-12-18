@@ -1,0 +1,383 @@
+\providecommand{\supp}[1]{S.??}
+\providecommand{\psref}[1]{\ifcsname r@#1\endcsname\ref{#1}\else\ref{#1}\fi}
+\subsection{Sharper bounds: the first eviction of a live item, by upward crossings}\label{SH:sec}
+
+\emph{Supporting results used below.} The proofs in this section build on the following results proved in App.~\ref{app:life}: the product form (Theorem~\ref{PF:thm-A}, Corollaries~\ref{PF:cor-A1}
+and~\ref{PF:cor-A2}), Theorems~\ref{D:LT-ThmL2a} and~\ref{D:LT-ThmL2b}, Lemmas~\ref{D:LT-Lem40},
+\ref{D:LT-Lem43} and~\ref{D:LT-Lem44}, Corollary~\ref{D:LT-Cor51}, item~\ref{D:LT-FactPF} with
+Sec.~\ref{D:LT-sec4}, and Lemma~\ref{OV:lem-order} of Sec.~\ref{OV:sec}. The numbers of
+Sec.~\ref{TM:sec-num} also use the bounds on the constants of Sec.~\ref{SH:sec-rig}.
+
+Theorem~\ref{D:LT-ThmL2} bounds the time to the first miss by counting, in the all-hit network $Y$, every completion
+whose follow-up fails a sufficient hit certificate. This sub-section finds where it loses and removes two of the three losses. First, the
+certificate is replaced by the event itself: until an item that a present session still needs is evicted, the cached
+system is the all-hit network, and the first such eviction is the first time that one functional of $Y$ exceeds the
+pool, the \emph{contexts in progress} in free mode and the \emph{working set since the start of the oldest tool call} in
+keep mode (Lemma~\ref{SH:lem-id}). Second, the count of all sends that find the functional above the pool is replaced
+by the count of its upward crossings of the pool, the first of which is the event. The stationary law of both
+functionals is explicit: for the contexts in progress it is read off the product form (App.~\ref{D:LT-FactPF}), and for
+the working set it needs the ages of the tool calls in progress and the sessions that ended a short time ago, which the
+same product form gives when it is applied to the network with a record of them (Lemma~\ref{SH:lem-aug}); both are
+proved in App.~\ref{PF:sec} (Corollaries~\ref{PF:cor-A1} and~\ref{PF:cor-A2}). The bound in keep mode
+(Theorem~\ref{SH:thm-keep}, Table~\ref{SH:tab}) has proved upper-bound constants, with every cut and rounding
+bounded (Sec.~\ref{SH:sec-rig}). It bounds at once the first eviction of a live item, the first miss and the first blocked
+send, hence every growth of the outstanding requests. It starts from the stationary all-hit state, and it ends at the first eviction: the time
+from the first miss to the first blocked send, which in the simulations is the longer part of the life of the state
+with hits on the 300{,}000-token pool, is not bounded here (Remark~\ref{SH:rem-not}).
+
+\paragraph{Setting and definitions.} The setting is that of App.~\ref{D:LT-sec4}: \modelK{} with Poisson arrivals,
+exponential tool times, no bursts, sizes and costs by turn index (D), the unit-rate processor-sharing server with
+greedy FCFS admission (PS), and $\rhoh<1$; $Y$ is the all-hit network on the same driving data, $\pi$ its stationary
+law (App.~\ref{D:LT-FactPF}), with the server part $A^0$, the tool-class counts $I_k$ and the weights $p_k$, $\nu_k$ as
+there, and $\tau_{\rm miss}$, $\tau_{\rm blk}$, $\tau_{\rm bl}(b)$ are as in App.~\ref{OV:sec}. An idle item of $X$ is
+\emph{live} if its session is present (in a tool call, or with a waiting follow-up); $\tau_{\rm ev}$ is the time of
+the first admission at which a live item is evicted. A follow-up misses only if its session's item, which is live from
+its insertion (or from time~0) to the follow-up's admission, was evicted at an earlier admission; so, the eviction
+coming earlier in the event order,
+\begin{equation}\label{SH:eq-order}
+\tau_{\rm miss}\ge\tau_{\rm ev}.
+\end{equation}
+Write $\tau_1:=\min(\tau_{\rm ev},\tau_{\rm miss},\tau_{\rm blk})$, and, for a random variable $V$ and numbers
+$a>b\ge0$, $\Pi_V(a,b):=P(\poolM-a<V\le\poolM-b)$.
+For $t\ge0$ define, in the state $Y(t)$:
+\begin{itemize}[leftmargin=*, itemsep=1pt]
+\item $\mathsf O(t)$, the \emph{outstanding context}: the sum of the reservations $e$ of the requests at the server;
+\item $\mathsf C(t)$, the \emph{contexts in progress}: $\mathsf O(t)$ plus the items $x$ of the sessions in a tool call
+(a session in the tool call after its turn $k$ holds $x_k$);
+\item $\mathsf W(t)$, the \emph{working set since the start of the oldest tool call}: if some session is in a tool
+call, $\mathsf C(t)$ plus the final items $x_{T_j}$ of the sessions $j$ that ended at a time in
+$(L_{\rm old}(t),t]$, where $L_{\rm old}(t)$ is the start of the oldest tool call in progress in $Y(t)$; and
+$\mathsf W(t)=\mathsf O(t)$ if no session is in a tool call.
+\end{itemize}
+For $\mathsf W$ a tool call in progress at time~0 needs a start and the sessions that ended before time~0 a record:
+each tool call in progress at time~0 is given an \emph{age} $a\ge0$ (its start is $-a$), and a finite set of sessions
+that ended before time~0, with their end times and final items, is given; Lemma~\ref{SH:lem-id} holds for every such
+choice, and Theorem~\ref{SH:thm-keep} makes the stationary one. So $\mathsf O\le\mathsf C\le\mathsf W$. Let
+$\tau_{\mathsf O}$, $\tau_{\mathsf C}$, $\tau_{\mathsf W}$ be the first times $t\ge0$ at which $\mathsf O(t)$,
+$\mathsf C(t)$, $\mathsf W(t)$ exceed $\poolM$ ($\tau_{\mathsf O}$ is the first (B1) event of $Y$ of
+App.~\ref{D:LT-sec4} when $\mathsf O(0)\le\poolM$).
+
+\begin{lemma}[The first eviction of a live item is a first passage of the all-hit network; almost
+surely]\label{SH:lem-id}
+Let $X$ and $Y$ start from the empty state, or from the stationary all-hit state of Theorem~\ref{D:LT-ThmL2a} on the
+event $F$ of that theorem, on the same driving data.
+\begin{enumerate}[label=(\alph*), leftmargin=*, itemsep=1pt]
+\item \emph{The three functionals move up only at sends.} At a completion none of $\mathsf O$, $\mathsf C$, $\mathsf W$
+increases. At an arrival each increases by $e_1$. At the end of the tool call after a turn $k$, $\mathsf O$ increases
+by $e_{k+1}$, $\mathsf C$ by $e_{k+1}-x_k$, and $\mathsf W$ by at most $e_{k+1}-x_k$.
+\item \emph{Free mode.} Almost surely $\min(\tau_{\rm ev},\tau_{\rm blk})=\tau_{\mathsf C}$: before $\tau_{\mathsf C}$
+the events of $X$ are those of $Y$, no item is evicted, no send is blocked and every follow-up hits; and if
+$\tau_{\mathsf C}<\infty$ it is the time of a send at which $X$ has a blocked send or evicts an item.
+\item \emph{Keep mode.} Almost surely $\min(\tau_{\rm ev},\tau_{\rm blk})\ge\tau_{\mathsf W}$, for every choice of the
+ages and of the record, and whatever the recency order among the items of the sessions in a tool call at time~0, provided that an item of a recorded session is more recent than the item of a tool call in progress at time~0 exactly when the session ended after that tool call began (vacuous if $X$ starts without recorded items). Before
+$\min(\tau_{\rm ev},\tau_{\rm blk})$ the events of $X$ are those of $Y$ and every follow-up hits. There is equality,
+$\min(\tau_{\rm ev},\tau_{\rm blk})=\tau_{\mathsf W}$, from the empty state, and from the stationary all-hit state when
+$X$ also starts with the items of the recorded sessions that ended in $(L_{\rm old}(0),0]$, all items in the recency
+order of their ages, on the event $\{\mathsf W(0)\le\poolM\}$.
+\end{enumerate}
+In both modes, by~\eqref{SH:eq-order}, $\min(\tau_{\rm ev},\tau_{\rm miss},\tau_{\rm blk})=\min(\tau_{\rm ev},
+\tau_{\rm blk})$.
+\end{lemma}
+\begin{proof}
+(a) A completion of a non-final turn $k$ replaces the reservation $e_k$ by the item $x_k\le e_k$ (H2): $\mathsf O$
+falls by $e_k$ and $\mathsf C$ by $e_k-x_k$; if a tool call was in progress, $L_{\rm old}$ does not change and
+$\mathsf W$ falls by $e_k-x_k$, and if none was, then $\mathsf W$ goes from $\mathsf O$ to $\mathsf C$, with an empty
+set of ended sessions since the start of the new tool call, so it falls by $e_k-x_k$ again. A completion of a final
+turn removes $e_k$ from $\mathsf O$ and $\mathsf C$; $\mathsf W$ loses $e_k$ and, if a tool call is in progress, gains
+$x_k\le e_k$. An arrival adds $e_1$ to each and does not change $L_{\rm old}$. The end of the tool call of a session
+$j$ after its turn $k$ adds $e_{k+1}$ to $\mathsf O$ and replaces $x_k$ by $e_{k+1}$ in $\mathsf C$; in $\mathsf W$ it
+does the same and, if $j$'s tool call was the oldest, it removes the ended sessions between the start of $j$'s tool
+call and the start of the oldest remaining one (all of them if none remains).
+
+(b), (c): \emph{agreement before the deviation.} Let $\mathcal N_0$ be the null set of the proof of
+Lemma~\ref{OV:lem-order}, and fix a path off it, on $F$ for the stationary start. Call \emph{deviation} the first
+event, in the event order, that is a blocked send of $X$ or an admission of $X$ at which a live item is evicted; its
+time is $\min(\tau_{\rm ev},\tau_{\rm blk})$. Before the deviation no send is blocked and, by~\eqref{SH:eq-order} and
+the sentence before it, every follow-up admitted hits. So the induction of the proof of Lemma~\ref{OV:lem-order}
+applies up to the deviation: the events of $X$ and $Y$ are the same, after each of them $X$ and $Y$ have the same
+running requests with the same owed works and the same tool calls, and nothing waits in $X$ unless the event is a
+send, which is then admitted at its own time. In particular every admission before the deviation, and the deviation
+itself, is at a send (an eviction happens at an admission, and before the first blocked send every admission is at a
+send). Let the deviation be at the send of a request $q$ at time $u$; write $\mathrm{Run}$ for the requests running
+just before $u$, the requests at the server of $Y$.
+
+\emph{The deviation is a passage.} If the send is blocked, then $\sum_{\rm Run}e+e_q>\poolM$ (nothing waits), that
+is, $\mathsf O(u)>\poolM$, so $\mathsf C(u)>\poolM$ and $\mathsf W(u)>\poolM$. Otherwise $q$ is admitted and the item
+of a session $i$ in a tool call is evicted (nothing waits, so a live item is the item of a session in a tool call; $i$
+is not $q$'s session, whose item is removed by its hit). By LRU every idle item less recent than $i$'s is evicted
+before it, and the eviction is needed:
+\begin{equation}\label{SH:eq-ev}
+\textstyle\sum_{\rm Run}e+e_q+\sum_{\mathcal I_i}x+x_i>\poolM,
+\end{equation}
+where $\mathcal I_i$ is the set of idle items more recent than $i$'s, other than the item of $q$'s session. In free
+mode every idle item belongs to a session in a tool call (the start has no other idle item, and final turns insert
+none), so the left side of~\eqref{SH:eq-ev} is at most the sum of $e$ over the server of $Y(u)$ plus the sum of $x$
+over the sessions in a tool call in $Y(u)$: $\mathsf C(u)>\poolM$. In keep mode $\mathcal I_i$ contains items of
+sessions in a tool call in $Y(u)$, which $\mathsf C(u)$ counts, and items of ended sessions that are more recent than
+$i$'s. If $i$'s tool call started at an event of the process, at a time $L_i>0$, these sessions ended in $(L_i,u]$,
+and $L_{\rm old}(u)\le L_i$ because $i$ is in a tool call in $Y(u)$. If $i$'s tool call was in progress at time~0,
+then $L_{\rm old}(u)\le0$, and these sessions ended in $(0,u]$ or are recorded sessions whose items $X$ was started
+with, more recent than $i$'s, hence ended in $(L_{\rm old}(0),0]$ and after the start of $i$'s tool call. In every
+case they ended in $(L_{\rm old}(u),u]$, each session holds one item, and the left side of~\eqref{SH:eq-ev} is at most
+$\mathsf W(u)$: $\mathsf W(u)>\poolM$. So $\tau_{\mathsf C}\le u$ in free mode and $\tau_{\mathsf W}\le u$ in keep
+mode, which is the inequality $\ge$ of (b) and (c).
+
+\emph{A passage is a deviation.} Suppose the functional of the mode first exceeds $\poolM$ at a time $u>0$ and no
+deviation comes before; by (a), $u$ is the time of the send of some $q$. If the send is blocked, it is a deviation.
+Otherwise $q$ is admitted, and after its admission the pool must hold $\sum_{\rm Run}e+e_q$ and the idle items that
+are not evicted. Free mode: the idle items are those of the sessions in a tool call in $Y(u)$, none was evicted
+before, and their sum with $\sum_{\rm Run}e+e_q$ is $\mathsf C(u)>\poolM$; so an item is evicted, and it is live. Keep
+mode, with the start of the last sentence of (c): if no session is in a tool call in $Y(u)$, then
+$\mathsf W(u)=\mathsf O(u)>\poolM$ and the send is blocked; otherwise let $i_1$ be the session whose tool call is the
+oldest in $Y(u)$. Every item inserted after $i_1$'s (and every recorded item of the start more recent than $i_1$'s)
+that was not removed by its own session's admission is still resident: it could only have been evicted at an earlier
+admission, during $i_1$'s tool call, and LRU would have evicted $i_1$'s older item first, which is a deviation. So the
+pool holds, besides older items, exactly the objects that $\mathsf W(u)$ sums, and $\mathsf W(u)>\poolM$: the eviction
+at the admission of $q$, in increasing recency, cannot stop before it has evicted $i_1$'s item. In both cases $u$ is
+the time of a deviation, which gives the equalities. On $F$, $\mathsf C(0)\le\poolM$, so $\tau_{\mathsf C}>0$; and
+$\tau_{\mathsf W}=0$ only if $\mathsf W(0)>\poolM$.
+\end{proof}
+
+By (a) of the lemma and right-continuity, each first-passage time is preceded by, or is, an upward crossing: for
+$\Phi\in\{\mathsf O,\mathsf C,\mathsf W\}$,
+\begin{equation}\label{SH:eq-count}
+\begin{aligned}
+\{\tau_\Phi\le t\}\subseteq{}&\{\Phi(0)>\poolM\}\cup\{\text{a send at some }u\in(0,t]\\
+&\qquad\text{with }\Phi(u^-)\le\poolM<\Phi(u)\}.
+\end{aligned}
+\end{equation}
+Under $\pi$ write $C^0:=A^0+\sum_kI_kx_k$ for the contexts in progress; its tail $P(C^0>\poolM)$ is the $p_F$ of
+Theorem~\ref{D:LT-ThmL2}.
+
+\paragraph{The network with a record.} For keep mode the law of $\mathsf W$ under stationarity involves the ages of
+the tool calls in progress and the sessions that ended during the oldest of them, which are not in the state of
+$Y^{\mathbb M}$. We put them in the state. Fix $\delta>0$, an integer $m\ge1$ and $U=m\delta$; the \emph{bins} are
+$B_b=[(b-1)\delta,b\delta)$ for $b\le m$ and $B_{m+1}=[U,\infty)$. The network $\mathcal N=\mathcal N_{\delta,m}$ is
+$Y^{\mathbb M}$ (App.~\ref{D:LT-sec4}) with two kinds of book-keeping, neither of which changes the motion of the
+sessions:
+\begin{itemize}[leftmargin=*, itemsep=1pt]
+\item \emph{age stages.} When a turn $k$ completes and the session continues, the length $Z$ of its tool call is drawn
+($\mathrm{Exp}(\bar z)$), and with it the bin $b$ with $Z\in B_b$; the session then passes through the classes
+$(k,b,1),\dots,(k,b,b)$: it stays $\delta$ in each $(k,b,s)$ with $s<b$ and $Z-(b-1)\delta$ in $(k,b,b)$, and then
+sends turn $k+1$. In class $(k,b,s)$ its tool call has an age in $B_s$; $s$ is its \emph{age stage}.
+\item \emph{the record.} When a session ends after its turn $k$ it becomes a \emph{recorded session} and passes
+through the classes $R_{k,1},\dots,R_{k,m}$, staying $\delta$ in each, and is then forgotten. A recorded session in
+$R_{k,g}$ ended between $(g-1)\delta$ and $g\delta$ ago.
+\end{itemize}
+
+\begin{lemma}[The network with a record; its product form is proved in App.~\ref{PF:sec}
+(Corollary~\ref{PF:cor-A2})]\label{SH:lem-aug} Assume $\rhoh<1$. (i) $\mathcal N$ is a network of the form of
+Theorem~\ref{PF:thm-A}(a) (Section~\ref{PF:sec}), with a processor-sharing node for each class $P_k$ of
+App.~\ref{D:LT-FactPF} and the classes $(k,b,s)$ and $R_{k,g}$ served as infinite-server nodes.
+(ii) The following law $\hat\pi$ is stationary for $\mathcal N$ (the state containing the residual work of every
+request at the server and the residual stay of every session in its stage): the server part is as in (a) of
+App.~\ref{D:LT-FactPF}; independently, the numbers of sessions in the classes $(k,b,s)$ and $R_{k,g}$ are independent
+Poisson variables with means $\lambda G_{k+1}P(Z\in B_b)\,d_{b,s}$ and $\lambda(G_k-G_{k+1})\delta$, where $d_{b,s}$ is
+the mean stay in the stage ($\delta$ for $s<b$, $E[Z-(b-1)\delta\mid Z\in B_b]$ for $s=b$) and $G_{K+1}=0$; and the
+residual stays are independent, each with the stationary residual law of its stage. (iii) Equivalently, under $\hat\pi$:
+the sessions in tool calls are $I\sim\mathrm{Poisson}(\nu)$ in number, with i.i.d.\ tool classes
+($k$ with probability $\nu_k/\nu$), and each of them is in the state of a tool call of age $a$ and residual tool time
+$\zeta$, with $(a,\zeta)$ i.i.d.\ $\mathrm{Exp}(\bar z)$ pairs of independent variables (the total length $a+\zeta$
+fixes the bin, $a$ the age stage and the residual stay in it); the recorded sessions are the points of a Poisson
+process of rate $\lambda$ on the age interval $(0,U)$, with i.i.d.\ final turns of the law of $T$, read on the grid
+(the point of age $y$ is in stage $\lceil y/\delta\rceil$, with residual stay $\lceil y/\delta\rceil\delta-y$); and the
+server part, the tool part and the record are independent. (iv) The sessions of $\mathcal N$ (server customers with
+their classes and residual works, sessions in tool calls with their tool classes and residual tool times), started
+from $\hat\pi$, are $Y^{\mathbb M}$ started from $\pi$.
+\end{lemma}
+\begin{proof}
+(i) As in the mapping of App.~\ref{D:LT-FactPF}: the classes $P_k$ are the processor-sharing nodes of
+Theorem~\ref{PF:thm-A}(a) with the deterministic works $c_k$, and every other class $c$ is an infinite-server node whose
+stay is a workload with mean $d_c<\infty$ and no atom at~0 (last sentence of (ii)), so that (N1) to (N3) of
+Section~\ref{PF:sec} hold. Routing: $p_{0P_1}=1$;
+$p_{P_k,(k,b,1)}=(G_{k+1}/G_k)P(Z\in B_b)$; $p_{P_k,R_{k,1}}=1-G_{k+1}/G_k$; $(k,b,s)\to(k,b,s+1)$ for $s<b$ and
+$(k,b,b)\to P_{k+1}$; $R_{k,g}\to R_{k,g+1}$ for $g<m$ and $R_{k,m}\to0$; all with probability one. The routing
+decisions are independent of the workloads: the bin is drawn at the completion, and the
+stay in $(k,b,b)$ is then drawn from the law of $Z-(b-1)\delta$ given $Z\in B_b$, so that the length of the tool call
+is $\mathrm{Exp}(\bar z)$ and independent of everything else. The traffic equations give $\rho_{P_k}=\lambda G_k$,
+$\rho_{(k,b,s)}=\lambda G_{k+1}P(Z\in B_b)$ and $\rho_{R_{k,g}}=\lambda(G_k-G_{k+1})$. (ii) By
+Theorem~\ref{PF:thm-A}(a), the product-form law with independent stationary residual workloads is stationary; it is a
+probability law if and only if $\rhoh<1$, and it is the stated product: the server part is unchanged, and a book-keeping
+class $c$ has a Poisson number with mean $\rho_cd_c$. Every
+workload law has a finite mean and no atom at~0. (iii) The record: independent Poisson numbers with mean
+$\lambda P(T=k)\delta$ in the cells (final turn $k$, stage $g$), with residual stays uniform on $(0,\delta)$, are the
+grid reading of a Poisson process of rate $\lambda$ on $(0,U)$ with i.i.d.\ marks of the law of $T$. The tool part:
+take $I$ sessions with i.i.d.\ classes and i.i.d.\ pairs $(a,\zeta)$ as stated; by the colouring theorem their
+numbers in the cells are independent Poisson. For a session of tool class $k$, the event that its bin is $b$, its age
+stage $s<b$ and its residual stay in the stage lies in $dr$ is $\{a\in s\delta-dr,\ a+\zeta\in B_b\}$, of probability
+\begin{align*}
+&\tfrac{dr}{\bar z}\,e^{-(s\delta-r)/\bar z}\big(e^{-((b-1)\delta-s\delta+r)/\bar z}\\
+&\qquad-e^{-(b\delta-s\delta+r)/\bar z}\big)=\tfrac{dr}{\bar z}\,P(Z\in B_b),
+\end{align*}
+with $e^{-\infty}=0$ for $b=m+1$: uniform in $r\in(0,\delta)$, of total mass $P(Z\in B_b)\delta/\bar z$, which
+multiplied by $\nu_k=\lambda G_{k+1}\bar z$ is the mean of (ii). For $s=b$ the residual stay is $\zeta$ and the event
+is $\{\zeta\in dr,\ (b-1)\delta\le a,\ a+r<b\delta\}$, of probability
+$\frac{dr}{\bar z}\big(e^{-((b-1)\delta+r)/\bar z}-e^{-b\delta/\bar z}\big)=\frac{dr}{\bar z}P(Z\in B_b)\,
+P(Z-(b-1)\delta>r\mid Z\in B_b)$, which is the mean $\rho_{(k,b,b)}d_{b,b}$ times the stationary residual density of
+the stage, divided by $\nu_k$. (iv) The book-keeping does not act on the sessions: a recorded session has left, and
+the stages of a tool call add up to its length, which is $\mathrm{Exp}(\bar z)$ and independent of the rest; by (iii)
+the tool-class counts under $\hat\pi$ are independent $\mathrm{Poisson}(\nu_k)$ with i.i.d.\ $\mathrm{Exp}(\bar z)$
+residual tool times, independent of the server part, which is $\pi$ with its tool residuals
+(App.~\ref{D:LT-sec4}, starts drawn from $\pi$).
+\end{proof}
+
+\begin{lemma}[Rates in the network with a record]\label{SH:lem-rates}
+Let $\mathcal N$ start from $\hat\pi$. For a class $c$ of $\mathcal N$ and a bounded measurable $\psi\ge0$ of the
+class configuration of the other individuals (the numbers of requests, sessions and recorded sessions in each class,
+without the one that moves), the expected sum of $\psi(\text{others})$ over the completions of a stay in class $c$ at
+times in $(0,t]$ is $t\rho_cE_{\hat\pi}[\psi]$; over the arrivals in $(0,t]$ it is $t\lambda E_{\hat\pi}[\psi]$.
+\end{lemma}
+\begin{proof}
+The proof of Lemma~\ref{D:LT-Lem43} with three changes. Let $\Xi(\varepsilon)$ be the expected sum for
+$t=\varepsilon<\min(c_{\min},\delta)$; by stationarity it suffices to show
+$\Xi(\varepsilon)=\varepsilon\rho_cE_{\hat\pi}\psi+o(\varepsilon)$. At time~0 let $r_q$ be the residual work or stay
+of the individual $q$ and $K_\varepsilon=\#\{q:r_q\le\varepsilon\}$, over all classes; the rates are at most one, so an
+individual present at time~0 completes its work or stay in $(0,\varepsilon]$ only if $r_q\le\varepsilon$. A work or
+stay begun in $(0,\varepsilon]$ ends in $(0,\varepsilon]$ only if it is a last stage $(k,b,b)$ of length at most
+$\varepsilon$ (works are at least $c_{\min}$ and the other stays are $\delta$), and such a stage begins only at the
+completion of an individual counted by $K_\varepsilon$; let $K'_\varepsilon\le K_\varepsilon$ be their number.
+(1)~\emph{Main term.} On $\mathcal A=\{K_\varepsilon\le1,\ K'_\varepsilon=0,\ \text{no arrival in }(0,\varepsilon]\}$
+at most one completion falls in $(0,\varepsilon]$, the configuration of the others before it is that at time~0, and
+the sum equals $\tilde n:=\sum_{q\text{ of class }c}\mathbf 1\{\theta_qr_q\le\varepsilon\}\psi(\text{others at }0)$
+with $\theta_q=J$ for a server class and $1$ for a book-keeping class. For a server class
+$E_{\hat\pi}\tilde n=\varepsilon\lambda G_kE_{\hat\pi}\psi$ as in step~(3) of that proof. For a book-keeping class,
+the number $N_c$ is Poisson with mean $\rho_cd_c$ and independent of the other classes, and the residual stays are
+i.i.d.\ with distribution function $H_c(r)=d_c^{-1}\int_0^r(1-F_c)$, $F_c$ the law of the stay; so
+$E_{\hat\pi}\tilde n=E[N_c]H_c(\varepsilon)E_{\hat\pi}\psi$ (for a Poisson $N$, $E[Nf(N-1)]=E[N]E[f(N)]$), and
+$H_c(\varepsilon)=\varepsilon/d_c+o(\varepsilon)$ because $F_c$ has no atom at~0.
+(2)~\emph{Error.} Off $\mathcal A$ the sum and $\tilde n$ are at most $\|\psi\|(K_\varepsilon+K'_\varepsilon)\le2\|\psi\|
+K_\varepsilon$, so $|\Xi(\varepsilon)-E\tilde n|\le4\|\psi\|E[K_\varepsilon\mathbf 1_{\mathcal A^c}]$. Given the class
+configuration the residuals are independent and each is at most $\varepsilon$ with probability at most
+$\varepsilon/d_*$, $d_*$ the least of $c_{\min}$ and the $d_c$ (finitely many classes); so
+$E[K_\varepsilon\mathbf 1\{K_\varepsilon\ge2\}]\le E[K_\varepsilon(K_\varepsilon-1)]\le E_{\hat\pi}[N^2]\varepsilon^2/
+d_*^2$, with $N$ the number of individuals, which has a finite second moment under $\hat\pi$. The arrivals after~0 are
+independent of the state at~0, so $E[K_\varepsilon\mathbf 1\{\text{an arrival in }(0,\varepsilon]\}]\le E_{\hat\pi}[N]
+\lambda\varepsilon^2/d_*$. A last stage begun in $(0,\varepsilon]$ has a length drawn at its start, at most
+$\varepsilon$ with probability at most $\eta(\varepsilon):=\max_bP(Z-(b-1)\delta\le\varepsilon\mid Z\in B_b)\to0$; so
+$P(K_\varepsilon=1,K'_\varepsilon\ge1)\le E[K_\varepsilon]\eta(\varepsilon)=o(\varepsilon)$. Together
+$E[K_\varepsilon\mathbf 1_{\mathcal A^c}]=o(\varepsilon)$.
+(3)~\emph{Arrivals.} The main term is $\lambda\varepsilon E_{\hat\pi}\psi$ (the first arrival after~0 is independent of
+the state at~0), and the error is bounded in the same way. With $t=n\varepsilon$ and $n\to\infty$ the two claims
+follow.
+\end{proof}
+
+To state the bound, let the following be independent: $A^0$ as above; $I\sim\mathrm{Poisson}(\nu)$; tool classes
+$\kappa_1,\kappa_2,\dots$ i.i.d.\ with $P(\kappa=k)=\nu_k/\nu$; ages $a_1,a_2,\dots$ and $Z$, i.i.d.\
+$\mathrm{Exp}(\bar z)$; and a Poisson process of rate $\lambda$ on $(0,\infty)$ with i.i.d.\ marks of the law of $T$,
+with $\Gamma(y)$ the sum of $x_{T'}$ over its points in $(0,y)$ ($T'$ the mark). Put $a^*:=\max_{i\le I}a_i$ (a
+maximum over no index is~0), $a^+:=\max(Z,a^*)$, $C^0=A^0+\sum_{i\le I}x_{\kappa_i}$ and
+\begin{gather*}
+W^0:=C^0+\Gamma(a^*),\qquad W^0_+:=C^0+\Gamma(a^+),\\
+p_{\mathsf W}:=P(W^0>\poolM),\\
+r_{\mathsf W}:=\lambda\,\Pi_{W^0}(e_1,0)+\lambda\sum_{k<K}G_{k+1}\Pi_{W^0_+}(e_{k+1},x_k).
+\end{gather*} $W^0$ is the stationary working set, and $x_k+W^0_+$ the working set seen by a session
+that ends its own tool call.
+
+\begin{theorem}[Keep mode: the first eviction of a live item, miss or blocked send; its product form is proved in App.~\ref{PF:sec}]\label{SH:thm-keep} Assume the
+setting above, keep mode, and the product form (App.~\ref{D:LT-FactPF}), which is used for $Y^{\mathbb M}$ and for the
+networks $\mathcal N_{\delta,m}$ (Lemma~\ref{SH:lem-aug}). Let $Y$ start from $\pi$ and $X$
+from the stationary all-hit state of Theorem~\ref{D:LT-ThmL2a}, with any recency order among the items of the tool calls, and with or
+without the items of the sessions of the record that ended since the start of the oldest tool call in progress, inserted in the order of the ages as in Lemma~\ref{SH:lem-id}(c); on the event $\{\mathsf W(0)>\poolM\}$, which contains the event $F^c$ of Theorem~\ref{D:LT-ThmL2a} and on which these items need not fit, let $X$ start from any state, as on $F^c$ in that theorem. Then
+for every $t\ge0$
+\[P(\tau_1\le t)\le p_{\mathsf W}+r_{\mathsf W}\,t,\qquad
+E[\tau_1]\ge\frac{(1-p_{\mathsf W})^2}{2r_{\mathsf W}}.\]
+From the empty state, $P(\tau_1\le t)\le r_{\mathsf W}t/\pi(\varnothing)$.
+\end{theorem}
+\begin{proof}
+\emph{Step 1: the stationary process with ages and a record.} Enlarge the probability space by ages $a_j$, i.i.d.\
+$\mathrm{Exp}(\bar z)$, one for each tool call in progress at time~0, and by a Poisson process of rate $\lambda$ on
+$(0,\infty)$ with i.i.d.\ marks of the law of $T$ (the ages and final turns of sessions that ended before time~0),
+independent of each other and of everything else. With these, $\mathsf W$ is defined, and Lemma~\ref{SH:lem-id}(c)
+gives $\min(\tau_{\rm ev},\tau_{\rm blk})\ge\tau_{\mathsf W}$ on $\{\mathsf W(0)\le\poolM\}$, off a null set: there
+$F$ holds, since $F^c\subseteq\{\mathsf W(0)>\poolM\}$, and the items of the record, if $X$ starts with them, fit with
+the others, so that the initial state of $X$ is the one of the lemma. On $\{\mathsf W(0)>\poolM\}$, where $X$ may
+start anywhere, we use only $\tau_{\mathsf W}=0$; this event is counted in (E0) below. Fix a grid $(\delta,m)$. The sessions of $Y$, each tool call with its bin and age stage (for a tool call in
+progress at~0, those of the age $a_j$ and of the length $a_j+\zeta_j$, $\zeta_j$ its residual), and the sessions
+that ended at most $U$ ago with their stages, form a process $\hat Y$. Its state at time~0 has the law $\hat\pi$
+(Lemma~\ref{SH:lem-aug}(iii)), and it moves as $\mathcal N_{\delta,m}$, with the continuation drawn at each
+completion (Lemma~\ref{D:LT-Lem40}); so every expectation below is that of $\mathcal N_{\delta,m}$ started from
+$\hat\pi$, a stationary process. Write $s_{\rm old}(t)$ for the largest age stage of a tool call in progress
+($0$ if none), and for $s\ge0$ let $\hat\gamma_s(t)$ and $\check\gamma_s(t)$ be the sums of the final items of the
+recorded sessions in stages $g\le s$ and $g\le s-1$. If $1\le s_{\rm old}(t)\le m$, the oldest tool call has an age in
+$[(s_{\rm old}-1)\delta,s_{\rm old}\delta)$, so every session that ended in $(L_{\rm old}(t),t]$ is recorded in a
+stage $g\le s_{\rm old}$, and every recorded session in a stage $g\le s_{\rm old}-1$ ended in $(L_{\rm old}(t),t]$.
+So, with $\check{\mathsf W}(t):=\mathsf C(t)+\check\gamma_{s_{\rm old}(t)}(t)$ and $\hat{\mathsf W}(t):=\mathsf
+C(t)+\hat\gamma_{s_{\rm old}(t)}(t)$,
+\begin{equation}\label{SH:eq-sand}
+\check{\mathsf W}(t)\le\mathsf W(t)\le\hat{\mathsf W}(t)\qquad\text{whenever }s_{\rm old}(t)\le m,
+\end{equation}
+and $\check{\mathsf W}$, $\hat{\mathsf W}$ and $s_{\rm old}$ are functions of the class configuration of $\hat Y$.
+
+\emph{Step 2: the events to count.} Consider the events
+(E0) $s_{\rm old}(0)=m+1$, or $s_{\rm old}(0)\le m$ and $\hat{\mathsf W}(0)>\poolM$;
+(E1) a tool call reaches the age $U$ at a time in $(0,t]$ (a completion of a stay in a class $(k,m+1,m)$);
+(E2) an arrival at $u\in(0,t]$ with, just before it, $s_{\rm old}\le m$ and $\check{\mathsf W}\le\poolM<\hat{\mathsf W}
++e_1$;
+(E3) for some $k<K$ and $b\le m$, the end at $u\in(0,t]$ of a tool call of tool class $k$ in its last stage
+$(k,b,b)$ with, just before it, $s_{\rm old}\le m$ and $\check{\mathsf W}\le\poolM<\hat{\mathsf W}+e_{k+1}-x_k$.
+We claim that off these events $\tau_{\mathsf W}>t$. Without (E0) and (E1) no tool call in progress during $[0,t]$ is
+ever in stage $m+1$, so $s_{\rm old}\le m$ on $[0,t]$ and~\eqref{SH:eq-sand} holds there; in particular
+$\mathsf W(0)\le\hat{\mathsf W}(0)\le\poolM$. If $\tau_{\mathsf W}\le t$, then by~\eqref{SH:eq-count} there is a send
+at some $u\in(0,t]$ with $\mathsf W(u^-)\le\poolM<\mathsf W(u)$, and by Lemma~\ref{SH:lem-id}(a) $\mathsf W(u)\le
+\mathsf W(u^-)+e_1$ at an arrival and $\mathsf W(u)\le\mathsf W(u^-)+e_{k+1}-x_k$ at the end of a tool call of class
+$k$, whose last stage is some $(k,b,b)$ with $b\le m$. With~\eqref{SH:eq-sand} at $u^-$ this is (E2) or (E3). So
+\[P(\tau_{\mathsf W}\le t)\le P(\mathrm{E0})+E[\#\mathrm{E1}]+E[\#\mathrm{E2}]+E[\#\mathrm{E3}].\]
+
+\emph{Step 3: the rates.} Realise $\hat\pi$ as in Lemma~\ref{SH:lem-aug}(iii), with the variables introduced before
+the theorem, the Poisson process cut at $U$. Then $s_{\rm old}=\lceil a^*/\delta\rceil\wedge(m+1)$ with
+$a^*=\max_{i\le I}a_i$, and on $\{a^*<U\}$, $\hat{\mathsf W}=C^0+\Gamma(\lceil a^*/\delta\rceil\delta)$ and
+$\check{\mathsf W}=C^0+\Gamma((\lceil a^*/\delta\rceil-1)\delta)$, with $C^0=A^0+\sum_{i\le I}x_{\kappa_i}$. So
+$P(\mathrm{E0})\le P(a^*\ge U)+P(C^0+\Gamma(a^*+\delta)>\poolM)$ and $P(a^*\ge U)\le\nu e^{-U/\bar z}$. By
+Lemma~\ref{SH:lem-rates}: $E[\#\mathrm{E1}]=t\sum_k\lambda G_{k+1}P(Z\ge U)=t\lambda E[T-1]e^{-U/\bar z}$;
+$E[\#\mathrm{E2}]=t\lambda P(a^*<U,\ \check{\mathsf W}\le\poolM<\hat{\mathsf W}+e_1)$; and for (E3) the class is
+$(k,b,b)$, of rate $\lambda G_{k+1}P(Z\in B_b)$, the ending session holds $x_k$ and is in age stage $b$, and the others
+are distributed by $\hat\pi$, so that, summing over $b\le m$ with $b=\lceil Z/\delta\rceil$,
+\begin{multline*}
+E[\#\mathrm{E3}]=t\lambda\sum_{k<K}G_{k+1}P\big(a^+<U,\\
+x_k+C^0+\Gamma((s^+-1)\delta)\le\poolM\\
+<e_{k+1}+C^0+\Gamma(s^+\delta)\big),
+\end{multline*}
+where $s^+=\lceil a^+/\delta\rceil$.
+
+\emph{Step 4: the limit.} Fix $U$ and let $\delta\to0$ along $\delta=U/m$. Almost surely no point of the Poisson
+process has age $a^*$ or $a^+$, so $\Gamma(\lceil a^*/\delta\rceil\delta)$ and $\Gamma((\lceil a^*/\delta\rceil-1)
+\delta)$ are equal to $\Gamma(a^*)$ for $\delta$ small, and likewise at $a^+$; $\Gamma(a^*+\delta)\to\Gamma(a^*)$. By
+dominated convergence the bound of Step~2 tends to at most
+\begin{multline*}
+(\nu+t\lambda E[T-1])e^{-U/\bar z}+P(W^0>\poolM)\\
++t\lambda\,\Pi_{W^0}(e_1,0)+t\lambda\sum_{k<K}G_{k+1}\Pi_{W^0_+}(e_{k+1},x_k),
+\end{multline*}
+and $U\to\infty$ gives $p_{\mathsf W}+r_{\mathsf W}t$. With~\eqref{SH:eq-order} this is the first claim; the second
+is Corollary~\ref{D:LT-Cor51}. \emph{The empty start.} Let $G_\varnothing$ be the event that no session is present at
+time~0, of probability $\pi(\varnothing)$; it is an event of the state of $\hat Y$ at time~0. Given $G_\varnothing$,
+$Y$ and $X$ are the processes from the empty state, every tool call starts after time~0, so the sessions recorded at
+time~0 never enter $\mathsf W$, and $\mathsf W(0)=0$: (E0) does not occur and $\tau_{\mathsf W}$ is that of the empty
+start. The counts of (E1) to (E3) are non-negative, so their expectations given $G_\varnothing$ are at most
+$1/\pi(\varnothing)$ times those of Step~3, and the same limit gives $r_{\mathsf W}t/\pi(\varnothing)$.
+\end{proof}
+
+\begin{corollary}[The number of outstanding requests, other starts]\label{SH:cor}
+In the setting of Theorem~\ref{SH:thm-keep} write $(p,r)$ for $(p_{\mathsf W},r_{\mathsf W})$ in keep mode, and $\tau_1=\min(\tau_{\rm ev},\tau_{\rm miss},\tau_{\rm blk})$.
+From the stationary all-hit state, for every $t\ge0$:
+\begin{enumerate}[label=(\alph*), leftmargin=*, itemsep=1pt]
+\item with probability at least $1-p-rt$, up to time $t$ every follow-up admitted by $X$ hits, no send is blocked, no
+request waits, and $X$ has the events of $Y$; in particular $P(\tau_{\rm bl}(b)\le t)\le p+rt$ for every $b\ge1$;
+\item for every integer $b\ge1$, the probability that $X$ has at least $b$ requests outstanding at some time in
+$[0,t]$ is at most $p+rt+\rhoh^{\,b}+\lambda E[T](1-\rhoh)\rhoh^{\,b-1}t$;
+\item if $X$ and $Y$ start from $\pi$ conditioned on an event $G$ of the initial state with $\pi(G)>0$, the bounds
+of (a) and (b) hold with their whole right sides divided by $\pi(G)$: $(p+rt)/\pi(G)$ in (a), and
+$\big(p+rt+\rhoh^{\,b}+\lambda E[T](1-\rhoh)\rhoh^{\,b-1}t\big)/\pi(G)$ in (b).
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+(a) Lemma~\ref{SH:lem-id} and Theorem~\ref{SH:thm-keep}; a request waits only after a blocked send
+(App.~\ref{OV:sec}). (b) Before $\tau_1$ the requests outstanding in $X$ are those at the server of $Y$, $J(t)$ in
+number. $J$ moves up by one at each send, so it reaches $b$ in $(0,t]$ only at a send that finds $J=b-1$; by
+Lemma~\ref{D:LT-Lem43} (types (i) and (iii), $\psi=\mathbf 1\{J=b-1\}$) the expected number of such sends is
+$t\lambda E[T]\,\pi(J=b-1)$, and $\pi(J\ge b)=\rhoh^{\,b}$. (c) Each bound of (a) and (b) is a sum of the
+probabilities of events of the initial state ((E0) in keep mode, and $\{J(0)\ge b\}$), of the
+expected numbers of the events (E1) in keep mode, and of the expected numbers of
+sends counted in the proofs (the crossings of the theorem and the sends that find $J=b-1$). These indicators and
+counts are non-negative, so their expectations given $G$ are at most $1/\pi(G)$ times those under $\pi$ (under
+$\hat\pi$ in keep mode, $G$ being an event of the state at time~0), and so is their sum.
+\end{proof}

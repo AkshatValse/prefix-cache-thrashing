@@ -1,0 +1,243 @@
+\providecommand{\supp}[1]{S.??}
+\providecommand{\psref}[1]{\ifcsname r@#1\endcsname\ref{#1}\else\ref{#1}\fi}
+
+\section{Time scales in the model}\label{app:time}
+
+Theorem~\ref{thm:threshold}\,(ii) says that absorption comes, not when. This appendix proves what is known about time
+in \modelK: (a)~without a burst, lower bounds on the time to absorption from the stationary hit state, through the
+first miss (Theorem~\ref{TM:abs-low}); (b)~in the calibrated model, after a typical burst, an upper
+bound on the time to absorption with probability at least an explicit bound, for blind servers of total rate at most
+one ((T9$^+$), Theorem~\ref{BU:thm}); after the tests' burst, for the two classes of servers of
+Theorem~\ref{BU:W-thm} (App.~\ref{BU:W-sec}), and none of useful size for any other server
+(App.~\ref{TM:sec-not}). Every statement is about the model; none is an engine time.
+
+\subsection{Setting, hypotheses and the results used}\label{TM:sec-set}
+
+Notation is that of App.~\ref{app:model}, App.~\ref{app:capproofs} and App.~\ref{PR:sec-set}. $G_k=P(T\ge k)$; $c^m_k$,
+$c^h_k$ are the works of turn $k$ on a miss and on a hit; $W_m=\sum_kG_kc^m_k=1/\lmiss$,
+$W_h=E[c^m_1+\sum_{2\le k\le T}c^h_k]$, $\Delta_k=c^m_k-c^h_k$; $\Wmax=\sum_{k\le K}c^m_k$; $c_{\min}=\min_kc^h_k$. We
+write $r=\lambda/\lmiss$, $r_h=W_m/W_h$ (the all-hit capacity in units of \lmiss, \num{CNWHINV} in the calibrated
+model) and $\rhoh=\lambda W_h=r/r_h$, the $\rhoh$ of App.~\ref{PR:sec-set}.
+
+\emph{The time to absorption.} $T_{\rm trap}=\sup\{S_\varphi:\varphi$ a follow-up admitted with a hit$\}$
+($\sup\emptyset=0$), with $S_\varphi$ the send time of $\varphi$ (time $0$ for a follow-up waiting or running in the
+initial state): the path is trapped from $T_{\rm trap}$ on; $\{T_{\rm trap}\le t_0\}$ is the event
+$\mathcal T_{t_0}$ of App.~\ref{A:sec-model}, and $T_{\rm trap}$ is the smallest $t^*$ of
+Theorem~\ref{thm:threshold}(ii). It is not a stopping time. $\tau_{\rm miss}$ is the admission time of
+the first follow-up that misses; $\tau_1=\min(\tau_{\rm ev},\tau_{\rm miss},\tau_{\rm blk})$ is the first eviction of
+the item of a present session, miss or blocked send (App.~\ref{SH:sec}).
+
+\paragraph{Hypotheses.} Each statement lists the ones it uses.
+\begin{enumerate}[label=(T\arabic*),leftmargin=*,itemsep=1pt]
+\item \ModelK{} (Definition~\ref{A:modelK}), keep mode, a finite initial state, Poisson($\lambda$) fresh arrivals and
+finitely many burst sessions at deterministic times, (P5) (item~\ref{A:modelK-ind}).
+\item (K): every tool time, initial residuals included, is i.i.d.\ $\mathrm{Exp}(\bar z)$.
+\item Sizes by turn index, $e_{j,k}=e_k$, $x_{j,k}=x_k$, with $x_1\le x_2\le\dots\le x_K$ and $x_k\le e_k$ (true in the
+calibrated model, App.~\ref{CN:numbers}).
+\item The server obeys (C) and (R) (App.~\ref{A:sec-model}).
+\item $G_{k+1}/G_k=q$ for $1\le k<K$ (turn counts $\min(\mathrm{Geometric}(1-q),K)$, as in the calibrated model).
+\item The setting (S1)--(S4) of App.~\ref{PR:sec-set}: no bursts, (T2), sizes and works by turn index with
+$e_{k+1}-e_k\le g$, unit-rate processor sharing with greedy FCFS admission, $\rhoh<1$.
+\item The total rate is at most one unit of work per second on every path ((Hi) with $\muhi=1$).
+\item The turn counts of the burst sessions are i.i.d.\ of the law of $T$ and independent of the other families of
+(P5) and of the server's randomness $U$ (Definition~\ref{A:modelK} lets them be given; this hypothesis restricts that).
+\item \emph{Turn-count blindness.} For every $n$, the candidate event and the rates fixed after the $n$-th event, as
+functions of $(\mathcal E_n,U)$ (item~\ref{A:modelK-con}), do not change when, for a burst session $j$ that has
+arrived, the turn count $T_j$ revealed at its arrival is replaced by any $T'_j$ with $\min(T'_j,c_j+1)=\min(T_j,c_j+1)$
+and its size vector by the same vector (T3); here $c_j$ is the number of turns of $j$ completed
+among the first $n$ events. (The server learns whether $j$ continues only at each completion.) Unit-rate processor
+sharing with greedy FCFS admission satisfies it: its rates depend only on the set of running requests, its admissions
+on the reservations $e_k$ of the waiting and running requests, which by (T3) depend on the turn index only.
+\end{enumerate}
+\emph{Realization.} By (P5) we realize the tool times of each session as a family $(Z_{j,k})_{k\ge1}$ independent of
+$T_j$, of which only $Z_{j,k}$, $k<T_j$, are used; the law of the process is unchanged. Events are ordered as in the
+construction (item~\ref{A:modelK-con}), ties by the fixed strict order. A session is \emph{present at $u$} if it has
+arrived at a time $\le u$ and has not ended at a time $\le u$; ``just after $L$'' means after all events at time $L$.
+
+\paragraph{Results used, and where they are proved.}
+(Q1)~The hit rule, Lemma~\ref{A:ST-A1}\,(b) (proof printed): in keep mode, for a follow-up $Q=(i,k+1)$ whose previous
+completion $L$ is an event, if $Q$ hits then $D^-+s_i\le\poolM$, where $D^-=\sum_{j\in J}x_{q^*_j}$, $J$ is the set of
+sessions $j\ne i$ with a request $q\prec Q$ not completed before $L$, and $q^*_j$ is $j$'s latest request sent before
+the send $S$ of $Q$.
+(Q2)~Memoryless residuals at stopping times, Lemma~\ref{D:T1-LemR} (proof printed in App.~\ref{app:capproofs}, through
+Lemma~\ref{A:LF-Lem6}): under (T1), (T2), (T4), at an $(\mathcal F_t)$-stopping time
+$\tau$, for an $\mathcal F_\tau$-measurable finite list of distinct tool calls $c$ with $\Gamma_c>\tau$, the residuals
+$\Gamma_c-\tau$ are, given $\mathcal F_\tau$, i.i.d.\ $\mathrm{Exp}(\bar z)$ and independent of the arrivals after
+$\tau$; a tool call that starts at $\tau$ is in the list with its full length.
+(Q3)~Corollary~\ref{SH:cor}\,(a), in the setting of Theorem~\ref{SH:thm-keep} (whose proof uses the product form):
+under (T6), keep mode, $Y$ from $\pi$ and $X$ from the stationary all-hit state of that theorem, for every $t\ge0$,
+with probability at least $1-p_{\mathsf W}-r_{\mathsf W}t$, up to time $t$ every follow-up admitted by $X$ hits, no send
+is blocked, no request waits, and $X$ has the events of $Y$.
+(Q4)~The stationary law $\pi$ of the all-hit network $Y$ (App.~\ref{PR:fact}): the tool-class counts are independent
+Poisson$(\nu_k)$, $\nu=\sum_k\nu_k=\lambda\bar z\sum_{k<K}G_{k+1}$, with i.i.d.\ $\mathrm{Exp}(\bar z)$ residuals
+independent of the counts.
+The product form behind (Q3) and (Q4) is proved in App.~\ref{PF:sec} (its classical form:
+\citet{zachary2007note}).
+
+\IfFileExists{sections/lean/appTimeSH.tex}{\input{sections/lean/appTimeSH}}{}
+
+\subsection{Without a burst: lower bounds on the time to absorption}\label{TM:sec-low}
+
+\begin{theorem}[The time to absorption from the stationary hit state]\label{TM:abs-low}
+Assume (T6), keep mode, and the product form (App.~\ref{PF:sec}). Let $X$ and $Y$ start as in (Q3), and let $(p,\rho)=(p_{\mathsf W},r_{\mathsf W})$ of
+Theorem~\ref{SH:thm-keep}, by Corollary~\ref{SH:cor}\,(a), whose proof in App.~\ref{SH:sec} rests on the product
+form and on the supporting lemmas proved there.
+Then for all $t,s\ge0$
+\[
+P(T_{\rm trap}\le t)\le p+\rho\,(t+s)+\exp\{-\nu(1-e^{-s/\bar z})\},
+\]
+\[
+E[T_{\rm trap}]\ge\sup_{s\ge0}\frac{\big(1-p-\rho s-e^{-\nu(1-e^{-s/\bar z})}\big)_+^2}{2\rho}.
+\]
+\end{theorem}
+\begin{proof}
+Fix $t,s$. Let $\mathcal G$ be the event of (Q3) with $t+s$ in place of $t$: up to $t+s$ every follow-up admitted by
+$X$ hits, no send is blocked, no request waits, and $X$ has the events of $Y$. By (Q3),
+$P(\mathcal G^c)\le p+\rho(t+s)$. Let $\mathcal E$ be the event that $Y$ sends a follow-up at some time $u\in(t,t+s]$.
+On $\mathcal G\cap\mathcal E$: $X$ has the events of $Y$ up to $t+s$, so $X$ sends that follow-up at $u$; no request
+waits, so it is admitted at $u$; every follow-up admitted up to $t+s$ hits, so it hits; so $T_{\rm trap}\ge u>t$.
+Hence $P(T_{\rm trap}\le t)\le P(\mathcal G^c)+P(\mathcal E^c)$. In $Y$ every tool call ends with the send of a
+follow-up (a tool call after turn $k$ exists only if the session continues). $Y$ is stationary under $\pi$ (Q4), so at
+time $t$ the number $I$ of tool calls in progress is Poisson($\nu$) and their residuals are i.i.d.\
+$\mathrm{Exp}(\bar z)$, independent of $I$. $\mathcal E^c$ implies that none of them ends in $(t,t+s]$:
+$P(\mathcal E^c)\le E[(e^{-s/\bar z})^I]=\exp\{-\nu(1-e^{-s/\bar z})\}$. For the mean, with
+$e_s:=\exp\{-\nu(1-e^{-s/\bar z})\}$, $E[T_{\rm trap}]=\int_0^\infty P(T_{\rm trap}>t)\,dt\ge\int_0^\infty(1-p-\rho
+s-e_s-\rho t)_+\,dt=(1-p-\rho s-e_s)_+^2/(2\rho)$; take the supremum over $s$.
+\end{proof}
+
+\begin{remark}[What Theorem~\ref{TM:abs-low} adds]
+Theorem~\ref{SH:thm-keep} bounds the first miss. Through the \emph{statement} of
+Corollary~\ref{SH:cor}\,(a) the form above holds for $T_{\rm trap}$ with $(p_{\mathsf W},r_{\mathsf W})$, which makes the values of
+Table~\ref{TM:tab-a} non-trivial at 300{,}000 tokens. The bound still goes through the first miss (on $\mathcal G$ no
+follow-up misses up to $t+s$).
+\end{remark}
+
+\begin{table*}[t]\centering\small
+\caption{Lower bounds without a burst, 300{,}000 tokens, keep mode, unit-rate processor sharing
+(Theorem~\ref{TM:abs-low} with the constants of Theorem~\ref{SH:thm-keep}).}\label{TM:tab-a}
+\begin{tabular}{@{}lrr@{}}\toprule
+& $1.35\,\lref$ & $1.65\,\lref$\\\midrule
+$P(T_{\rm trap}>8{,}700\,\mathrm s)\ge$ & \num{TMLOWP135} & \num{TMLOWP165}\\
+$E[T_{\rm trap}]\ge$ & \num{TMLOWH135}\,h & \num{TMLOWH165}\,h\\
+\bottomrule\end{tabular}
+\end{table*}
+
+\subsection{Tool calls in progress}
+Lemma~\ref{TT:lemT} is used in the proof of Lemma~\ref{BU:lem-tool}.
+
+\paragraph{Notation.} $\Wmax$, $c_{\min}$, $R_{\max}=\lfloor\poolM/e_{\min}\rfloor$, $\bar z=EZ$, $\outreq$,
+$n_{\rm tool}$, $L_c$, $\Gamma_c=L_c+Z_c$, $\mathcal C$, $\mathcal C_0$, $\sigma_0$, $\Pi_\tau$, $V(t_0)$, the events
+$\mathcal T_{t_0}$, $\mathcal B_{t_0}$ and the filtration $(\mathcal F_t)$ are those of App.~\ref{app:model}; $c^h_1=c^m_1$
+and $c^h_k\le c^m_k$. $t_n$ is the time of the $n$-th event and $x_n$ the event state after it ($x_0$ the initial
+state); $e(t)=\max\{n:t_n\le t\}$, so $X(t)=x_{e(t)}$, and an event at a time $>t$ has index $>e(t)$.
+
+$\mathcal A=\sigma(\Pi_0)$ is the $\sigma$-algebra of the fresh arrivals of all times (epochs and turn counts).
+
+\begin{lemma}[Tool calls in progress]\label{TT:lemT}
+Assume (K$_{\rm fm}$), (C), (R), (Hi); either mode. Let $0\le t_s\le a\le b$ be deterministic and
+$N^{**}(t_s;a,b)=\#\{c\in\mathcal C\setminus\mathcal C_0:\ t_s<L_c\le b,\ \Gamma_c\ge a\}$. For every $\vartheta\ge0$,
+almost surely,
+\begin{multline*}
+E\big[e^{\vartheta N^{**}(t_s;a,b)}\,\big|\,\mathcal F_{t_s}\vee\mathcal A\big]\\
+\le\exp\Big\{(e^\vartheta-1)\Big(R_{\max}+\frac{\muhi(\bar z+b-a)}{c_{\min}}\Big)\Big\}.
+\end{multline*}
+The conditioning is on the history up to $t_s$ and on all fresh arrivals, past and future.
+\end{lemma}
+
+\begin{proof}[Proof of Lemma~\ref{TT:lemT}]
+\emph{Step 1 (the compensator).} Let $\bar G_\ge(u)=P(Z\ge u)$. On every locally finite path
+\begin{multline}\label{TT:eq-T1}
+\Sigma:=\sum_{c\notin\mathcal C_0:\ t_s<L_c\le b}\bar G_\ge\big((a-L_c)^+\big)\\
+\le R_{\max}+\frac{\muhi(\bar z+b-a)}{c_{\min}}=:C(a,b).
+\end{multline}
+For $z\ge0$, $z\ge(a-L)^+$ iff $L\ge a-z$, so by Tonelli $\Sigma=\int\#\{c\notin\mathcal C_0:t_s<L_c\le b,\ L_c\ge
+a-z\}\,P_Z(dz)$. Distinct tool calls $c\notin\mathcal C_0$ start at distinct completions, so the integrand is at most
+the number of completions in $[a-z,b]\cap(t_s,b]$. If $a-z\le t_s$ this window is $(t_s,b]$, of length $\le b-a+z$,
+and Lemma~\ref{A:UI-LemC} (in theorem units by Lemma~\ref{A:FM-LemC0}; it holds under (Hi) on every path) bounds the
+count by $R_{\max}+\muhi(b-a+z)/c_{\min}$. If $a-z>t_s$, apply the same lemma on $(a-z-\epsilon,b]$ and let
+$\epsilon\downarrow0$. Integrate against $P_Z$.
+
+\emph{Step 2 (a martingale indexed by events).} For $n\ge1$, if the $n$-th event is the completion of $(j,k)$ with
+$k<T_j$, let $c_n=(j,k)$ (so $L_{c_n}=t_n$); otherwise $c_n$ is undefined. Put
+$I_n=\mathbf 1\{c_n\text{ defined},\ t_s<t_n\le b,\ Z_{c_n}\ge a-t_n\}$,
+$p_n=\mathbf 1\{c_n\text{ defined},\ t_s<t_n\le b\}\bar G_\ge((a-t_n)^+)$, $a_\vartheta=e^\vartheta-1$, $D_0=1$ and
+$D_n=\prod_{m\le n}e^{\vartheta I_m}/(1+a_\vartheta p_m)$. On locally finite paths $N^{**}(t_s;a,b)=\sum_nI_n$ and
+$\sum_np_n=\Sigma$. We show
+for $n\ge1$ and $\mathcal E\in\mathcal F_{t_s}\vee\mathcal A$,
+\begin{equation}\label{TT:eq-T2}
+E[\mathbf 1_{\mathcal E}D_n]=E[\mathbf 1_{\mathcal E}D_{n-1}].
+\end{equation}
+As $e^{\vartheta I}=1+a_\vartheta I$ for $I\in\{0,1\}$, $D_n-D_{n-1}=F_n(I_n-p_n)$ with
+$F_n=a_\vartheta D_{n-1}/(1+a_\vartheta p_n)\in[0,a_\vartheta e^{\vartheta(n-1)}]$. An event starts at most one tool call,
+so by dominated convergence (\ref{TT:eq-T2}) follows from: for every $c\in\mathcal C\setminus\mathcal C_0$, with
+$Q=\{c_n=c,\ t_n>t_s\}$,
+\begin{multline}\label{TT:eq-T3}
+E\big[\mathbf 1_{\mathcal E}F_n\mathbf 1_Q\mathbf 1\{t_n\le b\}\\
+\times\big(\mathbf 1\{Z_c\ge a-t_n\}-\bar G_\ge((a-t_n)^+)\big)\big]=0.
+\end{multline}
+Let $Y'$ be the process built from the same data with $Z_c$ replaced by $+\infty$, and $\mathcal K^c$ the completed
+$\sigma$-algebra of all driving data other than $Z_c$ (the server's $U$ included); primes denote quantities of $Y'$. By
+Lemma~\ref{A:T1-PathMeas}(a) the path of $Y'$ is $\mathcal K^c$-measurable.
+($\alpha$) $\{c_n=c\}=\{c'_n=c\}$, and on it the first $n$ events of $X$ and $Y'$ coincide. If $c$ starts in $X$ at
+event $n$, none of the first $n$ events ends $c$, so they coincide by Lemma~\ref{A:T1-LemG}(i). Conversely, if $c$
+starts in $Y'$ at event $n$, then $L_c=L'_c<\infty$ by Lemma~\ref{A:FM-LemS}, so $c$ starts in $X$ at some event, and by
+the first part at event $n$.
+($\beta$) On $\{c_n=c\}$, $t_n=t'_n$ and $F_n=F'_n$: $F_n$ is a function of the first $n$ events and of $I_m$, $m<n$,
+and $c_m\ne c$ for $m<n$. So $F'_n$, $t'_n$ and $Q'=\{c'_n=c,t'_n>t_s\}=Q$ are $\mathcal K^c$-measurable.
+($\gamma$) There is $B\in\mathcal K^c$ with $\mathcal E\cap Q=B\cap Q$ up to a null set. The class of such $\mathcal E$
+is a $\sigma$-algebra, so it suffices to treat generators. $\mathcal A\subseteq\mathcal K^c$. $\mathcal F_{t_s}$ is
+generated by $\mathcal K^c$-measurable data and by the path of $X$ up to $t_s$; on $Q$, $L_c>t_s$, so by
+Lemma~\ref{A:ST-N} that path equals the path of $Y'$ up to $t_s$.
+So the left side of (\ref{TT:eq-T3}) is $E[\Phi(\mathbf 1\{Z_c\ge a-t'_n\}-\bar G_\ge((a-t'_n)^+))]$ with $\Phi$ bounded
+and $\mathcal K^c$-measurable. $Z_c$ is independent of $\mathcal K^c$ with law $P_Z$ (Definition~\ref{A:modelK};
+$c\notin\mathcal C_0$), so by Fubini it is $E[\Phi g(t'_n)]$ with $g(u)=P(Z\ge a-u)-\bar G_\ge((a-u)^+)=0$, as $Z\ge0$.
+
+\emph{Step 3.} By (\ref{TT:eq-T2}), $E[\mathbf 1_{\mathcal E}D_n]=P(\mathcal E)$. As $1+x\le e^x$ and by
+(\ref{TT:eq-T1}), $e^{\vartheta\sum_{m\le n}I_m}\le D_ne^{a_\vartheta C(a,b)}$ off the null set of paths that are not
+locally finite (Lemma~\ref{A:LL-FactLF}). So $E[\mathbf 1_{\mathcal E}e^{\vartheta\sum_{m\le n}I_m}]\le
+e^{a_\vartheta C(a,b)}P(\mathcal E)$; let $n\to\infty$ (monotone convergence).
+\end{proof}
+
+\input{sections/lean/appBurst}%
+
+\subsection{Numbers in the calibrated model}\label{TM:sec-num}
+
+The inputs are those of the calibrated model (App.~\ref{CN:numbers}): unit-rate server, $\bar z=5$\,s, sizes
+$e_k=x_k$ growing by $g=650$ tokens per turn, pool 300{,}000 tokens, rates $1.35$ and $1.65\,\lref$, a burst of 200
+sessions within 60\,s. The constants of Theorem~\ref{SH:thm-keep} at 300{,}000 tokens, keep mode, stationary start,
+bounded in App.~\ref{SH:sec-rig}, are $(p_{\mathsf W},r_{\mathsf W})=(\num{TMSHP135},\,\num{TMSHR135}/\mathrm s)$ at $1.35\,\lref$ and
+$(\num{TMSHP165},\,\num{TMSHR165}/\mathrm s)$ at $1.65\,\lref$. Lower bounds are rounded down, upper bounds up. These
+are model numbers, not engine numbers.
+
+
+
+\subsection{What is not proved}\label{TM:sec-not}
+
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+\item \emph{An upper bound of useful size on the time to absorption after the tests' burst, outside
+$\mathfrak S(1)$, and a time by which the misses start.} Proved, for blind servers of total rate at most one, under (T9$^+$): $T_{\rm trap}\le\max(t_b+w,\sigma_0)$ with
+probability at least \num{BUTGT90} after \num{BUNK142W0R135T90} sessions at one instant or \num{BUNK142W60R135T90}
+within a minute at $\num{BURATE135}\,\lref$ (Theorem~\ref{BU:thm}). At the tests' burst the same holds, with probability at least
+\num{BUWTPO135} at $\num{BURATE135}\,\lref$ and \num{BUWTPO165} at $\num{BURATE165}\,\lref$ for the servers of
+$\mathfrak S_{\rm ord}(1)$, and at least \num{BUWTPA135} and \num{BUWTPA165} for those of $\mathfrak S(1)$
+(Theorem~\ref{BU:W-thm}, which defines both classes); for any other server no proved bound is of useful size.
+\begin{conjecture}[Persistence after a burst]\label{TM:persist}
+In the calibrated model under unit-rate processor sharing, keep mode, 300{,}000 tokens and $r\in\{1.35,1.65\}$: from the
+hit state, a burst of 200 sessions in 60\,s with turn counts of the law of $T$ gives $T_{\rm trap}\le t_b+300$\,s with
+probability at least $0.99$. More generally, for $r>1$: there are $N_0(r,\poolM)$ linear in $\poolM$, a time $t_0$
+free of $\poolM$ and $\epsilon(v)\to0$ such that at every stopping time $\sigma$ at which at least $N_0+v$ sessions are
+outstanding, $P(T_{\rm trap}\le\sigma+t_0\mid\mathcal F_\sigma)\ge1-\epsilon(v)$. (For $r>1$ in keep mode
+$T_{\rm trap}<\infty$ almost surely from every state, Theorem~\ref{thm:threshold-full}\,(ii)(a), so the content is the
+time $\sigma+t_0$; for $r<1$ the statement is false and is not made.)
+\end{conjecture}
+\item \emph{A lower bound on $T_{\rm trap}$ beyond the first-miss route.} Theorem~\ref{TM:abs-low} goes through the
+first miss; the hit state survives isolated misses. No proof bounds the time from the first miss to absorption.
+\item \emph{Servers that read turn counts, and bursts of given turn counts:} Theorem~\ref{BU:thm}\,(b) does not
+cover them (Remark~\ref{BU:rem-not}), nor does Theorem~\ref{BU:W-thm}.
+\item \emph{Scope.} Every statement is about \modelK: unit-rate processor sharing for App.~\ref{TM:sec-low};
+blind servers of total rate at most one with typical bursts and (T9$^+$) for Theorem~\ref{BU:thm}\,(b); every server for Theorem~\ref{BU:thm}\,(a);
+the classes $\mathfrak S(1)$ and $\mathfrak S_{\rm ord}(1)$ for Theorem~\ref{BU:W-thm};
+the calibrated model at the pool of App.~\ref{BU:sec} for all three; exponential tool times; keep mode. The
+calibration fits two cost constants and is not an engine measurement. The constants of Theorem~\ref{SH:thm-keep}
+rest also on the product form.
+\end{enumerate}

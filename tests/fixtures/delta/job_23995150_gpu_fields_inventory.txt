@@ -1,0 +1,1 @@
+index,name,pci.bus_id,serial,uuid,memory.total,driver_version,vbios_version

@@ -1,0 +1,17 @@
+{
+ "name": "smoke",
+ "note": "Smoke of the regime study (calibrated simulator, not an engine): offset 0 only, one seed, two levels at 300k and two at 955,757; every arm once; full 90,000-s horizon so that the wall times size the production.",
+ "pools": [300000, 955757],
+ "levels": {"300000": [1.0, 3.0], "955757": [3.25, 4.55]},
+ "caps": [false, true],
+ "seeds_per_offset": 1,
+ "offset_idx": [0],
+ "arms": {
+  "primary": {"traces": ["copilot", "azure24_code", "azure24_conv", "burstgpt"]},
+  "thinned": {"traces": ["copilot", "burstgpt"]},
+  "hourly": {"traces": ["copilot", "burstgpt"]},
+  "global": {"traces": ["copilot"]},
+  "poisson": {}
+ },
+ "workers": 5
+}

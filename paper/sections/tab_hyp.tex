@@ -1,0 +1,23 @@
+\begin{table*}[!t]
+\centering\fontsize{8}{9}\selectfont
+\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{0.92}
+\caption{Comparison between the hypotheses of Theorem~\ref{thm:threshold} (full form in App.~\ref{A:sec-arch}) and production serving engines (SGLang 0.5.22 and vLLM 0.32.0). Codes: D = enforced by benchmark design; S = verified in engine source code; P = verified via isolated single-request eviction probes; M = empirically measured under load; N = not directly measured under load.}\label{tab:hyp}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{5.1cm}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{7.45cm}@{}}
+\toprule
+Hypothesis & Mathematical statement & Engine requirement & Empirical and source-level alignment\\
+\midrule
+(K$_{\rm fm}$): workload & Poisson arrivals plus finite bursts; i.i.d.\ bounded turn counts and finite-mean tool times; non-decreasing contexts fitting $\poolM$ & Matching session traffic & D: holds by construction on synthetic benchmarks (Sec.~\ref{sec:setting}); SWE-bench replays use recorded trajectory lengths/timings rather than i.i.d.\ draws (App.~\ref{app:limits})\\
+(K$_{\rm fm}$): cache & One entry per session; FCFS admission without overtaking; whole-context LRU eviction on demand; no waiting refresh & Whole-context FCFS + LRU & S/P: both engines use FCFS without overtaking and evict least-recently-used contexts in isolated probes, but share blocks/pages by content, evict from context tails at decode allocations, and (on SGLang) refresh waiting prefixes\\
+(K$_{\rm fm}$): hit rule & Follow-up hits iff its entire session entry remains cached at admission & All-or-nothing prefix reuse & S/P/M: engines reuse longest cached prefixes at page/16-token-block granularity (App.~\ref{PP:sec} proves partial tail eviction preserves $\lambda_c=\mustar\lmiss$); empirical hits use a $>50\%$ cached-prompt threshold\\
+(C): work costs & Turn $k$ requires fixed work $0<c^h_k\le c^m_k$; turn 1 misses & Deterministic per-turn work & N: real GPU batch efficiency varies with batch composition; persistence estimates fit effective cost constants (App.~\ref{appC1:proxy})\\
+(R), (Hi), (I) & Non-anticipating service rates bounded above by $\mu_{\rm hi}$, immediate head admission when idle & Non-clairvoyant bounded scheduler & N: standard systems properties not separately instrumented at per-step resolution\\
+(Sat$^m$-1) & Running requests receive miss-valued rate bounded away from zero (no mid-turn stall) & No request retraction/preemption & S/M: both engines can preempt under KV shortage (SGLang retracts to queue tail; vLLM preempts to queue head). Server logs show zero retractions across \num{PRESGL0} SGLang runs versus \num{PREVLLMRNG} preemptions in each of \num{PREVLLMN} uncapped bursted vLLM runs (modeled in App.~\ref{PE:sec})\\
+(S$_*$) & At large backlog, miss-valued service rate converges to \mustar & Stationary deep-queue throughput & M: stationary in the mean between \num{SATNLO} and \num{SATNHI} closed-loop sessions at 300,000 tokens (flatness band met with cache on and cache off), though non-flat across \num{SATWLEN} windows; at the native pool, cache off met the flatness band while cache on remained unresolved (App.~\ref{app:cuts})\\
+Keep mode & Completed sessions' final contexts remain cached until evicted & Post-session cache retention & S/P: matches both engines (prompts and outputs remain cached and evictable without session-end purge, up to trailing partial block/page)\\
+\midrule
+$\mustar \leftrightarrow \hat\mu_*$ & Deep-queue saturation multiplier & Empirical identification & M: $\hat\mu_*=\num{SATXSTAR}$ \num{SATXSTARCI} at 300,000 tokens on A100 (native pool deepest-level rate \num{SATNSTAR} \num{SATNSTARCI}; A40 calibrations in Table~\ref{tab:a40cal})\\
+$\lmiss \leftrightarrow \lref$ & Unit-speed all-miss session capacity & 32-session cache-off calibration & D/M: \lmiss{} is calibrated to closed-loop \lref{} at 32 sessions (Sec.~\ref{sec:mapping})\\
+\textsc{Model}, \textsc{Greedy}, \textsc{Speed} & Main-text specialization of Theorem~\ref{thm:threshold} (Corollary~\ref{A:TH1-CorS}) & Combined specialization & Specializes general hypotheses (K$_{\rm fm}$), (C), (R), (Hi), (I), (Sat$^m$-1), and (S$_*$) at constant busy speed \mustar\\
+\bottomrule
+\end{tabular}
+\end{table*}

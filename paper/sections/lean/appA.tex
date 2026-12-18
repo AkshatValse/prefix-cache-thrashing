@@ -1,0 +1,2368 @@
+\providecommand{\supp}[1]{\ref*{S-#1}}
+\providecommand{\twin}[1]{}
+\providecommand{\twinproved}[1]{}
+
+\section{The queueing model and Theorem~1}\label{app:model}
+This appendix states \modelK{} and every hypothesis (App.~\ref{A:sec-model}), Theorem~\ref{thm:threshold} in full
+with its general form, Theorem~$1'$, and a map of its proof (Table~\ref{A:tab-map}, App.~\ref{A:sec-arch}), and the
+hypotheses' status on the engines (App.~\ref{app:hypotheses}). All supporting lemmas and extensions cited below are proved within these appendices. This
+appendix proves every clause of
+Theorem~\ref{thm:threshold}: (i)(a) to (e), the lower side (App.~\ref{A:sub-A5} and~\ref{A:sub-A6}); the trap of (ii)(a), by the miss certificate (App.~\ref{A:sec-hitrule})
+and the coupling, the exit bound and the trap (App.~\ref{A:sub-trap}); the linear growth of (ii)(b)
+(Corollary~\ref{A:UI-St3}, with Lemma~\ref{A:FM-LemO}); the conditional bound of (ii)(c) (Proposition~\ref{A:UI-St4},
+with Remarks~\ref{A:UI-RemEinf} and~\ref{A:UI-RemL}); and (ii)(d), free mode (App.~\ref{FM:sec}: Theorem~\ref{FM:thm},
+Corollary~\ref{FM:cor}, Proposition~\ref{FM:prop-c}, the weaker bound that holds, and Proposition~\ref{FM:prop-cx}, an
+instance in which (ii)(c) fails). App.~\ref{PE:sec} adds preemption to the model. This appendix also proves every lemma these proofs use: the routine steps of the construction (Remark~\ref{A:G0},
+Lemmas~\ref{A:T1-TruncAdm}, \ref{A:ST-N} and~\ref{A:T1-PathMeas}), the change of units (Lemma~\ref{A:UI-Lem0p}), the
+truncation (Lemma~\ref{A:UI-LemT}), the finite replacement of the construction (Lemma~\ref{A:T1-LemG}), a start time
+(Lemma~\ref{A:FM-LemS}), the independence of the construction's data at a deterministic time
+(Lemma~\ref{A:LF-Lem6}), and Poisson arrivals after a stopping time (Lemma~\ref{A:ST-A0p}). This appendix reports no measured value:
+every number in it is a constant of \modelK{} or a value of such a constant for a constructed server. The constants of Theorem~\ref{thm:threshold}\,(i) are written $\cemp$ (the empty
+fraction) and $\chit$ (the hit rate).
+
+\subsection{The model and its hypotheses}\label{A:sec-model}\label{A:sub-A1}
+This sub-section states \modelK{} in full (Definition~\ref{A:modelK}; Definition~\ref{def:modelK} is a short form of it),
+the server's work and rate rule, every hypothesis on the server, each named once, where every other hypothesis is
+defined, the derived quantities, and the constants of the lower side. The hypotheses \textsc{Model}, \textsc{Greedy} and \textsc{Speed} of Theorem~\ref{thm:threshold} correspond to the
+ones below as Corollary~\ref{A:TH1-CorS} states; the size bounds that this appendix calls (H1) and (H2) are the bounds on
+reservations and entries in Definition~\ref{def:modelK}.
+
+\paragraph{Sessions, requests and events.}
+A session $j$ has $T_j\in\{1,\dots,K\}$ turns, $K<\infty$. Turn $k$ of $j$ is the request $q=(j,k)$. It has two sizes in
+tokens: its \emph{reservation} $e_q$ (what $q$ holds while it runs: prompt plus reserved completion) and its \emph{item}
+$x_q$ (the cache entry the session holds after the turn: prompt plus realized completion). A \emph{follow-up} is a
+turn $k\ge2$; the \emph{own size} of the follow-up $(j,k+1)$ is $s=x_{j,k}$, the item left by the previous turn. Sizes
+are driving data: $x_q$ is defined for every request, also while $q$ runs. Turn~1 of $j$ is sent at $j$'s arrival.
+Request $(j,k)$ is sent at $S_{j,k}$, admitted at $A_{j,k}\ge S_{j,k}$ and completed at $L_{j,k}>A_{j,k}$
+($L_{j,k}=+\infty$ if the turn does not exist or never completes). If $k<T_j$, turn $k+1$ is sent at
+$S_{j,k+1}=L_{j,k}+Z_{j,k}$, with a \emph{tool time} $Z_{j,k}\ge0$. A session is \emph{present} from its arrival until
+$L_{j,T_j}$. It is \emph{in a tool call} at $t$ if $L_{j,k}\le t<S_{j,k+1}$ for some $k$; otherwise a present session
+has one \emph{outstanding} request (sent, not completed), which is \emph{waiting} (not admitted) or \emph{running}
+(admitted, not completed). A session has at most one outstanding request. All arrivals, sends, admissions, completions
+and evictions are totally ordered, by time and, at equal times, by the fixed rule of item~\ref{A:modelK-con} below;
+``before'' always means earlier in this order. An \emph{event state} is the state between two consecutive events; the
+event state between events at times $t_n\le t_{n+1}$ is \emph{current} at every $t\in[t_n,t_{n+1}]$. The queue order
+$\prec$ on requests is the order of their sends.
+
+\begin{definition}[\ModelK{} in full\twin{A:modelK}]\label{A:modelK}
+\ModelK{} with tool times of finite mean, hypothesis (K$_{\rm fm}$), consists of the following items.
+\begin{enumerate}[label=\arabic*., ref=\arabic*, leftmargin=*, itemsep=1pt]
+\item\label{A:modelK-arr} \emph{Arrivals.} Fresh sessions arrive at the epochs of a Poisson process of rate
+$\lambda>0$. In addition there are $B<\infty$ burst sessions at deterministic times, the last at $t_B$ ($t_B=0$ if
+$B=0$), and the sessions of a finite initial state (item~\ref{A:modelK-init}). Every session carries a label fixed in
+advance: the initial sessions $\iota_1,\dots,\iota_{n(0)}$, the burst sessions $b_1,\dots,b_B$, and the fresh sessions
+$m=1,2,\dots$ in arrival order.
+\item\label{A:modelK-turns} \emph{Turn counts.} The fresh turn counts $T_m$ are i.i.d., bounded by $K<\infty$, with
+$G_k=P(T\ge k)$, and independent of the arrival times. The turn counts and size vectors of the burst and initial
+sessions are given.
+\item\label{A:modelK-tool} \emph{Tool times.} If $k<T_j$, turn $k+1$ of $j$ is sent $Z_{j,k}$ after turn $k$ completes.
+Write $\mathcal C$ for the countable set of tool-call indices $c=(j,k)$, $j$ a label and $1\le k\le K$, and
+$\mathcal C_0\subset\mathcal C$ for the finite set of \emph{initial tool calls}: the tool call $(j,k_0)$ in which an
+initial session is at time~0, whose residual tool time is $Z_{j,k_0}$. There is a law $P_Z$ on $[0,\infty)$ with
+mean $\bar z=EZ<\infty$. For every $c\in\mathcal C\setminus\mathcal C_0$, $Z_c$ has law $P_Z$; these $Z_c$ are
+independent of each other and of the vector $(Z_c)_{c\in\mathcal C_0}$ of initial residuals, which has any law on
+$[0,\infty)^{\mathcal C_0}$ (so the initial residuals are finite almost surely).
+\item\label{A:modelK-ind} \emph{Independence} (P5). Five families are mutually independent: the Poisson epochs; the turn
+counts (fresh, burst and initial); the size vectors of all sessions (any joint law obeying the size bounds (H1), (H2)
+of item~\ref{A:modelK-sizes}); the tool times
+of all labels and all $k\le K$, initial residuals included, as one family; and the server's randomness $U$, a random
+element. The filtration $(\mathcal F_t)$ is generated by the arrival epochs $\le t$, the turn counts and size vectors
+of the sessions arrived by $t$ (the initial ones at time~0), $U$ and the path up to $t$, and it is completed by the
+$P$-null sets.
+\item\label{A:modelK-sizes} \emph{Sizes.} The size vector of a session $j$ has $K$ entries $(e_{j,k},x_{j,k})_{k\le K}$,
+of which turn $k\le T_j$ uses the $k$-th. (H1) $0<e_{\min}\le e_{j,1}\le\dots\le e_{j,K}\le\Emax\le\poolM$:
+reservations do not shrink within a session, and every reservation fits the pool. (H2) $0<x_{\min}\le x_{j,k}\le
+e_{j,k}$ for $k\le K$.
+\item\label{A:modelK-item} \emph{One whole-context item per session.} At every event state the pool holds the
+reservations of the running requests and at most one idle item per session, with the \emph{pool invariant}
+\[\textstyle\sum_{q\ \mathrm{running}}e_q+\sum_{\mathrm{idle\ items}}x\le\poolM.\qquad\text{(Inv)}\]
+An item is inserted, idle, when its request completes; its \emph{recency} is its insertion event. In \emph{keep} mode
+the item of a final turn $(j,T_j)$ is inserted like any other item; in \emph{free} mode it is not inserted. A follow-up
+hits if and only if its own session's item is resident at its admission; there are no partial matches. Turn~1 always
+misses.
+\item\label{A:modelK-fcfs} \emph{FCFS admission without skipping.} Only the waiting request first in $\prec$ (the
+\emph{head}) may be admitted, at an instant at which $\sum_{\rm running}e+e_{\rm head}\le\poolM$. A further admission
+constraint (a cap on running requests, a token budget) may delay the head; no other request is admitted while it waits.
+\item\label{A:modelK-lru} \emph{LRU eviction on demand, no refresh.} At the admission of a follow-up $(j,k+1)$: first, if
+$j$'s item is resident, it is removed from the idle set and the request \emph{hits}; otherwise it \emph{misses}. Then
+idle items are evicted in increasing recency until (Inv) holds with the new reservation added. An idle item leaves the
+pool only by such an eviction or at its own session's next admission; idle items are not refreshed.
+\item\label{A:modelK-con} \emph{The server and the construction.} Let $\mathcal E_n$ be the history after the $n$-th
+event: the first $n$ events (time, kind, session, request, hit decision, evicted items) and the data revealed at them,
+namely at an arrival the session's turn count and size vector, and at the send of turn $k+1$ the tool time $Z_{j,k}$
+that has just ended; the initial state is revealed as event~0 at time~0. After the $n$-th event, at time $t_n$, the
+server fixes, as a measurable function of $(\mathcal E_n,U)$ defined on every history, a \emph{candidate} next
+endogenous event (an admission, with its hit decision and evictions, or a completion) obeying the rules above, at a
+time $\tau_{n+1}\in[t_n,\infty]$; a candidate completion is computed from the rates, by the work rule (C) and
+the rule of non-anticipating rates (R) below. The
+$(n+1)$-th event is the earliest of: the candidate; the next arrival (fresh or burst); and the next end
+$L_{j,k}+Z_{j,k}$ of a tool call in progress (a send). Objects at equal times are ordered by a fixed strict total order
+(by kind and label), and the next event is the first of the earliest objects in this order. If the $(n+1)$-th event is
+not the candidate, the candidate is discarded and the server fixes a new one after the new event.
+\item\label{A:modelK-init} \emph{Finite initial state} (IS). Finitely many sessions, each waiting, running (possibly
+partly served), in a tool call (its residual tool time is its $Z$, item~\ref{A:modelK-tool}) or ended with an idle item;
+(Inv) holds in it; each session holds at most one idle item, and a session with a running request holds none; the
+waiting requests carry their order $\prec$, and they and the running requests precede in $\prec$ every later send; a running request has its work, $c^h_k$ (hit) or
+$c^m_k$ (miss), already fixed and owes at most that work; the idle items carry a given recency order, all before
+time~0. The initial state is deterministic.
+\end{enumerate}
+Hypothesis (K) is the case $P_Z=\mathrm{Exp}(\bar z)$, $\bar z\in(0,\infty)$, with i.i.d.\ $\mathrm{Exp}(\bar z)$
+initial residuals (exponential tool times).
+\end{definition}
+
+The process built by item~\ref{A:modelK-con} is $X$. $X(u)$ is the event state after all events at times $\le u$, and
+``at $u$'' means in $X(u)$. The map $u\mapsto X(u)$ is right-continuous and piecewise constant, with locally finitely
+many jumps almost surely (Lemma~\ref{A:LL-FactLF}). \emph{Null sets.} Every filtration used here is completed by the
+$P$-null sets. A set defined by a pathwise statement that holds on locally finite paths, which equals a set in
+$\mathcal F_t$ up to the null set of paths that are not locally finite, is then itself in $\mathcal F_t$; this makes
+the hitting times of $u\mapsto X(u)$ used below stopping times.
+
+\paragraph{Work and rates.}
+\begin{description}[leftmargin=0pt, itemsep=1pt, font=\normalfont\bfseries]
+\item[(C)] \emph{Work rule.} An admitted request $q=(j,k)$ has work $w_q=c^h_k$ on a hit and $w_q=c^m_k$ on a miss, with
+$0<c^h_k\le c^m_k$ and $c^h_1=c^m_1$. It receives service at rate $\sigma_q(t)\ge0$ while it runs and $\sigma_q(t)=0$
+while it does not, and it completes when its received service reaches $w_q$. So every admitted request has work at least
+$c_{\min}=\min_kc^h_k$.
+\item[(R)] \emph{Non-anticipating rates.} After the $n$-th event, at time $t_n$, the rates on $[t_n,t_{n+1})$ are a
+measurable, non-negative function of $(\mathcal E_n,U,t-t_n)$, defined on every history.
+\item[(R$_{\rm loc}$)] (R), and the rule is locally integrable on every history:
+$\int_{t_n}^{t_n+r}\sigma_q<\infty$ for every $r<\infty$. Under the upper bound (Hi) below, the truncated rule
+$\sigma'_q=\sigma_q\min(1,\muhi/\sigma)$ is bounded on every history and builds the same process
+(Remark~\ref{A:rem-sigmaprime}), so (R) and (Hi) give (R$_{\rm loc}$) for $\sigma'$.
+\end{description}
+The \emph{total rate} is $\sigma(t)=\sum_q\sigma_q(t)$; a hit's progress is counted at its hit cost. The
+\emph{miss-valued rate} is $\sigmam(t)=\sum_{q\ \rm running}\sigma_q(t)\,c^m_{k(q)}/w_q$: a unit of service to a
+request of work $w$ at turn $k$ counts $c^m_k/w$. Since $w_q\le c^m_{k(q)}$, $\sigmam\ge\sigma$, and on a request that
+misses the two coincide. The lower side uses a lower bound on $\sigmam$ and no upper bound; the upper side uses an upper
+bound on $\sigma$ and no lower bound. Each side's hypothesis is thus in the weaker of the two conventions.
+
+\emph{``At $t$'' and (Path).} After the $n$-th event the rates on $[t_n,t_{n+1})$ are fixed by $\mathcal E_n$. A bound
+``at $t$'' refers to the state that governs $t$: the state after the event $n$ with $t_n\le t<t_{n+1}$. When
+$t_n<t_{n+1}$ this state is $X(t)$ (every event of index $\le n$ is at a time $\le t_n\le t$, every later one at a time
+$\ge t_{n+1}>t$); when $t_n=t_{n+1}$ the interval is empty and no rate is in force. \textbf{(Path)}, bounds on every
+path: each bound below, and (I) (the head admitted at once), is required at every such $t$ of every path, for every value of the driving data. This is the reading ``along
+the path of $X$''. A server whose bounds hold on every history satisfies (Path).
+
+\paragraph{Hypotheses on the server.}
+\begin{description}[leftmargin=0pt, itemsep=1pt, font=\normalfont\bfseries]
+\item[(I)] If no request runs and some request waits, the head is admitted at once.
+\item[(Sat$^m$-1)] \emph{A lower bound on the miss-valued rate.} There is $\muone>0$ with $\sigmam(t)\ge\muone$ at every $t$ at which some request runs.
+\item[(Sat$^m$-b)] \emph{A lower bound on the miss-valued rate with many requests outstanding.} There are an integer $b\ge1$ and $\mub\ge\muone$ with $\sigmam(t)\ge\mub$ at every $t$ at which some
+request runs and $\outreq(t)\ge b$.
+\item[(Hi)] \emph{The upper bound.} There is $\muhi\in(0,\infty)$ with $\sigma(t)\le\muhi$ at every $t$. (A bound 0 implies every positive bound,
+so positivity loses nothing; the upper side divides by $\muhi$.)
+\item[(U$_\infty$)] \emph{The upper bound with many requests outstanding.} There are an integer $b'\ge1$ and $\muinf\in(0,\muhi]$ with $\sigma(t)\le\muinf$ at every $t$ at which
+$\outreq(t)\ge b'$.
+\item[(S$_*$)] \emph{Saturation at $\mustar$.} There is $\mustar\in(0,\infty)$ such that for every $\epsilon>0$ there are
+integers $b_\epsilon\ge1$ and $b'_\epsilon\ge1$ with $\sigmam(t)\ge\mustar-\epsilon$ at every $t$ at which some request
+runs and $\outreq(t)\ge b_\epsilon$, and $\sigma(t)\le\mustar+\epsilon$ at every $t$ at which $\outreq(t)\ge
+b'_\epsilon$.
+\end{description}
+Lower bounds on the total rate $\sigma$ in place of $\sigmam$ imply (Sat$^m$-1) and (Sat$^m$-b), since $\sigmam\ge\sigma$;
+only the miss-valued forms are used.
+
+\paragraph{Where the other hypotheses are defined.} (P5), (H1), (H2), (Inv) and (IS) are items of
+Definition~\ref{A:modelK}; the forms used by single steps of the lower side are in App.~\ref{A:sub-A5}; (F1) to (F6) of free mode in
+App.~\ref{FM:sec}.
+
+\paragraph{Derived quantities, counts and events.}
+$\lmiss=1/\sum_kG_kc^m_k$ (the all-miss capacity) and $\rhoK=\lambda/\lmiss=\lambda E[\sum_{k\le T}c^m_k]$;
+$\Wmax=\sum_{k\le K}c^m_k$; $c_{\min}=\min_kc^h_k$; $R_{\max}=\lfloor\poolM/e_{\min}\rfloor$, a bound on the number of
+running requests by (Inv) and (H1); $D=E[T-1]\bar z$; $\bar G_>(y)=P(Z>y)$ for $y\ge0$. In $X(u)$, $n(u)$,
+$n_{\rm tool}(u)$ and $\outreq(u)=n(u)-n_{\rm tool}(u)$ count the present sessions, those in a tool call, and those with
+a request outstanding, which is the number of outstanding requests. The system is \emph{empty} at $u$ if $n(u)=0$ (in
+keep mode idle items may remain in the pool). A \emph{busy period} is a maximal interval contained in
+$\{u:\text{some request runs at }u\}$; it is \emph{infinite} if it is unbounded above. $\mathrm{Hits}(t)$ counts the
+follow-ups admitted in $[0,t]$ with a hit; $\mathrm{Fol}_s(t)$ the follow-ups sent by $t$, a follow-up waiting or
+running in the initial state counted as sent; $\mathrm{Fol}_a(t)$ the follow-ups admitted in $[0,t]$. $\lvert\cdot\rvert$
+is Lebesgue measure.
+
+\emph{Tool calls.} For $c=(j,k)\in\mathcal C$: if $k<T_j$ and turn $k$ of $j$ completes at an event of the process,
+its start is $L_c=L_{j,k}$ and its end $\Gamma_c=L_c+Z_c$; if $c\in\mathcal C_0$, $L_c=0$ and $\Gamma_c=Z_c$; otherwise
+$L_c=\Gamma_c=+\infty$. Call $c$ \emph{not ended} at $t$ on $O_c(t)=\{\Gamma_c>t\}$ (this includes ``not started'',
+$L_c>t$, and ``never exists'', $L_c=\infty$) and \emph{in progress} at $t$ on $\{L_c\le t<\Gamma_c\}$. On $O_c(t)$ the
+\emph{residual} is $R_c(t)=Z_c$ on $\{L_c>t\}$ and $R_c(t)=\Gamma_c-t$ on $\{L_c\le t<\Gamma_c\}$; for a tool call that
+starts after $t$, $R_c(t)$ is its whole length. $\sigma_0=\max\{\Gamma_c:c\in\mathcal C_0\}$ ($\sigma_0=0$ if
+$\mathcal C_0=\emptyset$) is the end of the last tool call in progress at time~0; it is finite almost surely, because the
+initial residuals are finitely many and finite almost surely, and it is a stopping time, because the ends are events of
+the path. $N(t)$ is the number of Poisson epochs in $(0,t]$; the fresh label of the $i$-th Poisson arrival after $t$ is
+$N(t)+i$. $\Pi_\tau$ is the sequence of Poisson epochs after $\tau$, shifted by $-\tau$, marked by the turn counts of
+their sessions, in order; $\Pi$ is a Poisson($\lambda$) process with i.i.d.\ marks of the law of $T$. $V(t_0)$ is the sum
+over the sessions present at $t_0$ of the work still owed to a running request, $c^h_k$ for a waiting request $(j,k)$,
+and $c^m_k$ for every turn not yet sent.
+
+\emph{Events.} $\mathcal T_{t_0}$: no follow-up sent at a time $>t_0$ is admitted with a hit (a follow-up that is never
+admitted is not a hit); the path is then \emph{trapped} from $t_0$. $\mathcal T=\bigcup_{m\in\mathbb N}\mathcal T_m$, the
+event that the path is trapped from some finite time. $\mathcal B_{t_0}=\mathcal T_{t_0}\cap\{\outreq(t)\ge b'\text{ for
+every }t\ge t_0\}$.
+
+\paragraph{The constants of the lower side.}
+For an integer $b\ge1$ and constants $0<\muone\le\mub$ with $\rhoK<\mub$, put
+\begin{equation}\label{A:LF-const}
+\begin{gathered}
+\varphi=\tfrac12\Big(1-\frac\rhoK\mub\Big),\\
+N_b=b-2+m_b,\quad N_g=b-2+m_g,\quad r_g=r_{A_g+1},\\
+m_b=\max\Big(1,\Big\lceil\frac{2\lambda E[T-1]\bar z}{1-\rhoK/\mub}\Big\rceil\Big),\\
+m_g=\max\Big(1,\Big\lceil\frac{4\lambda E[T-1]\bar z}{1-\rhoK/\mub}\Big\rceil\Big),\\
+s_g=N_g\Wmax/\muone+N_g(K-1)(r_g+1)+1,\\
+s'_g=s_g+2+\frac{c^m_1}{\muone}+r_g,\\
+\delta_E=2^{-N_g(K-1)}e^{-\lambda s_g},\\
+\delta_H=\tfrac12\big(1-e^{-\lambda/2}\big)\,G_2\,e^{-\lambda(c^m_1/\muone+r_g)},\\
+\cemp=\frac{\delta_Ee^{-\lambda}\varphi}{s'_g},\qquad \chit=\frac{\delta_E\delta_H\varphi}{s'_g},
+\end{gathered}
+\end{equation}
+where
+\[A_g=\min\{A\ge0:\lambda E[T-1]E(Z-A)^+\le(1-\rhoK/\mub)/4\}\]
+and $r_A=\min\{r\ge A:\ \bar G_>(r)\le\frac12\bar G_>(A)\}$ for $A\ge0$; the minimum exists
+(Lemma~\ref{A:LF-Lem8}). $A_g$ exists: $A\mapsto E[(Z-A)^+]$ is continuous ($|E(Z-A)^+-E(Z-A')^+|\le|A-A'|$),
+non-increasing, and tends to 0 by dominated convergence ($(Z-A)^+\le Z$, $EZ<\infty$), so the set in its definition is
+a closed half-line. $N_b$ and $N_g$ are integers $\ge b-1\ge0$. All the constants are finite and positive ($\delta_H>0$
+needs $G_2>0$). Since $D=E[T-1]\bar z$, $N_b=b-2+\max(1,\lceil2\lambda D/(1-\rhoK/\mub)\rceil)$.
+
+\subsection{Theorem~1 in full, Theorem~\texorpdfstring{$1'$}{1'}, and how the proof is assembled}\label{A:sec-arch}%
+\label{A:sub-A7}\label{A:sub-A11}\label{A:sub-sharpup}
+Theorem~\ref{thm:threshold} in full and Theorem~$1'$ are stated here. Table~\ref{A:tab-map} shows how the proof is
+assembled from its steps; the proofs that assemble it are printed at the end of this sub-section.
+
+\begin{enumerate}[label={}, ref={1}, leftmargin=0pt, labelwidth=0pt, labelsep=0pt, itemindent=0pt,
+  topsep=\medskipamount]
+\item\label{A:TH1-Thm1}\label{thm:threshold-full}\textbf{Theorem~\ref{thm:threshold} in full\twin{A:sec-model}.}
+Assume (K$_{\rm fm}$), (C), (R), (Hi), (Sat$^m$-1) and (S$_*$), each bound at every instant of every path. The pool
+$\poolM\ge\Emax$ and the hit costs are arbitrary.
+
+\emph{(i) Lower side}\qstatus{THM1I}{ (}{)}. Assume also (I) and $\lambda<\mustar\lmiss$ ($\rhoK<\mustar$); either
+retention mode. For $\epsilon\in(0,\mustar-\rhoK)$ put
+\[\mu'_1=\min(\muone,\mustar-\epsilon),\qquad\varphi_\epsilon=\tfrac12\Big(1-\frac\rhoK{\mustar-\epsilon}\Big),\]
+\[N_\epsilon=b_\epsilon-2+\max\Big(1,\Big\lceil\frac{2\lambda D}{1-\rhoK/(\mustar-\epsilon)}\Big\rceil\Big),\]
+and let $\cemp$, $\chit$ be the constants~\eqref{A:LF-const} at $(b,\muone,\mub)=(b_\epsilon,\mu'_1,\mustar-\epsilon)$.
+Then for every $\epsilon\in(0,\mustar-\rhoK)$, almost surely, from the given initial state:
+\begin{enumerate}[label=(\alph*), ref=(\alph*), leftmargin=*, itemsep=1pt]
+\item\label{A:thm1-ia} $\displaystyle\limsup_{t\to\infty}\frac1t\big|\{u\le t:\outreq(u)\ge b_\epsilon\}\big|\le
+\frac\rhoK{\mustar-\epsilon}$;
+\item\label{A:thm1-ib} $\displaystyle\liminf_{t\to\infty}\frac1t\big|\{u\le t:n(u)\le N_\epsilon\}\big|\ge
+\varphi_\epsilon$;
+\item\label{A:thm1-ic} $\displaystyle\liminf_{t\to\infty}\frac1t\big|\{u\le t:n(u)=0\}\big|\ge\cemp>0$; hence the
+system is empty at arbitrarily large times, no busy period is infinite, and the set of instants at which no request is
+outstanding is unbounded and has infinite measure;
+\item\label{A:thm1-id} if $G_2=P(T\ge2)>0$: $\liminf_{t\to\infty}\mathrm{Hits}(t)/t\ge\chit>0$ and
+\[\liminf_t\frac{\mathrm{Hits}(t)}{\mathrm{Fol}_a(t)}\ge\liminf_t\frac{\mathrm{Hits}(t)}{\mathrm{Fol}_s(t)}\ge
+\frac{\chit}{\lambda E[T-1]};\]
+the last bound is positive;
+in particular infinitely many follow-ups hit;
+\item\label{A:thm1-ie} (a) to (d) hold also when the initial state, with the burst sizes and turn counts and the
+initial residuals, is a random element of a standard Borel space, almost surely finite and independent of the other
+driving data (the burst times stay deterministic).
+\end{enumerate}
+Every clause of (i) holds for every tool-time law of
+finite mean. The constants $\cemp$, $\chit$ depend only on
+$b_\epsilon$, $\mu'_1$, $\mustar-\epsilon$, $\lambda$, $K$, the law of $T$, the miss costs and $P_Z$ ($P_Z$ through
+$\bar z$ and through its tail, by $A_g$ and $r_g$), and not on $\poolM$, the hit costs, $\muhi$, the sizes, the
+retention mode, the bursts or the initial state.
+They are explicit, positive, and without content at engine scale.
+
+\emph{(ii) Upper side}\qstatus{THM1II}{ (}{)}. Assume $\lambda>\mustar\lmiss$ ($\rhoK>\mustar$), and keep mode or
+$G_2>0$. Neither (I) nor (Sat$^m$-1) is used.
+\begin{enumerate}[label=(\alph*), ref=(\alph*), leftmargin=*, itemsep=1pt]
+\item\label{A:thm1-iia} $P(\mathcal T)=1$: almost surely there is a finite random time $t^*$ such that no follow-up sent
+after $t^*$ is admitted with a hit. Moreover, for every $\epsilon\in(0,\rhoK-\mustar)$,
+almost surely $\outreq(t)\ge b'_\epsilon$ for every large $t$.
+\item\label{A:thm1-iib} Almost surely
+\[\liminf_{t\to\infty}\frac{\outreq(t)}t\ \ge\ \frac{\rhoK-\mustar}{\Wmax}=\frac{\lambda-\mustar\lmiss}
+{\lmiss\Wmax}\]
+(sessions per unit time), and the same lower bound holds for $n(t)/t$ and for the number of sessions with a waiting request divided by $t$. It is
+a lower bound on a $\liminf$, not a growth rate, and not claimed sharp.
+\item\label{A:thm1-iic} \emph{In keep mode, a deep enough backlog at a deterministic time persists.} Fix
+$\epsilon_0\in(0,\rhoK-\mustar)$ and put $b'=b'_{\epsilon_0}$, $\muinf=\min(\mustar+\epsilon_0,\muhi)$ and
+$\rho'\in(\muinf,\rhoK)$. Let $t_0>t_B$ be deterministic and $\delta\in(0,1)$. Put
+\[\eta=\frac1{\muhi}\min\Big\{\frac{c_{\min}^2}{2\Wmax},\ \frac{(\rho'-\muinf)c_{\min}}{2\lambda\Wmax}\Big\},\]
+\[\Lambda(t_0)=\frac{V(t_0)}{\Wmax}-n_{\rm tool}(t_0)-\frac{\muhi\eta}{c_{\min}}\,n(t_0),\]
+\begin{multline*}
+v_\delta=\max\Big(\frac\poolM{x_{\min}},b'\Big)+\frac{C_G}{\Wmax}\\
++R_{\max}+\frac{\muhi(\eta C_H+a_\delta)}{c_{\min}},
+\end{multline*}
+where $C_G\ge0$ (work) and $C_H\ge0$ (count) satisfy $P(G^c)+P(H^c)\le2\delta/3$ for
+$G=\{A(s)\ge\rho's-C_G\ \forall s\ge0\}$ and $H=\{N_\Pi(s)\le2\lambda s+C_H\ \forall s\ge0\}$, with $\Pi$ a
+Poisson($\lambda$) process marked by i.i.d.\ turn counts, $N_\Pi(s)$ its number of epochs in $(0,s]$ and
+$A(s)=\sum_{l\le N_\Pi(s)}\sum_{k\le T_l}c^m_k$ (for instance $C_H=\theta_H^{-1}\log(3/\delta)$ with $\theta_H>0$,
+$e^{\theta_H}=1+2\theta_H$, and $C_G=\theta_G^{-1}\log(3/\delta)$ with $\theta_G>0$,
+$\lambda(Ee^{-\theta_GW}-1)+\theta_G\rho'=0$, $W=\sum_{k\le T}c^m_k$; Remark~\ref{A:UI-RemL}), and $a_\delta\ge0$
+satisfies $(K/\eta)E[(Z-a_\delta)^+]\le\delta/3$. Then, almost surely on the $\mathcal F_{t_0}$-event
+$\{\Lambda(t_0)\ge v_\delta\}\cap\{\sigma_0<t_0\}$,
+\[P(\mathcal T_{t_0}\mid\mathcal F_{t_0})\ \ge\ P(\mathcal B_{t_0}\mid\mathcal F_{t_0})\ \ge\ 1-\delta .\]
+$v_\delta$ depends only on $\lambda$, $\rho'$, $\muinf$, $\muhi$, $P_Z$, the law of $T$, $(c^m_k)$, $c_{\min}$,
+$R_{\max}$, $\poolM/x_{\min}$, $b'$, $K$ and $\delta$; not on $t_0$ or on the state. Under (K) the same holds with
+\[\Lambda_\infty(t_0)=\frac{V(t_0)}{\Wmax}-n_{\rm tool}(t_0)-\frac{2\muhi\bar z}{c_{\min}}\log\big(1+n(t_0)\big)\]
+in place of $\Lambda(t_0)$ and $v_\delta=\max(\poolM/x_{\min},b')+C_G/\Wmax+R_{\max}+\muhi\bar za/c_{\min}+\Gamma_*$,
+with $a=\log(3K/\delta)$ and
+\begin{multline*}
+\Gamma_*=\sup_{s\ge0}\Big[\frac{2\muhi\bar z}{c_{\min}}\log(1+C_H+2\lambda s)\\
+-\frac{(\rho'-\muinf)s}{\Wmax}\Big]<\infty.
+\end{multline*}
+Since $\Lambda(t_0)\le\outreq(t_0)$, the event asks for a backlog of at least $v_\delta$ and more. If no session of the
+initial state is in a tool call, $\sigma_0=0$ and $\{\sigma_0<t_0\}$ is the whole space.
+\item\label{A:thm1-iid} \emph{Free mode.} (a) and (b) hold; (c) does not: in some instances, for
+$\delta<1/(1+\lambda G_2\bar z)$ no $v_\delta$ makes it hold (Proposition~\ref{FM:prop-cx}). Proofs, and a weaker
+form of (c): App.~\ref{FM:sec}.
+\end{enumerate}
+
+\emph{(iii)} Not covered: $\lambda=\mustar\lmiss$, and $\lambda>\mustar\lmiss$ in free mode with $G_2=0$. Every other
+$\lambda$ is covered, by (i) in either mode or by (ii).
+\end{enumerate}
+
+
+\begin{corollary}[Theorem~\ref{thm:threshold} for a fixed-speed server under greedy admission]\label{A:TH1-CorS}
+Assume
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item[\textsc{Model}] \ModelK{} of Definition~\ref{A:modelK} with tool times of finite mean (K$_{\rm fm}$), the work rule (C), and
+the size bounds (H1), (H2); the pool $\poolM\ge\Emax$ and the hit costs $0<c^h_k\le c^m_k$ are arbitrary;
+\item[\textsc{Greedy}] greedy FCFS admission: the head is admitted at the first instant at which
+$\sum_{\rm running}e+e_{\rm head}\le\poolM$ (no further admission constraint);
+\item[\textsc{Speed}] a fixed-speed server: there is $\mustar\in(0,\infty)$ such that the rates obey (R) and, at every $t$ of
+every path, $\sigma(t)=\mustar$ if some request runs at $t$ (and $\sigma(t)=0$ otherwise, since $\sigma_q=0$ for a
+request that does not run). Processor sharing at speed $\mustar$, $\sigma_q=\mustar/(\text{number running})$, is one
+such server.
+\end{itemize}
+Then the conclusions of Theorem~\ref{thm:threshold-full} hold with this $\mustar$: (i) if $\lambda<\mustar\lmiss$,
+(i)(a) to (e), with (d) when $G_2>0$ (the constants at $(b,\muone,\mub)=(1,\mustar-\epsilon,\mustar-\epsilon)$); (ii) if
+$\lambda>\mustar\lmiss$, in keep mode or if $G_2>0$, all of (ii)(a) and (b), (ii)(c) in keep mode, (ii)(d) in free mode.
+\end{corollary}
+
+\begin{proof}
+We check each hypothesis of Theorem~\ref{thm:threshold-full}: (K$_{\rm fm}$), (C), (R), (Hi), (Sat$^m$-1), (S$_*$),
+each at every instant of every path ((Path)), and (I) for part (i).
+
+(K$_{\rm fm}$), (C), (H1), (H2): assumed in \textsc{Model}. (R): assumed in \textsc{Speed}.
+
+(Hi) with $\muhi=\mustar$: $\sigma(t)\in\{0,\mustar\}$ at every $t$, so $\sigma(t)\le\mustar$.
+
+(Sat$^m$-1) with $\muone=\mustar$: at every $t$ at which some request runs, $\sigmam(t)\ge\sigma(t)=\mustar$, because
+$\sigmam=\sum_q\sigma_q\,c^m_{k(q)}/w_q$ and $w_q\le c^m_{k(q)}$ by (C) (App.~\ref{A:sec-model}, after (R$_{\rm loc}$)).
+
+(S$_*$) with $b_\epsilon=b'_\epsilon=1$ for every $\epsilon>0$: if some request runs, $\sigmam(t)\ge\mustar\ge
+\mustar-\epsilon$ (as for (Sat$^m$-1)); at every $t$, $\sigma(t)\le\mustar\le\mustar+\epsilon$ (as for (Hi)). Both hold
+at every $t$, in particular where $\outreq(t)\ge1$.
+
+(I): suppose that at some $t$ no request runs and some request waits. Then the pool holds no reservation, only idle
+items, which may all be evicted at an admission (item~\ref{A:modelK-lru}); the head's reservation is at most
+$\Emax\le\poolM$ by (H1), so $\sum_{\rm running}e+e_{\rm head}=e_{\rm head}\le\poolM$ holds at $t$, and by \textsc{Greedy} the head
+is admitted at $t$. (Admission is an endogenous event fixed by the server's candidate rule of item~\ref{A:modelK-con};
+\textsc{Greedy} is a property of that rule on every history, so it holds at every $t$ of every path, as (Path) asks.)
+
+(R$_{\rm loc}$), used by single steps of the proof: by Remark~\ref{A:rem-sigmaprime}, (R) and (Hi) give it for the
+truncated rule $\sigma'_q=\sigma_q\min(1,\muhi/\sigma)$, which here equals $\sigma_q$ since $\sigma\le\muhi=\mustar$.
+
+So every hypothesis of Theorem~\ref{thm:threshold-full} holds, (i) under $\lambda<\mustar\lmiss$, (ii) under
+$\lambda>\mustar\lmiss$ with keep mode or $G_2>0$, and the corollary is that theorem for this server. In part (i) the
+constants are those of~\eqref{A:LF-const} at $(b,\muone,\mub)=(1,\min(\mustar,\mustar-\epsilon),\mustar-\epsilon)
+=(1,\mustar-\epsilon,\mustar-\epsilon)$.
+\end{proof}
+
+\begin{enumerate}[label={}, ref={1$'$}, leftmargin=0pt, labelwidth=0pt, labelsep=0pt, itemindent=0pt,
+  topsep=\medskipamount]
+\item\label{A:thm1p}\label{A:TH1-Thm1p}\label{A:TH1-Thm1P}\textbf{Theorem~1$'$ (the general form, with two constants\qstatus{THM1P}{; }{}\twin{A:sec-model}).} Assume
+(K$_{\rm fm}$) and (C).
+\begin{enumerate}[label=(\roman*), ref=1$'$(\roman*), leftmargin=*, itemsep=1pt]
+\item\label{A:thm1p-i} Assume also (I); (R$_{\rm loc}$), or (R) with (Hi); (Sat$^m$-1), (Sat$^m$-b) and
+$\lambda<\mub\lmiss$. Then, in either mode, Theorem~\ref{thm:threshold}\,(i)(a) to (e) hold with $b$, $\muone$, $\mub$
+in place of $b_\epsilon$, $\mu'_1$, $\mustar-\epsilon$: with $\varphi=\frac12(1-\rhoK/\mub)$,
+$N=N_b=b-2+\max(1,\lceil2\lambda D/(1-\rhoK/\mub)\rceil)$, and $\cemp$, $\chit$ of~\eqref{A:LF-const}.
+No upper bound on the rate is used: the process is a member of the class $\mathfrak X_0$ of
+Definition~\ref{A:TS-X0}.
+\item\label{A:thm1p-ii} Assume also (R), (Hi), (U$_\infty$), $\lambda>\muinf\lmiss$, and keep mode or $G_2>0$. Then
+$P(\mathcal T)=1$ and $\outreq(t)\ge b'$ for every large $t$; $\liminf_t\outreq(t)/t\ge(\rhoK-\muinf)/\Wmax$, with the
+same bound for $n(t)/t$ and for the number of sessions with a waiting request divided by $t$; and
+in keep mode, (ii)(c) holds with the given $b'$, $\muinf$ and any $\rho'\in(\muinf,\rhoK)$. (I) and
+(Sat$^m$-1) are not used.
+\item\label{A:thm1p-iii} Nothing is claimed for $\lambda$ with $\mub\lmiss\le\lambda\le\muinf\lmiss$ (no $\lambda$ when $\mub>\muinf$; then (i) and (ii) cover every $\lambda$, in free mode if $G_2>0$).
+\end{enumerate}
+\end{enumerate}
+
+\paragraph{The main text's assumptions, and the rates of Theorem~$1'$.} The main text's statement (\textsc{Model},
+\textsc{Greedy}, \textsc{Speed}) follows from Corollary~\ref{A:TH1-CorS}. Theorem~$1'$ uses no single saturated rate: its lower side asks for a miss-valued rate of at least
+$\mub$ with at least $b$ requests outstanding, by (Sat$^m$-b), and its upper side for a total rate of at most $\muinf$
+with at least $b'$ requests outstanding, by (U$_\infty$). So the single threshold $\mustar\lmiss$ of Theorem~\ref{thm:threshold} is where the
+two sides meet.
+
+\paragraph{How the proof is assembled.}
+Table~\ref{A:tab-map} lists the steps from which Theorem~\ref{thm:threshold} is assembled, clause by clause: where
+each step is stated, the hypotheses it uses, and where its proof is printed. Theorem~\ref{thm:threshold} follows from Theorem~$1'$ at $(b_\epsilon,\mu'_1,\mustar-\epsilon)$ on the lower
+side and at $(b'_\epsilon,\min(\mustar+\epsilon,\muhi))$ on the upper side. The new step is the upper side's: the miss
+certificate (App.~\ref{A:sec-hitrule}) makes the process $X^F$, in which every follow-up sent after a deterministic
+$t_0$ is declared a miss, agree with $X$ on the event that at every such send the outstanding requests of the other
+sessions, counted at $x_{\min}$ each, and the sender's item exceed the pool (Lemma~\ref{A:UI-LemCpp}); the exit bound
+(Lemma~\ref{A:UI-LemEfminf}) shows that this event has conditional probability at least $1-\delta$ given
+$\mathcal F_{t_0}$ when a functional of the state at $t_0$ (a lower bound on the outstanding requests) is at least $v_\delta$ and every initial tool call has ended
+(App.~\ref{A:sub-trap}). \emph{Classical:} Little's law, here an inequality
+(Theorem~\ref{A:LL-Thm2}); the strong law and a martingale strong law (Lemma~\ref{A:TS-LemM}); the stack property
+of LRU \citep{mattson1970evaluation}, in Lemma~\ref{A:ST-A1}; L\'evy's conditional Borel--Cantelli lemma and upward
+theorem, in the proof of Proposition~\ref{A:UI-St2}. \emph{Routine:} the measurability of the construction, of its
+event times and of its stopping times (Remark~\ref{A:G0}; Lemmas~\ref{A:ST-N} and~\ref{A:T1-PathMeas}); the two
+truncations (Lemmas~\ref{A:T1-TruncAdm} and~\ref{A:UI-LemT}); and the change of units (Lemma~\ref{A:UI-Lem0p}).
+
+\begin{table*}[t]
+\caption{How the proof of Theorem~\ref{thm:threshold} is assembled. Each row is a step: where it is stated in this
+paper, the hypotheses it uses (App.~\ref{A:sub-A1},
+App.~\ref{A:sub-A5}), and where its proof is printed. An indented row is a step of the row above
+it.}\label{A:tab-map}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.11\textwidth}>{\raggedright\arraybackslash}p{0.36\textwidth}%
+>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}@{}}
+\toprule
+clause & step & hypotheses it uses & proof printed in\\
+\midrule
+(i)(a) to (e) & Theorem~$1'$\,(i) at $(b_\epsilon,\mu'_1,\mustar-\epsilon)$, through the truncated rule of
+Remark~\ref{A:rem-sigmaprime} & (K$_{\rm fm}$), (C), (R), (Hi), (I), (Sat$^m$-1), (S$_*$), $\rhoK<\mustar$ &
+App.~\ref{A:sec-arch}\\
+\quad Theorem~$1'$\,(i) & Theorem~\ref{A:LF-Thm1}, with Theorems~\ref{A:LL-Thm1}
+ and~\ref{A:LL-Thm3} & (K$_{\rm fm}$), (C), (I), (R$_{\rm loc}$) or (R)
+with (Hi), (Sat$^m$-1), (Sat$^m$-b), $\lambda<\mub\lmiss$ & App.~\ref{A:sec-arch}\\
+\quad\quad clause (a) & Theorem~\ref{A:LL-Thm1}: a balance of the work at miss cost & (K$_{\rm any}$), (I), (C),
+(R$_{\rm loc}$), (Sat$^m$-b) & App.~\ref{A:sub-A5}\\
+\quad\quad clause (b) & Theorem~\ref{A:LL-Thm3}, with Little's inequality, Theorem~\ref{A:LL-Thm2} & (K$_{\rm fm}$),
+(I), (C), (R$_{\rm loc}$), (Sat$^m$-b) & App.~\ref{A:sub-A5}\\
+\quad\quad (c) to (e) & good instants, emptying, a hit from an empty state (Lemmas~\ref{A:LF-Lem4}
+to~\ref{A:LF-Lem11}), with Lemmas~\ref{A:LF-Lem6} and~\ref{A:LF-Lem7} & (K$_{\rm fm}$), (I), (C), (R$_{\rm loc}$), (Sat$^m$), ($\rho$); (G$_2$) for (d) &
+App.~\ref{A:sub-A6}\\
+(ii)(a) & Corollary~\ref{A:UI-St5ii}: Proposition~\ref{A:UI-St2} with (U$_\infty$) from
+(S$_*$) and (Hi) & (K$_{\rm fm}$), keep mode, (C), (R), (Hi), (S$_*$), $\rhoK>\mustar$ & App.~\ref{A:sec-arch}\\
+\quad the trap & Proposition~\ref{A:UI-St2}: reachability (Lemma~\ref{A:FM-LemDfm}) and the
+conditional Borel--Cantelli lemma & (K$_{\rm fm}$), keep mode, (C), (R), (Hi), (U$_\infty$), $\lambda>\muinf\lmiss$ &
+App.~\ref{A:sub-trap}\\
+\quad the exit bound & Lemma~\ref{A:UI-LemEfminf}, with Lemmas~\ref{A:UI-LemA}
+to~\ref{A:FM-Eq01} and~\ref{A:LF-Lem6} & as the trap, in normalized units, at a deterministic $t_0>t_B$ &
+App.~\ref{A:sub-trap}\\
+\quad the coupling & Lemma~\ref{A:UI-LemCpp}: $X=X^F$ (Definition~\ref{A:UI-DefXF}) by the
+miss certificate & keep mode; the rules of Definition~\ref{A:modelK}; the truncated rule of Lemma~\ref{A:UI-LemT} &
+App.~\ref{A:sub-trap}\\
+\quad the certificate & Lemma~\ref{A:ST-A2b}, from the hit rule, Lemma~\ref{A:ST-A1}
+ & the rules of Definition~\ref{A:modelK}, either mode; (H1), (H2) & App.~\ref{A:sec-hitrule}\\
+(ii)(b) & Corollary~\ref{A:UI-St3}, with Lemma~\ref{A:FM-LemO} & as the trap & App.~\ref{A:sec-steps}\\
+(ii)(c) & Proposition~\ref{A:UI-St4}: Lemma~\ref{A:UI-LemEfminf} in theorem units, by
+Lemma~\ref{A:UI-Lem0p}, with Remarks~\ref{A:UI-RemEinf} and~\ref{A:UI-RemL} & as the trap, at $(b'_{\epsilon_0},\min(\mustar+\epsilon_0,\muhi))$ & App.~\ref{A:sec-steps}\\
+(ii)(d) & Corollary~\ref{FM:cor}: Theorem~\ref{FM:thm}, by the waiting set (Lemma~\ref{FM:lem-wait}) and the
+free-mode coupling (Lemma~\ref{FM:lem-coup}); (c) fails: Proposition~\ref{FM:prop-cx} & (K$_{\rm fm}$), free mode,
+(C), (R), (Hi), (S$_*$), $G_2>0$, $\rhoK>\mustar$ & App.~\ref{FM:sec}\\
+(iii) & (i) and (ii) together & none beyond those of (i) and (ii) & App.~\ref{A:sec-arch}\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{proof}[Proof of Theorem~1$'$\,(i)]
+Assume the hypotheses of Theorem~1$'$\,(i). They are those of Theorem~\ref{A:LF-Thm1}: if (R) and (Hi) are assumed in place of (R$_{\rm loc}$), the
+truncated rule $\sigma'_q=\sigma_q\min(1,\muhi/\sigma)$ obeys (R$_{\rm loc}$) and builds $X$ with the same rates along
+the path (Remark~\ref{A:rem-sigmaprime}); (I), (Sat$^m$-1) and (Sat$^m$-b) are statements along the path and do not
+change, so the theorem applies to $\sigma'$, and its conclusions are statements about $X$; (Sat$^m$-1) and (Sat$^m$-b) with $0<\mu_1\le\mu_b$ are (Sat$^m$),
+and $\lambda<\mu_b\lmiss$ is ($\rho$). Theorem~\ref{A:LF-Thm1}(a) to (e) are the clauses (i)(a) to (e), with the
+constants $\varphi$, $N_L$, $\cemp$, $\chit$. Clauses (a) and (b) are also Theorems~\ref{A:LL-Thm1}(b)
+and~\ref{A:LL-Thm3}(b), which use neither (Sat$^m$-1) nor $\mu_1\le\mu_b$. The retention mode is used nowhere in
+App.~\ref{A:sub-A5} and~\ref{A:sub-A6}, so the conclusions hold in either mode.
+
+\emph{No upper bound on the rate is used.} Under (R$_{\rm loc}$), with rates measurable, non-negative, non-anticipating
+and locally integrable on every history, and admissions by the truncated admission rule, whose legality test does not
+involve rates, the process $X$ is a member of the class $\mathfrak X_0$ (App.~\ref{A:sub-A2},
+Definition~\ref{A:classX0}). Every step of App.~\ref{A:sub-A5} and~\ref{A:sub-A6} is a statement about this $X$. Where
+a rate enters, it enters through a lower bound ((Sat$^m$-1) or (Sat$^m$-b)), through the accounting
+\eqref{A:LL-eqWorkInt}, which needs only local integrability, or through the construction, which (R$_{\rm loc}$) makes
+well defined. Lemma~\ref{A:LF-Lem6} asks (K$_{\rm fm}$) and (R$_{\rm loc}$), no bound on the rates, and its proof uses
+of the process only the construction and Lemma~\ref{A:LL-FactLF}. So no step uses an upper bound on $\sigma$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~1\,(i)(a) to (e)]
+Assume the hypotheses of clause (i) of Theorem~\ref{thm:threshold-full}. Let $\rhoK<\mustar$ and
+$\epsilon\in(0,\mustar-\rhoK)$. Replace the server's rule by its truncation
+$\sigma'_q=\sigma_q\min(1,\muhi/\sigma)$, the rule of Remark~\ref{A:rem-sigmaprime} (Lemma~\ref{A:UI-LemT} with
+$\gamma\equiv1$, in theorem units), with the truncated admission rule. It is
+bounded by $\muhi$ on every history, hence locally integrable on every history as (R$_{\rm loc}$) asks, and the process
+it produces is $X$, with the same rates along the path; so $\sigmam$ along the path is unchanged. (Hi) is used in this
+part only to make the rule locally integrable on every history. Along the path of $X$: (Sat$^m$-1) holds with
+$\mu'_1=\min(\mu_1,\mustar-\epsilon)$, since $\sigmam\ge\mu_1\ge\mu'_1$ whenever a request runs; (Sat$^m$-b) holds with
+$b=b_\epsilon$ and $\mu_b=\mustar-\epsilon$, by (S$_*$); and $0<\mu'_1\le\mu_b$. So (Sat$^m$) holds with
+$(b_\epsilon,\mu'_1,\mustar-\epsilon)$, and $\rhoK<\mustar-\epsilon=\mu_b$. Theorem~\ref{A:LF-Thm1}, with
+Theorem~\ref{A:LL-Thm3} for (b), gives clauses (a) to (e) with these $b$, $\mu'_1$, $\mu_b$: the level of (b) is $N_L$
+at $(b_\epsilon,\mustar-\epsilon)$, which is $N_\epsilon$, the fraction is $\varphi_\epsilon$, and the constants of (c)
+and (d) are $\cemp$, $\chit$ at $(b_\epsilon,\mu'_1,\mustar-\epsilon)$. Nothing in these lines uses the tool-time law,
+so they apply under (K$_{\rm fm}$) as under (K). For each $\epsilon$ the conclusions hold almost surely, with a
+null set that may depend on $\epsilon$; Theorem~\ref{thm:threshold} states them in this order, for every $\epsilon$,
+almost surely.
+\end{proof}
+
+
+\paragraph{Proof of Theorem~1$'$\,(ii).}\label{A:TH1-Thm1pii}
+Theorem~\ref{A:thm1p}\,(ii) (a \status{THM1P}) assumes (K$_{\rm fm}$), (C), (R), (Hi), (U$_\infty$), keep mode and
+$\lambda>\muinf\lmiss$. Proposition~\ref{A:UI-St2} gives $P(\mathcal T)=1$ and $\outreq(t)\ge b'$ for every large $t$,
+almost surely. Corollary~\ref{A:UI-St3} gives $\liminf_t\outreq(t)/t\ge(\rhoK-\muinf)/\Wmax$ almost surely, with the
+same bound for $n(t)/t$ and for the number of sessions with a waiting request divided by $t$. Proposition~\ref{A:UI-St4}
+gives the conditional bound of Theorem~\ref{thm:threshold}\,(ii)(c) with the given $b'$ and $\muinf$ and any
+$\rhoK'\in(\muinf,\rhoK)$, in its form (a) (its $\Lambda_\eta$ is the $\Lambda$ of (ii)(c)), and under (K) also in its
+form (b). None of the three uses (I) or (Sat$^m$-1).
+
+\begin{corollary}[The sharp form, upper side\qstatus{USHARP}{; }{}\twin{A:UI-St5ii}]\label{A:UI-St5ii}
+Assume (K$_{\rm fm}$), (C), (R), (Hi) and (S$_*$). (ii) If $\lambda>\mustar\lmiss$, then in keep mode $P(\mathcal T)=1$:
+almost surely there is a finite random time $t^*$ such that no follow-up sent after $t^*$ is admitted with a hit; and
+$\liminf_t\outreq(t)/t\ge(\rhoK-\mustar)/\Wmax$ almost surely. (I) and (Sat$^m$-1) are not used. (iii) With the lower
+side, part (i) (Theorem~\ref{A:TH1-Thm1}\,(i), proved in App.~\ref{A:sub-A7}, which assumes also (I) and
+(Sat$^m$-1)), only $\lambda=\mustar\lmiss$ is left out; free mode: Corollary~\ref{FM:cor}.
+\end{corollary}
+
+\begin{proof}
+(ii) Keep mode, $\rhoK>\mustar$. Let $\epsilon\in(0,\rhoK-\mustar)$, $b'=b'_\epsilon$ and
+$\muinf=\min(\mustar+\epsilon,\muhi)$. Then $\muinf\in(0,\muhi]$ (as $\mustar>0$). At every $t$ with
+$\outreq(X(t))\ge b'_\epsilon$, $\sigma\le\mustar+\epsilon$ by (S$_*$) and $\sigma\le\muhi$ by (Hi), so (U$_\infty$)
+holds. And $\rhoK>\mustar+\epsilon\ge\muinf$. Proposition~\ref{A:UI-St2} gives $P(\mathcal T)=1$.
+Corollary~\ref{A:UI-St3} gives, almost surely, $\liminf_t\outreq(t)/t\ge(\rhoK-\muinf)/\Wmax\ge
+(\rhoK-\mustar-\epsilon)/\Wmax$. Along $\epsilon_j=(\rhoK-\mustar)/(j+1)$, $j\ge1$, the countably many null sets give
+$\liminf_t\outreq(t)/t\ge(\rhoK-\mustar)/\Wmax$ almost surely. (I) and (Sat$^m$-1) are not used. (iii) By (i) and (ii),
+every $\lambda\ne\mustar\lmiss$ is covered, for (ii) in keep mode.
+\end{proof}
+
+\paragraph{Proof of Theorem~\ref{thm:threshold}\,(ii).}\label{A:TH1-C2}
+Assume the hypotheses of Theorem~\ref{thm:threshold}, keep mode and $\rhoK>\mustar$. \emph{(ii)(a).} The first
+sentence is Corollary~\ref{A:UI-St5ii}\,(ii). For the moreover clause fix $\epsilon\in(0,\rhoK-\mustar)$; as in the
+proof of Corollary~\ref{A:UI-St5ii}, (U$_\infty$) holds with $b'_\epsilon$ and $\muinf=\min(\mustar+\epsilon,\muhi)$,
+and $\rhoK>\muinf$; the moreover clause of Proposition~\ref{A:UI-St2} then gives, almost surely, $\outreq(t)\ge
+b'_\epsilon$ for every large $t$. \emph{(ii)(b).} The bound for $\outreq(t)/t$ is Corollary~\ref{A:UI-St5ii}\,(ii). For
+$n(t)/t$ and for the number of sessions with a waiting request divided by $t$, repeat the argument of the proof of
+Corollary~\ref{A:UI-St5ii}\,(ii) from the application of Corollary~\ref{A:UI-St3} on, with the bounds of
+Corollary~\ref{A:UI-St3} for these two quantities in place of its bound for $\outreq(t)/t$. \emph{(ii)(c).} Fix $\epsilon_0\in(0,\rhoK-\mustar)$ and put
+$b'=b'_{\epsilon_0}$ and $\muinf=\min(\mustar+\epsilon_0,\muhi)$. As in the proof of Corollary~\ref{A:UI-St5ii} with
+$\epsilon_0$ for $\epsilon$, $\muinf\in(0,\muhi]$, (U$_\infty$) holds and $\rhoK>\mustar+\epsilon_0\ge\muinf$.
+Proposition~\ref{A:UI-St4} with these $b'$, $\muinf$ and any $\rhoK'\in(\muinf,\rhoK)$ gives (ii)(c), in the form (a)
+for tool times of finite mean (its $\Lambda_\eta$ is the $\Lambda$ of (ii)(c)) and in the form (b) under (K). Neither (I) nor (Sat$^m$-1) is used.
+
+\paragraph{Theorem~\ref{thm:threshold}\,(iii).}
+Every $\lambda\ne\mustar\lmiss$ is covered: by part (i) in either mode (App.~\ref{A:sub-A7}) and by
+part (ii) in
+keep mode. At $\lambda=\mustar\lmiss$ neither side applies: the lower side needs $\rhoK<\mustar-\epsilon$ for some
+$\epsilon>0$, and the upper side assumes $\rhoK>\mustar$. In free mode, (ii)(a), (b) hold if $G_2>0$ and (ii)(c) fails (App.~\ref{FM:sec}).
+
+\subsection{The hypotheses and the engines}\label{app:hypotheses}
+Table~\ref{tab:mapping} sets the model's rules beside both engines. Table~\ref{tab:hyp} gives each
+hypothesis of Theorem~\ref{thm:threshold} in full in words, what it asks of an engine, and its status on the engines
+tested, and maps the model's quantities to the engines'. No engine is shown to meet the hypotheses. No engine test was designed to test Theorem~\ref{thm:threshold}, and all but the lifetime
+and shared-prefix tests were run before it. The threshold holds unchanged in a variant with partial matches and
+eviction from a context's tail, under first come, first served admission and no refresh, with a hit read as full reuse
+below the threshold and no reuse in the trap (App.~\ref{PP:sec}).
+
+\paragraph{A reading of the engines' source.} We read the scheduler and cache code of SGLang 0.5.22 and vLLM 0.32.0,
+under our tests' flags, against the hypotheses; this is a source reading, not a measurement, and the code S of
+Table~\ref{tab:mapping} and of Table~\ref{tab:hyp} marks what it found (the functions read are named in
+App.~\ref{RT:sec}). At SGLang 0.5.22, admission follows a first-come policy with no sorting; the longest cached
+prefix is reused, and a finished request is inserted in the cache; eviction of unlocked leaves is in the full
+component of the unified radix tree; a running decode request can be retracted. The default tree core is a compiled
+extension, which we did not read, so SGLang's eviction order and its page size are not established by this reading. At
+vLLM 0.32.0, admission is over the first-come request queue; matching is over chained hashes of 16-token blocks;
+eviction pops the free-block queue to which freed blocks are returned in reverse order; preemption chooses the request
+admitted last. Not read at either version: the command-line default layers, the mapping to the reported
+cached-token count, the model's cache specification and the memory profiling that sets the native pool size. Our
+reading notes tie each statement to a file and line of the engine's source. App.~\ref{PP:sec} covers partial matches and
+eviction from a context's tail in the model; App.~\ref{PE:sec} treats
+preemption: under preemption, part~(ii) of Theorem~\ref{thm:threshold} holds at first admission in keep mode in a model
+with vLLM's order of preemption and re-entry (growth in whole blocks at decode
+steps is not covered), and part~(i) can fail.
+
+\paragraph{A probe of both engines.} With a pool of 65,536 tokens, we sent each engine requests one at a time, five
+repetitions of each sequence. Six expectations, derived from the source-level analysis above, held, each in 5 of 5 repetitions. After a request finished, its repeat reported all but 1 (SGLang) or 8
+(vLLM) of its 4,104 prompt tokens as cached. When the pool had to evict, each engine took tokens from the least recently
+used context. That context kept a prefix of 8,192 (SGLang) or 12,256 (vLLM) of its 16,392 tokens, and its repeat was
+reported as that partial match: both engines evict from a context's tail, the setting of App.~\ref{PP:sec}. The probe
+says nothing about load, admission order, preemption or other versions; on SGLang the order is that measured at these
+sequences, not a reading of its compiled core.
+
+
+\IfFileExists{sections/lean/tab_modelengines.tex}{\input{sections/lean/tab_modelengines}}{}
+
+\subsection{The construction and the tools}\label{A:sec-constr}\label{A:sub-A2}\label{A:sec-tools}\label{A:sub-A4}
+
+The hypotheses on the server are assumed along the path of $X$. The upper side compares $X$ with a process that has
+histories $X$ never has (App.~\ref{A:sub-A8}), and on those histories nothing shows that the server's candidate
+admission is legal or that its rate is bounded. Two truncations, of the admission rule and of the rate rule, make the
+rule legal and bounded on every history without changing $X$. This sub-section defines them and the class of processes
+they build, and fixes the units of the upper-side proofs.
+
+It states the truncations and the tools that the printed proofs use (where each proof is printed: the head of this
+appendix).
+
+\paragraph{Legal admissions.}
+A \emph{miss-declaration rule} $\phi$ is a fixed measurable rule of the history that, at a candidate admission of a
+request, either declares it a miss or declares nothing; $X$ has the rule that declares nothing. Fix $\phi$. The state
+after the $n$-th event (the running requests, the waiting requests in the order $\prec$ of their sends, the
+reservations, the idle items with their sizes and recency order) is a measurable function of $\mathcal E_n$: the history
+lists every event, and the size vectors are revealed at the arrivals. A candidate admission at $(\mathcal E_n,U)$, at a
+time $\tau\in[t_n,\infty)$, is \emph{legal for $\phi$} if in that state (a) the admitted request is the head;
+(b) $\sum_{\rm running}e+e_{\rm head}\le\poolM$; (c) its hit decision is the one the rules give after $\phi$ has been
+applied to the candidate (hit if its session's item is resident and $\phi$ declares no miss; a declared miss discards the
+item), and the evicted items are those that LRU eviction on demand removes (idle items in increasing recency until
+(Inv) holds with the new reservation added). The replacement by $\phi$ is applied to the candidate before the legality
+test: a candidate that $\phi$ declares a miss is tested with the decision ``miss'', whether or not its session's item is
+resident. Legality is a measurable condition on $(\mathcal E_n,U)$. The \emph{truncated admission rule} keeps a legal
+candidate admission and replaces an illegal one by ``no candidate admission'' (admission time $+\infty$); the candidate
+completions are not affected. It is again a measurable function of $(\mathcal E_n,U)$, non-anticipating, on every
+history.
+
+\begin{definition}[The class $\mathfrak X_0$\twin{A:TS-X0}]\label{A:TS-X0}\label{A:classX0}
+$\mathfrak X_0$ is the class of processes built from the driving data of (K$_{\rm fm}$) and $U$ by the construction of
+item~\ref{A:modelK-con}, with the arrival and tool-call mechanism of items~\ref{A:modelK-arr} to \ref{A:modelK-tool}
+(turn $k+1$ is sent at $L_{j,k}+Z_{j,k}$; the data revealed at an event are those listed in item~\ref{A:modelK-con}),
+with the rules of Definition~\ref{A:modelK} except that the hit decision at an admission may be replaced by ``miss'' by a
+miss-declaration rule $\phi$, with the truncated admission rule, and with rates given by any measurable, non-negative,
+non-anticipating rule of $(\mathcal E_n,U,t-t_n)$ that is locally integrable on every history. $\mathfrak X$ is the
+subclass built with the truncated rate rule $\sigma'_q=\sigma_q\min(1,\muhi/\sigma)$ of Remark~\ref{A:rem-sigmaprime}.
+\end{definition}
+
+For a member of $\mathfrak X_0$ the construction is defined: on each history the candidate completion of a running
+request $q$ with remaining work $\omega_q$ at $t_n$ is the first $r\ge t_n$ with $\int_{t_n}^r\sigma_q=\omega_q$; it
+exists or is $+\infty$, it is a measurable function of $(\mathcal E_n,U)$, and it is $>t_n$, because $\omega_q>0$ and
+the integral is continuous in $r$ and 0 at $r=t_n$. Every member is locally finite almost surely (Lemma~\ref{A:LL-FactLF},
+which counts events by requests and uses no rate).
+The construction, its local finiteness, and Lemmas~\ref{A:ST-N} and \ref{A:T1-PathMeas} hold verbatim, with the same
+proofs, when finitely many tool times are given the value $+\infty$: such a tool call never ends, since its end time
+$L_c+Z_c=+\infty$ is never the earliest object, and the candidate rule, the next-arrival rule and the tie rule are
+unchanged. In Lemma~\ref{A:T1-PathMeas}\,(a) the map $\Phi$ is then defined and measurable with the tool times ranging
+over $[0,\infty]$. This is how these lemmas are applied below to the processes $Y'$ in which some $Z_c$ is replaced by
+$+\infty$.
+
+\begin{lemma}[The truncated admission rule\twin{A:T1-TruncAdm}]\label{A:T1-TruncAdm}
+(i) Under (R$_{\rm loc}$), the process $X''$ built from the same data and $U$ with the truncated admission rule is $X$,
+event by event, with the same revealed data; so $X\in\mathfrak X_0$.
+(ii) Every process built by the construction with the truncated admission rule, whatever its rate rule and its
+miss-declaration rule, obeys FCFS without skipping and (Inv) at every event state; by (Inv) and (H1), at most $R_{\max}$
+of its requests run in any event state.
+\end{lemma}
+\begin{proof}
+(i) Suppose the first $n$ events of $X$ and $X''$ agree, with the same revealed data, so both have the history
+$\mathcal E_n$ of $X$. If the candidate admission of $X$ at $(\mathcal E_n,U)$ is legal, it is kept and is the same in
+both. If it is illegal, it is not the $(n+1)$-th event of $X$ (every event of $X$ obeys the rules of
+Definition~\ref{A:modelK}), so the $(n+1)$-th event of $X$ is another object that precedes it in the event order, and
+that object is still the earliest once the candidate admission is removed. The next arrival, the ends of the tool calls
+in progress and the candidate completions (the same rate rule, on the same history) are the same in both. So the
+$(n+1)$-th events agree, with the same revealed data, and by induction $X''=X$ event by event. If $X$ has only $n$
+events, the same comparison shows that $X''$ has no $(n+1)$-th event.
+
+(ii) Let $Y$ be such a process. Every admission of $Y$ is a legal candidate admission, so by (a) only the head is
+admitted: no request is admitted while an earlier one waits. (Inv) holds at every event state of $Y$, by induction over
+its events. Event~0 is the initial state, which obeys (Inv) (item~\ref{A:modelK-init}). An arrival, a send or the end of
+a tool call does not change the pool. At an admission, the request's own item is removed if resident (a hit, or a
+declared miss that discards it), and idle items are evicted in increasing recency until (Inv) holds with the new
+reservation added, by (c); the loop stops at the latest when every idle item is evicted, because of (b). At a
+completion of $q$, the reservation $e_q$ leaves the running set and at most the item $x_q\le e_q$ (H2) is inserted (none
+for a final turn in free mode), and the session has no other idle item (its item was removed at the admission of $q$, or
+was not resident); so the left side of (Inv) does not grow. Hence $Y$ obeys (Inv), and by (Inv) and (H1) at most
+$R_{\max}$ of its requests run at any event state.
+\end{proof}
+
+\begin{lemma}[Non-anticipation (N)\twin{A:ST-N}]\label{A:ST-N}
+Let $Y$ be $X$ or a member of $\mathfrak X_0$. For every $t$ and every $(m,k)$: on the event that the tool call $(m,k)$
+has not ended by $t$ ($L_{m,k}+Z_{m,k}>t$, which includes $L_{m,k}>t$), the path of $Y$ up to $t$ (all events at times
+$\le t$, with the data revealed at them) equals the path up to $t$ of the process built by the same rules from the same
+data with $Z_{m,k}$ replaced by $+\infty$; and the path up to $t$ does not depend on arrivals after $t$.
+\end{lemma}
+\begin{proof}
+Let $Y'$ be built from the same data and the same $U$ with $Z_{m,k}=+\infty$. By induction on $n$: as long as none of
+the first $n$ events of $Y$ is the end of the tool call $(m,k)$, the first $n$ events of $Y$ and $Y'$ coincide, with the
+same revealed data. For $n=0$ both start from the initial state. If the histories agree after $n$ events, the candidates
+agree (the same function of $\mathcal E_n$ and $U$), the next arrivals agree, and the sets of tool calls in progress
+agree with the same end times, except that the end of $(m,k)$, if in progress, is $L_{m,k}+Z_{m,k}$ in $Y$ and
+$+\infty$ in $Y'$. If the $(n+1)$-th event of $Y$ is not the end of $(m,k)$, it is the earliest (after the tie rule)
+among objects whose times are equal in $Y$ and $Y'$, and in $Y'$ the end of $(m,k)$ is later; so the $(n+1)$-th event of
+$Y'$ is the same event, and it reveals the same data. On $\{L_{m,k}+Z_{m,k}>t\}$ every event of $Y$ at a time $\le t$
+precedes the end of $(m,k)$, so the paths agree up to $t$. For the second clause: in each step the next arrival competes
+only through its time; if it is after $t$, its value does not decide whether the $(n+1)$-th event is at a time $\le t$,
+nor which event that is. So the events at times $\le t$ depend on the arrivals only through the epochs $\le t$ and the
+data revealed at them.
+\end{proof}
+
+\begin{lemma}[Path measurability\twin{A:T1-PathMeas}]\label{A:T1-PathMeas}
+Let $Y$ be $X$ or a member of $\mathfrak X_0$.
+(a) The path of $Y$ is a measurable function $\Phi(s,\xi)$ of the initial state $s$ and of the other driving data and
+$U$, written $\xi$.
+(b) For every deterministic $t\ge0$ the path of $Y$ up to $t$ is a measurable function of the Poisson epochs in
+$[0,t]$, the turn counts and size vectors of the sessions arrived by $t$ (initial and burst sessions included), $U$ and
+the tool times. On $\{N(t)=\ell\}$ only $T_1,\dots,T_\ell$ among the fresh turn counts, and only the tool times of the
+sessions arrived by $t$, enter.
+\end{lemma}
+\begin{proof}
+(a) The initial state is event~0, and each later event (its time, kind, session, request, hit decision, evicted items
+and revealed data) is a measurable function of the history before it, of $U$ and of the driving data: the candidate is a
+measurable function of $\mathcal E_n$ and $U$; the next arrival and the next end of a tool call are measurable functions
+of the data and of $\mathcal E_n$; the earliest of these, after the fixed tie rule, is a measurable choice. The path is
+the sequence of these histories, a countable composition of measurable maps of $(s,\xi)$.
+
+(b) Fix $t$ and let $Y^{(t)}$ be built by the same construction from the same data and $U$ with every arrival after $t$
+(fresh or burst) deleted. By the induction of Lemma~\ref{A:ST-N}, the events of $Y$ and $Y^{(t)}$ at times $\le t$
+coincide, with the same revealed data. Suppose the first $n$ events agree. The candidate is the same function of
+$\mathcal E_n$ and $U$, and the ends of the tool calls in progress are the same; the two processes differ only in the
+arrivals after $t$, which $Y^{(t)}$ lacks. If the $(n+1)$-th event of $Y$ is at a time $\le t$, it is not such an
+arrival, and it is the earliest object of $Y$, so it is also the earliest object of $Y^{(t)}$, whose objects are a
+subset of those of $Y$. If it is at a time $>t$, every object of $Y$ is at a time $>t$, so is every object of
+$Y^{(t)}$, and neither process has a further event at a time $\le t$. The process $Y^{(t)}$ is built only from the
+epochs in $[0,t]$, the turn counts and size vectors of the sessions arrived by $t$ (initial and burst sessions
+included), $U$ and the tool times of these sessions, by the countable composition of measurable maps of (a); so its
+path up to $t$, which is the path of $Y$ up to $t$, is a measurable function of these data. On $\{N(t)=\ell\}$ the fresh
+sessions arrived by $t$ are those with labels $1,\dots,\ell$, so only $T_1,\dots,T_\ell$ and the tool times of sessions
+arrived by $t$ enter.
+\end{proof}
+
+\begin{lemma}[Normalization\twin{A:UI-Lem0p}]\label{A:UI-Lem0p}
+Assume (C) with costs $(c^h_k,c^m_k)$, (R), (Hi) and (U$_\infty$). Divide every cost and every rate by $\muhi$:
+$\tilde c^h_k=c^h_k/\muhi$, $\tilde c^m_k=c^m_k/\muhi$, $\tilde\sigma_q=\sigma_q/\muhi$. The process is the same, with
+the same path. It satisfies (C) with the costs $\tilde c$, (R), (Hi) with the constant 1, and (U$_\infty$) with
+$(b',\beta)$, $\beta=\muinf/\muhi\in(0,1]$. For the new costs $\tilde\lambda_{\rm miss}=\muhi\lmiss$ and
+$\tilde\rho=\rhoK/\muhi$, so $\lambda>\muinf\lmiss$ reads $\tilde\rho>\beta$.
+\end{lemma}
+\begin{proof}
+A running request completes when $\int\sigma_q$ reaches $w_q$, which happens exactly when $\int\tilde\sigma_q$ reaches
+$\tilde w_q=w_q/\muhi$. So every candidate completion time is unchanged; the other candidate objects (admissions,
+arrivals, ends of tool calls) do not involve costs or rates; by induction over events every event, hence the path, is
+unchanged. The new rates are the old rule divided by a constant: measurable, non-negative, non-anticipating, on every
+history. The bounds of (Hi) and (U$_\infty$) are divided by $\muhi$, and $\outreq$ is a path quantity, unchanged.
+$0<\tilde c^h_k\le\tilde c^m_k$ and $\tilde c^h_1=\tilde c^m_1$. $\tilde\lambda_{\rm miss}=1/\sum_kG_k\tilde c^m_k=
+\muhi\lmiss$.
+\end{proof}
+
+\emph{Normalized units.} The upper-side proofs (App.~\ref{A:sub-A8} and App.~\ref{A:sec-steps}) are written in normalized
+units: $\muhi=1$, the bound of (U$_\infty$) is $\beta$, and $\rhoK$, $\rho'$, $c_{\min}$, $c^m_k$, $\Wmax$, $V$ are those
+of the normalized costs; $\lambda>\muinf\lmiss$ reads $\rhoK>\beta$. $R_{\max}$, $\poolM/x_{\min}$, $b'$, $\lambda$,
+$\bar z$, $K$, counts and times do not change. Put $b_C=R_{\max}+1/c_{\min}$. The statements are in theorem units;
+the proof of Proposition~\ref{A:UI-St4} translates the constants. The same rescaling with a lower bound $\sigma\ge\mulo$ (which becomes
+$\mulo/\muhi$) is the normalization of the fixed-rate case.
+
+\begin{lemma}[The truncated rate rule\twin{A:UI-LemT}]\label{A:UI-LemT}
+Assume (C), (R), (Hi) and (U$_\infty$), and work in normalized units. For a history $\mathcal E_n$ (after the $n$-th
+event, of any process of the construction) let
+$\gamma(\mathcal E_n)=\beta$ if the state after the $n$-th event has at least $b'$ outstanding requests, and
+$\gamma(\mathcal E_n)=1$ otherwise. With $\sigma_q$ the rates of the server's rule at $(\mathcal E_n,U,r)$, $r\ge0$,
+and $\sigma=\sum_q\sigma_q$ at the same arguments, put
+\[\sigma''_q=\sigma_q\cdot\min\big(1,\ \gamma(\mathcal E_n)/\sigma\big)\qquad(\min(1,\gamma/0)=1).\]
+(i) $\sigma''$ is a measurable, non-negative, non-anticipating rule on every history. Its total is
+$\min(\sigma,\gamma(\mathcal E_n))$: at most 1 on every history, and at most $\beta$ on every history whose current
+state has at least $b'$ outstanding requests.
+(ii) Along the path of $X$ it equals the server's rule: if $\mathcal E_n$ is the history of $X$ after its $n$-th event
+and $t\in[t_n,t_{n+1})$, then $\sigma''_q=\sigma_q$ at $(\mathcal E_n,U,t-t_n)$.
+(iii) Let $X''$ be built from the same driving data and the same $U$ by the construction with the rate rule $\sigma''$
+and the truncated admission rule. Then $X''=X$ event by event, with the same revealed data.
+(iv) Every process built by the construction with $\sigma''$, the truncated admission rule and a miss-declaration rule
+$\phi$ obeys FCFS without skipping and (Inv) at every event state, so at most $R_{\max}$ of its requests run in any
+event state; its total rate is at most 1 at every instant of its path; and every request it admits has work at least
+$c_{\min}$.
+\end{lemma}
+\begin{proof}
+(i) The state after the $n$-th event is a measurable function of $\mathcal E_n$ (the paragraph on legal admissions); so
+are its number of outstanding requests and $\gamma(\mathcal E_n)$. $\sigma''$ is a composition of measurable maps of
+$(\mathcal E_n,U,r)$, it is non-negative, and it depends on these arguments only. Its total is
+$\sigma\min(1,\gamma/\sigma)=\min(\sigma,\gamma)$ (both sides are 0 when $\sigma=0$). $\gamma\le1$ always, and
+$\gamma=\beta$ when the state has at least $b'$ outstanding requests.
+
+(ii) If $t_n=t_{n+1}$ there is no such $t$. Let $t_n<t_{n+1}$ and $t\in[t_n,t_{n+1})$. By the construction of $X$, the
+server's rule at $(\mathcal E_n,U,t-t_n)$ gives the rates of $X$ at $t$, and the state after the $n$-th event is $X(t)$
+(``at $t$'', App.~\ref{A:sec-model}). By (Hi), normalized, $\sigma\le1$ there, and if $\outreq(X(t))\ge b'$,
+(U$_\infty$) gives $\sigma\le\beta$. So $\sigma\le\gamma(\mathcal E_n)$, and the factor $\min(1,\gamma/\sigma)$ is 1.
+
+(iii) Both processes start from the initial state. Suppose the first $n$ events of $X$ and $X''$ agree, with the same
+revealed data, so both have the history $\mathcal E_n$ of $X$. On every earlier interval $[t_m,t_{m+1})$, $m<n$, the two
+rules agree by (ii), so every request running after the $n$-th event has received the same service in both and has the
+same remaining work $\omega_q$ at $t_n$. The next arrival and the ends of the tool calls in progress are the same in
+both. The candidate admission is the same measurable function of $(\mathcal E_n,U)$. If it is legal, the truncated
+admission rule keeps it and it is the same in both. If it is illegal, it is not the $(n+1)$-th event of $X$ (every event
+of $X$ obeys the rules of Definition~\ref{A:modelK}), so the $(n+1)$-th event of $X$ is another object that precedes it
+in the event order, and that object is still the first of the earliest objects once the candidate admission is removed.
+The candidate completion of a running request $q$ is the first $s\ge t_n$ with $\int_{t_n}^s\sigma_q=\omega_q$ in $X$,
+and with $\sigma''_q$ in $X''$. By (ii) the two integrands agree on $[t_n,t_{n+1})$, so the two integrals agree for
+$s\le t_{n+1}$: a completion of $X$ at a time $\le t_{n+1}$ is at the same time in $X''$, and if the completion in $X$
+is after $t_{n+1}$, then $\int_{t_n}^{t_{n+1}}\sigma_q<\omega_q$, hence the same for $\sigma''_q$, and it is after
+$t_{n+1}$ in $X''$ too. So, apart from an illegal candidate admission (an object of $X$ only, and not the first of its
+earliest objects), every candidate object at a time $\le t_{n+1}$ has the same time in both, and every other one is
+after $t_{n+1}$ in both. The $(n+1)$-th event, the first of the earliest objects in the tie order
+(item~\ref{A:modelK-con}), is the same in both, with the same revealed data. If $X$ has only $n$ events, then
+$t_{n+1}=\infty$, the rules agree on $[t_n,\infty)$ and neither process has an $(n+1)$-th event.
+
+(iv) Lemma~\ref{A:T1-TruncAdm}\,(ii) uses only that every admission is a legal candidate admission and the effect on the
+pool of arrivals, sends, ends of tool calls, admissions and completions, not the rates; it gives FCFS without skipping
+and (Inv) at every event state and, with (H1), at most $R_{\max}$ running requests in each event state. The rate bound
+is (i). By (C), a hit has work $c^h_k\ge c_{\min}$ and a miss, declared or not, has work $c^m_k\ge c^h_k\ge c_{\min}$.
+\end{proof}
+
+\begin{remark}[The cap $\gamma\equiv1$\twin{A:rem-sigmaprime}]\label{A:rem-sigmaprime}
+Under (Hi) alone, (U$_\infty$) holds with $\muinf=\muhi$ for every $b'$, so $\beta=1$ and $\gamma\equiv1$. Then
+$\sigma''$ is the truncation $\sigma'_q=\sigma_q\min(1,1/\sigma)$, in theorem units $\sigma_q\min(1,\muhi/\sigma)$. By
+Lemma~\ref{A:UI-LemT}\,(i) to (iii) it is bounded on every history, equals the server's rule along the path of $X$, and,
+with the truncated admission rule, builds $X$. So (R) and (Hi) give (R$_{\rm loc}$) for $\sigma'$, and the members of $\mathfrak X$ are the processes of
+Lemma~\ref{A:UI-LemT}\,(iv) with $\beta=1$.
+\end{remark}
+
+\begin{lemma}[Local finiteness\twin{A:LL-FactLF}]\label{A:LL-FactLF}
+Under the arrival part of (K$_{\rm fm}$) (whatever the tool times and the server), on every path with $N(t)<\infty$ for
+all $t$ (an event of probability one), the number of events at times $\le t$ other than event~0 is at most
+\[B+N(t)+I_0+4R(t),\]
+\[R(t)=(n(0)+B)K+\textstyle\sum_{l\le N(t)}T_l,\]
+for every $t\ge0$, where $n(0)$ is the number of sessions of the initial state and $I_0$ its number of idle items. So
+only finitely many events occur in bounded time.
+\end{lemma}
+\begin{proof}
+After event~0 (the initial state), every event is an arrival, a send, an admission, a completion or an eviction.
+Arrivals at times $\le t$: at most $B+N(t)$. Every other event at a time $\le t$ concerns a session present at some time
+$\le t$: an initial session, a burst session, or a fresh session with label $\le N(t)$. These sessions have at most
+$R(t)$ requests. A request is sent at most once, admitted at most once and completed at most once: it runs from its
+admission to its completion. This gives at most $3R(t)$ events. An eviction removes an idle item. That item was in the
+initial state, or was inserted at a completion, which inserts at most one item. An item leaves the pool at most once.
+So there are at most $I_0+R(t)$ evictions. If the event times accumulated at a finite time $t^*$, infinitely many events
+would occur at times $\le t^*$, which the count excludes.
+\end{proof}
+
+\begin{lemma}[Sessions in tool calls\twin{A:LL-FactTC}]\label{A:LL-FactTC}
+On every locally finite path, for every $u\ge0$,
+\[n_{\rm tool}(u)=\sum_{c\in\mathcal C}\mathbf 1\{L_c\le u<\Gamma_c\},\]
+and only finitely many terms are non-zero. Moreover $\Gamma_c-L_c=Z_c$ for $c\notin\mathcal C_0$ with $L_c<\infty$, and
+$L_c=0$, $\Gamma_c=Z_c$ for $c\in\mathcal C_0$.
+\end{lemma}
+\begin{proof}
+A present session $j$ is in a tool call at $u$ if and only if $L_{j,k}\le u<S_{j,k+1}$ for some $k$, where
+$S_{j,k+1}=L_{j,k}+Z_{j,k}$ is the send of turn $k+1$. An initial session in its tool call $(j,k_0)$ at time~0 sends turn
+$k_0+1$ at $Z_{j,k_0}$, its residual. With the convention for $L_c$ and $\Gamma_c$ (App.~\ref{A:sec-model}) this reads
+$L_c\le u<\Gamma_c$ for $c=(j,k)$; in $X(u)$ every event at a time $\le u$ has occurred and none later, so the
+condition is read in $X(u)$. A session has at most one $c$ with $L_c\le u<\Gamma_c$: for $k<k'$,
+$\Gamma_{j,k}=S_{j,k+1}\le A_{j,k+1}<L_{j,k+1}\le L_{j,k'}$. If $L_c\le u<\Gamma_c$ with $c=(j,k)$, then $k<T_j$ and $j$
+is present at $u$: its final completion $L_{j,T_j}$ comes after the send $S_{j,k+1}=\Gamma_c>u$. So $c\mapsto j$ is a
+bijection from $\{c:L_c\le u<\Gamma_c\}$ onto the sessions in a tool call at $u$. The $c$ with $L_c\le u$ are the initial
+tool calls and those started at the finitely many completions at times $\le u$ (Lemma~\ref{A:LL-FactLF}).
+\end{proof}
+A zero tool time gives $L_c=\Gamma_c$, and the indicator is 0: in $X(L_c)$ both the completion and the send have
+occurred.
+
+\begin{lemma}[Completions in a window\twin{A:UI-LemC}]\label{A:UI-LemC}
+Work in normalized units. Let $Y$ be $X$ (under (Hi)), or a process as in Lemma~\ref{A:UI-LemT}\,(iv). On every path
+of $Y$, for every $a\ge0$ and $\ell>0$, at most $R_{\max}+\ell/c_{\min}$ requests complete in $(a,a+\ell]$; in
+particular at most $b_C$ in a window of length~1.
+\end{lemma}
+\begin{proof}
+A request completing in $(a,a+\ell]$ either runs in $Y(a)$, and there are at most $R_{\max}$ such requests (for $Y=X$
+by (Inv) and (H1); otherwise by Lemma~\ref{A:UI-LemT}\,(iv)), or it is admitted at a time $>a$ and then receives its
+whole work, at least $c_{\min}$, inside the window. The total service delivered in the window is at most $\ell$ (total
+rate at most 1 along the path: (Hi) for $X$, Lemma~\ref{A:UI-LemT}\,(iv) otherwise).
+\end{proof}
+
+\begin{lemma}[Completions from time 0\twin{A:FM-LemC0}]\label{A:FM-LemC0}
+Work in normalized units. Let $Y$ be $X$ (under (Hi)) or a member of $\mathfrak X$. Under $\sigma\le1$, on every path of
+$Y$, for every $\ell\ge0$ at most $R_{\max}+\ell/c_{\min}$ requests complete at times in $[0,\ell]$. In particular at
+most $b_C$ complete in $[0,\ell]$ for $\ell\le1$, and, with Lemma~\ref{A:UI-LemC}, at most $b_C$ in $(a,a+1]$ for every
+$a\ge0$. In theorem units ($\sigma\le\muhi$) the bounds of this lemma and of Lemma~\ref{A:UI-LemC} read
+$R_{\max}+\muhi\ell/c_{\min}$.
+\end{lemma}
+\begin{proof}
+A request completing in $[0,\ell]$ either runs in the initial state (event~0), and there are at most $R_{\max}$ of these
+by (Inv) and (H1) (the initial state is a state of $X$, and the same state for a member of $\mathfrak X$; (Inv) holds in
+it by item~\ref{A:modelK-init}), or it is admitted at a time $\ge0$ after event~0 and then receives its whole work, at
+least $c_{\min}$ by (C), during $[0,\ell]$, in which at most $\ell$ units of service are delivered ($\sigma\le1$). In
+theorem units, apply these bounds to the normalized costs (Lemma~\ref{A:UI-Lem0p}).
+\end{proof}
+
+\begin{lemma}[A martingale strong law\twin{A:TS-LemM}]\label{A:TS-LemM}
+Let $(\mathcal G_j)_{j\ge0}$ be a filtration, and let $\xi_j$, $j\ge0$, be random variables with $\xi_j$
+$\mathcal G_{j+1}$-measurable and $E[\xi_j^2\mid\mathcal G_j]\le c$ for a constant $c$. Then
+$\frac1J\sum_{j<J}\big(\xi_j-E[\xi_j\mid\mathcal G_j]\big)\to0$ almost surely as $J\to\infty$.
+\end{lemma}
+\begin{proof}
+Since $E[\xi_j^2]\le c$, the conditional expectations exist. Put $d_j=\xi_j-E[\xi_j\mid\mathcal G_j]$. It is
+$\mathcal G_{j+1}$-measurable, $E[d_j\mid\mathcal G_j]=0$, and $E[d_j^2\mid\mathcal G_j]\le E[\xi_j^2\mid\mathcal
+G_j]\le c$. So $Y_J=\sum_{j<J}d_j/(j+1)$ is a $(\mathcal G_J)$-martingale with orthogonal increments, and
+$E[Y_J^2]=\sum_{j<J}E[d_j^2]/(j+1)^2\le c\pi^2/6$. An $L^2$-bounded martingale converges almost surely, and Kronecker's
+lemma gives $\frac1J\sum_{j<J}d_j\to0$ \citep[see][Ch.~12]{williams1991probability}.
+\end{proof}
+
+\paragraph{Replacing finitely many tool times.}
+Fix a finite set $\Gamma=\{c_1,\dots,c_n\}\subset\mathcal C$ of distinct indices and a process $Y$, $X$ or a member of
+$\mathfrak X_0$. Let $Y'$ be the process built by the same rules from the same data and the same $U$, with
+$Z_{c_1},\dots,Z_{c_n}$ replaced by $+\infty$. Write $L_i,\Gamma_i$ for $L_{c_i},\Gamma_{c_i}$ in $Y$ and $L'_i$ for the
+start of $c_i$ in $Y'$ ($+\infty$ if it does not start). Fix a deterministic $t\ge0$ and let $O=\bigcap_i\{\Gamma_i>t\}$.
+
+\begin{lemma}[Finite replacement\twin{A:T1-LemG}]\label{A:T1-LemG}
+(i) As long as none of the first $m$ events of $Y$ is the end of some $c_i$, the first $m$ events of $Y$ and $Y'$
+coincide, with the same revealed data.
+(ii) $O=\bigcap_i\{L'_i+Z_{c_i}>t\}$. On $O$ the paths of $Y$ and $Y'$ up to $t$ coincide, $\{L_i\le t\}=\{L'_i\le t\}$,
+and $L_i=L'_i$ on $\{L_i\le t\}$.
+(iii) Assume $\Gamma\cap\mathcal C_0=\emptyset$ (under (K), any $\Gamma$). For $\ell\ge0$ let
+$\mathcal K_\ell$ be the $\sigma$-algebra generated by the Poisson epochs in $[0,t]$; $T_1,\dots,T_\ell$ and the burst
+and initial turn counts; all size vectors; $U$; and the $Z_{j,k}$ with $j$ initial, burst, or fresh with label
+$\le\ell$, $k\le K$, $(j,k)\notin\Gamma$. Then $\{N(t)=\ell\}\in\mathcal K_\ell$, and on $\{N(t)=\ell\}$ the path of
+$Y'$ up to $t$ is a $\mathcal K_\ell$-measurable function. Moreover $\mathcal K_\ell$, the vector $(Z_{c_i})_{i\le n}$
+and the pair (Poisson process on $(t,\infty)$, $(T_{\ell+i})_{i\ge1}$) are mutually independent; the vector has law
+$P_Z^{\otimes n}$; and the pair has, after the shift by $-t$, the law of $\Pi$.
+\end{lemma}
+\begin{proof}
+(i) Induction on $m$ as in the proof of Lemma~\ref{A:ST-N}. For $m=0$ both start from the initial state. If the
+histories agree after $m$ events, the candidates agree (the same measurable function of $\mathcal E_m$ and $U$, the
+rule being the same for $Y$ and $Y'$), the next arrivals agree, and the tool calls in progress agree with the same end
+times, except that the end of a started $c_i$ is $L_i+Z_{c_i}$ in $Y$ and $+\infty$ in $Y'$ (for an initial $c_i$:
+$Z_{c_i}$ and $+\infty$). If the $(m+1)$-th event of $Y$ is not the end of some $c_i$, it is the earliest (after the tie
+rule) among objects whose times agree in $Y$ and $Y'$, while in $Y'$ the ends of the $c_i$ are at $+\infty$; so it is
+also the $(m+1)$-th event of $Y'$ and reveals the same data.
+
+(ii) Let $\omega\in\bigcap_i\{L'_i+Z_{c_i}>t\}$. Consider the first event of $Y$ that is the end of some $c_i$, if any.
+Before it, the processes agree by (i), so $c_i$ started in $Y$ at $L'_i$ (the same completion event, or time~0 for an
+initial $c_i$, where $L'_i=0$), and this end is at $L'_i+Z_{c_i}>t$. So every event of $Y$ at a time $\le t$ precedes
+it, the paths agree up to $t$, every $c_i$ that started by $t$ started at the same time in both, and none has ended by
+$t$ in $Y$: $\omega\in O$. Conversely let $\omega\in O$. No end of a $c_i$ in $Y$ is at a time $\le t$, so by (i) the
+paths agree up to $t$; a start at a time $\le t$ is an event of both paths up to $t$, so $\{L_i\le t\}=\{L'_i\le t\}$
+and $L_i=L'_i$ there; if $L_i\le t$ then $L'_i+Z_{c_i}=\Gamma_i>t$, and if $L_i>t$ then $L'_i>t$; so
+$\omega\in\bigcap_i\{L'_i+Z_{c_i}>t\}$.
+
+(iii) By the second clause of Lemma~\ref{A:ST-N} and by Lemma~\ref{A:T1-PathMeas}\,(b), applied to $Y'$, the events at
+times $\le t$ depend on the arrivals only through the epochs $\le t$ and the data revealed at them. On $\{N(t)=\ell\}$
+the sessions arrived by $t$ are the initial ones, the bursts with times $\le t$ and the fresh labels $1,\dots,\ell$;
+the data revealed by $t$ are their turn counts and sizes, $U$, and the tool times of tool calls that ended by $t$, of
+these sessions. No $Z_{c_i}$ is among them (in $Y'$ the $c_i$ never end). All of these are $\mathcal K_\ell$-measurable,
+and so is $\{N(t)=\ell\}$ (a function of the epochs in $[0,t]$). For the independence, let $\mathfrak G_1=\mathcal
+K_\ell$, $\mathfrak G_2=\sigma(Z_{c_1},\dots,Z_{c_n})$ and $\mathfrak G_3=\sigma$(Poisson epochs in $(t,\infty)$;
+$T_{\ell+1},T_{\ell+2},\dots$). They are generated by disjoint coordinates of the five families of
+item~\ref{A:modelK-ind}. Inside the epoch family, the epochs in $[0,t]$ and in $(t,\infty)$ are independent
+(independent increments). Inside the turn-count family all coordinates are independent (the fresh ones i.i.d., the
+burst and initial ones given). Inside the tool-time family, item~\ref{A:modelK-tool} makes the $Z_c$,
+$c\notin\mathcal C_0$, i.i.d.\ with law $P_Z$ and independent of the initial residual vector; since every
+$c_i\notin\mathcal C_0$, the vector $(Z_{c_i})_i$ has law $P_Z^{\otimes n}$ and is independent of the tool-time
+coordinates in $\mathfrak G_1$ (under (K) all tool times, initial residuals included, are i.i.d., and the same holds for
+any $\Gamma$). Hence $\mathfrak G_1,\mathfrak G_2,\mathfrak G_3$ are independent, and the shifted configuration built
+from $\mathfrak G_3$ has the law of $\Pi$ by the stationarity of Poisson increments.
+\end{proof}
+
+\begin{lemma}[A start time does not depend on the tool time that starts there\twin{A:FM-LemS}]\label{A:FM-LemS}
+Let $Y$ be $X$ under (Hi), or a member of $\mathfrak X$; let $c=(j,k)\in\mathcal C\setminus\mathcal C_0$, and let $Y'$ be
+built from the same data and $U$ with $Z_c$ replaced by $+\infty$ (Lemma~\ref{A:T1-LemG} with $\Gamma=\{c\}$). Then
+$L_c=L'_c$ on every path, and $L_c$ is measurable with respect to $\mathcal K^c=\sigma(\text{all driving data other
+than }Z_c;\ U)$.
+\end{lemma}
+\begin{proof}
+$c\notin\mathcal C_0$, so $c$ starts, if at all, at the completion event of request $(j,k)$ with $k<T_j$, and its end
+(the send of $(j,k+1)$) is an event that can occur only after $c$ is in progress, hence after its start event. If $c$
+starts in $Y$ at its $m_c$-th event, none of the first $m_c$ events of $Y$ is the end of $c$, so by
+Lemma~\ref{A:T1-LemG}\,(i) the first $m_c$ events of $Y$ and $Y'$ coincide and $c$ starts in $Y'$ at the same event, at
+the same time. If $c$ does not start in $Y$, no event of $Y$ is the end of $c$, so by Lemma~\ref{A:T1-LemG}\,(i) all
+events of $Y$ and $Y'$ coincide and $c$ does not start in $Y'$. So $L_c=L'_c$. The path of $Y'$ is a measurable function
+of its driving data and $U$ (Lemma~\ref{A:T1-PathMeas}\,(a)), and in $Y'$ the coordinate $Z_c$ is the constant $+\infty$;
+so $L'_c$ is $\mathcal K^c$-measurable.
+\end{proof}
+
+\paragraph{Residuals at deterministic times, for any law of finite mean.}
+For $c\in\mathcal C$ and $t\ge0$, $c$ is \emph{in progress} at $t$ on $\{L_c\le t<\Gamma_c\}$, \emph{not started} on
+$\{L_c>t\}$ (this includes ``never starts'', $L_c=\infty$), and \emph{ended} on $\{\Gamma_c\le t\}$; the three events
+partition $\Omega$. For $c\notin\mathcal C_0$ in progress at $t$, its \emph{age} at $t$ is $t-L_c$. For $\theta\ge0$
+with $\bar G_>(\theta)>0$, $\nu_\theta$ is the law of $Z-\theta$ given $Z>\theta$:
+$\nu_\theta(D)=P(Z-\theta\in D,\ Z>\theta)/\bar G_>(\theta)$; if $\bar G_>(\theta)=0$, put $\nu_\theta=\delta_0$ (a
+convention that never matters, Lemma~\ref{A:LF-Lem6}). For a Borel $g\ge0$ write $\nu_\theta(g)=\int g\,d\nu_\theta$
+and $P_Z(g)=E[g(Z)]$. For every $\theta\ge0$ and every bounded Borel $g$,
+\begin{equation}\label{A:LF-11}
+\bar G_>(\theta)\,\nu_\theta(g)=E\big[g(Z-\theta)\mathbf 1\{Z>\theta\}\big],
+\end{equation}
+by definition when $\bar G_>(\theta)>0$, and because both sides are 0 when $\bar G_>(\theta)=0$. The map
+$\theta\mapsto\nu_\theta(g)$ is Borel: $\theta\mapsto E[g(Z-\theta)\mathbf 1\{Z>\theta\}]$ is Borel by Fubini, and so
+is $\bar G_>$.
+
+\begin{lemma}[The conditional law at a deterministic time\twin{A:LF-Lem6}]\label{A:LF-Lem6}
+Assume (K$_{\rm fm}$) and (R$_{\rm loc}$), so that $X\in\mathfrak X_0$. Fix a deterministic $t\ge0$.
+\begin{enumerate}[label=(\alph*), ref=\thetheorem(\alph*), leftmargin=*, itemsep=1pt]
+\item\label{A:LF-Lem6a} Let $n\ge0$ and let $c_1,\dots,c_n\in\mathcal C\setminus\mathcal C_0$ be distinct deterministic
+indices. For each $i$ let $s_i\in\{{\rm ip},{\rm ns},{\rm end}\}$ be the status of $c_i$ at $t$ (in progress, not
+started, ended), and $a_i=t-L_{c_i}$ on $\{s_i={\rm ip}\}$. Then $\{s_i={\rm ip}\},\{s_i={\rm ns}\}\in\mathcal F_t$, and
+$a_i\mathbf 1\{s_i={\rm ip}\}$ is $\mathcal F_t$-measurable. For every $\mathcal E\in\mathcal F_t$, all Borel
+$g_1,\dots,g_n:[0,\infty)\to[0,1]$ and every bounded measurable function $f$ of a marked configuration,
+\begin{multline}\label{A:LF-61}
+E\Big[\mathbf 1_{\mathcal E}\prod_{i=1}^n\mathbf 1\{s_i\ne{\rm end}\}\,g_i\big(R_{c_i}(t)\big)\,f(\Pi_t)\Big]\\
+=E\Big[\mathbf 1_{\mathcal E}\prod_{i=1}^n\kappa_i\Big]\,E[f(\Pi)],
+\end{multline}
+where $\kappa_i=\nu_{a_i}(g_i)$ on $\{s_i={\rm ip}\}$, $\kappa_i=P_Z(g_i)$ on $\{s_i={\rm ns}\}$, and $\kappa_i=0$ on
+$\{s_i={\rm end}\}$. With $n=0$: $E[\mathbf 1_{\mathcal E}f(\Pi_t)]=P(\mathcal E)E[f(\Pi)]$.
+\item\label{A:LF-Lem6b} Let $\Lambda$ be an $\mathcal F_t$-measurable random finite list of distinct indices of
+$\mathcal C$ (a random element of the countable set of finite sequences of indices). Let $g:[0,\infty)\to[0,1]$ be Borel,
+$f$ as in (a), and $\mathcal E\in\mathcal F_t$ with $\mathcal E\subseteq\{$every entry of $\Lambda$ is in
+$\mathcal C\setminus\mathcal C_0$ and is not ended at $t\}$. Then
+\begin{multline*}
+E\Big[\mathbf 1_{\mathcal E}\prod_{c\in\Lambda}g\big(R_c(t)\big)\,f(\Pi_t)\Big]\\
+=E\Big[\mathbf 1_{\mathcal E}\prod_{c\in\Lambda}\kappa_c\Big]\,E[f(\Pi)],
+\end{multline*}
+with $\kappa_c=\nu_{t-L_c}(g)$ if $c$ is in progress at $t$ and $\kappa_c=P_Z(g)$ if $c$ has not started.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Hypotheses used: (K$_{\rm fm}$) for the independence and the laws of item~\ref{A:modelK-ind} and
+item~\ref{A:modelK-tool} (the finite mean of $P_Z$ is not used); (R$_{\rm loc}$) only so that the construction of
+item~\ref{A:modelK-con} is defined on every history, also on the histories of the modified processes below; and
+$c_i\notin\mathcal C_0$. Paths are locally finite outside a null set (Lemma~\ref{A:LL-FactLF}, which uses neither the
+tool times nor the server, so it holds for the modified processes too); we work on locally finite paths, and since
+$(\mathcal F_t)$ is completed this changes no statement below. Write $c_i=(j_i,k_i)$.
+
+(a) \emph{Measurability.} $c_i\notin\mathcal C_0$ starts, if at all, at the completion of $(j_i,k_i)$ when
+$k_i<T_{j_i}$, and ends at the send of $(j_i,k_i+1)$. Whether $j_i$ has arrived by $t$ is read from the epochs $\le t$
+(fresh) or is deterministic (burst or initial); if it has, $T_{j_i}$ is revealed by $t$ and both events are events of
+the path up to $t$. So $\{s_i={\rm ns}\}$, $\{s_i={\rm end}\}$, hence $\{s_i={\rm ip}\}$, lie in $\mathcal F_t$, and on
+$\{s_i={\rm ip}\}$ $L_{c_i}$ is the time of an event of the path up to $t$. With the Borel maps
+$\theta\mapsto\nu_\theta(g_i)$, each $\kappa_i$ is $\mathcal F_t$-measurable.
+
+\emph{Step 1 (freezing the $n$ tool calls).} Let $Y'$ be built by item~\ref{A:modelK-con} from the same data and $U$
+with $Z_{c_1},\dots,Z_{c_n}$ replaced by $+\infty$; let $L'_i$ be the start of $c_i$ in $Y'$ ($+\infty$ if none),
+$\varepsilon_i=\mathbf 1\{L'_i\le t\}$, $\theta_i=(t-L'_i)^+$, and $O=\bigcap_i\{\Gamma_{c_i}>t\}$. By induction on
+$m$: if none of the first $m$ events of $X$ is the end of some $c_i$, the first $m$ events of $X$ and $Y'$ coincide with
+the same revealed data. Indeed, if the histories agree after $m$ events, the candidates agree (the same function of
+$(\mathcal E_m,U)$), and so do the next arrival and the ends of the tool calls in progress, except that a started $c_i$
+ends at $L_{c_i}+Z_{c_i}$ in $X$ and never in $Y'$; if the $(m+1)$-th event of $X$ is not such an end, it is the first
+object of $X$ in the event order, the objects of $Y'$ are those of $X$ with some ends moved to $+\infty$, so it is also
+the $(m+1)$-th event of $Y'$; it reveals no $Z_{c_i}$. Let $\bar m$ be the number of events of $X$ at times $\le t$. If
+none of them is the end of some $c_i$, the events of $X$ and $Y'$ at times $\le t$ coincide: the first $\bar m$ agree,
+after them every object of $X$ (candidate, next arrival, tool-call ends) is at a time $>t$, and the objects of $Y'$ at
+that step are those of $X$ with at most some ends moved to $+\infty$. This hypothesis holds on $O$; it also holds on
+$O'=\bigcap_i\{L'_i+Z_{c_i}>t\}$, since if the first end of some $c_i$ in $X$ were at a time $\le t$, the events before
+it agree, so $c_i$ started at $L'_i$ and ends at $L'_i+Z_{c_i}>t$. On either event the paths up to $t$ agree, so
+$L_{c_i}\le t$ iff $L'_i\le t$, with $L_{c_i}=L'_i$ there and $\Gamma_{c_i}=L'_i+Z_{c_i}$. Hence $O=O'$; on $O$ the paths of $X$ and $Y'$ up to
+$t$ coincide, $\{L_{c_i}\le t\}=\{L'_i\le t\}$, $L_{c_i}=L'_i$ there, so $s_i={\rm ip}$ iff $\varepsilon_i=1$, with
+$a_i=\theta_i$ and $R_{c_i}(t)=Z_{c_i}-\theta_i$, and $s_i={\rm ns}$ iff $\varepsilon_i=0$, with $R_{c_i}(t)=Z_{c_i}$.
+Finally, as $Z_{c_i}\ge0$, $O=\bigcap_i\tilde O_i$ with $\tilde O_i=\{\varepsilon_i=1,\ Z_{c_i}>\theta_i\}\cup
+\{\varepsilon_i=0\}$.
+
+\emph{Step 2 (what the frozen path depends on).} Fix $\ell\ge0$. Let $\mathcal K_\ell$ be generated by the Poisson
+epochs in $[0,t]$; $T_1,\dots,T_\ell$ and the burst and initial turn counts; all size vectors; $U$; and every $Z_c$,
+$c\notin\{c_1,\dots,c_n\}$, of an initial or burst session or of a fresh one with label $\le\ell$. Let $Y''$ be built
+like $Y'$ with every arrival after $t$ deleted. By the induction of Step~1, with ``an arrival after $t$'' in place of
+``the end of some $c_i$'', $Y'$ and $Y''$ have the same events at times $\le t$ (such an arrival is never an event at
+a time $\le t$, and deleting objects at times $>t$ does not change an earliest object at a time $\le t$). Each event of
+$Y''$ (time, kind, session, revealed data) is a measurable function of the history before it, $U$ and the data: the
+candidate by item~\ref{A:modelK-con}, the next arrival and the next tool-call end as minima of data, the choice among
+equal times by a fixed order; so the path of $Y''$ is a measurable function of its inputs, a countable composition. On
+$\{N(t)=\ell\}$ these inputs are $\mathcal K_\ell$-measurable: the fresh sessions of $Y''$ are those with labels
+$1,\dots,\ell$, and its only tool times are those of its sessions, with $Z_{c_i}=+\infty$. Let $Y''_\ell$ be built in the same way from the data of $\mathcal K_\ell$ alone (the fresh arrivals at the first
+$\ell$ epochs, if these are $\le t$); $Y''_\ell=Y''$ on $\{N(t)=\ell\}$, and $Y''_\ell$ is
+$\mathcal K_\ell$-measurable. Hence $\{N(t)=\ell\}\in
+\mathcal K_\ell$, and on it the path of $Y'$ up to $t$, and so $(\varepsilon_i,\theta_i)_i$, equal
+$\mathcal K_\ell$-measurable random elements. (If $j_i$ is fresh with $j_i>\ell$, $\varepsilon_i=0$.) Let $\mathfrak
+G_3$ be generated by the Poisson epochs in $(t,\infty)$ and $T_{\ell+1},T_{\ell+2},\dots$. The three
+$\sigma$-algebras $\mathcal K_\ell$, $\sigma(Z_{c_1},\dots,Z_{c_n})$, $\mathfrak G_3$ are independent: they use disjoint
+coordinates of the five independent families of item~\ref{A:modelK-ind}, Poisson epochs in $[0,t]$ and $(t,\infty)$ are
+independent, the fresh turn counts are i.i.d., and by item~\ref{A:modelK-tool} the $Z_c$, $c\notin\mathcal C_0$, are
+i.i.d.\ $P_Z$ and independent of the initial residuals. So $(Z_{c_i})_i$ has law $P_Z^{\otimes n}$, and the shifted
+marked configuration $\Pi^{(\ell)}$ built from $\mathfrak G_3$ has the law of $\Pi$; on $\{N(t)=\ell\}$,
+$\Pi_t=\Pi^{(\ell)}$, since the $i$-th arrival after $t$ has label $\ell+i$.
+
+\emph{Step 3 (reduction of $\mathcal E$).} Put $Q_\ell=O\cap\{N(t)=\ell\}$. The class of $\mathcal E\in\mathcal F$
+for which some $\mathcal B\in\mathcal K_\ell$ has $P((\mathcal E\,\triangle\,\mathcal B)\cap Q_\ell)=0$ is a
+$\sigma$-algebra ($\mathcal E^c\triangle\mathcal B^c=\mathcal E\triangle\mathcal B$, $\bigcup_r\mathcal E_r\triangle
+\bigcup_r\mathcal B_r\subseteq\bigcup_r(\mathcal E_r\triangle\mathcal B_r)$) that contains the null sets
+($\mathcal B=\emptyset$). It contains the generators of $\mathcal F_t$: each is $\{W\in\Delta\}$ for a random element
+$W$ (an epoch $\le t$, a turn count or size vector of a session arrived by $t$, $U$, the path of $X$ up to $t$) which on
+$Q_\ell$ equals a $\mathcal K_\ell$-measurable $W'$ (Step~2, and Step~1 for the path); take $\mathcal B=\{W'\in
+\Delta\}$. So for $\mathcal E\in\mathcal F_t$ there is $\mathcal B\in\mathcal K_\ell$ with this property; put
+$\mathcal B_\ell=\mathcal B\cap\{N(t)=\ell\}\in\mathcal K_\ell$.
+
+\emph{Step 4 (computation).} Let $h_i=\varepsilon_i\mathbf 1\{Z_{c_i}>\theta_i\}g_i(Z_{c_i}-\theta_i)+(1-\varepsilon_i)
+g_i(Z_{c_i})$ and $\eta_i=\varepsilon_i\mathbf 1\{Z_{c_i}>\theta_i\}\nu_{\theta_i}(g_i)+(1-\varepsilon_i)P_Z(g_i)$;
+both vanish off $\tilde O_i$. Since $\prod_i\mathbf 1\{s_i\ne{\rm end}\}=\mathbf 1_O$ and $\kappa_i=0$ on
+$\{s_i={\rm end}\}$, Steps~1 to 3 give, almost surely,
+\begin{gather*}
+\mathbf 1_{\mathcal E\cap\{N(t)=\ell\}}\prod_i\mathbf 1\{s_i\ne{\rm end}\}g_i(R_{c_i}(t))f(\Pi_t)\\
+=\mathbf 1_{\mathcal B_\ell}\prod_ih_i\,f(\Pi^{(\ell)}),\\
+\mathbf 1_{\mathcal E\cap\{N(t)=\ell\}}\prod_i\kappa_i=\mathbf 1_{\mathcal B_\ell}\prod_i\eta_i.
+\end{gather*}
+Each $h_i$, $\eta_i$ is a bounded Borel function of $(\varepsilon_i,\theta_i)$, $\mathcal K_\ell$-measurable on
+$\{N(t)=\ell\}\supseteq\mathcal B_\ell$, and of $Z_{c_i}$. By the independence of Step~2 and Fubini, integrating out
+$(Z_{c_i})_i$ and $\Pi^{(\ell)}$, and using \eqref{A:LF-11} and $P(Z>\theta)=\bar G_>(\theta)$,
+\begin{multline*}
+E\Big[\mathbf 1_{\mathcal B_\ell}\prod_ih_if(\Pi^{(\ell)})\Big]=E\Big[\mathbf 1_{\mathcal B_\ell}\prod_i\hat\eta_i\Big]
+E[f(\Pi)]\\
+=E\Big[\mathbf 1_{\mathcal B_\ell}\prod_i\eta_i\Big]E[f(\Pi)],
+\end{multline*}
+with $\hat\eta_i=\varepsilon_i\bar G_>(\theta_i)\nu_{\theta_i}(g_i)+(1-\varepsilon_i)P_Z(g_i)$ (the value of
+$\nu_\theta$ where $\bar G_>(\theta)=0$ enters only multiplied by 0). Summing over $\ell\ge0$ (dominated convergence,
+all integrands bounded by $\sup|f|$) gives \eqref{A:LF-61}; with $n=0$ it reads $E[\mathbf 1_{\mathcal E}f(\Pi_t)]=
+P(\mathcal E)E[f(\Pi)]$.
+
+(b) For each value $\mathbf c=(c_1,\dots,c_n)$ of $\Lambda$, $\{\Lambda=\mathbf c\}\in\mathcal F_t$. If some
+$c_i\in\mathcal C_0$, then $\mathcal E\cap\{\Lambda=\mathbf c\}=\emptyset$; otherwise apply (a) to $\mathcal E\cap
+\{\Lambda=\mathbf c\}$ with $g_i=g$, on which every $\mathbf 1\{s_i\ne{\rm end}\}=1$. Sum over the countably many values
+(dominated convergence).
+\end{proof}
+
+\begin{lemma}[From deterministic times to stopping times\twin{A:LF-Lem7}]\label{A:LF-Lem7}
+Lower bounds pass from deterministic times to stopping times:
+\begin{enumerate}[label=(\alph*), ref=\thetheorem(\alph*), leftmargin=*, itemsep=1pt]
+\item\label{A:LF-Lem7a} Let $\tau$ be an $(\mathcal F_t)$-stopping time, and on $\{\tau<\infty\}$ let
+$\tau_m=2^{-m}\lceil2^m\tau\rceil$, $m\ge1$. Let $\mathcal G\in\mathcal F_\tau$ with
+$\mathcal G\subseteq\{\tau<\infty\}$, let $Q$ be an event and $\delta\ge0$. Suppose that for every $m\ge1$ and every
+$d\in2^{-m}\mathbb Z_{\ge0}$ there are $\mathcal G'_{m,d}\in\mathcal F_d$ and an event $Q'_{m,d}$ with
+\begin{equation}\label{A:LF-71}
+P\big(\mathcal E'\cap\mathcal G'_{m,d}\cap Q'_{m,d}\big)\ge\delta\,P\big(\mathcal E'\cap\mathcal G'_{m,d}\big)
+\end{equation}
+for every $\mathcal E'\in\mathcal F_d$, and that there are events $D_m$ with $\mathbf 1_{D_m}\to1$ almost surely on
+$\mathcal G$ such that, for every $m$ and $d$, up to $P$-null sets,
+\begin{equation}\label{A:LF-72}
+\begin{gathered}
+\mathcal G\cap D_m\cap\{\tau_m=d\}\subseteq\mathcal G'_{m,d},\\
+\mathcal G\cap D_m\cap\{\tau_m=d\}\cap Q'_{m,d}\subseteq Q.
+\end{gathered}
+\end{equation}
+Then $P(Q\mid\mathcal F_\tau)\ge\delta$ almost surely on $\mathcal G$.
+\item\label{A:LF-Lem7b} Under the hypotheses of Lemma~\ref{A:LF-Lem6}, with $(\mathcal F_t)$ the filtration of
+item~\ref{A:modelK-ind}: for every stopping time $\tau$ and every $y\ge0$, almost surely on $\{\tau<\infty\}$,
+$P(\Pi_\tau\text{ has no epoch in }(0,y]\mid\mathcal F_\tau)\ge e^{-\lambda y}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The inclusions~\eqref{A:LF-72} are used only inside probabilities, so null sets do not matter; their checks where the
+lemma is applied use facts that hold on locally finite paths (every Poisson epoch is an event of $X$; $X(d)=X(\tau)$ when
+no event lies in $(\tau,d]$).
+
+(a) Fix $\mathcal E\in\mathcal F_\tau$ with $\mathcal E\subseteq\mathcal G$. For each $d$, $\mathcal E\cap\{\tau_m=d\}=
+(\mathcal E\cap\{\tau\le d\})\cap\{\tau>d-2^{-m}\}\in\mathcal F_d$, because $\mathcal E\cap\{\tau\le d\}\in\mathcal F_d$
+and $\{\tau>d-2^{-m}\}\in\mathcal F_{d-2^{-m}}\subseteq\mathcal F_d$. Put $\mathcal G'_m=\bigcup_d(\{\tau_m=d\}\cap
+\mathcal G'_{m,d})$ and $Q'_m=\bigcup_d(\{\tau_m=d\}\cap Q'_{m,d})$. Apply~\eqref{A:LF-71} with $\mathcal E'=\mathcal
+E\cap\{\tau_m=d\}$ and sum over the countably many $d$; since $\mathcal E\subseteq\{\tau<\infty\}$ and the events
+$\{\tau_m=d\}$ are disjoint,
+\[P(\mathcal E\cap\mathcal G'_m\cap Q'_m)\ge\delta\,P(\mathcal E\cap\mathcal G'_m).\]
+By~\eqref{A:LF-72}, $\mathcal E\cap D_m\subseteq\mathcal G'_m$ and $\mathcal E\cap D_m\cap Q'_m\subseteq Q$, up to null
+sets. Hence
+\begin{align*}
+P(\mathcal E\cap Q)&\ge P(\mathcal E\cap D_m\cap\mathcal G'_m\cap Q'_m)\\
+&\ge P(\mathcal E\cap\mathcal G'_m\cap Q'_m)-P(\mathcal E\setminus D_m)\\
+&\ge\delta P(\mathcal E\cap\mathcal G'_m)-P(\mathcal E\setminus D_m)\\
+&\ge\delta P(\mathcal E)-(1+\delta)P(\mathcal E\setminus D_m).
+\end{align*}
+As $m\to\infty$, $P(\mathcal E\setminus D_m)\le P(\mathcal G\setminus D_m)\to0$ by dominated convergence. So
+$P(\mathcal E\cap Q)\ge\delta P(\mathcal E)$ for every $\mathcal E\in\mathcal F_\tau$ with $\mathcal E\subseteq\mathcal
+G$. Applied to $\mathcal E\cap\mathcal G$ for an arbitrary $\mathcal E\in\mathcal F_\tau$, this gives
+$E[\mathbf 1_{\mathcal E}\mathbf 1_{\mathcal G}P(Q\mid\mathcal F_\tau)]\ge\delta E[\mathbf 1_{\mathcal E}\mathbf
+1_{\mathcal G}]$ for all $\mathcal E\in\mathcal F_\tau$, that is $\mathbf 1_{\mathcal G}P(Q\mid\mathcal F_\tau)\ge
+\delta\mathbf 1_{\mathcal G}$ almost surely.
+
+(b) Apply (a) with $\mathcal G=\{\tau<\infty\}$, $\mathcal G'_{m,d}=\Omega$, $Q'_{m,d}=\{\Pi_d$ has no epoch in
+$(0,y]\}$, $Q=\{\Pi_\tau$ has no epoch in $(0,y]\}$, $\delta=e^{-\lambda y}$ and $D_m=\{\tau<\infty$, no Poisson epoch in
+$(\tau,\tau_m]\}$. \eqref{A:LF-71} holds with equality by Lemma~\ref{A:LF-Lem6a} with $n=0$. On $D_m\cap\{\tau_m=d\}$
+there is no epoch in $(\tau,d]$, and $Q'_{m,d}$ says there is none in $(d,d+y]$; so there is none in
+$(\tau,d+y]\supseteq(\tau,\tau+y]$, which is $Q$. By local finiteness (finitely many epochs in $(\tau,\tau+1]$),
+$\mathbf 1_{D_m}\to1$ on $\{\tau<\infty\}$.
+\end{proof}
+
+\begin{lemma}[Poisson arrivals after a stopping time\twin{A:ST-A0p}]\label{A:ST-A0p}
+Assume (K$_{\rm fm}$), and let $(\mathcal F_t)$ be the filtration of item~\ref{A:modelK-ind}.
+(i) For every $(\mathcal F_t)$-stopping time $\tau$, on $\{\tau<\infty\}$, the Poisson epochs after $\tau$ shifted by
+$-\tau$, together with the turn counts of those sessions in order, are independent of $\mathcal F_\tau$ and have the
+law of $\Pi$.
+\end{lemma}
+\begin{proof}
+Deterministic $t$ first. By Lemmas~\ref{A:ST-N} and \ref{A:T1-PathMeas}\,(b), the path up to $t$ is a function of the
+epochs $\le t$, of the turn counts and sizes of the sessions arrived by $t$ (burst and initial ones included), of $U$ and
+of the tool times. For $\mathcal E\in\mathcal F_t$, $\mathcal E\cap\{N(t)=n\}$ lies in $\sigma$(epochs $\le t$,
+$T_1,\dots,T_n$, burst and initial turn counts, sizes, $U$, tool times), which is independent of (epochs after $t$,
+$T_{n+1},T_{n+2},\dots$) by independent Poisson increments and item~\ref{A:modelK-ind}. Summing over $n$ gives the claim
+at $t$. For a stopping time, let $\tau_m=2^{-m}\lceil2^m\tau\rceil$; for $\mathcal E\in\mathcal F_\tau$ and a dyadic $d$,
+$\mathcal E\cap\{\tau_m=d\}\in\mathcal F_d$, so
+\[E[\mathbf 1_{\mathcal E}\mathbf 1\{\tau<\infty\}f(\Pi_{\tau_m})]=P(\mathcal E\cap\{\tau<\infty\})\,E f(\Pi)\]
+for every bounded $f$ that is continuous in the first $J$ shifted epochs and depends on the first $J$ marks. As
+$m\to\infty$, $\tau_m\downarrow\tau$; no epoch lies in $(\tau,\tau_m]$ for $m$ large (local finiteness), so the first $J$
+epochs after $\tau_m$ are those after $\tau$, their shifted values converge, and the marks agree. Dominated convergence
+gives the identity at $\tau$. Such $f$ determine the law.
+\end{proof}
+
+\begin{remark}[Stated without proof\twin{A:G0}]\label{A:G0}
+Two kinds of routine step are used in the proofs of App.~\ref{app:model}. The first is stated and not written out line
+by line; the second is written out, and the item says where.
+\begin{enumerate}[1.,nosep,leftmargin=*]
+\item \emph{Routine measurability.} That event times, hitting times and the attempt times of the lower side are stopping
+times for the completed filtration and are attained when finite; that events read from the path up to a stopping time
+lie in its $\sigma$-algebra; that the functionals read from the path up to a time are measurable for the history at that
+time; and the joint measurability of $(u,\omega)\mapsto X(u)$ used for Tonelli's theorem.
+Each follows from one fact, stated after Definition~\ref{A:modelK}: $u\mapsto X(u)$ is right-continuous, piecewise
+constant and adapted, with locally finitely many jumps almost surely, and every filtration is completed by the null
+sets. Hence $X$ is progressively measurable, which gives the joint measurability, and $X(\tau)$ is
+$\mathcal F_\tau$-measurable on $\{\tau<\infty\}$ for every stopping time $\tau$
+\citep[see][Ch.~1]{karatzas1991brownian}. The event times $\vartheta_j$ are stopping times (App.~\ref{A:sub-A6}). The
+first time $h\ge\tau$ at which $X$ lies in a measurable set $S$ of states is $\tau$ or an event time, so
+$\{h\le t\}=(\{\tau\le t\}\cap\{X(\tau)\in S\})\cup\bigcup_j(\{\tau<\vartheta_j\le t\}\cap\{X(\vartheta_j)\in S\})$,
+which lies in $\mathcal F_t$, and $h$ is attained when finite. Events read from the path up to a stopping time are
+countable unions of events built from the $\vartheta_j$ and the $X(\vartheta_j)$ on $\{\vartheta_j\le\tau\}$, and lie in
+$\mathcal F_\tau$. For the lower side these steps are written out in Lemma~\ref{A:LF-Lem9} and after the proof of
+Theorem~\ref{A:LF-Thm1}.
+\item \emph{The class $\mathfrak X_0$.} Lemmas~\ref{A:ST-N}, \ref{A:T1-PathMeas} and~\ref{A:T1-LemG} are stated and
+proved for $X$ and every member of $\mathfrak X_0$, and the reduction of Step~1 of the residual lemma of the exponential
+case is Step~3 of the proof of Lemma~\ref{A:LF-Lem6}; nothing of this item is left unwritten.
+\end{enumerate}
+\end{remark}
+
+
+\subsection{The new step, I: the hit rule and the miss certificate}\label{A:sec-hitrule}\label{A:sub-A3}
+
+These statements are pathwise, hold in either retention mode, and need no hypothesis on the rates: they hold for any
+server obeying Definition~\ref{A:modelK}. They concern a follow-up $r=(i,k+1)$ of any session (fresh, burst or initial)
+whose previous turn $(i,k)$ completes at an event of the process ($0\le L_{i,k}<\infty$).
+The follow-ups of the initial state (waiting, running, or ending a tool call in progress at time~0) are excluded,
+since their previous completion is not an event of the process. Lemma~\ref{A:ST-A1}
+is the stack-distance (inclusion) property of LRU of \citet{mattson1970evaluation}, read through the working set of
+\citet{denning1968working}, written out for a pool with reservations and FCFS admission.
+
+\paragraph{Notation.}
+Fix a follow-up $r=(i,k+1)$, $k\ge1$, sent at $S=S_{i,k+1}$, with previous completion $L=L_{i,k}$, admission
+$A=A_{i,k+1}$ and own size $s_i=x_{i,k}$. Let
+$\mathcal R$ be the set of requests $q=(j,\cdot)$ with $j\ne i$, $q\prec r$ and $q$ not completed before $L$; let $J$
+be the set of sessions $j$ of which $\mathcal R$ contains a request, and for $j\in J$ let $q_j^*$ be the latest request
+of $j$ sent before $S$. Define
+\[D^+=\sum_{j\in J}e_{q_j^*},\qquad D^-=\sum_{j\in J}x_{q_j^*},\]
+\[D^-_{\rm free}=\sum_{j\in J\setminus F}x_{q_j^*},\]
+where $F$ is the set of $j\in J$ whose $q_j^*$ is $j$'s final turn and completes before $A$. So $D^\pm$ count the sessions
+other than $i$ that sent a request before $S$ which is still outstanding at $L$, each at its latest request sent before
+$S$ (a session that sent again in $(L,S)$ counts at its grown size); requests sent after $S$ do not count. $D^-\le D^+$ by
+(H2). Both are path quantities: they use sizes of requests that may still run at $A$.
+
+\begin{lemma}\label{A:ST-Fact0}
+$q_j^*\in\mathcal R$ for every $j\in J$.
+\end{lemma}
+\begin{proof}
+Let $q\in\mathcal R$ be a request of $j$. If $q_j^*\ne q$, then $q_j^*$ was sent after $q$ completed (a session has one
+outstanding request), hence after $L$, so it is not completed before $L$; and $q_j^*\prec r$.
+\end{proof}
+
+\begin{lemma}[The hit rule\qstatus{HITRULE}{; }{}\twin{A:ST-A1}]\label{A:ST-A1}
+In \modelK{}, in either retention mode, for any server obeying Definition~\ref{A:modelK}, on every path:
+\begin{enumerate}[label=(\alph*), ref=\thetheorem(\alph*), leftmargin=*, itemsep=1pt]
+\item\label{A:ST-A1a} if $D^++s_i\le\poolM$, then $r$ hits (this uses (H1) and (H2));
+\item\label{A:ST-A1b} in keep mode, if $r$ hits then $D^-+s_i\le\poolM$; in free mode, if $r$ hits then
+$D^-_{\rm free}+s_i\le\poolM$ (this uses (H2));
+\item\label{A:ST-A1c} hence in keep mode with $x_q=e_q$ for every request $q$: $r$ hits if and only if $D+s_i\le\poolM$,
+where $D=D^+=D^-$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Session $i$'s item is inserted at $L$ and is idle on the event interval $(L,A)$; $r$ hits if and only if it is still
+resident just before $A$.
+
+\emph{Step 1: who is admitted before $A$.} By FCFS without skipping, requests are admitted in the order $\prec$. So a
+request admitted before $A$ satisfies $q\prec r$, and every $q\prec r$ is admitted before $A$.
+
+\emph{(a)} Suppose $i$'s item is evicted at the admission of some request $q$ at an event $u\in(L,A)$ ($q\ne r$,
+because $r$ removes its own item before evicting). By LRU every idle item with recency before $L$ is already gone when
+$i$'s item is chosen, and the eviction is needed, so, with $\mathrm{Run}(u)$ the requests running at $u$ and
+$\mathrm{Idle}_L(u)$ the idle items inserted after $L$,
+\begin{equation}\label{A:ST-A1-1}
+\textstyle\sum_{p\in\mathrm{Run}(u)}e_p+e_q+\sum_{\mathrm{Idle}_L(u)}x+s_i>\poolM.
+\end{equation}
+Each term other than $s_i$ belongs to a request in $\mathcal R$: a request running at $u$ was admitted before $u<A$, so
+it is $\prec r$ (Step 1), and it is not completed before $u>L$; $q$ is $\prec r$ and admitted after $L$; an idle item
+inserted after $L$ comes from a request completed after $L$ and admitted before $u$, so $\prec r$. Each session $j$
+contributes at most one term: it has at most one running request, while it runs $j$ has no idle item (its item was
+removed at admission or was not resident), and $q$'s own item was removed before eviction. A running or admitted
+request $p$ of $j$ has $e_p\le e_{q_j^*}$ by (H1), because $p\preceq q_j^*$; an idle item of $j$ has $x_p\le e_p\le
+e_{q_j^*}$ by (H2). So the left side of~\eqref{A:ST-A1-1} is at most $D^++s_i$, and~\eqref{A:ST-A1-1} gives
+$D^++s_i>\poolM$. By contraposition, $D^++s_i\le\poolM$ implies no eviction of $i$'s item in $(L,A)$, so $r$ hits.
+
+\emph{(b)} Suppose $r$ hits. Take $j\in J$. By Lemma~\ref{A:ST-Fact0} and Step 1, $q_j^*$ is admitted before $A$ and not
+completed before $L$. Just before $A$, either $q_j^*$ is running and holds $e_{q_j^*}\ge x_{q_j^*}$, or it completed at
+some event in $(L,A)$. In the latter case its item (keep mode, or free mode with $j\notin F$) was inserted after $L$, so
+it is more recent than $i$'s item. It was not evicted, because LRU would have evicted $i$'s older item first and $i$'s
+item is resident. It was not removed by $j$'s next admission, because $j$'s next request is sent after $S$ ($q_j^*$ is
+the latest before $S$), hence admitted after $A$ (Step 1). So just before $A$ the pool holds, for every $j\in J$ (resp.
+$J\setminus F$), an object of size at least $x_{q_j^*}$, all distinct, and $i$'s item $s_i$. (Inv) gives
+$D^-+s_i\le\poolM$ (resp.\ $D^-_{\rm free}+s_i\le\poolM$).
+
+\emph{(c)} With $x=e$, $D^-=D^+$, and (a), (b) give the equivalence.
+\end{proof}
+
+\emph{What Lemma~\ref{A:ST-A1} does not say.} It is a statement about \modelK{}: one whole-context item per session, no
+shared prefixes, no partial matches, no refresh of idle items, no preemption, and an LRU ordered by the completion order
+of the model (App.~\ref{PP:sec} restates it for partial matches under LRU from the tail and for a prefix shared by
+all sessions, with FCFS admission and no refresh). With $x<e$ there is no ``if and only if'' with either $D^+$ or $D^-$, and in free mode there is none with
+$D^+$ even when $x=e$. (H1) is needed for (a): with reservations that shrink within a session, (a) fails.
+
+\paragraph{The miss certificate at the send.}
+Let $\mathrm{Out}(t)$ be the set of requests of sessions other than $i$ outstanding at $t$ (sent before $t$, completed
+after $t$), and $\mathrm{Out}_{\rm nf}(t)$ its non-final ones. For each request $q$ let $\underline x_q\le x_q$ be a
+lower bound known at $q$'s send, for example $\underline x_q=x_{\min}$. $S^-$ is the event state just before the send
+of $r$.
+
+\begin{lemma}[A miss certificate\qstatus{HITRULE}{; }{}\twin{A:ST-A2b}]\label{A:ST-A2b}
+Under the hypotheses of Lemma~\ref{A:ST-A1}: in keep mode, if $\sum_{q\in\mathrm{Out}(S^-)}\underline x_q+s_i>\poolM$,
+then $r$ misses; in free mode, the same with $\mathrm{Out}_{\rm nf}(S^-)$.
+\end{lemma}
+\begin{proof}
+A request $q$ of $j$ outstanding at $S^-$ is $\prec r$ and not completed before $L\le S$; it is $j$'s latest request
+sent before $S$, so $q=q_j^*$ and $j\in J$. In free mode $q$ is non-final, so $j\notin F$. Hence
+$\sum_{\mathrm{Out}(S^-)}\underline x_q\le\sum_{\mathrm{Out}(S^-)}x_q\le D^-$ (resp.\ $\le D^-_{\rm free}$); apply
+Lemma~\ref{A:ST-A1b}.
+\end{proof}
+
+Fig.~\ref{fig:certificate} draws this certificate in keep mode.
+\input{floats/fig_certificate}
+
+
+\subsection{The new step, II: the forced-miss coupling and the trap}\label{A:sub-trap}\label{A:sub-A8}
+This sub-section proves the trap above the threshold, Proposition~\ref{A:UI-St2}, in full: the forced-miss process
+$X^F$ (Definition~\ref{A:UI-DefXF}); its agreement with $X$ up to $t_0$ and on the event that the outstanding
+requests fill the pool at every later send (Lemmas~\ref{A:UI-LemA} and~\ref{A:UI-LemCpp}), which rests on the miss
+certificate of App.~\ref{A:sec-hitrule}; the exit bound (Lemma~\ref{A:UI-LemEfminf}); and the reachability argument
+of the proof of the proposition. The linear bound and the conditional bound that follow from these are stated in
+App.~\ref{A:sec-steps}.
+
+\paragraph{Hypotheses and units.}
+Unless a statement lists its own hypotheses, App.~\ref{A:sub-A8}, Corollary~\ref{A:UI-St3} and Proposition~\ref{A:UI-St4} assume (K$_{\rm fm}$), keep mode, (C), (R), (Hi) and
+(U$_\infty$) with its constants $b'\ge1$ and $\muinf\in(0,\muhi]$, and $\lambda>\muinf\lmiss$, that is $\rhoK>\muinf$;
+each bound holds at every instant of every path, in the state that governs that instant (App.~\ref{A:sub-A1}). The
+exponential forms assume (K) in place of (K$_{\rm fm}$). Neither (I), nor (Sat$^m$-1), nor any lower bound on the rate
+is assumed. Statements are in theorem units unless they say ``normalized units''. The proofs of App.~\ref{A:sub-A8} are in units normalized by $\muhi$ (Lemma~\ref{A:UI-Lem0p}): there $\muhi=1$, the bound of
+(U$_\infty$) is $\beta=\muinf/\muhi\in(0,1]$, the quantities $\rhoK$, $\rhoK'$, $c_{\min}$, $c^m_k$, $\Wmax$, $V$ and
+$A^m$ are those of the normalized costs, and $\rhoK>\beta$; $R_{\max}$, $\poolM/x_{\min}$, $b'$, $\lambda$, $P_Z$, $K$,
+counts and times do not change. We write $b_C=R_{\max}+1/c_{\min}$, the bound of Lemma~\ref{A:UI-LemC} on the
+completions in a window of length 1 (in theorem units $R_{\max}+\muhi/c_{\min}$). By (Hi), the process built with the
+truncated rule $\sigma'$ of App.~\ref{A:sub-A2} is $X$, so $X$ lies in the class $\mathfrak X$ of
+App.~\ref{A:sub-A2}, hence in $\mathfrak X_0$, and the lemmas of App.~\ref{A:sub-A4} apply to $X$.
+
+\paragraph{Notation.}
+$X(u)$ is the state after all events at times $\le u$; the state after the $n$-th event is \emph{current} at every
+$t\in[t_n,t_{n+1}]$. $n$, $n_{\rm tool}$ and $\outreq=n-n_{\rm tool}$ count the present sessions, those in a tool call,
+and those with a request outstanding. For a tool call $c=(j,k)\in\mathcal C$, $L_c$ is its start and
+$\Gamma_c=L_c+Z_c$ its end; $\mathcal C_0$ is the finite set of tool calls in progress at time 0, for which $L_c=0$; on
+$\{L_c>t\}$ the residual of $c$ at $t$ is $Z_c$. $\sigma_0$ is the end of the last tool call of $\mathcal C_0$
+($\sigma_0=0$ if there is none). $N(t)=N_{\rm arr}(0,t]$ counts the Poisson arrivals, and the $l$-th Poisson arrival
+after $t$ has the fresh label $N(t)+l$. $\Pi_t$ is the sequence of Poisson epochs after $t$, shifted by $-t$, marked by
+the turn counts of their sessions; $\Pi$ is a Poisson($\lambda$) process with i.i.d.\ marks of the law of $T$,
+$N_\Pi(s)$ its number of epochs in $(0,s]$, and $A(s)=\sum_{l\le N_\Pi(s)}\sum_{k\le T_l}c^m_k$. $\mathcal T_{t_0}$
+is the event that no follow-up sent at a time $>t_0$ is admitted with a hit (a follow-up that is never admitted is not a
+hit), $\mathcal T=\bigcup_{m\in\mathbb N}\mathcal T_m$, $\mathcal B_{t_0}=\mathcal T_{t_0}\cap\{\outreq(t)\ge b'\text{
+for every }t\ge t_0\}$ and $\mathcal B=\bigcup_{m\in\mathbb N}\mathcal B_m$. For a deterministic $t_0$, $V(t_0)$ is
+the sum over the sessions present in $X(t_0)$ of: the work still owed at $t_0$ to a running request; $c^h_k$ for a
+waiting request $(j,k)$; $c^m_k$ for every turn not yet sent. $\bar G_\ge(y)=P(Z\ge y)$ and $\bar G_>(y)=P(Z>y)$. For
+a follow-up $r=(i,k+1)$ sent at $S$, $S^-$ is the event state just before its send, $\mathrm{Out}(S^-)$ the set of
+requests of sessions other than $i$ outstanding in it, and $s_i=x_{i,k}$ the size of the item that turn $k$ of session $i$ leaves.
+
+\begin{proposition}[The trap above the threshold\qstatus{UINFFM}{; }{}\twin{A:UI-St2}]\label{A:UI-St2}\label{A:UI-St1}
+Assume (K$_{\rm fm}$), keep mode, (C), (R), (Hi), (U$_\infty$) and $\lambda>\muinf\lmiss$. Then for every pool
+$\poolM\ge\Emax$ and every choice of hit costs, almost surely there is a finite random time $t^*$ such that no follow-up
+sent after $t^*$ is admitted with a hit: $P(\mathcal T)=1$. Moreover, almost surely $\outreq(t)\ge b'$ for every large
+$t$. Neither (I) nor any lower bound on the rate is used.
+\end{proposition}
+
+\begin{definition}[The forced-miss process\twin{A:UI-DefXF}]\label{A:UI-DefXF}
+Fix a deterministic $t_0\ge0$. $X^F=X^F_{t_0}$ is built from the same driving data and the same $U$ as $X$, with the
+rate rule $\sigma''$ of Lemma~\ref{A:UI-LemT}, the truncated admission rule of App.~\ref{A:sub-A2}, and the
+miss-declaration rule
+$\phi_{t_0}$ that declares every follow-up sent at a time $>t_0$ a miss at its admission: its own item, if resident, is
+discarded, and it gets the work $c^m_k$. The declaration is applied to the candidate admission before the legality test
+of App.~\ref{A:sub-A2}. A superscript $F$ marks the quantities of $X^F$; $E^\circ_{t_0}$ and the filtration
+$(\mathcal F^F_t)$ are defined with this $X^F$.
+\end{definition}
+
+Lemma~\ref{A:UI-LemT}\,(iv) and Lemma~\ref{A:UI-LemC} apply to $X^F$. Its path is a measurable function of the driving
+data and $U$: it is a countable composition of measurable maps (App.~\ref{A:sub-A2}), and $\sigma''$ is measurable by
+Lemma~\ref{A:UI-LemT}\,(i). It is locally finite on the probability-one event on which finitely many sessions arrive in
+every bounded interval: each session has at most $K$ requests, each request has one send, one admission and one
+completion, and each eviction removes an item that was in the initial state or was inserted at a completion. No rate
+enters this count.
+
+\begin{lemma}[Agreement up to $t_0$\twin{A:UI-LemA}]\label{A:UI-LemA}
+On locally finite paths, $X$ and $X^F$ have the same events, with the same revealed data, at all times $\le t_0$, and
+the first event of $X^F$ after these is at a time $>t_0$ (if there is one). Hence $X^F(t_0)=X(t_0)$, the paths up to
+$t_0$ agree, $\mathcal F^F_{t_0}=\mathcal F_{t_0}$, and for every $c\in\mathcal C$, $\{L^F_c>t_0\}=\{L_c>t_0\}$ and
+$L^F_c=L_c$ on $\{L_c\le t_0\}$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{A:UI-LemT}\,(iii), $X$ is the process built with $\sigma''$, the truncated admission rule and the
+miss-declaration rule that declares nothing. Let $n_0<\infty$ be the number of events of $X$ at times $\le t_0$. Let
+$n\le n_0$ and suppose the first $n$ events agree, with the same data; so both processes have the history $\mathcal
+E_n$ of $X$, and $t_n\le t_0$. The next arrival and the ends of the tool calls in progress are the same. The rates are
+the same function $\sigma''$ of the same history and the remaining works agree, so the candidate completions agree. The
+candidate admission is the same function of $(\mathcal E_n,U)$. If the request it names is waiting in the state after
+event $n$, that request was sent at an event of index $\le n$, hence at a time $\le t_n\le t_0$, and $\phi_{t_0}$
+declares nothing for it; if it is not waiting, the candidate fails condition (a) of the legality test in both
+processes. Either way the legality test, which reads the same state with the same decision, gives the same answer in
+both. So the candidate objects agree, with their times, and the $(n+1)$-th events agree, with the same data. For $n<n_0$
+this is the event $n+1$ of $X$, at a time $\le t_0$. For $n=n_0$ it shows that the $(n_0+1)$-th event of $X^F$, if
+any, is that of $X$, which is at a time $>t_0$. The filtrations at $t_0$ are generated by the same arrival data, the
+same $U$ and the same path up to $t_0$, so they are equal. A start $L_c\le t_0$ (the completion of turn $k$ at a time
+$\le t_0$, or time 0 for a tool call of $\mathcal C_0$) is an event of both paths up to $t_0$, at the same time. If
+$L_c>t_0$, no event of $X$ at a time $\le t_0$ is that start, and the events of $X^F$ at times $\le t_0$ are those of
+$X$, so $L^F_c>t_0$.
+\end{proof}
+
+\begin{lemma}[Coupling on an open window\twin{A:UI-LemCpp}]\label{A:UI-LemCpp}
+Let $E^\circ_{t_0}$ be the event: every follow-up $r=(i,k+1)$ of $X^F$ sent at a time $S>t_0$ has its previous
+completion at an event of the process, and at the event state $S^-$ of $X^F$ just before its send,
+$x_{\min}|\mathrm{Out}^F(S^-)|+s_i>\poolM$. In keep mode, on $E^\circ_{t_0}$ and on locally finite paths, $X=X^F$ event
+by event; in particular no follow-up of $X$ sent after $t_0$ is admitted with a hit.
+\end{lemma}
+
+\begin{proof}
+Both processes are built with $\sigma''$ and the truncated admission rule ($X$ by Lemma~\ref{A:UI-LemT}\,(iii)). We
+argue by induction over the event sequence, which is well ordered on locally finite paths. Suppose $X$ and $X^F$ agree on
+the first $m$ events, with the same data, hence with the same pool after them. The next arrival, the ends of the tool
+calls in progress and the candidate completions (the same rule at the same history, the same remaining works) agree, and
+so does the candidate admission (the same function of the history and $U$), except possibly its hit decision when it
+admits a follow-up $r$ sent after $t_0$. If the candidate admission is legal for $X$, it is legal for $X^F$:
+conditions (a), (b) read the same state; the forced-miss declaration is applied before the test; and the own item of a
+follow-up sent after $t_0$, if resident, leaves the idle set in both (removed at a hit in $X$, discarded in $X^F$), so
+LRU prescribes the same evictions. If it is illegal for $X$, it is not the $(m+1)$-th event of $X$ (every event of $X$
+obeys the rules of Definition~\ref{A:modelK}), so an object common to both processes precedes it in the event order, as
+in the proof of Lemma~\ref{A:UI-LemT}\,(iii). In both cases the $(m+1)$-th event is the same object in both, at the
+same time. If it is the admission of a follow-up $r=(i,k+1)$ sent at $S>t_0$, then $S$ and the state $S^-$ are
+among the agreed events, so $\mathrm{Out}(S^-)=\mathrm{Out}^F(S^-)$ and $s_i$ is the same. On $E^\circ_{t_0}$, $r$ is
+in the scope of the certificates of App.~\ref{A:sub-A3} (its previous completion is an event of the process) and
+$x_{\min}|\mathrm{Out}(S^-)|+s_i>\poolM$ in $X$. The miss certificate at the send, Lemma~\ref{A:ST-A2b} (any server of
+the construction, keep mode, with the lower bound $x_{\min}$ on the item size of every outstanding request, known at
+every send), applied to $X$, gives that $r$ misses in $X$: $i$'s item is not resident at the admission in $X$, hence not
+in $X^F$ (same pool). The discard of $X^F$ is void, both evict by the same rule, and both give $r$ the work
+$c^m_{k+1}$. So the $(m+1)$-th events agree, with the same data. Hence $X=X^F$. In $X^F$ every follow-up sent after
+$t_0$ that is admitted is declared a miss, so in $X$ every such follow-up misses.
+\end{proof}
+
+\begin{lemma}[Two elementary bounds\twin{A:FM-Eq01}]\label{A:FM-Eq01}
+For $\eta>0$ and $a\ge0$,
+\[
+\sum_{p\ge1}\bar G_\ge(\eta p+a)\le\frac{E[(Z-a)^+]}\eta,\qquad\sum_{i\ge0}\bar G_>(i)\le1+EZ.\hspace{-1em}
+\]
+Moreover $E[(Z-a)^+]\to0$ as $a\to\infty$.
+\end{lemma}
+
+\begin{proof}
+For $y\in[\eta(p-1),\eta p)$, $\bar G_\ge(\eta p+a)\le\bar G_\ge(y+a)$, so $\eta\,\bar G_\ge(\eta p+a)\le
+\int_{\eta(p-1)}^{\eta p}\bar G_\ge(y+a)\,dy$; summing, the left side is at most $\eta^{-1}\int_0^\infty P(Z-a\ge
+y)\,dy=\eta^{-1}E[(Z-a)^+]$. Likewise $\bar G_>(i)\le\int_{i-1}^i\bar G_>(y)\,dy$ for $i\ge1$, and
+$\int_0^\infty\bar G_>=EZ$. The last claim is dominated convergence: $(Z-a)^+\le Z$ and $EZ<\infty$.
+\end{proof}
+
+\begin{lemma}[The exit bound under the upper bound (U$_\infty$)\twin{A:UI-LemEfminf}]\label{A:UI-LemEfminf}
+Normalized units. Assume (K$_{\rm fm}$), keep mode, (C), (R), (Hi) and (U$_\infty$) (total rate at most 1 always and at
+most $\beta$ at every $t$ with $\outreq(X(t))\ge b'$), and $\rhoK>\beta$. Fix $\rhoK'\in(\beta,\rhoK)$ and put
+\[
+\eta=\min\Big\{\frac{c_{\min}^2}{2\Wmax},\ \frac{(\rhoK'-\beta)\,c_{\min}}{2\lambda\Wmax}\Big\},
+\]
+\[
+\Lambda_\eta(t_0)=\frac{V(t_0)}{\Wmax}-n_{\rm tool}(t_0)-\frac{\eta}{c_{\min}}\,n(t_0)
+\]
+for a deterministic $t_0>t_B$, read in $X(t_0)$. For $\delta\in(0,1)$ let $C_G\ge0$ (work) and $C_H\ge0$ (count)
+satisfy $P(G^c)+P(H^c)\le2\delta/3$, where
+\begin{align*}
+G&=\{A(s)\ge\rhoK's-C_G\ \ \forall s\ge0\},\\
+H&=\{N_\Pi(s)\le2\lambda s+C_H\ \ \forall s\ge0\};
+\end{align*}
+let $a=a_\delta\ge0$ satisfy $(K/\eta)E[(Z-a)^+]\le\delta/3$, and put
+\[
+v_\delta=\max\Big(\frac{\poolM}{x_{\min}},b'\Big)+\frac{C_G}{\Wmax}+R_{\max}+\frac{\eta C_H+a}{c_{\min}}.
+\]
+Let $D_{t_0}=\{\Lambda_\eta(t_0)\ge v_\delta\}\cap\{\sigma_0<t_0\}$. Then almost surely on $D_{t_0}$
+\[
+P(E^\circ_{t_0}\mid\mathcal F_{t_0})\ge1-\delta,\qquad P(\mathcal B_{t_0}\mid\mathcal F_{t_0})\ge1-\delta,
+\]
+\[
+P(\mathcal T_{t_0}\mid\mathcal F_{t_0})\ge1-\delta.
+\]
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1 (measurability).} $\Lambda_\eta(t_0)$ is read from the path up to $t_0$, $U$ and the turn counts of the
+present sessions, so it is $\mathcal F_{t_0}$-measurable; so is $\{\sigma_0<t_0\}$ (whether the finitely many tool
+calls of $\mathcal C_0$ ended before $t_0$ is read from the path). So $D_{t_0}\in\mathcal F_{t_0}$. $\mathcal T_{t_0}$
+is an event of the path. On locally finite paths $u\mapsto X(u)$ is right-continuous and piecewise constant, so
+``$\outreq(t)\ge b'$ for every $t\ge t_0$'' may be checked at $t_0$ and at the rational $t>t_0$ (if
+$\outreq(X(t))<b'$, then $X(u)=X(t)$ for $u$ in some $[t,t+h)$, which contains a rational); with the completed
+filtration, $\mathcal B_{t_0}$ is an event. $E^\circ_{t_0}$ is an event of the path of $X^F$, a measurable function of
+the driving data and $U$.
+
+\emph{Step 2 (work).} For $t\ge t_0$ value each session present in an event state of $X^F$ current at $t$ at: the work
+still owed at time $t$ to its running request; $c^h_k$ for a waiting request $(j,k)$ sent at a time $\le t_0$; $c^m_k$
+for a waiting request sent at a time $>t_0$; $c^m_k$ for every turn not yet sent. Call the total $V^F$. In
+$X^F(t_0)=X(t_0)$ (Lemma~\ref{A:UI-LemA}) at time $t_0$ it is $V(t_0)$, since every request waiting there was sent at a
+time $\le t_0$.
+
+\emph{Jumps.} An event after the events at times $\le t_0$ is at a time $>t_0$. At an arrival, $V^F$ jumps up by the
+session's $\sum_{k\le T}c^m_k$: all its turns are sent after $t_0$; turn 1 misses ($c^h_1=c^m_1$) and every later turn
+is declared a miss. At the admission of a waiting request sent at a time $\le t_0$ the value changes from $c^h_k$ to the
+request's work, $c^h_k$ or $c^m_k$: by $\ge0$. A send moves a turn from ``not sent'' ($c^m_k$) to ``waiting, sent after
+$t_0$'' ($c^m_k$). The admission of a request sent after $t_0$ moves $c^m_k$ to the owed work $c^m_k$ (turn 1 misses; a
+follow-up is declared a miss). A completion removes an owed amount 0, and a session that leaves has no turn not yet
+sent. An eviction changes nothing. So no event lowers $V^F$. \emph{Between events} the owed works decrease at the rates
+of the running requests, so $V^F$ decreases at the total rate $\sigma^F(u)$ of $X^F$; on $[t^F_m,t^F_{m+1})$ this is
+the total of $\sigma''$ at $\mathcal E^F_m$.
+
+(W1) For every $t>t_0$ and every event state of $X^F$ current at $t$,
+\begin{equation}\label{A:UI-W1}
+V^F\ \ge\ V(t_0)+A^m(t_0,t)-\int_{t_0}^t\sigma^F(u)\,du,
+\end{equation}
+with $A^m(t_0,t)$ the miss-valued work $\sum_{k\le T}c^m_k$ of the Poisson arrivals in the open interval $(t_0,t)$ (no
+burst after $t_0>t_B$). \emph{Proof.} Let the event state be the state after event $n$ of $X^F$,
+$t^F_n\le t\le t^F_{n+1}$, and let $n_0$ be the index of the last event at a time $\le t_0$ (the same in both processes,
+Lemma~\ref{A:UI-LemA}). Then $n\ge n_0$: if $n<n_0$, then $t^F_{n+1}\le t^F_{n_0}\le t_0<t$, against $t\le
+t^F_{n+1}$. From event state $n_0$ at time $t_0$ to event state $n$ at time $t$, $V^F$ changes by the jumps of the
+events $n_0+1,\dots,n$, all $\ge0$, minus the service delivered on $[t_0,t)$, which is $\int_{t_0}^t\sigma^F$. Every
+arrival at a time in $(t_0,t)$ is among the events $n_0+1,\dots,n$: if $t^F_n<t$, no event lies in $(t^F_n,t)$ and
+every event at time $t^F_n$ has index $\le n$, since $t^F_{n+1}\ge t>t^F_n$; if $t^F_n=t$, every event at a time $<t$
+has index $<n$; and the arrival comes after the events at times $\le t_0$. So the jumps add at least $A^m(t_0,t)$.
+
+(W3) If $\outreq(X^F(u))\ge b'$ for every $u\in[t_0,t)$, then $\int_{t_0}^t\sigma^F(u)\,du\le\beta(t-t_0)$.
+\emph{Proof.} For $u\in[t_0,t)$ let $m$ be the index with $t^F_m\le u<t^F_{m+1}$. The rate at $u$ is the total of
+$\sigma''$ at $\mathcal E^F_m$, and the state after event $m$ is $X^F(u)$. It has at least $b'$ outstanding requests, so
+$\gamma(\mathcal E^F_m)=\beta$ and the rate at $u$ is at most $\beta$ (Lemma~\ref{A:UI-LemT}\,(i)).
+
+(W4) Each session present in an event state of $X^F$ is worth at most $\Wmax$ in $V^F$: its current turn at most
+$c^m_k$ (owed work at most the work $w_q\le c^m_k$; for a request already running at time 0, by item 10 of \modelK{}),
+and each later turn $c^m_k$. So $n^F\ge V^F/\Wmax$. In particular $n(t_0)\ge V(t_0)/\Wmax$ and
+$\outreq(t_0)=n(t_0)-n_{\rm tool}(t_0)\ge\Lambda_\eta(t_0)$, since $\eta\,n(t_0)/c_{\min}\ge0$.
+
+\emph{Step 3 (three events).} By Lemma~\ref{A:LF-Lem6}\,(a) with $n=0$, applied to $X$ at the deterministic time
+$t_0$, the process $\Pi_{t_0}$ is independent of $\mathcal F_{t_0}$ and has the law of $\Pi$. Let
+$G_{t_0}=\{A^m(t_0,t_0+s]\ge\rhoK's-C_G\ \forall s\ge0\}$ and $H_{t_0}=\{N_{\rm arr}(t_0,t_0+s]\le2\lambda s+C_H\
+\forall s\ge0\}$, the events $G$, $H$ for $\Pi_{t_0}$ (no burst after $t_0>t_B$). So $P(G_{t_0}^c\mid\mathcal
+F_{t_0})=P(G^c)$ and $P(H_{t_0}^c\mid\mathcal F_{t_0})=P(H^c)$, constants that do not depend on $t_0$. Such $C_G$,
+$C_H$ exist: by the strong law, $A(s)/s\to\lambda E[\sum_{k\le T}c^m_k]=\rhoK>\rhoK'$ and $N_\Pi(s)/s\to\lambda<2\lambda$
+almost surely; $A$ and $N_\Pi$ are non-decreasing in $s$, so $\inf_{s\ge0}(A(s)-\rhoK's)$ and
+$\sup_{s\ge0}(N_\Pi(s)-2\lambda s)$ are finite almost surely, and $P(G^c)$, $P(H^c)$ tend to 0 as $C_G,C_H\to\infty$.
+Remark~\ref{A:UI-RemL} gives explicit values. $\sigma_0<\infty$ almost surely, since the initial residuals are finitely
+many and almost surely finite.
+
+\emph{Step 4 (positions; the event $\Omega_a$).} The sessions present in $X(t_0)$ get the positions $1,\dots,n(t_0)$ in
+a fixed order of labels (the initial sessions, then the burst sessions, then the fresh ones by label); the $l$-th Poisson arrival after $t_0$ gets the position $n(t_0)+l$ and has the fresh label $N(t_0)+l$.
+The label $\mu(p)$ at position $p$ is $\mathcal F_{t_0}$-measurable, and $p\mapsto\mu(p)$ is injective. Put
+$c_p=\eta p+a$ and
+\begin{multline*}
+\Omega_a=\big\{Z_{\mu(p),k}<c_p\ \text{for every }p\ge1\text{ and }k\le K\\
+\text{with }L^F_{\mu(p),k}>t_0\big\}.
+\end{multline*}
+Lemma~\ref{A:UI-LemA} gives $\{L^F_{\mu(p),k}>t_0\}=\{L_{\mu(p),k}>t_0\}$ (decompose over the countably many values of
+$\mu(p)$; both sides lie in $\mathcal F_{t_0}$), so the event can be read in $X$. On $\{L_c>t_0\}$ the tool call $c$
+has not started, so $c\notin\mathcal C_0$, it has not ended, and its residual at $t_0$ is $Z_c$. Lemma~\ref{A:LF-Lem6}\,(b),
+applied to $X$ at $t_0$ with the one-entry list $(\mu(p),k)$, the event $A'\cap\{L_{\mu(p),k}>t_0\}$ for
+$A'\in\mathcal F_{t_0}$, and $g=\mathbf 1_{[c_p,\infty)}$, gives
+\begin{align*}
+&P\big(Z_{\mu(p),k}\ge c_p,\ L^F_{\mu(p),k}>t_0\mid\mathcal F_{t_0}\big)\\
+&\qquad=\bar G_\ge(c_p)\,\mathbf 1\{L_{\mu(p),k}>t_0\}\le\bar G_\ge(\eta p+a).
+\end{align*}
+A union bound over $p\ge1$ and $k\le K$ and Lemma~\ref{A:FM-Eq01} give
+\[
+P(\Omega_a^c\mid\mathcal F_{t_0})\le K\sum_{p\ge1}\bar G_\ge(\eta p+a)\le\frac K\eta E[(Z-a)^+]\le\frac\delta3.
+\]
+$a_\delta$ exists because $E[(Z-a)^+]\to0$ as $a\to\infty$ (Lemma~\ref{A:FM-Eq01}). So no residual lemma is needed for
+$X^F$.
+
+\emph{Step 5 (sessions in tool calls; the global bound).} On $H_{t_0}\cap\Omega_a$, for every $t>t_0$, with
+$s=t-t_0$, at every event state of $X^F$ current at $t$,
+\begin{equation}\label{A:UI-S5}
+n^F_{\rm tool}\le n_{\rm tool}(t_0)+R_{\max}+\frac{\eta\,n(t_0)+\eta(2\lambda s+C_H)+a}{c_{\min}}.
+\end{equation}
+\emph{Proof.} Let $N_t=n(t_0)+N_{\rm arr}(t_0,t]$ and $h=\eta N_t+a$. The event state is $X(t_0)$ (when no event of
+$X^F$ lies in $(t_0,t)$ and it is the state after the last event at a time $\le t_0$), or the state after an event at a
+time in $(t_0,t]$. A session in a tool call in it is either in the tool call it was in at $t_0$ (at most
+$n_{\rm tool}(t_0)$ sessions), or in a tool call $(\mu(p),k)$ that started at a completion
+$\tau=L^F_{\mu(p),k}\in(t_0,t]$ of $X^F$, with $p\le N_t$ (only sessions present at $t_0$ or arriving in $(t_0,t]$
+complete anything in $(t_0,t]$; no burst after $t_0>t_B$). That tool call has not ended in the state, so
+$\tau+Z_{\mu(p),k}\ge t$: an end at a time $<t$ would be an event of index at most that of the state, by the index
+argument of (W1). If $\tau\le t-h$, then $Z_{\mu(p),k}\ge h=\eta N_t+a\ge\eta p+a=c_p$ (as $p\le N_t$) with
+$L^F_{\mu(p),k}>t_0$, which $\Omega_a$ excludes. So $\tau\in(\max(t_0,t-h),t]$, a window of length at most $h$ that
+starts at a time $\ge0$. By Lemma~\ref{A:UI-LemC} for $X^F$ (valid by Lemma~\ref{A:UI-LemT}\,(iv)) at most
+$R_{\max}+h/c_{\min}$ completions lie there, and each starts at most one tool call. On $H_{t_0}$,
+$N_t\le n(t_0)+2\lambda s+C_H$, so $h\le\eta n(t_0)+\eta(2\lambda s+C_H)+a$.
+
+\emph{Step 6 (work; the bound (U$_\infty$)).} On $G_{t_0}$: for every $t>t_0$ such that $\outreq(X^F(u))\ge b'$ for
+every $u\in[t_0,t)$, and for every event state of $X^F$ current at $t$, with $s=t-t_0$,
+\begin{equation}\label{A:UI-S6}
+n^F\ \ge\ \frac{V(t_0)-C_G+(\rhoK'-\beta)s}{\Wmax}.
+\end{equation}
+\emph{Proof.} (W1), (W3) and (W4) give $n^F\ge(V(t_0)+A^m(t_0,t)-\beta s)/\Wmax$. On $G_{t_0}$,
+$A^m(t_0,t)\ge\rhoK's-C_G$: $A^m(t_0,t)=\lim_{s'\uparrow s}A^m(t_0,t_0+s']$, since $(t_0,t)$ is the increasing union of
+the $(t_0,t_0+s']$, $s'<s$, and $A^m(t_0,t_0+s']\ge\rhoK's'-C_G$ for every $s'$.
+
+\emph{Step 7 (the combined bound).} On $G_{t_0}\cap H_{t_0}\cap\Omega_a$, at every event state of $X^F$ current at a
+$t$ as in Step 6, by \eqref{A:UI-S5} and \eqref{A:UI-S6},
+\begin{align*}
+\outreq^F&=n^F-n^F_{\rm tool}\\
+&\ge\Lambda_\eta(t_0)-\frac{C_G}{\Wmax}-R_{\max}-\frac{\eta C_H+a}{c_{\min}}\\
+&\quad+s\Big(\frac{\rhoK'-\beta}{\Wmax}-\frac{2\eta\lambda}{c_{\min}}\Big)\\
+&\ge\Lambda_\eta(t_0)-\frac{C_G}{\Wmax}-R_{\max}-\frac{\eta C_H+a}{c_{\min}},
+\end{align*}
+because $\eta\le(\rhoK'-\beta)c_{\min}/(2\lambda\Wmax)$ makes the coefficient of $s$ non-negative. On $D_{t_0}$ the
+right side is at least $\max(\poolM/x_{\min},b')$.
+
+\emph{Step 8 (the outstanding requests of $X^F$ never fall below $b'$).} Work on $D_{t_0}\cap G_{t_0}\cap H_{t_0}\cap\Omega_a$ and
+on locally finite paths. Let
+\[
+\tau_\downarrow=\inf\{u\ge t_0:\ \outreq(X^F(u))<b'\}\qquad(\inf\emptyset=\infty),
+\]
+the first time at which the state after all events at times $\le u$ has fewer than $b'$ outstanding requests.
+(a) $\outreq(X^F(t_0))=\outreq(t_0)\ge\Lambda_\eta(t_0)\ge v_\delta\ge b'$ (Lemma~\ref{A:UI-LemA}, (W4)). The last
+inequality holds because $C_G/\Wmax$, $R_{\max}$ and $(\eta C_H+a)/c_{\min}$ are $\ge0$ ($\eta>0$, $C_H\ge0$, $a\ge0$).
+So $t_0$ is not in the set.
+(b) If $\tau_\downarrow<\infty$ the infimum is attained: take $u_j$ in the set with $u_j\downarrow\tau_\downarrow$; by
+right-continuity and piecewise constancy, $X^F(u_j)=X^F(\tau_\downarrow)$ for $j$ large. So
+$\outreq(X^F(\tau_\downarrow))<b'$, and by (a), $\tau_\downarrow>t_0$.
+(c) Let $t\in(t_0,\tau_\downarrow]$, $t<\infty$. Every $u\in[t_0,t)$ has $u<\tau_\downarrow$, hence
+$\outreq(X^F(u))\ge b'$. So Step 7 applies at $t$: every event state of $X^F$ current at $t$ has
+$\outreq^F\ge\max(\poolM/x_{\min},b')$.
+(d) If $\tau_\downarrow<\infty$, then $X^F(\tau_\downarrow)$ is an event state current at $\tau_\downarrow$ (the state
+after the last event at a time $\le\tau_\downarrow$; the next event is at a time $>\tau_\downarrow$), and
+$\tau_\downarrow\in(t_0,\tau_\downarrow]$. By (c) it has $\outreq^F\ge b'$, against (b). So $\tau_\downarrow=\infty$.
+(e) Hence the hypothesis of Step 6 holds for every $t>t_0$, and every event state of $X^F$ current at a time $t>t_0$
+has $\outreq^F\ge\max(\poolM/x_{\min},b')$.
+
+\emph{Why the states $X^F(u)$, and what is current at $\tau_\downarrow$.} The rate on a non-empty interval
+$[t^F_m,t^F_{m+1})$ is fixed by the state after event $m$, which is $X^F(u)$ for $u$ in that interval; an event state
+followed at the same instant by another event governs an empty interval and fixes no rate. So the bound on
+$\int_{t_0}^t\sigma^F$ in (W3) needs $\outreq\ge b'$ only in the states $X^F(u)$, $u\in[t_0,t)$, and $\tau_\downarrow$
+is defined with them. If $\tau_\downarrow<\infty$, at least one event occurs at the instant $\tau_\downarrow$ (the
+state changes there), and the event states current at $\tau_\downarrow$ are: the state after the last event at a time
+$<\tau_\downarrow$, the states after each of the events at $\tau_\downarrow$, and the last of these,
+$X^F(\tau_\downarrow)$. The bound of (c) holds at all of them, because each needs the rate bound only on
+$[t_0,\tau_\downarrow)$; the contradiction uses $X^F(\tau_\downarrow)$. $\tau_\downarrow$ is a stopping time of
+$(\mathcal F^F_t)$ (a hitting time of a set of states by a right-continuous, piecewise-constant adapted process, with the
+completed filtration), but the argument is pathwise and does not use this.
+
+\emph{Step 9 (conclusion).} On $D_{t_0}\cap G_{t_0}\cap H_{t_0}\cap\Omega_a$, on locally finite paths, let
+$r=(i,k+1)$ be a follow-up of $X^F$ sent at $S>t_0$. Its previous completion is an event of the process: the only
+follow-ups without one end a tool call of $\mathcal C_0$, and those are sent at times $\le\sigma_0<t_0$ (the tool calls
+of $\mathcal C_0$ end at the same times in $X$ and $X^F$, the driving variables $Z_c$). The state $S^-$ is current at
+$S>t_0$, so by Step 8(e) $x_{\min}\outreq^F(S^-)\ge\poolM$. The sender is in a tool call at $S^-$, so every outstanding
+request in $S^-$ belongs to another session and $|\mathrm{Out}^F(S^-)|=\outreq^F(S^-)$; and $s_i=x_{i,k}\ge x_{\min}>0$
+(H2). So $x_{\min}|\mathrm{Out}^F(S^-)|+s_i>\poolM$: $E^\circ_{t_0}$ holds. Since $D_{t_0}\in\mathcal F_{t_0}$, almost
+surely on $D_{t_0}$,
+\begin{align*}
+P(E^\circ_{t_0}\mid\mathcal F_{t_0})&\ge1-P(G^c)-P(H^c)-P(\Omega_a^c\mid\mathcal F_{t_0})\\
+&\ge1-\delta.
+\end{align*}
+By Lemma~\ref{A:UI-LemCpp}, on $E^\circ_{t_0}$ (and locally finite paths) $X=X^F$ event by event and $X$ is trapped
+from $t_0$. On $D_{t_0}\cap G_{t_0}\cap H_{t_0}\cap\Omega_a$, moreover, $\outreq(t)\ge b'$ for every $t\ge t_0$: at
+$t_0$ by Step 8(a), and for $t>t_0$ because $X(t)=X^F(t)$ is an event state current at $t$ (Step 8(e)). So, up to the
+null set of paths that are not locally finite, this event lies in $\mathcal B_{t_0}\subseteq\mathcal T_{t_0}$, and the
+other two inequalities follow.
+\end{proof}
+
+\begin{remark}[The exponential form\twin{A:UI-RemEinf}]\label{A:UI-RemEinf}
+Under (K) in place of (K$_{\rm fm}$), Lemma~\ref{A:UI-LemEfminf} holds with
+\[
+\Lambda(t_0)=\frac{V(t_0)}{\Wmax}-n_{\rm tool}(t_0)-\frac{2\bar z}{c_{\min}}\log\big(1+n(t_0)\big)
+\]
+in place of $\Lambda_\eta(t_0)$, $a=\log(3K/\delta)$,
+\[
+\Gamma_*=\sup_{s\ge0}\Big[\frac{2\bar z}{c_{\min}}\log(1+C_H+2\lambda s)-\frac{(\rhoK'-\beta)s}{\Wmax}\Big],
+\]
+\[
+v_\delta=\max\Big(\frac{\poolM}{x_{\min}},b'\Big)+\frac{C_G}{\Wmax}+R_{\max}+\frac{\bar za}{c_{\min}}+\Gamma_*,
+\]
+and $D_{t_0}=\{\Lambda(t_0)\ge v_\delta\}\cap\{\sigma_0<t_0\}$. The proof is that of Lemma~\ref{A:UI-LemEfminf} with
+Steps 4, 5 and 7 changed, and one line of Step 8(a). \emph{Step 4:} $c_p=\bar z(2\log(p+1)+a)$; Lemma~\ref{A:LF-Lem6}\,(b) with
+$P_Z=\mathrm{Exp}(\bar z)$ gives $P(Z_{\mu(p),k}\ge c_p,\ L^F_{\mu(p),k}>t_0\mid\mathcal F_{t_0})=e^{-c_p/\bar
+z}\mathbf 1\{L_{\mu(p),k}>t_0\}\le e^{-a}(p+1)^{-2}$, and a union bound gives $P(\Omega_a^c\mid\mathcal F_{t_0})\le
+Ke^{-a}\sum_{p\ge1}(p+1)^{-2}\le Ke^{-a}=\delta/3$, since $\sum_{p\ge1}(p+1)^{-2}=\pi^2/6-1<1$. \emph{Step 5:} with
+$h=\bar z(2\log(1+N_t)+a)$ in place of $\eta N_t+a$, the same argument gives
+\begin{multline*}
+n^F_{\rm tool}\le n_{\rm tool}(t_0)+R_{\max}\\
++\frac{\bar z}{c_{\min}}\Big(2\log(1+n(t_0))+2\log(1+C_H+2\lambda s)+a\Big),
+\end{multline*}
+using $h\ge c_p$ for $p\le N_t$ and $\log(1+u+v)\le\log(1+u)+\log(1+v)$ for $u,v\ge0$. \emph{Step 7:}
+\begin{align*}
+\outreq^F&\ge\Lambda(t_0)-\frac{C_G}{\Wmax}-R_{\max}-\frac{\bar za}{c_{\min}}\\
+&\quad+\Big[\frac{(\rhoK'-\beta)s}{\Wmax}-\frac{2\bar z}{c_{\min}}\log(1+C_H+2\lambda s)\Big]\\
+&\ge\Lambda(t_0)-\frac{C_G}{\Wmax}-R_{\max}-\frac{\bar za}{c_{\min}}-\Gamma_*,
+\end{align*}
+and $\Gamma_*<\infty$ because $\rhoK'>\beta$ and the logarithm grows more slowly than $s$. In Step 8(a),
+$\outreq(t_0)\ge\Lambda(t_0)$ since the logarithm is $\ge0$, and $v_\delta\ge b'$ since $a>0$ ($\delta<1\le K$) and
+$\Gamma_*\ge(2\bar z/c_{\min})\log(1+C_H)\ge0$, the value at $s=0$ of the expression inside the supremum. With $\beta=1$ and
+$b'\le\poolM/x_{\min}$ this is the exit bound of the proof of part (ii) of the fixed-rate case, with two constants
+$C_G$, $C_H$ in place of one.
+\end{remark}
+
+\begin{lemma}[Sessions in tool calls: first moment\twin{A:FM-LemDfm}]\label{A:FM-LemDfm}
+Normalized units. Under (K$_{\rm fm}$), (C), (R) and (Hi), for every real $u\ge0$,
+\[
+E[n_{\rm tool}(u)]\ \le\ C_Y:=n_{\rm tool}(0)+b_C\,(1+EZ),
+\]
+where $n_{\rm tool}(0)$ is the (deterministic) number of sessions in a tool call in the initial state. Consequently,
+with $Y_m=n_{\rm tool}(m)$ at integers $m$, $\liminf_{m\to\infty}Y_m<\infty$ almost surely.
+\end{lemma}
+
+\begin{proof}
+A session is in a tool call in $X(u)$ if and only if it is in a tool call $c$ with $L_c\le u<\Gamma_c$ (in $X(u)$
+every event at a time $\le u$ has occurred, so a send at a time $\le u$ has happened). Either $c\in\mathcal C_0$, and
+there are at most $n_{\rm tool}(0)$ such $c$, or $c\notin\mathcal C_0$ and $c$ started at a completion at time
+$L_c\le u$. Hence
+\[
+n_{\rm tool}(u)\le n_{\rm tool}(0)+\sum_{c\in\mathcal C\setminus\mathcal C_0}\mathbf 1\{L_c\le u<L_c+Z_c\}.
+\]
+For $c\notin\mathcal C_0$, $L_c$ is measurable with respect to the $\sigma$-algebra generated by $U$ and by all
+driving data other than $Z_c$ (Lemma~\ref{A:FM-LemS}, applied to $X$), and $Z_c$ is independent of it with law $P_Z$ ((P5),
+(K$_{\rm fm}$)); by Fubini, $P(L_c\le u<L_c+Z_c)=E[\mathbf 1\{L_c\le u\}\,\bar G_>(u-L_c)]$. By Tonelli,
+\[
+E[n_{\rm tool}(u)]\le n_{\rm tool}(0)+E\Big[\sum_{c\notin\mathcal C_0:\ L_c\le u}\bar G_>(u-L_c)\Big].
+\]
+Pathwise, cover $[0,u]$ by the windows $W_i=(u-i-1,u-i]\cap[0,\infty)$, $i=0,1,\dots,\lfloor u\rfloor$. For
+$i<\lfloor u\rfloor$, $W_i=(a,a+1]$ with $a=u-i-1\ge0$; for $i=\lfloor u\rfloor$, $W_i=[0,u-\lfloor u\rfloor]$, of
+length $<1$. Each completion starts at most one tool call, so by Lemmas~\ref{A:UI-LemC} and~\ref{A:FM-LemC0} at most
+$b_C$ indices $c$ have $L_c\in W_i$, and each of them has $u-L_c\ge i$, so $\bar G_>(u-L_c)\le\bar G_>(i)$. Hence the sum
+is at most $b_C\sum_{i\ge0}\bar G_>(i)\le b_C(1+EZ)$ by Lemma~\ref{A:FM-Eq01}. This proves the bound. By Fatou's lemma,
+$E[\liminf_mY_m]\le\liminf_mE[Y_m]\le C_Y<\infty$, so $\liminf_mY_m<\infty$ almost surely.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{A:UI-St2}]
+Normalize (Lemma~\ref{A:UI-Lem0p}): $\rhoK>\beta$. Fix $\rhoK'\in(\beta,\rhoK)$, let $\eta$ be as in
+Lemma~\ref{A:UI-LemEfminf} and $v=v_{1/2}$ its constant for $\delta=1/2$.
+
+\emph{Step U1 (reachability, uniform in the population).} Let $m\ge t_B$ be an integer, $t_1=m+1$,
+$N=N_{\rm arr}(m,m+1]$, $Y_m=n_{\rm tool}(m)$, and $V(t_1)$ as in Lemma~\ref{A:UI-LemEfminf} at the time $t_1$.
+\begin{itemize}[leftmargin=*,nosep]
+\item \emph{Arrivals of the window.} Each of the $N$ Poisson arrivals in $(m,t_1]$ sends turn 1 in the window; turn 1
+misses and carries work $c^m_1$. Its value in $V(t_1)$ plus the service it received in the window is at least $c^m_1$
+(waiting at $t_1$: value $c^h_1=c^m_1$; running: owed plus received equals $c^m_1$; turn 1 completed: received $c^m_1$;
+its later turns add value $\ge0$). The service delivered in the window is at most 1 ((Hi)). So these sessions
+contribute at least $Nc^m_1-1$.
+\item \emph{Sessions present at $m$.} At most $b_C$ of them leave in $(m,t_1]$ (a session leaves at a completion;
+Lemma~\ref{A:UI-LemC} for $X$), and at most $R_{\max}$ requests run at $t_1$. Every other one is present at $t_1$ and
+not running, so it is in a tool call (its next turn, not yet sent, is worth $c^m_{k+1}\ge c_{\min}$) or waiting (worth
+$c^h_k\ge c_{\min}$). They contribute at least $c_{\min}(n(m)-R_{\max}-b_C)$.
+\item The two groups are disjoint and every other term of $V(t_1)$ is $\ge0$:
+$V(t_1)\ge Nc^m_1-1+c_{\min}(n(m)-R_{\max}-b_C)$.
+\end{itemize}
+A session in a tool call at $t_1$ is in the tool call it was in at $m$, or started one at a completion in $(m,t_1]$:
+$n_{\rm tool}(t_1)\le Y_m+b_C$. No burst arrives in $(m,t_1]$, so $n(t_1)\le n(m)+N$. Hence
+\begin{align*}
+\Lambda_\eta(t_1)&\ge N\Big(\frac{c^m_1}{\Wmax}-\frac\eta{c_{\min}}\Big)\\
+&\quad+n(m)\Big(\frac{c_{\min}}{\Wmax}-\frac\eta{c_{\min}}\Big)-Y_m-C_1,\\
+C_1&=\frac{1+c_{\min}(R_{\max}+b_C)}{\Wmax}+b_C.
+\end{align*}
+Since $\eta\le c_{\min}^2/(2\Wmax)$, $\eta/c_{\min}\le c_{\min}/(2\Wmax)\le c^m_1/(2\Wmax)$ (as $c_{\min}\le
+c^h_1=c^m_1$): the coefficient of $n(m)$ is $\ge0$ and that of $N$ is $\ge c^m_1/(2\Wmax)$. So, whatever $n(m)$ is,
+$\Lambda_\eta(t_1)\ge Nc^m_1/(2\Wmax)-Y_m-C_1$. For an integer $k\ge0$ let
+$N_0(k)=\lceil2\Wmax(v+k+C_1)/c^m_1\rceil$ and $\pi_k=P(\mathrm{Poisson}(\lambda)\ge N_0(k))>0$. On $\{Y_m\le k\}$,
+$\{N\ge N_0(k)\}\subseteq A_m:=\{\Lambda_\eta(m+1)\ge v\}\in\mathcal F_{m+1}$. By Lemma~\ref{A:LF-Lem6}\,(a) with $n=0$,
+applied to $X$ at $m$, $N$ is independent of $\mathcal F_m$ with law Poisson$(\lambda)$, and $\{Y_m\le
+k\}\in\mathcal F_m$; so $P(A_m\mid\mathcal F_m)\ge\pi_k\mathbf 1\{Y_m\le k\}$ almost surely, for every $k$.
+
+\emph{Step U2.} By Lemma~\ref{A:FM-LemDfm}, almost surely $\liminf_mY_m<\infty$; as $Y_m$ is integer-valued, almost
+surely there is an integer $k$ with $Y_m\le k$ for infinitely many $m$.
+
+\emph{Step U3.} For integers $m\ge t_B$ let $A''_m=A_m\cap\{\sigma_0\le m\}\in\mathcal F_{m+1}$. Since
+$\{\sigma_0\le m\}\in\mathcal F_m$, $P(A''_m\mid\mathcal F_m)\ge\pi_k\mathbf 1\{\sigma_0\le m,\ Y_m\le k\}$ for every
+$k$. On $\{\sigma_0<\infty\}\cap\{Y_m\le k\text{ for infinitely many }m\}$, $\sum_mP(A''_m\mid\mathcal F_m)=\infty$; by
+Step U2 and $\sigma_0<\infty$ almost surely, the union over $k$ of these events has probability 1. By L\'evy's
+extension of the Borel--Cantelli lemma \citep[see][Ch.~12]{williams1991probability} (filtration $(\mathcal
+F_{m+1})_m$, events $A''_m\in\mathcal F_{m+1}$), $A''_m$ occurs for infinitely many $m$, almost surely. On $A''_m$,
+$\Lambda_\eta(m+1)\ge v$ and $\sigma_0\le m<m+1$, with $t_0=m+1>t_B$ deterministic: $A''_m\subseteq D_{m+1}$, the event
+of Lemma~\ref{A:UI-LemEfminf} at $t_0=m+1$. $\mathcal B$ is an event of the path, so
+$\mathcal B\in\mathcal F_\infty=\sigma(\bigcup_t\mathcal F_t)$. By Lemma~\ref{A:UI-LemEfminf}, almost surely on
+$A''_m$, $P(\mathcal B\mid\mathcal F_{m+1})\ge P(\mathcal B_{m+1}\mid\mathcal F_{m+1})\ge1/2$. By L\'evy's upward
+theorem \citep[see][Ch.~14]{williams1991probability}, $P(\mathcal B\mid\mathcal F_n)\to\mathbf 1_{\mathcal B}$ almost
+surely along the integers $n$. On $\{A''_m\text{ i.o.}\}$ the sequence is at least $1/2$ at infinitely many $n$, so
+$\mathbf 1_{\mathcal B}\ge1/2$: $\mathcal B$ holds. Hence $P(\mathcal B)=1$. Since
+$\mathcal B_n\subseteq\mathcal T_n\subseteq\mathcal T$, $P(\mathcal T)=1$; and on $\mathcal B$, $\outreq(t)\ge b'$ for
+every large $t$. The constants depend on $\poolM$ and on the hit costs; the conclusion does not. No step uses (I) or a
+lower bound on the rate.
+\end{proof}
+
+\begin{remark}[Explicit $C_G$, $C_H$, and a bound on $\Gamma_*$\qstatus{UREML}{; }{}\twin{A:UI-RemL}]\label{A:UI-RemL}
+Theorem units; classical. Let $\theta_H>0$ be the positive root of $e^\theta=1+2\theta$ ($\theta_H\approx1.256$), and
+$\theta_G>0$ the positive root of $\psi(\theta)=\lambda(E[e^{-\theta W}]-1)+\theta\rhoK'=0$, with
+$W=\sum_{k\le T}c^m_k$. Then $P(H^c)\le e^{-\theta_HC_H}$ and $P(G^c)\le e^{-\theta_GC_G}$, so
+$C_H=\theta_H^{-1}\log(3/\delta)$ and $C_G=\theta_G^{-1}\log(3/\delta)$ give $P(G^c)+P(H^c)\le2\delta/3$. With
+$A_0=2\muhi\bar z/c_{\min}$ and $D_0=(\rhoK'-\muinf)/\Wmax$, $\Gamma_*\le A_0\log\max(1+C_H,\ 2\lambda A_0/D_0)$.
+\end{remark}
+
+\begin{proof}
+(H) $f(\theta)=e^\theta-1-2\theta$ has $f(0)=0$, $f'(0)=-1$, $f''>0$ and $f\to\infty$, so it has one positive root.
+For $\theta>0$, $M_s=\exp(\theta N_\Pi(s)-\lambda(e^\theta-1)s)$ is a martingale in the natural (completed) filtration of
+$N_\Pi$ (independent stationary increments, $Ee^{\theta\,\mathrm{Poisson}(\lambda u)}=e^{\lambda u(e^\theta-1)}$). With
+$\theta=\theta_H$, $\lambda(e^{\theta_H}-1)=2\lambda\theta_H$ and $M_s=e^{\theta_H(N_\Pi(s)-2\lambda s)}$. The path
+$f_H(s)=N_\Pi(s)-2\lambda s$ decreases continuously between its upward jumps and is right-continuous, so on each
+inter-jump interval the set $\{f_H>C_H\}$ is empty or left-closed at the jump time; with finitely many jumps in bounded
+time, $\tau=\inf\{s:f_H(s)>C_H\}$ is attained when finite, $f_H(\tau)>C_H$, and $\tau$ is a stopping time. Optional
+stopping at the bounded time $\tau\wedge T$ gives $1=E[M_{\tau\wedge T}]\ge e^{\theta_HC_H}P(\tau\le T)$; let
+$T\to\infty$: $P(H^c)=P(\tau<\infty)\le e^{-\theta_HC_H}$.
+(G) $W\in[c^m_1,\Wmax]$, $\psi(0)=0$, $\psi'(0)=\rhoK'-\lambda EW=\rhoK'-\rhoK<0$, $\psi''(\theta)=\lambda
+E[W^2e^{-\theta W}]>0$ and $\psi(\theta)\ge\theta\rhoK'-\lambda\to\infty$; so $\psi$ has one positive root $\theta_G$.
+$A$ is compound Poisson with independent stationary increments and $Ee^{-\theta A(u)}=e^{\lambda u(Ee^{-\theta W}-1)}$,
+so $M'_s=\exp(-\theta_G(A(s)-\rhoK's))$ is a martingale. The path $f_G(s)=A(s)-\rhoK's$ starts at 0 and decreases
+continuously between upward jumps, so $\tau'=\inf\{s:f_G(s)\le-C_G\}$ is attained when finite, with $f_G(\tau')=-C_G$
+(the level is reached by the continuous decrease, not by a jump), and it is a stopping time. Optional stopping:
+$1=E[M'_{\tau'\wedge T}]\ge e^{\theta_GC_G}P(\tau'\le T)$, so $P(G^c)\le P(\tau'<\infty)\le e^{-\theta_GC_G}$.
+($\Gamma_*$) Let $g(s)=A_0\log(1+C_H+2\lambda s)-D_0s$, concave, $g'(s)=2\lambda A_0/(1+C_H+2\lambda s)-D_0$. If
+$2\lambda A_0/D_0\le1+C_H$, then $g'\le0$ and $\sup g=g(0)=A_0\log(1+C_H)$. Otherwise the maximum is at
+$1+C_H+2\lambda s^*=2\lambda A_0/D_0$, and $g(s^*)\le A_0\log(2\lambda A_0/D_0)$.
+\end{proof}
+
+\input{sections/lean/appPreempt}
+
+\input{sections/lean/appA_lower}
+
+\subsection{The upper side: linear growth and the conditional bound}\label{A:sec-steps}
+This sub-section proves the last two steps of Table~\ref{A:tab-map}: the linear bound and the conditional bound of the
+upper side.
+
+\paragraph{Linear growth.}\label{A:sub-lin}\label{A:sub-A9}
+
+\begin{lemma}[Tool calls are $o(t)$\twin{A:FM-LemO}]\label{A:FM-LemO}
+Theorem units. Assume the rules of \modelK{} (items~5 to 10 of Definition~\ref{A:modelK}, either mode), its arrival part (items~1 and 2) with a finite initial state in the sense of item
+10 of \modelK{}, total rate at most $\muhi$ along the path of $X$, the work rule (C), and fresh tool times $Z_{m,k}$
+($m$ a fresh label, $k\le K$) each with law $P_Z$, $EZ<\infty$. Then almost surely $n_{\rm tool}(t)/t\to0$.
+\end{lemma}
+
+\begin{proof}
+Let $\zeta(n)=\max_{m\le n,\,k\le K}Z_{m,k}$. \emph{$\zeta(n)/n\to0$ almost surely:} for $\eta>0$,
+$\sum_mP(\max_kZ_{m,k}>\eta m)\le K\sum_m\bar G_>(\eta m)\le KEZ/\eta<\infty$, so by the first Borel--Cantelli lemma
+(no independence needed) there is $m_\eta(\omega)$ with $\max_kZ_{m,k}\le\eta m$ for $m\ge m_\eta$; then
+$\zeta(n)\le\max(\zeta(m_\eta),\eta n)$ for $n\ge m_\eta$ and $\limsup_n\zeta(n)/n\le\eta$; let $\eta\downarrow0$ along
+the rationals. Since $N(t)/t\to\lambda$ almost surely and $\zeta$ is non-decreasing, $\zeta(N(t))/t\to0$ almost surely.
+
+\emph{Count.} In $X(t)$, the sessions in a tool call are: initial or burst sessions, at most $n(0)+B$; and fresh
+sessions $m$ in a tool call $(m,k)$ with $L_{m,k}\le t<L_{m,k}+Z_{m,k}$, so $m\le N(t)$ and
+$t-L_{m,k}<Z_{m,k}\le h:=\zeta(N(t))$, that is $L_{m,k}\in(t-h,t]\cap[0,\infty)$. Each completion starts at most one
+tool call. If $t-h\ge0$, Lemma~\ref{A:UI-LemC} (theorem units) bounds the completions in $(t-h,t]$ by
+$R_{\max}+\muhi h/c_{\min}$; if $t-h<0$, the window is $[0,t]$ and Lemma~\ref{A:FM-LemC0} bounds them by
+$R_{\max}+\muhi t/c_{\min}\le R_{\max}+\muhi h/c_{\min}$. So
+$n_{\rm tool}(t)\le n(0)+B+R_{\max}+\muhi\,\zeta(N(t))/c_{\min}=o(t)$ almost surely.
+\end{proof}
+
+\begin{corollary}[Linear growth of the outstanding requests\qstatus{ULIN}{; }{}\twin{A:UI-St3}]\label{A:UI-St3}
+Under the hypotheses of Proposition~\ref{A:UI-St2}, with (K) or (K$_{\rm fm}$), almost surely
+\[
+\liminf_{t\to\infty}\frac{\outreq(t)}t\ \ge\ \kappa^{(\infty)}_{\rm lin}:=\frac{\rhoK-\muinf}{\Wmax}
+=\frac{\lambda-\muinf\lmiss}{\lmiss\Wmax}>0
+\]
+(sessions per unit time), and the same lower bound holds for $n(t)/t$ and for the number of sessions with a waiting
+request divided by $t$. \emph{Pathwise part:} assume only the rules of \modelK{} (items~5 to 10 of Definition~\ref{A:modelK}) in either mode, its arrival part (items~1 and 2: Poisson epochs,
+i.i.d.\ fresh turn counts independent of the epochs, finitely many bursts), a finite initial state in the sense of item
+10 of \modelK{}, fresh tool times $Z_{m,k}$ ($m$ a fresh label, $k\le K$) each with one law $P_Z$ of finite mean (no
+independence used), (C), (Hi) and (U$_\infty$). Then for every integer $t_0\ge0$, almost surely on $\mathcal B_{t_0}$
+the three lower bounds hold. Under the hypotheses of Proposition~\ref{A:UI-St2},
+$P(\bigcup_{t_0\in\mathbb N}\mathcal B_{t_0})=1$.
+\end{corollary}
+
+\begin{proof}[Proof of Corollary~\ref{A:UI-St3}]
+Theorem units throughout.
+
+(1) Under the hypotheses of Proposition~\ref{A:UI-St2}, $P(\mathcal B)=1$ (Step U3); $\mathcal B$ is a path event and
+does not depend on the units.
+
+(2) By Lemma~\ref{A:FM-LemO}, almost surely $n_{\rm tool}(t)/t\to0$. Exponential tool times have finite mean.
+
+(3) Fix an integer $t_0\ge0$. For $t\ge t_0$ value each session present in $X(t)$ at: the work still owed at time $t$
+to its running request; $c^h_k$ for a waiting request $(j,k)$ sent at a time $\le t_0$; $c^m_k$ for a waiting request
+sent at a time $>t_0$; $c^m_k$ for every turn not yet sent. Call the total $V_{t_0}(t)$. Each present session is worth
+at most $\Wmax$ (as in (W4)), so $n(t)\ge V_{t_0}(t)/\Wmax$.
+
+\emph{Claim: on $\mathcal B_{t_0}$, for every $t\ge t_0$, $V_{t_0}(t)\ge V_{t_0}(t_0)+A^m(t_0,t]-\muinf(t-t_0)$, with
+$A^m(t_0,t]$ the miss-valued work $\sum_{k\le T_j}c^m_k$ of the sessions (fresh and burst) arriving in $(t_0,t]$.}
+Follow the events after those of $X(t_0)$ up to those of $X(t)$: these are all events at times in $(t_0,t]$, among them
+every arrival in $(t_0,t]$. An arrival adds its session at value $\sum_{k\le T_j}c^m_k$ (all its turns are sent after
+$t_0$; turn 1 is valued $c^m_1$, not sent or waiting). A send moves a turn from ``not sent'' ($c^m_k$) to ``waiting,
+sent after $t_0$'' ($c^m_k$). The admission of a waiting request sent at a time $\le t_0$ replaces $c^h_k$ by its work
+$w\in\{c^h_k,c^m_k\}$: change $\ge0$. The admission of a request sent at a time $>t_0$ replaces $c^m_k$ by its work,
+which is $c^m_k$: turn 1 always misses, and a follow-up sent after $t_0$ that is admitted misses on
+$\mathcal B_{t_0}\subseteq\mathcal T_{t_0}$. A completion removes an owed amount 0, and a session that leaves has no
+turn not yet sent; an eviction changes nothing. Between events the owed work decreases at the total rate $\sigma$. On
+$\mathcal B_{t_0}$, $\outreq(X(u))\ge b'$ for every $u\in[t_0,t)$, so (U$_\infty$) gives $\sigma(u)\le\muinf$ there,
+and the service delivered in $[t_0,t)$ is at most $\muinf(t-t_0)$. This is the claim. The replacement of $\muhi$ by
+$\muinf$ is allowed only on $\mathcal B_{t_0}$, where at least $b'$ requests stay outstanding.
+
+(4) $A^m(0,t]/t\to\rhoK$ almost surely: $A^m(0,t]$ is the finite burst work plus $\sum_{l\le N(t)}W_l$, with
+$W_l=\sum_{k\le T_l}c^m_k$ i.i.d.\ of mean $1/\lmiss$ and independent of the epochs, and the strong law applies to
+$N(t)/t$ and to the averages of the $W_l$. So $A^m(t_0,t]/t\to\rhoK$; and $V_{t_0}(t_0)<\infty$. Hence almost surely
+on $\mathcal B_{t_0}$, $\liminf_tn(t)/t\ge(\rhoK-\muinf)/\Wmax$, and with (2),
+$\liminf_t\outreq(t)/t=\liminf_t(n(t)-n_{\rm tool}(t))/t\ge(\rhoK-\muinf)/\Wmax$. At most $R_{\max}$ requests run
+((Inv), (H1)), so the number of sessions with a waiting request is at least $\outreq(t)-R_{\max}$ and has the same lower
+bound. Take the union over $t_0\in\mathbb N$ (countably many null sets), and use (1).
+\end{proof}
+
+\paragraph{The conditional bound.}\label{A:sub-cond}\label{A:sub-A10}
+
+\begin{proposition}[The conditional bound\qstatus{UCOND}{; }{}\twin{A:UI-St4}]\label{A:UI-St4}
+Theorem units. \emph{(a) Finite-mean tool times.} Assume the hypotheses of Proposition~\ref{A:UI-St2}. Fix
+$\rhoK'\in(\muinf,\rhoK)$, a deterministic $t_0>t_B$ and $\delta\in(0,1)$. Put
+\[
+\eta=\frac1{\muhi}\min\Big\{\frac{c_{\min}^2}{2\Wmax},\ \frac{(\rhoK'-\muinf)c_{\min}}{2\lambda\Wmax}\Big\},
+\]
+\[
+\Lambda_\eta(t_0)=\frac{V(t_0)}{\Wmax}-n_{\rm tool}(t_0)-\frac{\muhi\eta}{c_{\min}}\,n(t_0).
+\]
+Let $C_G\ge0$ (work) and $C_H\ge0$ (count) satisfy $P(G^c)+P(H^c)\le2\delta/3$ for $G=\{A(s)\ge\rhoK's-C_G\
+\forall s\ge0\}$ and $H=\{N_\Pi(s)\le2\lambda s+C_H\ \forall s\ge0\}$ (for instance the values of
+Remark~\ref{A:UI-RemL}), let $a_\delta\ge0$ satisfy $(K/\eta)E[(Z-a_\delta)^+]\le\delta/3$, and put
+\[
+v_\delta=\max\Big(\frac{\poolM}{x_{\min}},b'\Big)+\frac{C_G}{\Wmax}+R_{\max}+\frac{\muhi(\eta C_H+a_\delta)}{c_{\min}}.
+\]
+Then almost surely on the $\mathcal F_{t_0}$-event $\{\Lambda_\eta(t_0)\ge v_\delta\}\cap\{\sigma_0<t_0\}$,
+\[
+P(\mathcal T_{t_0}\mid\mathcal F_{t_0})\ \ge\ P(\mathcal B_{t_0}\mid\mathcal F_{t_0})\ \ge\ 1-\delta:
+\]
+given $\mathcal F_{t_0}$ (the path up to $t_0$, the server's randomness $U$, and the turn counts and size vectors of the
+sessions arrived by $t_0$), with probability at least $1-\delta$ no follow-up sent after $t_0$ is ever admitted with
+a hit, and the outstanding requests never fall below $b'$. $v_\delta$ depends only on $\lambda$, $\rhoK'$, $\muinf$, $\muhi$,
+$P_Z$, the law of $T$, $(c^m_k)$, $c_{\min}$, $R_{\max}$, $\poolM/x_{\min}$, $b'$, $K$ and $\delta$ (through $\eta$,
+the chosen $C_G$, $C_H$, and $a_\delta$); not on $t_0$ or on the state.
+
+\emph{(b) Exponential tool times.} Under (K), the same holds with
+\[
+\Lambda_\infty(t_0)=\frac{V(t_0)}{\Wmax}-n_{\rm tool}(t_0)-\frac{2\muhi\bar z}{c_{\min}}\log\big(1+n(t_0)\big)
+\]
+in place of $\Lambda_\eta(t_0)$, $a=\log(3K/\delta)$,
+\[
+\Gamma_*=\sup_{s\ge0}\Big[\frac{2\muhi\bar z}{c_{\min}}\log(1+C_H+2\lambda s)-\frac{(\rhoK'-\muinf)s}{\Wmax}\Big]<\infty,
+\]
+\[
+v_\delta=\max\Big(\frac{\poolM}{x_{\min}},b'\Big)+\frac{C_G}{\Wmax}+R_{\max}+\frac{\muhi\bar za}{c_{\min}}+\Gamma_*;
+\]
+here $v_\delta$ depends on the tool-time law through $\bar z$ only.
+
+Since $\Lambda_\eta(t_0)\le\outreq(t_0)$ and $\Lambda_\infty(t_0)\le\outreq(t_0)$ ((W4)), the event asks for a number of outstanding requests of
+at least $v_\delta$ and more. If no session of the initial state is in a tool call, $\sigma_0=0$ and
+$\{\sigma_0<t_0\}$ is the whole space.
+\end{proposition}
+
+\begin{proof}
+Apply Lemma~\ref{A:UI-Lem0p} and Lemma~\ref{A:UI-LemEfminf} (part (a)) or Remark~\ref{A:UI-RemEinf} (part (b)), and
+translate; normalized quantities carry a tilde. With $\rhoK'=\muhi\tilde\rho'$ and $C_G=\muhi\tilde C_G$, the
+normalized event $\{\tilde A(s)\ge\tilde\rho's-\tilde C_G\ \forall s\}$ is the event $G$, and $\tilde\rho'\in
+(\beta,\tilde\rho)$ is $\rhoK'\in(\muinf,\rhoK)$; $H$ and $C_H$ are counts and do not change; $\tilde C_G/\tilde
+W_{\max}=C_G/\Wmax$ and $\tilde V/\tilde W_{\max}=V/\Wmax$. \emph{Part (a).} The normalized
+$\tilde\eta=\min\{\tilde c_{\min}^2/(2\tilde W_{\max}),(\tilde\rho'-\beta)\tilde c_{\min}/(2\lambda\tilde W_{\max})\}$
+equals $\eta$ (both are times per position: $\tilde c_{\min}^2/\tilde W_{\max}=c_{\min}^2/(\muhi\Wmax)$ and
+$(\tilde\rho'-\beta)\tilde c_{\min}/\tilde W_{\max}=(\rhoK'-\muinf)c_{\min}/(\muhi\Wmax)$), and $\tilde\eta/\tilde
+c_{\min}=\muhi\eta/c_{\min}$, so $\tilde\Lambda_\eta=\Lambda_\eta$ and the normalized $v_\delta$ is that of (a);
+$a_\delta$ is a time and does not change. \emph{Part (b).} $2\bar z/\tilde c_{\min}=2\muhi\bar z/c_{\min}$, so the
+normalized $\Lambda$ is $\Lambda_\infty$; $\bar za/\tilde c_{\min}=\muhi\bar za/c_{\min}$; and the normalized $\Gamma_*$
+is that of (b), since $(\tilde\rho'-\beta)/\tilde W_{\max}=(\rhoK'-\muinf)/\Wmax$. So in both parts the normalized
+$v_\delta$ and event are those of the proposition, the lemma gives $P(\mathcal B_{t_0}\mid\mathcal F_{t_0})\ge1-\delta$
+on the event, and $\mathcal B_{t_0}\subseteq\mathcal T_{t_0}$.
+\end{proof}
+
+\subsection{Theorem~1\,(ii) in free mode}\label{FM:sec}
+
+Theorem~\ref{thm:threshold-full} proves part (ii) in keep mode only. This sub-section proves its clauses (a) and (b) in
+free mode, under the added hypothesis $G_2=P(T\ge2)>0$, for every server that meets the hypotheses
+(Theorem~\ref{FM:thm}, Corollary~\ref{FM:cor}). The server may read turn counts and need not share its rate equally.
+Clause (c) does not carry over: Proposition~\ref{FM:prop-cx} gives instances in which it fails, and
+Proposition~\ref{FM:prop-c} gives the weaker bound that holds. The reason no server defeats the trap is this. Under
+admission in send order without skipping, the waiting requests form an interval of the send order. That interval holds
+turn 1 of every fresh session with $T\ge2$ that arrived after its first request was sent. These requests are non-final,
+so the free-mode miss certificate (Lemma~\ref{A:ST-A2b}) counts them. Nothing here gives a time scale.
+
+\paragraph{Setting, hypotheses and statements.}\label{FM:sec-stat}
+
+\paragraph{Setting.} \ModelK{} of Definition~\ref{A:modelK} in \emph{free mode}: the item of a final turn $(j,T_j)$
+is not inserted. Every other rule is unchanged. The proofs use: first come, first served admission without skipping;
+LRU eviction on demand with no refresh; one item per session; (Inv), (H1), (H2), (P5), (IS); finitely many bursts, the
+last at $t_B$; Poisson($\lambda$) fresh arrivals with i.i.d.\ turn counts; turn 1 of a session sent at its arrival.
+The notation is that of App.~\ref{A:sub-trap}: $n$, $n_{\rm tool}$, $\outreq$, $V$, $\sigma_0$, $\mathcal C_0$, $L_c$,
+$\Gamma_c$, $\Pi_t$, $\mathcal T_{t_0}$, $\mathcal T$, $\mathcal B_{t_0}$, $\mathcal B$, $S^-$, $s_i$, and the
+forced-miss process $X^F=X^F_{t_0}$ of Definition~\ref{A:UI-DefXF}, built in free mode. Put $\lambda_1=\lambda(1-G_2)$
+and $\lambda_2=\lambda G_2$. $N_{\rm arr}$, $N_1$ and $N_2$ count the fresh arrivals in an interval (all, those with
+$T=1$, those with $T\ge2$); $\mathrm{Comp}[a,b]$ counts the completions at times in $[a,b]$. A \emph{path} is a locally
+finite path (Lemma~\ref{A:LL-FactLF}) on which the Poisson epochs are distinct; this event has probability one, and
+on it $N_2[a,b]\le N_2(a,b)+2$.
+
+For a follow-up $r=(i,k+1)$ sent at $S$: $\mathcal W(S^-)$ is the set of requests waiting in $S^-$;
+$\mathrm{Out}_{\rm nf}(S^-)$ is the set of non-final requests of sessions other than $i$ outstanding in $S^-$ (as in
+Lemma~\ref{A:ST-A2b}); and $\mathrm{FNF}(S^-)$ is the number of requests in $\mathcal W(S^-)$ that are turn 1 of a
+fresh session with $T\ge2$. Each such request is outstanding and non-final, and its session is not $i$ ($i$ is in a
+tool call at $S^-$). So $\mathrm{FNF}(S^-)\le|\mathrm{Out}_{\rm nf}(S^-)|$.
+
+\paragraph{Hypotheses.}
+\begin{description}[leftmargin=0pt, itemsep=1pt, font=\normalfont\bfseries]
+\item[(F1)] (K$_{\rm fm}$): \modelK{} with tool times of finite mean, Definition~\ref{A:modelK}, in free mode.
+\item[(F2)] (C) and (R).
+\item[(F3)] (Hi) and (U$_\infty$), with constants $\muhi$, an integer $b'\ge1$ and $\muinf\in(0,\muhi]$, each bound at
+every instant of every path.
+\item[(F4)] $\lambda>\muinf\lmiss$, that is $\rhoK>\muinf$.
+\item[(F5)] $G_2=P(T\ge2)>0$. This hypothesis is added; keep mode does not need it.
+\item[(F6)] $\poolM\ge\Emax$; hit costs $c^h_k\le c^m_k$ arbitrary; a finite deterministic initial state (IS);
+finitely many bursts.
+\end{description}
+Neither (I), nor (Sat$^m$-1), nor any lower bound on the rate beyond what (U$_\infty$) implies is used.
+
+\begin{theorem}[The trap above the threshold in free mode]\label{FM:thm}
+Assume (F1) to (F6). Then, almost surely:
+\begin{enumerate}[label=(\alph*), ref=\thetheorem(\alph*), leftmargin=*, itemsep=1pt]
+\item\label{FM:thm-a} there is a finite random $t^*$ such that no follow-up sent after $t^*$ is admitted with a hit,
+that is $P(\mathcal T)=1$; and $\outreq(t)\ge b'$ for every large $t$;
+\item\label{FM:thm-b} $\displaystyle\liminf_{t\to\infty}\frac{\outreq(t)}t\ge\frac{\lambda-\muinf\lmiss}{\lmiss\Wmax}$,
+and the same lower bound holds for $n(t)/t$ and for the number of waiting requests divided by $t$.
+\end{enumerate}
+Nothing bounds $t^*$ or its law.
+\end{theorem}
+
+\begin{corollary}[Theorem~\ref{thm:threshold}\,(ii)(a), (b) in free mode]\label{FM:cor}
+Assume (K$_{\rm fm}$) in free mode, (C), (R), (Hi), (S$_*$), $G_2>0$, $\poolM\ge\Emax$ and $\lambda>\mustar\lmiss$.
+Then, almost surely, $P(\mathcal T)=1$; $\outreq(t)\ge b'_\epsilon$ for every large $t$, for every
+$\epsilon\in(0,\rhoK-\mustar)$; and
+\[\liminf_{t\to\infty}\frac{\outreq(t)}t\ge\frac{\lambda-\mustar\lmiss}{\lmiss\Wmax},\]
+with the same bound for $n(t)/t$ and for the number of waiting requests divided by $t$.
+\end{corollary}
+
+\begin{table*}[t]
+\caption{Constants of Proposition~\ref{FM:prop-c} and Lemma~\ref{FM:lem-reach} (normalized units). $C_G$, $C_H$ and
+$\bar a$ are those of Lemma~\ref{A:UI-LemEfminf} at $\delta=1/4$; $\theta_G$ as in Remark~\ref{A:UI-RemL}.}
+\label{FM:tab-const}
+\centering\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Constant & Definition\\
+\midrule
+$\bar\eta$; $\eta$ & $\bar\eta=\min\{c_{\min}^2/(4\Wmax),\ \kappa_0c_{\min}/(8\lambda)\}$; any $\eta\in(0,\bar\eta]$\\
+$\kappa_\eta$ & $\kappa_0-2\eta\lambda/c_{\min}\ \ (\ge3\kappa_0/4)$\\
+$\Gamma$, $\gamma$ & $\Gamma=2\lambda_1+1/c_{\min}$, $\gamma=\kappa_0/(4\Gamma)$\\
+$\epsilon$ & $\min(\kappa_0/4,\ \lambda_2\gamma/2)$\\
+$C_H$, $C_G$, $\bar a$ & $C_H=\theta_H^{-1}\log12$, $C_G=\theta_G^{-1}\log12$, $(K/\eta)E(Z-\bar a)^+\le1/12$\\
+$x_1$, $x_2$ & $\theta_H^{-1}\log\big(8/(1-e^{-\theta_H\epsilon})\big)$,
+$\theta_L^{-1}\log\big(8/(1-e^{-\theta_L\epsilon})\big)$\\
+$m_{\poolM}$ & $\lceil\poolM/x_{\min}\rceil$\\
+$\ell_0$, $s_1$ & $1+2(m_{\poolM}+x_2+\epsilon+1)/\lambda_2$, $2(m_{\poolM}+x_2+1)/\lambda_2$\\
+$C_7$ & $C_G/\Wmax+R_{\max}+(\eta C_H+\bar a)/c_{\min}$\\
+$C_8$ & $C_7+3R_{\max}+2\lambda_1+x_1+1/c_{\min}+(\eta C_H+\bar a)/c_{\min}+2$\\
+$C_9$ & $C_7+2R_{\max}+x_1+b_C+1/c_{\min}+2$\\
+$v'$ & $\max\big(v_{1/4},\ m_{\poolM}+C_8+\Gamma\ell_0,\ m_{\poolM}+C_9+\Gamma s_1\big)$ ($v_{1/4}$ at this $\eta$)\\
+$C_1'$ & $(1+c_{\min}(R_{\max}+b_C))/\Wmax+2b_C$\\
+$N_0(k)$ & $\max\big(m_{\poolM},\lceil2\Wmax(v'+3k+C_1')/c^m_1\rceil\big)$\\
+$\theta_H$, $\theta_L$ & positive roots of $e^\theta=1+2\theta$ and $e^{-\theta}=1-\theta/2$\\
+$G_2$ & $P(T\ge2)$\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{The conditional bound.} Work in normalized units (Lemma~\ref{A:UI-Lem0p}): $\muhi=1$, the bound of
+(U$_\infty$) is $\beta=\muinf/\muhi\in(0,1]$, $\rhoK>\beta$, and $b_C=R_{\max}+1/c_{\min}$. Counts, times, $\lambda$,
+$R_{\max}$ and $\poolM/x_{\min}$ do not change. Fix $\rho'\in(\beta,\rhoK)$ and $\eta\in(0,\bar\eta]$, and take the
+constants of Table~\ref{FM:tab-const} (they depend on this $\eta$). $\Lambda_\eta$ is that of
+Lemma~\ref{A:UI-LemEfminf}, evaluated at this $\eta$. For an integer $m\ge t_B$ put $t_0=m+1$, $Y_m=n_{\rm tool}(m)$,
+\[Q(t_0)=\frac{V(t_0)}{\Wmax}-2n_{\rm tool}(t_0)-\frac{2\eta}{c_{\min}}n(t_0)-Y_m,\]
+\begin{multline*}
+D'_{t_0}=\{Q(t_0)\ge v'\}\cap\{N_1(m,t_0]=0\}\\
+\cap\{N_2(m,t_0]\ge m_{\poolM}\}\cap\{\sigma_0\le m\},
+\end{multline*}
+an $\mathcal F_{t_0}$-event, and
+\[\mathcal L_{t_0}=\{\outreq(t)\ge\Lambda_\eta(t_0)-C_7+\kappa_\eta(t-t_0)\ \ \forall t>t_0\}.\]
+
+\begin{proposition}[A conditional bound in free mode]\label{FM:prop-c}
+Under (F1) to (F6), in normalized units, for every integer $m\ge t_B$ and $t_0=m+1$: almost surely on $D'_{t_0}$,
+\[P(\mathcal B_{t_0}\cap\mathcal L_{t_0}\mid\mathcal F_{t_0})\ge\tfrac12.\]
+\end{proposition}
+The constant $1/2$ is what the proof gives; no bound $1-\delta$ is claimed. $D'_{t_0}$ is smaller than the event
+$\{\Lambda_\eta(t_0)\ge v_{1/4}\}\cap\{\sigma_0<t_0\}$ of Lemma~\ref{A:UI-LemEfminf}. The next proposition shows that
+the conditional bound cannot be stated on a backlog event alone.
+
+\begin{proposition}[Clause (ii)(c) fails in free mode]\label{FM:prop-cx}
+Take \modelK{} in free mode with $K=2$, $G_2>0$, every reservation and every item of size $\Emax$, $\poolM=2\Emax$,
+tool times $\mathrm{Exp}(\bar z)$, and costs that meet (C). Let the server admit the head at once whenever no request
+runs, admit nothing while a request runs, and serve the running request at rate $\muhi$. Let $\lambda>\muhi\lmiss$.
+This instance meets (C), (R), (Hi), (Sat$^m$-1) and (S$_*$) with $\mustar=\muhi$ and $b_\epsilon=b'_\epsilon=1$. Let
+$\Lambda$ be the functional of Theorem~\ref{thm:threshold-full}\,(ii)(c). Then for every $v$ there are a finite initial
+state and a deterministic $t_0>t_B=0$ such that $\{\Lambda(t_0)\ge v\}\cap\{\sigma_0<t_0\}$ contains an
+$\mathcal F_{t_0}$-event $A$ with $P(A)>0$ on which, almost surely,
+\[P(\mathcal T_{t_0}\mid\mathcal F_{t_0})\le\frac{\lambda G_2\bar z}{1+\lambda G_2\bar z}.\]
+Hence for $\delta<1/(1+\lambda G_2\bar z)$ no $v_\delta$ makes clause (ii)(c) hold in this instance.
+\end{proposition}
+
+\begin{remark}[The case $G_2=0$, and what (a) does not say]\label{FM:rem}
+If $G_2=0$, no fresh session has a follow-up, and nothing is claimed for that case. A follow-up that is never admitted is not a hit
+(App.~\ref{A:sub-trap}), so the first claim of (a) holds vacuously for follow-ups that are never sent or never
+admitted. The content about the server's progress is in the claims on $\outreq$, which say that the backlog grows at
+least linearly; they say nothing about throughput.
+\end{remark}
+
+\paragraph{Lemmas and proofs.}\label{FM:sec-proofs}
+
+\begin{lemma}[Bounds for a Poisson count]\label{FM:lem-lund}
+Let $P$ be a Poisson process of rate $\nu>0$; let $\theta_H>0$ solve $e^{\theta}=1+2\theta$ and $\theta_L>0$ solve
+$e^{-\theta}=1-\theta/2$. For $x\ge0$,
+\begin{align*}
+P\big(\exists s\ge0:\ P(0,s]-2\nu s>x\big)&\le e^{-\theta_Hx},\\
+P\big(\exists s\ge0:\ P(0,s]-\tfrac\nu2s<-x\big)&\le e^{-\theta_Lx}.
+\end{align*}
+\end{lemma}
+
+\begin{proof}
+$M^\theta_s=\exp(\theta P(0,s]-\nu s(e^\theta-1))$ is a right-continuous martingale. \emph{Upper.} With
+$\theta=\theta_H$, $\nu(e^\theta-1)=2\nu\theta$, so $M_s=e^{\theta X_s}$ with $X_s=P(0,s]-2\nu s$. Let
+$\tau=\inf\{s:X_s>x\}$. $X$ decreases between jumps, so it exceeds $x$ only by a jump, and $X_\tau>x$ on
+$\{\tau<\infty\}$. Optional stopping at $\tau\wedge t$ gives $1=EM_{\tau\wedge t}\ge e^{\theta x}P(\tau\le t)$; let
+$t\to\infty$. \emph{Lower.} With $\theta=-\theta_L$, $\nu(e^{-\theta_L}-1)=-\nu\theta_L/2$, so
+$M_s=e^{-\theta_LX_s}$ with $X_s=P(0,s]-\nu s/2$. Let $\tau=\inf\{s:X_s\le-x\}$. $X$ jumps only upward and decreases
+continuously, so $X_\tau=-x$ on $\{\tau<\infty\}$, and $1\ge e^{\theta_Lx}P(\tau\le t)$. The event in the claim lies in
+$\{\tau<\infty\}$.
+\end{proof}
+
+\begin{lemma}[Arrival windows after $t_0$]\label{FM:lem-win}
+Fix a deterministic $t_0>t_B$, $\epsilon>0$, $x_1,x_2\ge0$, and put $u_i=t_0+i$. Let
+\begin{align*}
+J^{\uparrow}&=\{N_1(u_i,u_i+s]\le2\lambda_1s+x_1+\epsilon i\ \ \forall i,s\ge0\},\\
+J^{\downarrow}&=\{N_2(u_i,u_i+s]\ge\tfrac{\lambda_2}2s-x_2-\epsilon i\ \ \forall i,s\ge0\}.
+\end{align*}
+\begin{enumerate}[label=(\roman*), ref=\thetheorem(\roman*), leftmargin=*, itemsep=1pt]
+\item\label{FM:lem-win-i} Almost surely, $P(J^{\uparrow c}\mid\mathcal F_{t_0})\le e^{-\theta_Hx_1}/(1-e^{-\theta_H
+\epsilon})$ and $P(J^{\downarrow c}\mid\mathcal F_{t_0})\le e^{-\theta_Lx_2}/(1-e^{-\theta_L\epsilon})$. If
+$\lambda_1=0$, $J^\uparrow$ is sure.
+\item\label{FM:lem-win-ii} On $J^\uparrow\cap J^\downarrow$, for reals $t_0<a_1<a_2$ with $\ell=a_2-a_1$:
+$N_1[a_1,a_2]\le2\lambda_1(\ell+1)+x_1+\epsilon(a_1-t_0)$ and $N_2(a_1,a_2)\ge\frac{\lambda_2}2(\ell-1)-x_2-\epsilon
+(a_1-t_0+1)-1$. Also $N_1(t_0,t_0+s]\le2\lambda_1s+x_1$ and $N_2(t_0,t_0+s)\ge\frac{\lambda_2}2s-x_2-1$ for $s\ge0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Both events are functions of $\Pi_{t_0}$, since no burst comes after $t_0$. By Lemma~\ref{A:LF-Lem6}\,(a) with
+$n=0$, their conditional probabilities given $\mathcal F_{t_0}$ are the probabilities computed for $\Pi$. In $\Pi$ the
+points with $T=1$ and with $T\ge2$ form independent Poisson processes of rates $\lambda_1$ and $\lambda_2$ (the marks
+are i.i.d.\ and independent of the epochs), and their shifts by $u_i$ are Poisson. Lemma~\ref{FM:lem-lund} with
+$x=x_1+\epsilon i$ (resp.\ $x_2+\epsilon i$) and a union bound over $i$ give the geometric sums.
+(ii) \emph{Upper:} $i=\lceil a_1-t_0\rceil-1\ge0$ gives $u_i<a_1\le u_i+1$, so $[a_1,a_2]\subseteq(u_i,a_2]$,
+$a_2-u_i<\ell+1$ and $i\le a_1-t_0$. \emph{Lower:} $i=\lceil a_1-t_0\rceil\ge1$ gives $a_1\le u_i<a_1+1$ and
+$i<a_1-t_0+1$. If $a_2\le u_i$, then $\ell<1$ and the bound is negative. Otherwise $(u_i,a_2)\subseteq(a_1,a_2)$ and
+$N_2(u_i,a_2)\ge N_2(u_i,a_2]-1\ge\frac{\lambda_2}2(a_2-u_i)-x_2-\epsilon i-1$, with $a_2-u_i>\ell-1$. The last two
+claims are the case $i=0$.
+\end{proof}
+
+\begin{lemma}[The waiting set]\label{FM:lem-wait}
+Let $Y$ be $X$ or $X^F_{t_0}$. On a path, let $r=(i,k+1)$ be a follow-up sent at $S$, let some request wait in $S^-$,
+and let $h$ be the head (the first waiting request in the send order $\prec$), sent at $S_h$.
+\begin{enumerate}[label=(\alph*), ref=\thetheorem(\alph*), leftmargin=*, itemsep=1pt]
+\item\label{FM:lem-wait-a} $\mathcal W(S^-)=\{q:h\preceq q\prec r\}$. Every fresh session that arrives at a time in
+$(S_h,S)$ has its turn 1 in $\mathcal W(S^-)$. Hence $\mathrm{FNF}(S^-)\ge N_2(S_h,S)$.
+\item\label{FM:lem-wait-b} If $S_h>\max(t_B,\sigma_0)$, then, with $Y(S_h-)$ the state after all events at times
+$<S_h$,
+\begin{multline*}
+|\mathcal W(S^-)|\le N_{\rm arr}[S_h,S]+\mathrm{Comp}[S_h,S]\\
++n_{\rm tool}(Y(S_h-)).
+\end{multline*}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) $\prec$ is the order of sends, and all events are totally ordered, at equal times by the fixed tie rule
+(Definition~\ref{A:modelK}). $Y$ admits only the head (for $X^F$, by Lemma~\ref{A:UI-LemT}\,(iv)), so admissions occur
+in the order $\prec$ (Step 1 of the proof of Lemma~\ref{A:ST-A1}). A request waiting in $S^-$ was sent before $r$, so
+it is $\prec r$, and it is $\succeq h$ by the definition of the head. Conversely, let $h\preceq q\prec r$. Then $q$ was
+sent before $r$, so it is present in $S^-$. It has not been admitted, since it would have been admitted after $h$, and
+$h$ waits. So $q$ waits. Now let a fresh session arrive at $u\in(S_h,S)$. Its turn 1 is sent at $u$; as
+$S_h<u<S$, it is sent after $h$ and before $r$ whatever the tie rule, so it waits in $S^-$. Its session is not $i$, and
+if its $T\ge2$ the request is non-final. Distinct sessions give distinct requests.
+(b) Every $q\in\mathcal W(S^-)$ is sent at a time $S_q\in[S_h,S]$. Three cases exhaust $q$. \emph{Turn 1 of a fresh
+session:} it arrives in $[S_h,S]$, and is counted by $N_{\rm arr}[S_h,S]$. \emph{Turn 1 of a burst session, or a
+request of the initial state:} impossible, since the first is sent at a time $\le t_B<S_h$ and the second precedes in
+$\prec$ every later send (Definition~\ref{A:modelK}), so it would be $\prec h$. \emph{A follow-up $q=(j,k'+1)$:} a
+follow-up that ends a tool call of $\mathcal C_0$ is sent at a time $\le\sigma_0<S_h$, so the previous turn of $q$
+completed at an event $L_{j,k'}\le S_q$. If $L_{j,k'}\in[S_h,S]$, map $q$ to that completion; the map is injective
+(a completion starts at most one tool call), so these $q$ number at most $\mathrm{Comp}[S_h,S]$. If $L_{j,k'}<S_h$,
+then in $Y(S_h-)$ that completion has occurred and the send of $q$ (at $S_q\ge S_h$) has not, so $j$ is in a tool call
+there; distinct such $q$ belong to distinct sessions (one outstanding request per
+session), so they number at most $n_{\rm tool}(Y(S_h-))$.
+\end{proof}
+
+\begin{lemma}[The coupling in free mode]\label{FM:lem-coup}
+Fix a deterministic $t_0$ and let $X^F=X^F_{t_0}$, built in free mode. Let $E^{\rm free}_{t_0}$ be the event: every
+follow-up $r=(i,k+1)$ of $X^F$ sent at a time $S>t_0$ has its previous completion at an event of the process, and
+$x_{\min}|\mathrm{Out}^F_{\rm nf}(S^-)|+s_i>\poolM$. Then on $E^{\rm free}_{t_0}$ and on locally finite paths,
+$X=X^F$ event by event; in particular no follow-up of $X$ sent after $t_0$ is admitted with a hit.
+\end{lemma}
+
+\begin{proof}
+Both processes are built with the rate rule $\sigma''$ and the truncated admission rule (App.~\ref{A:sub-A2}): $X$ by
+Lemma~\ref{A:UI-LemT}\,(iii), with the declaration rule that declares nothing, and $X^F$ with $\phi_{t_0}$. Both are in
+free mode. On a locally finite path the events of each process form a sequence indexed by $\{0,1,2,\dots\}$. Let
+$P(m)$ say that the first $m$ events of $X$ and $X^F$ agree, with the same times, kinds, sessions,
+requests, hit decisions, evicted items and revealed data. $P(0)$ holds: both start from the same initial state.
+Assume $P(m)$. Then both have the same history and hence the same state. The next arrival is driving data, the same in
+both. The ends of the tool calls in progress are the same set with the same lengths. The candidate completion is the
+same, since $\sigma''$ is the same function of the same history and the remaining works agree. The candidate admission
+is the same function of the history and $U$. If it is not a follow-up sent after $t_0$, $\phi_{t_0}$ declares
+nothing, and the legality test reads the same state, so it is legal in both or in neither. If it is a follow-up $r$
+sent after $t_0$ and legal for $X$, it is legal for $X^F$: the test reads the same state, and the own item of $r$, if
+resident, leaves the idle set in both (removed at a hit in $X$, discarded in $X^F$), so LRU prescribes the same
+evictions. If it is illegal for $X$, it is not the next event of $X$ (every event of $X$ obeys
+Definition~\ref{A:modelK}), so an object common to both processes precedes it, as in the proof of
+Lemma~\ref{A:UI-LemT}\,(iii). So the $(m+1)$-th event is the same object in both, at the same time. An arrival, a
+send or a completion has the same effect in both; in particular a completion inserts an item in both or in neither,
+since finality is read from $T_j$. It remains to treat the admission of a follow-up $r=(i,k+1)$ sent at $S>t_0$. Its
+send precedes its admission, so $S^-$ is among the agreed events: $\mathrm{Out}_{\rm nf}(S^-)=\mathrm{Out}^F_{\rm
+nf}(S^-)$ and $s_i$ is the same. On $E^{\rm free}_{t_0}$, the previous completion of $r$ is an event, so $r$ is in the
+scope of Lemma~\ref{A:ST-A2b}, which holds for every server of Definition~\ref{A:modelK}, in either mode, on every path.
+Take the lower bound $x_{\min}$ on every item size, known at every send by (H2). Then $x_{\min}|\mathrm{Out}_{\rm
+nf}(S^-)|+s_i>\poolM$, and the free-mode clause of Lemma~\ref{A:ST-A2b} gives that $r$ misses in $X$. So the item of
+$i$ is not resident at the admission in $X$, hence not in $X^F$ (same pool); the discard in $X^F$ is void; both evict
+by the same rule and give $r$ the work $c^m_{k+1}$. This is $P(m+1)$. By induction $X=X^F$, and in $X^F$ every
+follow-up sent after $t_0$ that is admitted is declared a miss.
+\end{proof}
+The free clause of Lemma~\ref{A:ST-A2b} needs only (H2), admission without skipping, and that the previous completion
+of $r$ is an event. Lemma~\ref{FM:lem-coup} uses nothing else about the mode.
+
+\paragraph{Steps 1 to 8 of Lemma~\ref{A:UI-LemEfminf} in free mode.} Steps 1 to 8 of the proof of
+Lemma~\ref{A:UI-LemEfminf} do not use the retention mode. The mode could enter only in Step 2, where an eviction
+changes no work owed and a completion removes owed work 0; both hold in free mode. Keep mode enters only in Step 9,
+through Lemma~\ref{A:UI-LemCpp}. The lemmas they use (Lemmas~\ref{A:UI-LemT}, \ref{A:UI-LemA}, \ref{A:UI-LemC},
+\ref{A:LL-FactTC}, \ref{A:LF-Lem6}\,(a)) do not read the mode either. Nor do Lemma~\ref{A:FM-LemDfm} (with
+Lemma~\ref{A:FM-LemS}, which it uses), Step U1 of the proof of Proposition~\ref{A:UI-St2}, and
+Definition~\ref{A:UI-DefXF} of $X^F$: their proofs were read, and none uses the retention mode. Those in App.~\ref{A:sub-trap} are printed under its blanket keep-mode assumption; their proofs hold as written in free mode. The constant $\eta$ enters Steps 1 to 8 only in
+Step 4 (through $a$, for any $\eta>0$), in Step 7 (which needs $\eta\le(\rho'-\beta)c_{\min}/(2\lambda\Wmax)$) and in
+$v_\delta$ (evaluated at the chosen $\eta$). Step U1 of the proof of Proposition~\ref{A:UI-St2} needs
+$\eta\le c_{\min}^2/(2\Wmax)$. So Steps 1 to 8 and Step U1 hold for every $\eta\in(0,\bar\eta]$, with $\bar\eta$ of
+Table~\ref{FM:tab-const}, and with $v_\delta$ and $a_\delta$ evaluated at that $\eta$.
+
+\paragraph{Proof of Proposition~\ref{FM:prop-c}.} $Q(t_0)\le\Lambda_\eta(t_0)$, $v'\ge v_{1/4}$ and $\sigma_0\le
+m<t_0$, so $D'_{t_0}$ lies in the event $D_{t_0}$ of Lemma~\ref{A:UI-LemEfminf} at $\delta=1/4$. Let
+$E=D'_{t_0}\cap G_{t_0}\cap H_{t_0}\cap\Omega_a\cap J^\uparrow\cap J^\downarrow$, with $G_{t_0}$, $H_{t_0}$ and
+$\Omega_a$ of Steps 3 and 4 of that proof at $\delta=1/4$, and $J^\uparrow$, $J^\downarrow$ of
+Lemma~\ref{FM:lem-win} with the $\epsilon$, $x_1$, $x_2$ of Table~\ref{FM:tab-const}.
+
+\emph{Step A.} On $E$, every event state of $X^F$ current at a time $t>t_0$ satisfies: $\outreq^F\ge b'$ (Step 8(e));
+$\outreq^F\ge\Lambda_\eta(t_0)-C_7+\kappa_\eta(t-t_0)$ (the first inequality of Step 7, valid at every $t>t_0$ since
+Step 8(e) gives the hypothesis of Step 6 for every $t$); and $n^F_{\rm tool}$ obeys \eqref{A:UI-S5}.
+
+\emph{Step B (the certificate at every send).} Take a path in $E$ and a follow-up $r$ of $X^F$ sent at $S>t_0$; put
+$s=S-t_0$. By Step A and since at most $R_{\max}$ requests run (Lemma~\ref{A:UI-LemT}\,(iv)),
+$|\mathcal W(S^-)|\ge\Lambda_\eta(t_0)-C_7-R_{\max}+\kappa_\eta s\ge1$, as $v'\ge m_{\poolM}+C_8\ge1+C_7+R_{\max}$. So
+a head $h$ exists, sent at $S_h$. We show $\mathrm{FNF}(S^-)\ge m_{\poolM}$ in three cases.
+
+\emph{Case A: $S_h\le m$.} Every fresh arrival in $(m,t_0]$ lies in $(S_h,S)$, so it waits in $S^-$
+(Lemma~\ref{FM:lem-wait}\,(a)); on $D'_{t_0}$ at least $m_{\poolM}$ of them have $T\ge2$.
+
+\emph{Case B1: $m<S_h\le t_0$.} Then $S_h>\max(t_B,\sigma_0)$ and Lemma~\ref{FM:lem-wait}\,(b) applies. On $D'_{t_0}$,
+$N_1(m,t_0]=0$, so $N_1[S_h,S]=N_1(t_0,S]\le2\lambda_1s+x_1$ (Lemma~\ref{FM:lem-win}). $N_2[S_h,S]\le N_2(S_h,S)+2$.
+$\mathrm{Comp}[S_h,S]\le R_{\max}+(s+1)/c_{\min}$ (Lemma~\ref{A:UI-LemC} on $(m,S]$; for $X^F$ via
+Lemma~\ref{A:UI-LemT}\,(iv)). $n_{\rm tool}(X^F(S_h-))\le
+Y_m+b_C$: a session in a tool call there has $L_c\le m<\Gamma_c$, and is counted in $Y_m$ (Lemmas~\ref{A:LL-FactTC}
+and~\ref{A:UI-LemA}), or has $L_c\in(m,m+1]$, and such starts number at most $b_C$ (Lemma~\ref{A:UI-LemC}). With
+Lemma~\ref{FM:lem-wait},
+\begin{align*}
+\mathrm{FNF}(S^-)&\ge|\mathcal W|-N_1[S_h,S]-\mathrm{Comp}[S_h,S]\\
+&\quad-n_{\rm tool}(X^F(S_h-))-2\\
+&\ge\Lambda_\eta(t_0)-Y_m-C_9+(\kappa_\eta-\Gamma)s.
+\end{align*}
+Also $\mathrm{FNF}(S^-)\ge N_2(t_0,S)\ge\frac{\lambda_2}2s-x_2-1$ (Lemma~\ref{FM:lem-wait}\,(a), as $S_h\le t_0$;
+Lemma~\ref{FM:lem-win}). If $s\ge s_1$, the second bound is $\ge m_{\poolM}$. If $s<s_1$, the first is $\ge
+Q(t_0)-C_9-\Gamma s_1\ge m_{\poolM}$, since $\Lambda_\eta(t_0)-Y_m\ge Q(t_0)$ and $\kappa_\eta s\ge0$.
+
+\emph{Case B2: $S_h>t_0$.} Put $a=S_h-t_0\in(0,s]$ and $\ell=S-S_h$. Lemma~\ref{FM:lem-win} gives
+$N_1[S_h,S]\le2\lambda_1(\ell+1)+x_1+\epsilon a$. Lemma~\ref{A:UI-LemC} on $(S_h-1,S]$ (an interval after $m$, as $S_h-1>m\ge0$) gives
+$\mathrm{Comp}[S_h,S]\le R_{\max}+(\ell+1)/c_{\min}$. $X^F(S_h-)$ is current at $S_h>t_0$, so by \eqref{A:UI-S5}
+$n_{\rm tool}\le n_{\rm tool}(t_0)+R_{\max}+(\eta n(t_0)+\eta(2\lambda a+C_H)+\bar a)/c_{\min}$. With
+Lemma~\ref{FM:lem-wait} and Step A,
+\begin{multline*}
+\mathrm{FNF}(S^-)\ge\Big[\Lambda_\eta(t_0)-n_{\rm tool}(t_0)-\tfrac{\eta}{c_{\min}}n(t_0)\Big]-C_8\\
++\kappa_\eta s-\Big(\epsilon+\tfrac{2\eta\lambda}{c_{\min}}\Big)a-\Gamma\ell.\qquad(\ast)
+\end{multline*}
+Also, by Lemmas~\ref{FM:lem-wait}\,(a) and~\ref{FM:lem-win},
+$\mathrm{FNF}(S^-)\ge N_2(S_h,S)\ge\frac{\lambda_2}2(\ell-1)-x_2-\epsilon-1-\epsilon s$ $(\ast\ast)$. If
+$\ell\ge\ell_0+\gamma s$: since $\epsilon\le\lambda_2\gamma/2$, $(\ast\ast)\ge\frac{\lambda_2}2(\ell_0-1)-x_2-\epsilon-1
+=m_{\poolM}$. If $\ell<\ell_0+\gamma s$: $a\le s$, $\epsilon\le\kappa_0/4$, $2\eta\lambda/c_{\min}\le\kappa_0/4$,
+$\kappa_\eta\ge3\kappa_0/4$ and $\Gamma\gamma=\kappa_0/4$ give $\kappa_\eta s-(\epsilon+2\eta\lambda/c_{\min})a-\Gamma
+\ell\ge-\Gamma\ell_0$; the bracket is $\ge Q(t_0)$; so $(\ast)\ge Q(t_0)-C_8-\Gamma\ell_0\ge m_{\poolM}$.
+
+In every case, as $\mathrm{FNF}(S^-)\le|\mathrm{Out}^F_{\rm nf}(S^-)|$,
+$x_{\min}|\mathrm{Out}^F_{\rm nf}(S^-)|+s_i\ge x_{\min}\mathrm{FNF}(S^-)+s_i\ge x_{\min}m_{\poolM}+s_i>\poolM$, since $s_i\ge x_{\min}>0$
+by (H2). The previous completion of $r$ is an event, since $S>t_0>\sigma_0$. So $E\subseteq E^{\rm free}_{t_0}$.
+
+\emph{Step C.} On $E$, Lemma~\ref{FM:lem-coup} gives $X=X^F$, so $\mathcal T_{t_0}$ holds. Also $\outreq(t_0)\ge
+\Lambda_\eta(t_0)\ge b'$, and for $t>t_0$ the state $X(t)=X^F(t)$ is current at $t$, so Step A gives $\outreq(t)\ge
+b'$ and $\mathcal L_{t_0}$. So $E\subseteq\mathcal B_{t_0}\cap\mathcal L_{t_0}$ up to a null set. As $D'_{t_0}\in
+\mathcal F_{t_0}$, almost surely on $D'_{t_0}$ the conditional probability of $(\mathcal B_{t_0}\cap\mathcal
+L_{t_0})^c$ is at most $P(G^c_{t_0}\mid\mathcal F_{t_0})+P(H^c_{t_0}\mid\mathcal F_{t_0})+P(\Omega_a^c\mid\mathcal
+F_{t_0})+P(J^{\uparrow c}\mid\mathcal F_{t_0})+P(J^{\downarrow c}\mid\mathcal F_{t_0})\le\frac16+\frac1{12}+\frac18+
+\frac18=\frac12$, by Steps 3 and 4 of Lemma~\ref{A:UI-LemEfminf} at $\delta=1/4$ and Lemma~\ref{FM:lem-win}\,(i)
+with the choice of $x_1$ and $x_2$. \qed
+
+\begin{lemma}[Reachability]\label{FM:lem-reach}
+For integers $m\ge t_B$ and $k\ge0$, almost surely on $\{Y_m\le k\}\cap\{\sigma_0\le m\}$,
+\begin{multline*}
+P(D'_{m+1}\mid\mathcal F_m)\ge\pi_k\\
+=e^{-\lambda_1}\,P\big(\mathrm{Poisson}(\lambda_2)\ge N_0(k)\big)>0,
+\end{multline*}
+with $N_0(k)$ and $C_1'$ of Table~\ref{FM:tab-const}.
+\end{lemma}
+
+\begin{proof}
+Let $N=N_{\rm arr}(m,m+1]$ and $t_1=m+1$. Step U1 of the proof of Proposition~\ref{A:UI-St2} gives $V(t_1)\ge
+Nc^m_1-1+c_{\min}(n(m)-R_{\max}-b_C)$, $n_{\rm tool}(t_1)\le Y_m+b_C$ and $n(t_1)\le n(m)+N$. Hence
+\begin{multline*}
+Q(t_1)\ge N\Big(\frac{c^m_1}{\Wmax}-\frac{2\eta}{c_{\min}}\Big)\\
++n(m)\Big(\frac{c_{\min}}{\Wmax}-\frac{2\eta}{c_{\min}}\Big)-3Y_m-C_1'.
+\end{multline*}
+As $\eta\le c_{\min}^2/(4\Wmax)$ and $c_{\min}\le c^h_1=c^m_1$, $2\eta/c_{\min}\le c_{\min}/(2\Wmax)\le c^m_1/(2\Wmax)$,
+so $Q(t_1)\ge Nc^m_1/(2\Wmax)-3Y_m-C_1'$. On $\{Y_m\le k\}\cap\{\sigma_0\le m\}$, the event $\{N_1(m,t_1]=0,\
+N_2(m,t_1]\ge N_0(k)\}$ lies in $D'_{t_1}$. By Lemma~\ref{A:LF-Lem6}\,(a) with $n=0$ at the deterministic time $m$,
+$\Pi_m$ is independent of $\mathcal F_m$, and its counts with $T=1$ and with $T\ge2$ in $(0,1]$ are independent
+Poisson($\lambda_1$) and Poisson($\lambda_2$). $\pi_k>0$ because $\lambda_2>0$ by (F5).
+\end{proof}
+
+\paragraph{Proof of Theorem~\ref{FM:thm}.} Work in normalized units; fix $\rho'\in(\beta,\rhoK)$ and
+$\eta\in(0,\bar\eta]$. Let $\mathcal B^{\rm lin}=\bigcup_m\big(\mathcal B_m\cap\{\liminf_t\outreq(t)/t\ge\kappa_\eta
+\}\big)$, an event of $\mathcal F_\infty$ (paragraph ``Measurability'' below). On $\mathcal L_{t_0}$,
+$\liminf_t\outreq(t)/t\ge\kappa_\eta$, so $\mathcal B_{m+1}\cap\mathcal L_{m+1}\subseteq\mathcal B^{\rm lin}$. By
+Proposition~\ref{FM:prop-c} and Lemma~\ref{FM:lem-reach}, almost surely on $\{Y_m\le k\}\cap\{\sigma_0\le m\}$, for an
+integer $m\ge t_B$,
+\begin{align*}
+&P(\mathcal B^{\rm lin}\mid\mathcal F_m)\\
+&\ge E\big[\mathbf 1_{D'_{m+1}}P(\mathcal B_{m+1}\cap\mathcal L_{m+1}\mid\mathcal F_{m+1})\,\big|\,\mathcal F_m\big]\\
+&\ge\tfrac12P(D'_{m+1}\mid\mathcal F_m)\ge\tfrac{\pi_k}2.
+\end{align*}
+By Lemma~\ref{A:FM-LemDfm}, almost surely there is an integer $k$ with $Y_m\le k$ for infinitely many $m$; and
+$\sigma_0<\infty$ almost surely. Taking the union over $k\in\mathbb N$ (countably many null sets), almost surely
+$P(\mathcal B^{\rm lin}\mid\mathcal F_m)\ge\pi_k/2$ for infinitely many $m$, for some random $k$. By L\'evy's upward
+theorem $P(\mathcal B^{\rm lin}\mid\mathcal F_m)\to\mathbf 1_{\mathcal B^{\rm lin}}$ almost surely. Hence
+$\mathbf 1_{\mathcal B^{\rm lin}}\ge\pi_k/2>0$: $\mathcal B^{\rm lin}$ holds almost surely. Since $\mathcal B^{\rm
+lin}\subseteq\mathcal B\subseteq\mathcal T$ and $\outreq(t)\ge b'$ eventually on $\mathcal B$, (a) follows. For (b),
+$\kappa_\eta=(\rho'-\beta)/\Wmax-2\eta\lambda/c_{\min}$. Take countable sequences $\rho'\uparrow\rhoK$ and
+$\eta\downarrow0$, each admissible, and intersect: $\liminf_t\outreq(t)/t\ge(\rhoK-\beta)/\Wmax$ in normalized units,
+which is $(\rhoK-\muinf)/\Wmax=(\lambda-\muinf\lmiss)/(\lmiss\Wmax)$ in the units of the theorem. Finally
+$n\ge\outreq$, and the number of waiting requests is at least $\outreq-R_{\max}$. \qed
+
+\paragraph{Proof of Corollary~\ref{FM:cor}.} For $\epsilon\in(0,\rhoK-\mustar)$, (S$_*$) and (Hi) give
+(U$_\infty$) with $b'=\max(1,b'_\epsilon)$ and $\muinf(\epsilon)=\min(\mustar+\epsilon,\muhi)\in(0,\muhi]$, and
+$\rhoK>\mustar+\epsilon\ge\muinf(\epsilon)$. So Theorem~\ref{FM:thm} holds for each such $\epsilon$. Intersect over a
+sequence $\epsilon_j\downarrow0$: $\liminf_t\outreq(t)/t\ge(\lambda-(\mustar+\epsilon_j)\lmiss)/(\lmiss\Wmax)$ for
+every $j$, which gives the bound, and likewise for $n(t)/t$ and the waiting requests. The bound is positive, so
+$\outreq(t)\to\infty$ and $\outreq(t)\ge b'_\epsilon$ eventually for every $\epsilon>0$. \qed
+
+\paragraph{Proof of Proposition~\ref{FM:prop-cx}.} \emph{Hypotheses.} The server is non-anticipating, its total rate
+is $\muhi$ while a request runs and 0 otherwise, so (R) and (Hi) hold; while a request runs,
+$\sigmam\ge\sigma=\muhi$, so (Sat$^m$-1) and (S$_*$) hold with $\mustar=\muhi$ and $b_\epsilon=b'_\epsilon=1$. Its
+admissions are legal: when no request runs, the idle items can be evicted, and $\Emax\le\poolM$.
+
+\emph{Initial state and event.} Fix $\vartheta>0$ and an integer $n\ge1$. Session $i$ with $T_i=2$ runs turn 1 with
+remaining work $\vartheta$; after it in $\prec$ wait $n$ requests, each turn 1 of a session with $T=1$. There is no
+idle item and no tool call in progress, so $\sigma_0=0$; there is no burst, so $t_B=0$. Turn 1 of $i$ completes at
+$\vartheta/\muhi$ and inserts the item of $i$. Fix a deterministic $t_0\in(\vartheta/\muhi,(\vartheta+c^m_1)/\muhi)$,
+and let $A\in\mathcal F_{t_0}$ be the event that $i$ is in its tool call at $t_0$ and no fresh session arrives in
+$(0,t_0]$. Then $P(A)=e^{-(t_0-\vartheta/\muhi)/\bar z}e^{-\lambda t_0}>0$, for every $n$.
+
+\emph{The backlog on $A$.} The first waiting request is admitted at $\vartheta/\muhi$ and has received less than
+$c^m_1$ by $t_0$, so all $n$ sessions are present at $t_0$; each owes $c^h_1=c^m_1$ except the running one. So
+$V(t_0)\ge(n-1)c^m_1$, $n_{\rm tool}(t_0)=1$ and $n(t_0)=n+1$. The $\eta$ of (ii)(c) gives
+$\muhi\eta/c_{\min}\le c_{\min}/(2\Wmax)\le c^m_1/(2\Wmax)$. Hence $\Lambda(t_0)\ge(n-3)c^m_1/(2\Wmax)-1$, which exceeds
+$v$ for $n$ large. So $A\subseteq\{\Lambda(t_0)\ge v\}\cap\{\sigma_0<t_0\}$ for $n$ large.
+
+\emph{A hit.} Let $R$ be the residual of the tool call of $i$ at $t_0$, $S=t_0+R$ the send of $r=(i,2)$, and
+$\mathcal N$ the event that no fresh session with $T\ge2$ arrives in $(t_0,S)$. On $A\cap\mathcal N$, up to a null
+set, every request admitted before $r$ is turn 1 of a session with $T=1$: the requests $\prec r$ are the initial ones
+and the fresh arrivals in $(t_0,S)$. Each is admitted when no request runs; the pool then holds only the item of $i$,
+since a completion of a final turn inserts nothing in free mode; the new reservation $\Emax$ fits beside it in
+$\poolM=2\Emax$, and nothing is evicted. The requests $\prec r$ are finitely many with finite works, served at rate
+$\muhi$, so $r$ is admitted, and the item of $i$ is then resident: $r$ hits, and $\mathcal T_{t_0}$ fails. By
+Lemma~\ref{A:LF-Lem6}\,(a) with $n=1$ at the deterministic $t_0$, on $A$, given $\mathcal F_{t_0}$, $R$ is
+$\mathrm{Exp}(\bar z)$ and independent of $\Pi_{t_0}$, so $P(\mathcal N\mid\mathcal F_{t_0})=E[e^{-\lambda G_2R}]=
+1/(1+\lambda G_2\bar z)$. Hence $P(\mathcal T_{t_0}\mid\mathcal F_{t_0})\le\lambda G_2\bar z/(1+\lambda G_2\bar z)$ on
+$A$. In keep mode the same instance misses as soon as one request with $T=1$ completes during the tool call of $i$: its
+item is newer than that of $i$, and the pool has room for one idle item only. \qed
+
+\paragraph{Measurability.}\label{FM:sec-meas}
+
+On a path, $u\mapsto X(u)$ is right-continuous and piecewise constant, and $\outreq(X(q))$ is $\mathcal
+F_q$-measurable for each rational $q$. $\mathcal T_{t_0}$, $\mathcal B_{t_0}$, $\mathcal T$ and $\mathcal B$ are events
+by Step 1 of the proof of Lemma~\ref{A:UI-LemEfminf} and countable unions. Write $f=\outreq\ge0$. \emph{The liminf.}
+The liminf of $f(q)/q$ over rationals is at least that over reals. Conversely, for reals $t_n\to\infty$ along which
+$f(t_n)/t_n$ tends to the real liminf, a rational $q_n>t_n$ in the interval on which $f=f(t_n)$ has $f(q_n)/q_n\le
+f(t_n)/t_n$. So $\{\liminf_tf(t)/t\ge\kappa\}$ is a countable operation on measurable functions. \emph{$\mathcal
+L_{t_0}$.} Its right side $g$ increases in $t$, and $\Lambda_\eta(t_0)$ is $\mathcal F_{t_0}$-measurable. If
+$f(t)<g(t)$ at a real $t>t_0$, then a rational $q>t$ with $f(q)=f(t)$ has $f(q)<g(t)\le g(q)$; so $\mathcal L_{t_0}$
+is the intersection over rationals $q>t_0$ of $\{f(q)\ge g(q)\}$. \emph{$D'_{t_0}$.} $Q(t_0)$ is read from the path
+up to $t_0$, $U$ and the turn counts of present sessions; $Y_m$ is $\mathcal F_m$-measurable; $N_1(m,t_0]$ and
+$N_2(m,t_0]$ count arrivals up to $t_0$ with their turn counts, revealed at arrival; $\{\sigma_0\le m\}\in\mathcal
+F_m$. \emph{$J^\uparrow$, $J^\downarrow$.} They are functions of $\Pi_{t_0}$. A failure of $J^\uparrow$ at some $s$
+is strict and $N(u_i,u_i+\cdot\,]$ is right-continuous, so it persists at rationals just above $s$; a failure of
+$J^\downarrow$ is strict, the count is non-decreasing and the bound continuous, so it persists at rationals just below
+$s$. \emph{$E^{\rm free}_{t_0}$} is an event of the path of $X^F$, a measurable function of the driving data and $U$.
+\emph{$\mathcal B^{\rm lin}$:} the path of $X$ up to every integer $m$ is $\mathcal F_m$-measurable, so the whole path
+is $\mathcal F_\infty$-measurable.
+
+\paragraph{Constants.}\label{FM:sec-const}
+Table~\ref{FM:tab-const} lists the constants, in normalized units, with $\kappa_0=(\rho'-\beta)/\Wmax$. $v'$ and $\pi_k$ are not evaluated; $\pi_k$ is astronomically small and has
+no quantitative content.
+
+\paragraph{Not proved.} (1) Clause (ii)(c) conditioned on the backlog event $\{\Lambda(t_0)\ge v_\delta\}\cap
+\{\sigma_0<t_0\}$ alone is false in free mode (Proposition~\ref{FM:prop-cx}); only the bound $1/2$ on the smaller
+event $D'_{t_0}$ is proved, and a bound $1-\delta$ on any event is not claimed. (2) For $G_2=0$, the claims on
+$\outreq$ are not proved. (3) No time scale: nothing bounds $t^*$, the size of a burst that starts the trap, or a
+recovery time. (4) The hit claim of (a) says nothing about follow-ups that are never sent or never admitted, and the
+theorem says nothing about throughput.
+
+
+\ifdefined\FloatBarrier\FloatBarrier\fi

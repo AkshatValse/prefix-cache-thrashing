@@ -1,0 +1,174 @@
+{
+ "a2_limit": 0.05,
+ "burst_n": 100,
+ "burst_width_s": 60,
+ "cache_off_max": 0.01,
+ "configs": {
+  "configs/cellb/agentload_cellb_c_closed.yaml": "1272b84c3332764bf2d37906cf1bfb190998cf8ea434be138dca8fd3b18f4f26",
+  "configs/cellb/agentload_cellb_e0_cap.yaml": "e9ca2816dda43c825572a9d0919d960295cb7e6e91de625e909eb20cd4503ef1",
+  "configs/cellb/agentload_cellb_e0_miss.yaml": "0afc95539528733fd583e2209c07d4dead76058383490ef6714c4a4ac6888702",
+  "configs/cellb/agentload_cellb_e2_burst.yaml": "608bec40913eb2450d2204bbc6ff07cb890ae5bfba4dd0c6bdcc177bbee9b4ba"
+ },
+ "d7": {
+  "hit_below": 0.85,
+  "metric": "hit_frac_followup",
+  "n_min": 128
+ },
+ "dose_seed": 0,
+ "dose_sizes": [
+  40,
+  60,
+  150,
+  200
+ ],
+ "durations": {
+  "dose": 8700,
+  "e0a": 2700,
+  "e0b": 8700,
+  "e2": 8700,
+  "stagec": 2700
+ },
+ "e0b_mults": [
+  1.25,
+  1.5,
+  1.75,
+  2.0,
+  2.5,
+  3.0
+ ],
+ "engine_label": "sglang-fcfs-r1-cellb",
+ "format": "cellb_freeze_inputs/1",
+ "header": {
+  "after": {
+   "burn_alone": 0,
+   "burn_duration_s": 20,
+   "burn_size": 8192,
+   "burn_warmup_s": 5,
+   "caps_s": {
+    "R0": 300,
+    "R1": 90,
+    "R2": 300,
+    "R3": 120,
+    "R4": 120,
+    "R5": 300,
+    "R6": 300,
+    "R7": 10
+   },
+   "drain_s": 60,
+   "probe_n": 8,
+   "probe_tokens": 8192,
+   "warm_s": 60
+  },
+  "allow": {
+   "after_s": 1540,
+   "gen_tail_s": 30,
+   "job_start_burn_s": 85,
+   "margin_s": 600,
+   "pre_s": 180,
+   "setup_s": 600,
+   "start_s": 600
+  },
+  "allow_c0r": {
+   "after_s": 1540,
+   "gen_tail_s": 30,
+   "job_start_burn_s": 85,
+   "margin_s": 120,
+   "pre_s": 150,
+   "setup_s": 600,
+   "start_s": 600
+  },
+  "cell": {
+   "context_len": 49152,
+   "engine_extra_args": "",
+   "engine_label": "sglang-fcfs-r1-cellb",
+   "engine_version_line": "sglang version: 0.5.22",
+   "gpus": 4,
+   "hardware_string": "NVIDIA A100-SXM4-40GB, 40960 MiB x4",
+   "hf_revision": "5ede1c97bbab6ce5cda5812749b4c0bdf79b18dd",
+   "kv_tokens": 300000,
+   "mem_fraction": 0.9,
+   "model": "Qwen/Qwen2.5-32B-Instruct",
+   "partition_family": "gpuA100x4",
+   "policy": "fcfs",
+   "refresh": 1,
+   "tp": 4
+  },
+  "env": {
+   "hf_snapshot_sha256": "af23c3741f6c74e521c5674a868b2f1303a529a7050910b19d28c8c86706f693",
+   "pip_freeze_sglang_sha256": "3f5337a236451010edfda1c19a6b2e7564a44d06e6bf31e9f782328a046d72a8",
+   "pip_freeze_swapp_sha256": "cbeb1b13270a3ca57e1babfd76c4ecf2a45fab296805c8c918c9446d0a3f3d40"
+  },
+  "pin": "strict",
+  "sample_s": 1
+ },
+ "job_prefix": "cb",
+ "last_date": "2027-01-08T23:59:59-06:00",
+ "n_cap_margin": 0.05,
+ "points": {
+  "end_window_s": 300,
+  "fit_frac": 0.8,
+  "hi_frac": 0.9,
+  "lo": 1.1,
+  "round": 0.05
+ },
+ "profile": "registered",
+ "rotation": "rotate([burst, noburst, capped], (seed + rate_index) mod 3), rate_index 0 for m1 and 1 for m2",
+ "salt": 1,
+ "seed_e0b": 0,
+ "seed_stagec": 0,
+ "seeds_e0a": [
+  0,
+  1,
+  2
+ ],
+ "seeds_e2": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "speed": {
+  "reference": {
+   "path": "prereg/cellb/speedcheck_reference_cellb.json",
+   "sha256": "13f451c88e55fb804913c11640e99203dd81b9de4a5a8b582cf19bdc968c85b3"
+  },
+  "tolerance": {
+   "path": "prereg/cellb/speedcheck_tolerance_cellb.json",
+   "sha256": "bedbdb0c69a6c0375f856279b31bfd76daeefc531a8690a791c2bbda4265ffaf"
+  }
+ },
+ "stagec_grid": [
+  4,
+  8,
+  12,
+  16,
+  20,
+  24,
+  32,
+  40,
+  48,
+  56,
+  64,
+  80,
+  96,
+  128,
+  160,
+  200
+ ],
+ "stagec_jobs": 4,
+ "stagec_peak": {
+  "populations": [
+   16,
+   20,
+   24,
+   32,
+   40
+  ],
+  "seeds": [
+   1,
+   2
+  ]
+ },
+ "t_burst_s": 1200,
+ "warmup_s": 900
+}

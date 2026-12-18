@@ -1,0 +1,3 @@
+quantity,value,source
+all_miss_capacity_times_all_miss_rate,1,"paper_icml/v4/paper/sections/lean/appB.tex: 'In the calibrated model $\lmiss=\lref$, and every number below is for the unit-rate server'"
+all_hit_capacity_times_all_miss_rate,3.26184,paper_icml/v4/paper/sections/lean/appB.tex: '$1/(W_h\lref)=3.26184$ to four decimals'

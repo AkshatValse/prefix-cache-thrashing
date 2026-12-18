@@ -1,0 +1,17 @@
+\begin{table}[h]
+\caption{Certified session caps and stability thresholds from Theorem~\ref{thm:capmain} in the calibrated default model: optimal processor-sharing cap $n^*$, stability threshold $\lambda_B(n^*)$, and asymptotic follow-up hit floor (part~i), alongside the highest-rate cap certified across all unit-rate servers (part~ii). Rates (multiples of \lref{}) and hit floors are rounded down (App.~\ref{appS:sec}).}\label{tab:capcert}
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+& \multicolumn{3}{c}{processor sharing} & \multicolumn{2}{c}{unit-rate server}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+Pool (tokens) & $n^*$ & rate & hits at least & cap & rate\\
+\midrule
+150,000 & \num{CSNSTAR150} & \num{CSRB150} & \num{CSHITB150} & \num{CSNA150} & \num{CSRA150}\\
+300,000 & \num{CSNSTAR300} & \num{CSRB300} & \num{CSHITB300} & \num{CSNA300} & \num{CSRA300}\\
+600,000 & \num{CSNSTAR600} & \num{CSRB600} & \num{CSHITB600} & \num{CSNA600} & \num{CSRA600}\\
+955,757 & \num{CSNSTAR956} & \num{CSRB956} & \num{CSHITB956} & \num{CSNA956} & \num{CSRA956}\\
+\bottomrule
+\end{tabular}
+\end{table}

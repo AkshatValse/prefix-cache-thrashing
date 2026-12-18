@@ -1,0 +1,13 @@
+runs/*/out/
+__pycache__/
+# derived count files: only the four the study reads are tracked (derived/README.md, "What is in git")
+derived/*.csv
+derived/*.csv.meta.json
+!derived/copilot_sessions.csv
+!derived/copilot_sessions.csv.meta.json
+!derived/azure24_code.csv
+!derived/azure24_code.csv.meta.json
+!derived/azure24_conv.csv
+!derived/azure24_conv.csv.meta.json
+!derived/burstgpt_12_all.csv
+!derived/burstgpt_12_all.csv.meta.json

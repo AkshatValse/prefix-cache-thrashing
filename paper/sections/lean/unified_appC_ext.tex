@@ -1,0 +1,1359 @@
+
+\subsection{Partial prefix matches and a prefix shared by all sessions}\label{PP:sec}
+
+\ModelK{} has one whole-context item per session and no partial matches (item~\ref{A:modelK-item} of
+Definition~\ref{A:modelK}). Engines that keep a radix tree or hash blocks of tokens, as SGLang~\citep{zheng2024sglang}
+and vLLM~\citep{kwon2023vllm} do, free a cached context from its end and let a follow-up reuse the part that is still
+cached, and they store a prefix common to all sessions once. This sub-section shows that, with FCFS admission and no
+refresh of idle items as in \modelK{}, neither changes the threshold. In a variant in which eviction cuts idle items
+from their ends in LRU order and a follow-up reuses what is left of its own item, at a cost between its hit and miss
+costs, Theorem~\ref{thm:threshold} holds at $\mustar\lmiss$ and with the same constants, with ``hit'' read as full
+reuse below the threshold, and, in keep mode, above the threshold no follow-up reuses a single token from some time on
+(Theorem~\ref{PP:thm}). A prefix of $p$ tokens shared by every request and cached from the start turns the model into
+\modelK{} with the pool $\poolM-p$ and the costs of the private parts, so the threshold is the all-miss capacity with
+the prefix cached, a different number from the capacity with the cache off (Proposition~\ref{PP:sp}). The order of
+eviction is used: under a rule that cuts the longest idle item first, the hit rule and the certificate of the trap
+both fail on explicit paths (Remark~\ref{PP:rem-rm}). Admission orders other than send order, such as
+longest-prefix-match, are not covered (Remark~\ref{PP:rem-std}). Table~\ref{PP:tab} lists which statements of the
+appendices carry over.
+
+\paragraph{The variant.}
+\begin{definition}[\ModelK{} with suffix eviction]\label{PP:def}
+As Definition~\ref{A:modelK}, with items~\ref{A:modelK-item} and~\ref{A:modelK-lru} and the work rule (C) replaced as
+follows. An item is a sequence of tokens; its \emph{cached length} is the number of its first tokens still in the pool.
+\begin{enumerate}[label=(\arabic*), ref=(\arabic*), leftmargin=*, itemsep=1pt]
+\item\label{PP:def-item} \emph{Items.} When $(j,k)$ completes, $j$'s item is inserted, idle, with cached length
+$x_{j,k}$ (in free mode the item of a final turn is not inserted). Its \emph{recency} is the insertion event; nothing
+changes it later. At every event state the pool holds the reservations of the running requests and at most one idle item
+per session, and (Inv) reads $\sum_{q\ \mathrm{running}}e_q+\sum_{\mathrm{idle\ items}}(\text{cached length})\le\poolM$.
+An item whose cached length reaches 0 leaves the pool.
+\item\label{PP:def-reuse} \emph{Reuse.} At the admission of a follow-up $r=(i,k+1)$, its \emph{reuse} $\ell_r$ is the
+cached length of $i$'s item just before the admission (0 if $i$ has no idle item). These $\ell_r$ tokens leave the idle
+set and become part of $r$'s reservation ($\ell_r\le x_{i,k}\le e_{i,k}\le e_{i,k+1}$ by (H1), (H2)). $r$ \emph{hits}
+if $\ell_r=s_i=x_{i,k}$ (full reuse) and \emph{reuses nothing} if $\ell_r=0$. Turn~1 has reuse 0.
+\item\label{PP:def-evict} \emph{Suffix LRU, (E$_{\rm RM}$).} Then, while (Inv) fails with the new reservation added,
+the idle item of least recency among those with positive cached length is cut at its end: if removing all its cached
+tokens leaves (Inv) failing, all are removed; otherwise at least the shortfall is removed, the amount being a measurable
+function of the state (the shortfall, the shortfall rounded up to a multiple of a block size, or all of them). Each cut
+is an eviction event.
+\item\label{PP:def-work} \emph{Work, (C$_{\rm pp}$).} For each $k\ge2$ a measurable cost function $c_k(\ell)$ of the
+reuse (it may also depend on the session's size vector) has $c^h_k\le c_k(\ell)\le c^m_k$ and $c_k(0)=c^m_k$. A
+follow-up $r=(i,k+1)$ has work $w_r=c_{k+1}(\ell_r)$; turn~1 has work $c^m_1$. A request running in the initial state
+has its work fixed as in item~\ref{A:modelK-init}. Service, completion, $\sigma$ and
+$\sigmam=\sum_q\sigma_q\,c^m_{k(q)}/w_q$ are as in (C) and App.~\ref{A:sub-A1}.
+\item\label{PP:def-constr} \emph{Construction.} Item~\ref{A:modelK-con} and App.~\ref{A:sub-A2} read ``reuse and
+cuts'' for ``hit decision and evicted items''. A miss-declaration rule may declare $\ell_r=0$ at an admission: the
+cached tokens of $r$'s item are then discarded before the cuts, and $r$ gets the work $c^m_{k+1}$.
+\end{enumerate}
+\end{definition}
+\ModelK{} is the member that removes all cached tokens at every cut, with $c_k(\ell)=c^h_k$ for $\ell=s_i$ and
+$c^m_k$ otherwise: every item is then whole or absent. Cutting exactly the shortfall is LRU at token granularity, and
+rounding up to a block is LRU over blocks in which a context's blocks are freed tail first. In the calibrated model of
+App.~\ref{appC1:proxy} the natural cost is $c_k(\ell)=a+b\,(u^m_k-\min(\ell,u^m_k-551))$, with $u^m_k=2000+650(k-1)$ the
+prompt of turn $k$: the uncached tokens of the turn, which are 551 on a full reuse. It has $c_k(0)=c^m_k$, and a full
+reuse costs the hit cost: the item of turn $k-1$ is $x_{k-1}=2100+650(k-2)=u^m_k-550$, so
+$\min(x_{k-1},u^m_k-551)=u^m_k-551$ and $c_k(x_{k-1})=a+551\,b=0.28378$\,s$\,=c^h_k$. (C$_{\rm pp}$) itself does not
+ask for this; Lemma~\ref{PP:dom} does.
+
+\begin{lemma}[Eviction order]\label{PP:rm}
+In the variant, on every path, no token of an idle item is cut while an idle item of smaller recency has positive
+cached length; between its insertion and the admission of its session's next request, the cached length of an item does
+not increase.
+\end{lemma}
+\begin{proof}
+Each cut takes the least recent item with positive cached length (\ref{PP:def-evict}). Cached lengths change only at
+cuts, which lower them, and at the absorption of~\ref{PP:def-reuse}, which ends the item's stay.
+\end{proof}
+
+\paragraph{The hit rule and the certificate.}
+The notation is that of App.~\ref{A:sub-A3}: $r=(i,k+1)$ is a follow-up whose previous completion $L$ is an event of the
+process, $S$ its send, $A$ its admission, $s_i=x_{i,k}$, and $J$, $q^*_j$, $D^+$, $D^-$, $D^-_{\rm free}$, $F$,
+$\mathrm{Out}(S^-)$, $\mathrm{Out}_{\rm nf}(S^-)$ and the lower bounds $\underline x_q$ are as there.
+
+\begin{lemma}[The hit rule with partial reuse]\label{PP:hitrule}
+In the variant, either mode, for any server obeying Definition~\ref{PP:def}, on every path:
+\begin{enumerate}[label=(\alph*), ref=\thetheorem(\alph*), leftmargin=*, itemsep=1pt]
+\item\label{PP:hitrule-a} if $D^++s_i\le\poolM$, then $r$ hits ($\ell_r=s_i$);
+\item\label{PP:hitrule-b} in keep mode, if $\ell_r>0$ then $D^-+\ell_r\le\poolM$; in free mode, if $\ell_r>0$ then
+$D^-_{\rm free}+\ell_r\le\poolM$. Hence $\ell_r\le(\poolM-D^-)^+$ (resp.\ $(\poolM-D^-_{\rm free})^+$);
+\item\label{PP:hitrule-c} in keep mode with $x_q=e_q$ for every request: $r$ hits if and only if $D+s_i\le\poolM$, with
+$D=D^+=D^-$, and otherwise $\ell_r\le(\poolM-D)^+<s_i$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+$i$'s item is inserted at $L$ with cached length $s_i$ and stays idle on $(L,A)$ ($i$'s next admission is that of
+$r$); by Lemma~\ref{PP:rm} its cached length is non-increasing there, and $\ell_r$ is its value just before $A$. Step~1
+of the proof of Lemma~\ref{A:ST-A1} (FCFS without skipping: requests are admitted in the order $\prec$) holds as
+written, since admissions are unchanged.
+
+(a) Suppose a token of $i$'s item is cut at the admission of a request $q$ at an event $u\in(L,A)$; $q\ne r$, since $r$
+takes its own cached tokens before any cut. By~\ref{PP:def-evict} the cut is made while (Inv) fails with $e_q$ added,
+and every idle item of recency before $L$ has cached length 0 at that moment. No idle item of recency after $L$ has
+lost a token by then: by Lemma~\ref{PP:rm} such a cut needs $i$'s item at cached length 0, and that length is positive
+until this cut. So, with $\mathrm{Run}(u)$ and $\mathrm{Idle}_L(u)$ as in the proof of Lemma~\ref{A:ST-A1}, the items
+of $\mathrm{Idle}_L(u)$ have their full lengths $x$, and $i$'s cached length is at most $s_i$:
+\[\textstyle\sum_{p\in\mathrm{Run}(u)}e_p+e_q+\sum_{\mathrm{Idle}_L(u)}x+s_i>\poolM,\]
+which is~\eqref{A:ST-A1-1}. The rest of the proof of Lemma~\ref{A:ST-A1}(a) applies word for word: each term other than
+$s_i$ belongs to a request of $\mathcal R$, each session $j\ne i$ contributes at most one term (a running session holds
+no idle item, since its cached tokens joined its reservation at its admission, and $q$'s own cached tokens were taken
+before the cut), and (H1), (H2) bound each term by $e_{q^*_j}$. So $D^++s_i>\poolM$. By contraposition, $D^++s_i\le
+\poolM$ implies that no token of $i$'s item is cut in $(L,A)$, so $\ell_r=s_i$.
+
+(b) Suppose $\ell_r>0$, and take $j\in J$ (resp.\ $j\in J\setminus F$). By Lemma~\ref{A:ST-Fact0} and Step~1, $q^*_j$ is
+admitted before $A$ and not completed before $L$. Just before $A$, either $q^*_j$ runs and holds $e_{q^*_j}\ge
+x_{q^*_j}$, or it completed at an event in $(L,A)$, inserting an item of cached length $x_{q^*_j}$ whose recency is after
+$L$. No token of that item has been cut: by Lemma~\ref{PP:rm} a cut of it needs $i$'s item at cached length 0, and that
+length is non-increasing on $(L,A)$ and positive just before $A$. It has not been absorbed: $j$'s next request is sent
+after $S$ ($q^*_j$ is the latest before $S$), hence admitted after $A$ (Step~1). So just before $A$ the pool holds, for
+each such $j$, an object of size at least $x_{q^*_j}$, all distinct, and the $\ell_r$ cached tokens of $i$'s item.
+(Inv) gives $D^-+\ell_r\le\poolM$ (resp.\ $D^-_{\rm free}+\ell_r\le\poolM$).
+
+(c) With $x=e$, $D^-=D^+=D$. If $D+s_i\le\poolM$, (a) gives a hit. If $r$ hits, $\ell_r=s_i>0$ and (b) gives
+$D+s_i\le\poolM$. Otherwise, by (b), $\ell_r\le(\poolM-D)^+<s_i$.
+\end{proof}
+
+\begin{lemma}[No reuse at the send]\label{PP:cert}
+Under the hypotheses of Lemma~\ref{PP:hitrule}, in keep mode:
+(i) if $\sum_{q\in\mathrm{Out}(S^-)}\underline x_q+s_i>\poolM$, then $r$ does not hit ($\ell_r<s_i$);
+(ii) if $\sum_{q\in\mathrm{Out}(S^-)}\underline x_q\ge\poolM$, then $r$ reuses nothing ($\ell_r=0$); in particular
+this holds when $x_{\min}\lvert\mathrm{Out}(S^-)\rvert\ge\poolM$.
+In free mode the same holds with $\mathrm{Out}_{\rm nf}(S^-)$.
+\end{lemma}
+\begin{proof}
+As in the proof of Lemma~\ref{A:ST-A2b}, every $q\in\mathrm{Out}(S^-)$ is $q^*_j$ for some $j\in J$ (in free mode
+$j\notin F$), so $\sum_{\mathrm{Out}(S^-)}\underline x_q\le D^-$ (resp.\ $\le D^-_{\rm free}$). (i) If $r$ hits,
+$\ell_r=s_i>0$ and Lemma~\ref{PP:hitrule}(b) gives $D^-+s_i\le\poolM$, a contradiction. (ii) If $\ell_r>0$,
+Lemma~\ref{PP:hitrule}(b) gives $D^-\le\poolM-\ell_r<\poolM$, a contradiction.
+\end{proof}
+The certificate of \modelK{} (Lemma~\ref{A:ST-A2b}) is (i): it rules out a hit, not a partial reuse. The trap needs (ii),
+whose condition drops the own size $s_i$ and asks for the pool to be filled by the others alone.
+
+\begin{remark}[The eviction order is used]\label{PP:rem-rm}
+Without (E$_{\rm RM}$), Lemma~\ref{PP:hitrule}(a), Lemma~\ref{PP:hitrule}(b) and Lemma~\ref{PP:cert}(ii) fail on
+explicit paths; both examples are in keep mode with $x=e$ for every request, and (H1), (H2) and $\Emax\le\poolM$ hold.
+
+\emph{The hit rule (a).} Take $\poolM=10$ and three sessions. A session $g$ has an idle item of 2 tokens, inserted at a
+completion before $L$, and sends nothing in $[L,A]$. At $L$ nothing runs, $i$'s turn $k$ (with $e_{i,k}=x_{i,k}=6$)
+completes, so $s_i=6$, and the pool holds $2+6=8$. A request $q$ of a third session, with $e_q=x_q=4$, is sent in
+$(L,S)$ and admitted at once; then $r$ is sent with $e_{i,k+1}=6$ and admitted at once, while $q$ runs (legal:
+$4+6\le10$). Here $\mathcal R=\{q\}$ ($g$ has no request outstanding at $L$ and sends none before $S$), so $D^+=4$ and
+$D^++s_i=10\le\poolM$. At $q$'s admission (Inv) needs $2+6+4\le10$, a shortfall of 2. Under (E$_{\rm RM}$) the cut
+removes $g$'s item, and at $r$'s admission $4+6=10$: $r$ hits, as Lemma~\ref{PP:hitrule}(a) says. Under the rule ``cut
+the longest idle item first'' (by the shortfall), the cut takes 2 tokens of $i$'s item; at $r$'s admission its 4
+cached tokens join its reservation, $4+6+2>10$, and the cut removes $g$'s item. So $\ell_r=4<s_i$: no full reuse
+although $D^++s_i\le\poolM$.
+
+\emph{The certificate (ii), and the hit rule (b).} Take $\poolM=12$, keep mode, and four sessions. At
+$L$ request $q_1$ (a final turn, $e=x=5$) and $q_2$ (a final turn, $e=x=4$) run, and $i$'s turn $k$ completes with
+$s_i=3$; the pool holds $5+4+3=12$. Then $q_3$ ($e=x=4$, of a fourth session) is sent and waits ($5+4+4>12$), and $i$
+sends $r$ with $e_{i,k+1}=4$, behind $q_3$. So $\sum_{\mathrm{Out}(S^-)}x_q=5+4+4=13\ge\poolM$. Then $q_1$ completes
+(item 5) and $q_3$ is admitted, which needs 4 tokens cut; then $q_2$ completes (item 4) and $r$ is admitted. Under
+(E$_{\rm RM}$) the first cut takes $i$'s 3 tokens and one of $q_1$'s, and $\ell_r=0$, as Lemma~\ref{PP:cert}(ii) says.
+Under the rule ``cut the longest idle item first'', the first cut takes 4 tokens of $q_1$'s item, $i$'s item keeps its 3
+tokens, and $r$ hits with $\ell_r=s_i=3$ although the outstanding items of the others exceed the pool; then 1 token of
+$q_2$'s item is cut. Here $D^-=5+4+4=13$, so $D^-+\ell_r=16>\poolM$ and Lemma~\ref{PP:hitrule}(b) fails too. (H1), (H2)
+and $\Emax=5\le\poolM$ hold.
+
+Everything that rests on the hit rule or the certificate falls with them, so the transfer of
+Theorem~\ref{PP:thm} as a whole needs the eviction order. Whether such a rule moves the threshold is not settled here;
+the examples show only that this proof does not go through without (E$_{\rm RM}$).
+\end{remark}
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Which statements carry over to the variant with suffix eviction (Definition~\ref{PP:def}). ``Unchanged'':
+the proof reads as written. ``Through PP'': the proof uses Lemma~\ref{PP:hitrule} or~\ref{PP:cert} in place of the
+statement of \modelK{}. ``New quantity'': the statement holds with the change given. ``Argued'': not proved here. With
+a shared prefix (Proposition~\ref{PP:sp}) every row holds with the primed pool, sizes and costs.}\label{PP:tab}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.36\textwidth}>{\raggedright\arraybackslash}p{0.62\textwidth}@{}}
+\toprule
+statement & in the variant\\
+\midrule
+Lemmas~\ref{A:T1-TruncAdm}, \ref{A:ST-N}, \ref{A:T1-PathMeas}, \ref{A:UI-Lem0p}, \ref{A:UI-LemT} & unchanged (cuts
+read as evictions; $w\ge c_{\min}$)\\
+Lemma~\ref{A:ST-A1}(a) & unchanged, as Lemma~\ref{PP:hitrule}(a) (full reuse)\\
+Lemma~\ref{A:ST-A1}(b) & new quantity: the reuse $\ell_r$ in place of $s_i$ (Lemma~\ref{PP:hitrule}(b))\\
+Lemma~\ref{A:ST-A1}(c) & unchanged for full reuse; otherwise $\ell_r\le(\poolM-D)^+$\\
+Lemma~\ref{A:ST-A2b} & unchanged as ``no full reuse''; for ``no reuse'' the new condition
+$\sum\underline x_q\ge\poolM$ (Lemma~\ref{PP:cert}(ii))\\
+Lemma~\ref{A:LL-FactLF}; the count after Definition~\ref{A:UI-DefXF} &
+new constant: $5R(t)$ in place of $4R(t)$, at most one cut that empties nothing per admission (used only for local
+finiteness)\\
+the other lemmas of App.~\ref{A:sub-A4} & unchanged\\
+Theorems~\ref{A:LL-Thm1} to~\ref{A:LL-Thm3}; Lemmas~\ref{A:LF-Lem4}, \ref{A:LF-Lem5}, \ref{A:LF-Lem8} to~\ref{A:LF-Lem10} & unchanged\\
+Lemma~\ref{A:LF-Lem11}; Theorem~\ref{A:LF-Thm1}; App.~\ref{A:sub-A7} & through PP (a ``hit'' is full reuse)\\
+Lemma~\ref{A:UI-LemCpp} & new quantity: $E^\circ_{t_0}$ with $x_{\min}\lvert\mathrm{Out}^F(S^-)\rvert\ge\poolM$; through PP\\
+Lemma~\ref{A:UI-LemEfminf}, Remark~\ref{A:UI-RemEinf}, Proposition~\ref{A:UI-St2} & unchanged constants; trap read as
+``no reuse''\\
+Corollary~\ref{A:UI-St3}, Proposition~\ref{A:UI-St4}, Corollary~\ref{A:UI-St5ii} & unchanged
+($w\in[c^h_k,c^m_k]$)\\
+Lemma~\ref{A:T1-StepL0} & unchanged\\
+Proposition~\ref{C:G1-Prop}(c), Corollary~\ref{C:G1-Cor32} & through PP (full reuse)\\
+Theorem~\ref{thm:cap} & argued, not checked: the hit rule enters through Corollary~\ref{C:G1-Cor32}, which holds; the
+rest of its proof was not re-read for uses of $w\in\{c^h_k,c^m_k\}$\\
+Lemma~\ref{D:ST-A2c} & through PP (Lemma~\ref{PP:hitrule}(a) in place of Lemma~\ref{A:ST-A1a})\\
+first-miss bounds of App.~\ref{app:life} & only through Lemma~\ref{PP:dom}: for a cache-blind server such as (PS)
+(Theorem~\ref{D:LT-ThmL2}) and a full reuse at the hit cost, for the first follow-up without full reuse\\
+fails & without (E$_{\rm RM}$) the hit rule (a), (b) and the certificate (ii) fail on explicit paths
+(Remark~\ref{PP:rem-rm}), so the transfer as a whole needs the eviction order; under LPM admission Step~1 of the hit
+rule fails, and nothing here is claimed\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{The threshold.}
+\begin{theorem}[Theorem 1 with partial prefix matches\qstatus{PPTHM}{; }{}]\label{PP:thm}
+In the variant of Definition~\ref{PP:def}, read (S$_*$), (Sat$^m$-1), (Sat$^m$-b), (Hi) and (U$_\infty$) with its rates
+$\sigma$, $\sigmam$; read ``a follow-up hits'' as full reuse in the lower side, so that $\mathrm{Hits}(t)$ counts the
+follow-ups admitted with full reuse; and in the upper side let $\mathcal T_{t_0}$ be the event that no follow-up sent
+at a time $>t_0$ reuses a token, with $\mathcal T$, $\mathcal B_{t_0}$, $\mathcal B$ built from it as in
+App.~\ref{A:sub-A1}. Then Theorem~\ref{thm:threshold} (in its full form, Theorem~\ref{thm:threshold-full}) and
+Theorem~\ref{A:thm1p} hold under their own hypotheses, with the same constants ($N_\epsilon$, $\varphi_\epsilon$, $\cemp$,
+$\chit$, $v_\delta$, $\eta$, $C_G$, $C_H$, $a_\delta$, $\Gamma_*$) and at the same threshold $\mustar\lmiss$, with
+$\lmiss=1/\sum_kG_kc^m_k$ built from the miss costs.
+In particular, if $\lambda>\mustar\lmiss$, in keep mode, almost surely every follow-up sent after
+some finite random time reuses nothing and has work $c^m_k$: the reused fraction of the trap is 0, and its work rate is
+that of \modelK.
+\end{theorem}
+
+\begin{proof}
+The proofs of the sub-sections of App.~\ref{app:model} named below use the hit decision in three ways only: through
+Lemma~\ref{A:ST-A1}(a) (in Lemma~\ref{A:LF-Lem11}), through the keep-mode form of Lemma~\ref{A:ST-A2b} (in
+Lemma~\ref{A:UI-LemCpp}), and through the facts that a request's work lies in $[c^h_k,c^m_k]$, is $c^m_k$ on a miss
+and $c^m_1$ for turn~1. The pool enters only through (Inv), FCFS legality and the eviction rule. We go through the sub-sections in order; every line not named below reads as written.
+
+\emph{The construction (App.~\ref{A:sub-A2}).} The state after an event (running requests, waiting requests in the
+order $\prec$, reservations, idle items with their cached lengths and recency order) is a measurable function of the
+history, and the reuse and the cuts are measurable functions of the state by~\ref{PP:def-reuse}, \ref{PP:def-evict}, so
+legality is measurable and the truncated admission rule is defined as there. Lemma~\ref{A:T1-TruncAdm}: (i) is unchanged;
+in (ii) an admission removes the session's own cached tokens and cuts until (Inv) holds with the new reservation added,
+the loop stopping at the latest when no idle token is left, by condition (b) of legality; a completion releases $e_q$
+and inserts at most $x_q\le e_q$, and the session has no other idle item. So (Inv) holds at every event state.
+Lemmas~\ref{A:ST-N} and~\ref{A:T1-PathMeas} use only the construction. Lemma~\ref{A:UI-Lem0p} divides each
+$c_k(\cdot)$ by $\muhi$. Lemma~\ref{A:UI-LemT}: (i) to (iii) are unchanged, and in (iv) every admitted request has work
+at least $c_{\min}$ because $c_k(\ell)\ge c^h_k\ge c_{\min}$.
+
+\emph{The tools (App.~\ref{A:sub-A4}).} Lemma~\ref{A:LL-FactLF} counts an eviction as the removal of an idle item. Here
+a cut either empties an item, at most $I_0+R(t)$ times by the same count, or is the last cut of its admission (a cut
+that does not empty its item leaves (Inv) holding, by~\ref{PP:def-evict}), at most $R(t)$ times. So the bound reads
+$B+N(t)+I_0+5R(t)$, and local finiteness holds. The
+paragraph after Definition~\ref{A:UI-DefXF} makes the same count for $X^F$ (``each eviction removes an item that was in
+the initial state or was inserted at a completion''); in the variant it reads: each cut that empties an item removes an
+item that was in the initial state or was inserted at a completion, and there is at most one cut that empties nothing
+and at most one discard per admission; no rate enters, and the count stays finite. No constant of a theorem depends on
+these counts. Lemma~\ref{A:UI-LemC} and Lemma~\ref{A:FM-LemC0} use the work bound $w\ge c_{\min}$, which holds. The
+other lemmas of App.~\ref{A:sub-A4} use no hit decision and no pool.
+
+\emph{The lower side (Apps.~\ref{A:sub-A5}, \ref{A:sub-A6} and~\ref{A:sub-A7}).} Step~2 of the proof of Theorem~\ref{A:LL-Thm1} (with
+nothing running, every idle token can be cut and the head fits) holds by~\ref{PP:def-evict}. Step~3 counts the
+miss-valued service of a request over its run as $c^m_{k(q)}$, whatever $w_q>0$ is, and bounds that of a request
+running at time~0 by $c^m_{k(q)}\omega_q(0)/w_q$: neither uses $w_q\in\{c^h_k,c^m_k\}$. Theorems~\ref{A:LL-Thm2},
+\ref{A:LL-Thm3} and Lemmas~\ref{A:LF-Lem4}, \ref{A:LF-Lem5}, \ref{A:LF-Lem8}, \ref{A:LF-Lem9} use no hit decision.
+Lemma~\ref{A:LF-Lem10} uses (Sat$^m$-1) and the accounting~\eqref{A:LL-eqWorkInt}. Lemma~\ref{A:LF-Lem11}: turn~1 of
+$\iota$ has work $c^m_1$, and in part (b) $\mathcal R=\emptyset$, $D^+=0$ and $s_\iota\le\Emax\le\poolM$, so
+Lemma~\ref{PP:hitrule}(a) gives full reuse. The proof of clauses (c) to (e) of Theorem~\ref{A:LF-Thm1} and
+App.~\ref{A:sub-A7} use these lemmas as stated. So the lower side holds with full reuse as ``hit'', in either mode.
+
+\emph{The upper side (Apps.~\ref{A:sub-A8}, \ref{A:sub-A10} and~\ref{A:sub-A11}).} In Definition~\ref{A:UI-DefXF} the rule $\phi_{t_0}$
+declares $\ell_r=0$ for every follow-up sent after $t_0$ (\ref{PP:def-constr}). Lemma~\ref{A:UI-LemA} is unchanged.
+Lemma~\ref{A:UI-LemCpp} holds with $E^\circ_{t_0}$ redefined as the event that every follow-up of $X^F$ sent at a time
+$S>t_0$ is in the scope of App.~\ref{A:sub-A3} and has $x_{\min}\lvert\mathrm{Out}^F(S^-)\rvert\ge\poolM$, and with
+``reuses nothing'' for ``misses'': if a candidate admission is legal for $X$ it is legal for $X^F$, since the own cached
+tokens of a follow-up sent after $t_0$ leave the idle set in both (absorbed in $X$, discarded in $X^F$), so the cut
+rule, which reads the same reservations and idle set, makes the same cuts; and at the admission of such an $r$,
+Lemma~\ref{PP:cert}(ii) applied to $X$ gives $\ell_r=0$ in $X$, so the discard in $X^F$ is void and both give $r$ the
+work $c_{k+1}(0)=c^m_{k+1}$. In Lemma~\ref{A:UI-LemEfminf}, Step~2: the admission of a waiting request sent at a time
+$\le t_0$ changes its value from $c^h_k$ to its work, which lies in $[c^h_k,c^m_k]$, so by $\ge0$; a request sent after
+$t_0$ gets $c^m_k$ (turn~1 by~\ref{PP:def-work}, a follow-up by the declaration). Steps~3 to~8 do not read the hit
+decision. Step~9 proves $x_{\min}\outreq^F(S^-)\ge\poolM$ and $\lvert\mathrm{Out}^F(S^-)\rvert=\outreq^F(S^-)$, which
+is $E^\circ_{t_0}$ as defined here (it no longer needs $s_i>0$). So Lemma~\ref{A:UI-LemEfminf} holds with the same
+constants, and so does Remark~\ref{A:UI-RemEinf}. Lemma~\ref{A:FM-LemDfm} and the proof of Proposition~\ref{A:UI-St2}
+(Step~U1 values turn~1 at $c^m_1$ and a waiting request at $c^h_k\ge c_{\min}$) are unchanged. In the proof of
+Corollary~\ref{A:UI-St3}, step~(3), an admission of a request sent at a time $\le t_0$ changes the value by
+$w-c^h_k\ge0$, and one of a request sent after $t_0$ has work $c^m_k$ on $\mathcal B_{t_0}$, where it reuses nothing;
+Lemma~\ref{A:FM-LemO} uses only $w\ge c_{\min}$. Proposition~\ref{A:UI-St4}, Remark~\ref{A:UI-RemL} and the corollaries
+of App.~\ref{A:sub-A11} use these statements as stated.
+
+Every constant is a function of the quantities listed after Theorem~\ref{A:TH1-Thm1} and in
+Theorem~\ref{thm:threshold-full}\,(ii)(c), none of which the variant changes. The last sentence of the theorem is
+Theorem~\ref{thm:threshold-full}\,(ii)(a) with $\mathcal T$ read as here.
+\end{proof}
+
+The theorem answers the question of where the threshold lies when partial matches are allowed, under FCFS admission
+and without refresh: at the same place, because the trap empties the pool of everything a follow-up could reuse, and a
+partial match needs part of the item to survive. Partial matches can only add service below the threshold, where the
+lower side already counts every request at its miss cost. Two readings change: below the threshold ``hit'' means full
+reuse, and above it, in keep mode, the trap means zero reuse, a stronger statement than ``no full reuse''.
+
+\begin{lemma}[Until the first miss the two models agree]\label{PP:dom}
+Let $X$ be \modelK{} and $Y$ the variant, built from the same driving data, initial state and $U$, with the same
+cost values $c^h_k$, $c^m_k$, with a cost function of $Y$ under which a full reuse costs the hit cost
+($c_{k+1}(x_{i,k})=c^h_{k+1}$ for every session $i$ and $k\ge1$; the calibrated natural cost meets it), and with a
+\emph{cache-blind} server: the time and the request of its candidate admission, and its rates, are measurable functions
+of $U$ and of the history read only through the times, kinds, sessions, requests and works of its arrivals, sends,
+admissions and completions and the data revealed at them; the eviction events, the hit decisions, the reuses and the
+cuts are not read (those of a candidate admission are the ones the rules give). The server (PS) of
+App.~\ref{D:LT-sec4} is cache-blind: its rates $1/n_{\rm run}$ read only the set of running requests, its completions
+their works, and its admission test $\sum_{\rm running}e+e_{\rm head}\le\poolM$ only reservations, which are revealed
+at the arrivals. In either mode, on every locally finite path, up to the admission of the first follow-up that misses in
+$X$, the two processes have the same arrivals, sends, admissions and completions at the same times, every follow-up
+admitted in $Y$ hits (full reuse), and at every event state each idle item has a cached length in $Y$ at least its
+cached length in $X$ (which is 0 or its full size).
+\end{lemma}
+\begin{proof}
+By induction over the non-eviction events. Suppose that after the same non-eviction history both processes have the same
+running requests with the same owed works, the same set $\mathcal I$ of idle items (inserted and not yet taken by their
+sessions) with the same recencies, and cached lengths $v_n$ in $Y$ and $k_n\in\{0,x_n\}$ in $X$ with $v_n\ge k_n$; this
+holds in the initial state. The two histories differ only in what a cache-blind server does not read, so the next
+non-eviction event is the same in both. An
+arrival, a send or the end of a tool call changes no cached length. A completion inserts the same item with the same
+size and recency in both (keep mode, or a non-final turn). Consider an admission of a request with reservation $e$, and
+put $R=\sum_{\rm running}e_q+e$, the same in both. If it is a follow-up of $i$ that hits in $X$, then $k_i=x_i$, so
+$v_i=x_i$ and it hits in $Y$; both take the item out of $\mathcal I$, and the works are equal: $c^h_{k+1}$ in $X$ by
+(C), and $c_{k+1}(x_i)=c^h_{k+1}$ in $Y$ by the hypothesis on the cost. (Without that hypothesis the works can differ,
+the cache-blind server then sees different works, and the two paths can split before $X$'s first miss.) (If it misses in
+$X$ the induction stops: that admission is the first miss.) Turn~1 has work $c^m_1$ in both. Then $X$ removes whole
+items in increasing recency until $\sum_nk'_n\le\poolM-R$; call \emph{kept} the items of $\mathcal I$ with $k'_n=x_n$.
+In $X$, if an item $n$ more recent than an item $j$ had $k_n=0$, then $n$ was evicted at an earlier admission at which
+$j$, older and in $\mathcal I$, would have been evicted first; so if $k_j=x_j$, every item more recent than $j$ has
+$k=x$. Let $j$ be kept, and suppose $Y$ cuts a token of $j$. At that moment every item older than $j$ has cached length 0
+in $Y$ (Lemma~\ref{PP:rm}), so the idle total of $Y$ is at most $\sum_{n\succeq j}x_n$, the sum over $j$ and the items
+more recent than it. These all have $k_n=x_n$ and are all kept, since $X$ removes in increasing recency and keeps $j$;
+so $\sum_{n\succeq j}x_n\le\sum_nk'_n\le\poolM-R$, and (Inv) already holds in $Y$, so $Y$ makes no cut: a contradiction.
+So $v'_j=x_j=k'_j$ for every kept $j$, and $v'_n\ge0=k'_n$ for the others. The hypothesis holds after the admission.
+\end{proof}
+So, for a cache-blind server and a cost under which a full reuse costs the hit cost, the admission of the first
+follow-up of $Y$ without full reuse is, path by path, never earlier than $\tau_{\rm miss}$ of $X$ (App.~\ref{app:life}).
+In the setting of App.~\ref{D:LT-sec4}, which includes (PS) and costs by turn index, every bound on
+$P(\tau_{\rm miss}\le t)$ and on $E[\tau_{\rm miss}]$ in Theorem~\ref{D:LT-ThmL2} is therefore a bound of the same form
+for that time in the variant, from the same initial states.
+
+\paragraph{A prefix shared by all sessions.}
+\begin{definition}[A shared prefix]\label{PP:sp-def}
+Fix $p\ge0$. As Definition~\ref{A:modelK} or~\ref{PP:def}, except: a block of $p$ tokens opens the context of every
+request; reservations and items are $e_q=p+e'_q$ and $x_q=p+x'_q$, where the private sizes $(e',x')$ obey (H1), (H2)
+with $0<e'_{\min}$ and $E'_{\max}\le\poolM-p$; the pool stores the block once, so (Inv) reads
+$p\,\mathbf 1\{\text{block resident}\}+\sum_{\rm running}e'_q+\sum_{\rm idle}(\text{private cached length})\le\poolM$,
+and FCFS legality reads $p+\sum_{\rm running}e'_q+e'_{\rm head}\le\poolM$; the block is resident in the initial state,
+and it is cut only when no private token is idle (it is the parent of every item, the rule of a tree that frees leaves
+only); a follow-up reuses its private item as in~\ref{PP:def-reuse}, with private costs $c'_k(\ell')\in[c'^h_k,c'^m_k]$,
+$c'_k(0)=c'^m_k$, and turn~1 has work $c'^m_1$ (only its private part is computed).
+\end{definition}
+
+\begin{proposition}[A shared prefix moves the threshold to its own all-miss capacity]\label{PP:sp}
+In the model of Definition~\ref{PP:sp-def} the block is never cut. The process is, event by event, \modelK{} (resp.\
+the variant) with the pool $\poolM'=\poolM-p$, the sizes $(e',x')$ and the costs $c'$. Hence
+Theorem~\ref{thm:threshold-full} (resp.\ Theorem~\ref{PP:thm}) holds with
+\[\lambda'_{\rm miss}=\Big(\sum_kG_kc'^m_k\Big)^{-1},\qquad W'_{\max}=\sum_{k\le K}c'^m_k,\]
+the load $\lambda/\lambda'_{\rm miss}$ in place of $\rhoK$, $\poolM'$, $x'_{\min}$,
+$R'_{\max}=\lfloor\poolM'/e'_{\min}\rfloor$, and $\mustar$ read for the miss-valued rate at the private miss costs: the
+threshold is $\mustar\lambda'_{\rm miss}$.
+\end{proposition}
+\begin{proof}
+A cut is made only while (Inv) fails with the new reservation added. If no private token is idle, the left side of
+(Inv) is $p+\sum_{\rm running}e'_q+e'_{\rm new}\le\poolM$ by the legality of the admission, so (Inv) holds and no cut is
+made; by the rule of Definition~\ref{PP:sp-def} the block is therefore never cut, and it is resident at every event
+state. Remove it from the state: (Inv) and legality become those of \modelK{} with the pool $\poolM-p$ and the private
+sizes, which obey (H1), (H2) with $E'_{\max}\le\poolM'$; the hit rule, the reuse, the cuts and the works are those of
+\modelK{} (resp.\ the variant) on the private items, with the costs $c'$, which obey (C) (resp.\ (C$_{\rm pp}$)) and
+$c'^h_1=c'^m_1$. The arrival, tool-call and server parts are unchanged. So the two processes have the same events, and
+the theorems apply with the primed quantities.
+\end{proof}
+The proposition is a relabelling, and its content is which capacity is the threshold: the all-miss capacity with the
+prefix cached, $\lambda'_{\rm miss}$, not the capacity with the cache off, in which every turn computes the prefix
+again. In the trap the private parts miss and the prefix stays cached, so a trapped server is not a cache-off server. In
+the shared-prefix cell of App.~\ref{appK:sp}, $\lambda'_{\rm miss}$ is the model counterpart of $\hat\lambda_{\rm trap}$,
+not of $\hat\lambda_{\rm off}$. The cell does not test this: it enables SGLang's refresh of the matched prefixes of
+waiting requests, its $\mustar$ is not measured, and its decode lengths are random per request, all outside the model
+(Remark~\ref{PP:rem-std}).
+
+\begin{remark}[What is standard, and what is not covered]\label{PP:rem-std}
+LRU over tokens or blocks, with the blocks of a context freed tail first, is a stack algorithm, and
+Lemma~\ref{PP:hitrule} is the inclusion property of \citet{mattson1970evaluation} read at that granularity, as
+Lemma~\ref{A:ST-A1} is at the granularity of items; the transfer of App.~\ref{app:model} is routine once the hit rule
+and the certificate are restated. New here are the zero-reuse certificate (Lemma~\ref{PP:cert}(ii)), which the trap
+needs, the statement that partial reuse leaves the threshold where it is, and the agreement up to the first miss
+(Lemma~\ref{PP:dom}). Not covered:
+\begin{itemize}[leftmargin=*, itemsep=1pt]
+\item any admission order other than send order, in particular longest-prefix-match (LPM) admission, which reorders the
+waiting requests by match length: Step~1 of the hit rule (FCFS without skipping) fails under it;
+\item a refresh of the recency of idle items, such as SGLang's refresh of the matched prefixes of waiting requests,
+which the recorded SGLang cells enable and which \modelK{} also excludes (App.~\ref{A:sub-A3});
+\item eviction rules that are not in recency order (Remark~\ref{PP:rem-rm}); whether they move the threshold is open;
+\item free mode above the threshold in the variant; for \modelK{}, (ii)(a) and (b) are proved if $G_2>0$ by the
+waiting-set argument of App.~\ref{FM:sec}, which would need the same step here;
+\item Theorem~\ref{thm:cap} in the variant, which is argued, not checked (Table~\ref{PP:tab});
+\item reuse of another session's private tokens other than a prefix common to all; a shared prefix that is not cached at
+time~0 (the cold start of a run, when the first requests compute it); preemption; and costs that are random per
+request, such as costs of sampled decode lengths.
+\end{itemize}
+That the engines' eviction is in recency order with the blocks of a context freed tail first is a reading of their
+documented designs, not checked against their code here.
+\end{remark}
+
+
+
+\subsection{Preemption extensions: auxiliary proofs}\label{PE:S-sec}
+This section completes App.~\ref{PE:sec} above.
+The model is the model with preemption of that sub-section, in keep mode,
+under (K$_{\rm fm}$). Two sets of rules are treated together. \emph{Case \textup{(Ahead)}}: the position rule
+\textup{(Ahead)} with the work rule \textup{(Owe)}; we put $\bar I=0$. \emph{General case}: any position
+rule with the work rule \textup{(Owe$^+$)} of App.~\ref{PE:model}, with its constant $\underline y$; we put
+$\bar I=\lfloor\poolM/\underline y\rfloor$, and $\bar I=0$ if $\underline y=\infty$; by (Inv),
+in every event state at most $\bar I$ sessions hold an idle item of size at least $\underline y$. In both
+cases, under (Hi), the number $C[a,a']$ of the requests that complete at times in $[a,a']$
+satisfies, for all $0\le a\le a'$,
+\begin{equation}\label{PE:S-win}
+C[a,a']\ \le\ R_{\max}+\bar I+\frac{\muhi(a'-a)}{c_{\min}}:
+\end{equation}
+in case \textup{(Ahead)} this is Step~2 of the proof of Theorem~\ref{PE:thm-up}, and in the general case it is
+Lemma~\ref{PE:S-lem-win} below. We write $b_C=R_{\max}+\bar I+\muhi/c_{\min}$.
+
+\subsubsection{The tools for the construction with preemption}\label{PE:S-tools}
+The process $X$ is built from the driving data $\xi$ and from $U$ by the construction of item~\ref{A:modelK-con}
+of Definition~\ref{A:modelK}: after the $n$-th event the next event is the first, in the fixed order, of the
+server's candidate (an admission or a preemption), the candidate completions (the first times at which the service
+of a running request reaches the work of its run), the next arrival and the next end of a tool call in progress.
+For another data point $\xi'$ we write $X[\xi']$ for the process built by the same rule from $\xi'$ and $U$; it is
+defined for every $\xi'$ with finitely many arrivals in bounded time and with tool times in $[0,\infty]$ (a tool
+call of length $+\infty$ never ends), because the rule is defined and legal on every history, and
+Lemma~\ref{PE:lem-order}\,\ref{PE:lo-fin} holds for it.
+
+\begin{lemma}[Changing the data; Lemmas~\ref{A:ST-N}, \ref{A:T1-PathMeas} and~\ref{A:FM-LemS} with
+preemption]\label{PE:S-lem-data}
+For the construction with preemption:
+\begin{enumerate}[label=(\alph*), ref=(\alph*), leftmargin=*, itemsep=1pt]
+\item The path of $X$ (the sequence of its events, with their times and the data they reveal) is a measurable
+function of $(\xi,U)$.
+\item Let $t\ge0$ and let $\xi^{(t)}$ be $\xi$ with every arrival after $t$ deleted. Then $X[\xi]$ and
+$X[\xi^{(t)}]$ have the same events at times $\le t$, with the same revealed data.
+\item Let $\Gamma\subset\mathcal C$ be finite and let $\xi^\Gamma$ be $\xi$ with $Z_c$ replaced by $+\infty$ for
+$c\in\Gamma$. If none of the first $m$ events of $X[\xi]$ is the end of a tool call of $\Gamma$, then the first $m$
+events of $X[\xi]$ and of $X[\xi^\Gamma]$ coincide, with the same revealed data.
+\item For $c\in\mathcal C\setminus\mathcal C_0$ the start $L_c$ is the same in $X[\xi]$ and in $X[\xi^{\{c\}}]$; so
+$L_c$ is a measurable function of $U$ and of the driving data other than $Z_c$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) The $(n+1)$-th event is a measurable function of the history $\mathcal E_n$, of $U$ and of the data: the
+candidate and the rates by the rule; a candidate completion as the first time at which the integral of a rate
+reaches the owed work; the next arrival and the next end of a tool call as functions of the data and of
+$\mathcal E_n$; and the first of these in the fixed order is a measurable choice. The path is a countable
+composition of such maps.
+
+(b), (c) By induction. Suppose that the first $n$ events of the two processes coincide, with the same data. Then
+they have the same history, so the same candidate, the same rates and the same candidate completions; the other
+objects that compete for the next event are the same, except that $X[\xi^{(t)}]$ lacks the arrivals after $t$,
+resp.\ that the ends of the tool calls of $\Gamma$ are at $+\infty$ in $X[\xi^\Gamma]$. In (b): if the $(n+1)$-th
+event of $X[\xi]$ is at a time $\le t$, it is not a deleted arrival and it is the first of the objects of $X[\xi]$,
+so it is the first of the objects of $X[\xi^{(t)}]$, a subset that contains it; if it is at a time $>t$, every
+object of both processes is at a time $>t$ and neither has a further event at a time $\le t$. In (c): if the
+$(n+1)$-th event of $X[\xi]$ is not the end of a tool call of $\Gamma$, it is the first among objects that
+$X[\xi^\Gamma]$ has at the same times, and the other objects of $X[\xi^\Gamma]$ are at $+\infty$.
+
+(d) The end of $c$, the send of the next turn, comes after its start, the completion of its turn. If $c$ starts at
+the $m$-th event of $X[\xi]$, none of the first $m$ events is the end of $c$, and by (c) the first $m$ events of
+$X[\xi^{\{c\}}]$ are the same. If $c$ never starts in $X[\xi]$, no event is its end, all events coincide, and $c$
+never starts in $X[\xi^{\{c\}}]$. Measurability: (a), and $\xi^{\{c\}}$ does not contain $Z_c$.
+\end{proof}
+
+For $\theta\ge0$ let $\nu_\theta$ be the law of $Z-\theta$ given $Z>\theta$ ($\delta_0$ if $P(Z>\theta)=0$). The
+residual $R_c(t)$ of a tool call is that of App.~\ref{A:sec-model}.
+
+\begin{lemma}[The conditional law at a deterministic time; Lemma~\ref{A:LF-Lem6}\,(a) with
+preemption]\label{PE:S-lem-cond}
+Fix $t\ge0$, a finite set $\Gamma\subset\mathcal C\setminus\mathcal C_0$, Borel functions
+$g_c:[0,\infty)\to[0,1]$, $c\in\Gamma$, a bounded measurable function $f$ of a marked configuration, and
+$\mathcal E\in\mathcal F_t$. Let $O=\bigcap_{c\in\Gamma}\{\Gamma_c>t\}$. Then $O\in\mathcal F_t$ and
+\begin{multline}\label{PE:S-cond}
+E\Big[\mathbf 1_{\mathcal E}\mathbf 1_O\prod_{c\in\Gamma}g_c\big(R_c(t)\big)f(\Pi_t)\Big]\\
+=E\Big[\mathbf 1_{\mathcal E}\mathbf 1_O\prod_{c\in\Gamma}\kappa_c\Big]E[f(\Pi)],
+\end{multline}
+where $\kappa_c=\nu_{t-L_c}(g_c)$ on $\{L_c\le t<\Gamma_c\}$ and $\kappa_c=E[g_c(Z)]$ on $\{L_c>t\}$ (the
+$\kappa_c$ of Lemma~\ref{A:LF-Lem6}; not the number $\kappa$ of preemptions of Theorem~\ref{PE:thm-low}). In
+particular:
+\begin{enumerate}[label=(\alph*), ref=(\alph*), leftmargin=*, itemsep=1pt]
+\item\label{PE:S-cond-a} $\Pi_t$ is independent of $\mathcal F_t$ and has the law of $\Pi$;
+\item\label{PE:S-cond-b} for $c\in\mathcal C\setminus\mathcal C_0$ and a Borel set $B$:
+$P(\mathcal E\cap\{L_c>t\}\cap\{Z_c\in B\})=P_Z(B)\,P(\mathcal E\cap\{L_c>t\})$;
+\item\label{PE:S-cond-c} under \textup{(K)}, for $y\ge0$:
+$E[\mathbf 1_{\mathcal E}\mathbf 1_O\prod_{c\in\Gamma}\mathbf 1\{R_c(t)<y\}f(\Pi_t)]
+=(1-e^{-y/\bar z})^{|\Gamma|}P(\mathcal E\cap O)\,E[f(\Pi)]$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Whether a tool call $c\notin\mathcal C_0$ has started, and has ended, by $t$ is read from the path up to $t$ (its
+start is a completion and its end a send), and so is $L_c$ on $\{L_c\le t\}$; so $O$, the events $\{L_c>t\}$ and the
+$\kappa_c$ are $\mathcal F_t$-measurable. We work on locally finite paths; $(\mathcal F_t)$ is completed.
+
+\emph{Step 1 (freezing).} Let $X''=X[(\xi^{(t)})^\Gamma]$: the arrivals after $t$ are deleted and the tool calls of
+$\Gamma$ never end. Let $L''_c$ be the start of $c$ in $X''$, $\varepsilon_c=\mathbf 1\{L''_c\le t\}$,
+$\theta_c=(t-L''_c)^+$, and $O''=\bigcap_{c\in\Gamma}(\{\varepsilon_c=0\}\cup\{Z_c>\theta_c\})$. \emph{On $O\cup O''$
+the processes $X$ and $X''$ have the same events at times $\le t$, and $O=O''$.} Indeed, by
+Lemma~\ref{PE:S-lem-data}\,(b), $X$ and $X^{(t)}=X[\xi^{(t)}]$ have the same events at times $\le t$. If none of
+these is the end of a tool call of $\Gamma$, then by Lemma~\ref{PE:S-lem-data}\,(c) they are the first events of
+$X''$, and the next event of $X''$ is at a time $>t$, because its objects at that step are objects of $X^{(t)}$, all
+at times $>t$, or are at $+\infty$. This hypothesis holds on $O$. It holds on $O''$: otherwise take the first event
+of $X^{(t)}$, at a time $\le t$, that is the end of some $c\in\Gamma$; before it the processes agree, so $c$ started
+at the same event in both, $L''_c\le t$, and it ends at $L''_c+Z_c\le t$, that is $Z_c\le\theta_c$ with
+$\varepsilon_c=1$. So on $O\cup O''$ the events at times $\le t$ agree, hence $\{L_c\le t\}=\{L''_c\le t\}$ and
+$L_c=L''_c$ there. On $O$, if $\varepsilon_c=1$ then $Z_c=\Gamma_c-L_c>\theta_c$: $O\subseteq O''$. On $O''$, if
+$L_c\le t$ then $\varepsilon_c=1$ and $\Gamma_c=L''_c+Z_c>t$, and if $L_c>t$ then $\Gamma_c>t$: $O''\subseteq O$.
+On $O$, therefore, $R_c(t)=Z_c-\theta_c$ if $\varepsilon_c=1$ and $R_c(t)=Z_c$ if $\varepsilon_c=0$; $c$ is in
+progress at $t$ if and only if $\varepsilon_c=1$, and then $t-L_c=\theta_c$.
+
+\emph{Step 2 (what the frozen path depends on).} Fix $\ell\ge0$. Let $\mathcal K_\ell$ be generated by the Poisson
+epochs in $[0,t]$; $T_1,\dots,T_\ell$ and the burst and initial turn counts; all size vectors; $U$; and the
+$Z_{c'}$, $c'\notin\Gamma$. Then $\{N(t)=\ell\}\in\mathcal K_\ell$, and on $\{N(t)=\ell\}$ the data
+$(\xi^{(t)})^\Gamma$ are $\mathcal K_\ell$-measurable: its fresh sessions are those with the labels $1,\dots,\ell$,
+and its tool times are the $Z_{c'}$, $c'\notin\Gamma$, and $+\infty$. By Lemma~\ref{PE:S-lem-data}\,(a) the path of
+$X''$, and so $(\varepsilon_c,\theta_c)_{c\in\Gamma}$, coincide on $\{N(t)=\ell\}$ with $\mathcal K_\ell$-measurable
+random elements. Let $\mathfrak G_\ell$ be generated by the Poisson epochs in $(t,\infty)$ and
+$T_{\ell+1},T_{\ell+2},\dots$. The $\sigma$-algebras $\mathcal K_\ell$, $\sigma(Z_c,c\in\Gamma)$ and
+$\mathfrak G_\ell$ are independent: they use disjoint coordinates of the five independent families of (P5), the
+Poisson epochs in $[0,t]$ and in $(t,\infty)$ are independent, the fresh turn counts are i.i.d., and the $Z_c$,
+$c\notin\mathcal C_0$, are i.i.d.\ $P_Z$ and independent of the initial residuals. The configuration $\Pi^{(\ell)}$
+of the epochs after $t$, shifted by $-t$ and marked by $T_{\ell+1},T_{\ell+2},\dots$, is
+$\mathfrak G_\ell$-measurable and has the law of $\Pi$; on $\{N(t)=\ell\}$, $\Pi_t=\Pi^{(\ell)}$.
+
+\emph{Step 3 (reduction of $\mathcal E$).} The class of the events $\mathcal E'$ for which some
+$\mathcal D'\in\mathcal K_\ell$ has $P((\mathcal E'\triangle\mathcal D')\cap O\cap\{N(t)=\ell\})=0$ is a
+$\sigma$-algebra that contains the null sets. It contains the generators of $\mathcal F_t$: each is $\{W\in D\}$
+for a random element $W$ (an epoch $\le t$, a turn count or a size vector of a session arrived by $t$, $U$, the path
+of $X$ up to $t$) that on $O\cap\{N(t)=\ell\}$ equals a $\mathcal K_\ell$-measurable one (Step~2, and Step~1 for the
+path). So there is $\mathcal D\in\mathcal K_\ell$, $\mathcal D\subseteq\{N(t)=\ell\}$, with
+$\mathbf 1_{\mathcal E}\mathbf 1_O\mathbf 1\{N(t)=\ell\}=\mathbf 1_{\mathcal D}\mathbf 1_O$ almost surely.
+
+\emph{Step 4 (computation).} Put
+$h_c=\varepsilon_c\mathbf 1\{Z_c>\theta_c\}g_c(Z_c-\theta_c)+(1-\varepsilon_c)g_c(Z_c)$ and
+$\eta_c=\varepsilon_c\mathbf 1\{Z_c>\theta_c\}\nu_{\theta_c}(g_c)+(1-\varepsilon_c)E[g_c(Z)]$; both vanish off
+$\{\varepsilon_c=0\}\cup\{Z_c>\theta_c\}$. By Steps 1 to 3, almost surely,
+with $\mathbf 1_\ell=\mathbf 1\{N(t)=\ell\}$,
+\begin{align*}
+\mathbf 1_{\mathcal E}\mathbf 1_O\mathbf 1_\ell\prod_cg_c(R_c(t))\,f(\Pi_t)
+&=\mathbf 1_{\mathcal D}\prod_ch_c\,f(\Pi^{(\ell)}),\\
+\mathbf 1_{\mathcal E}\mathbf 1_O\mathbf 1_\ell\prod_c\kappa_c&=\mathbf 1_{\mathcal D}\prod_c\eta_c.
+\end{align*}
+By the independence of Step~2 and Fubini, integrating out $(Z_c)_{c\in\Gamma}$ and $\Pi^{(\ell)}$, and using
+$E[\mathbf 1\{Z>\theta\}g(Z-\theta)]=\bar G_>(\theta)\nu_\theta(g)$, both
+$E[\mathbf 1_{\mathcal D}\prod_ch_cf(\Pi^{(\ell)})]$ and $E[\mathbf 1_{\mathcal D}\prod_c\eta_c]E[f(\Pi)]$ equal
+\begin{multline*}
+E\Big[\mathbf 1_{\mathcal D}\prod_{c\in\Gamma}\big(\varepsilon_c\bar G_>(\theta_c)\nu_{\theta_c}(g_c)\\
++(1-\varepsilon_c)E[g_c(Z)]\big)\Big]\,E[f(\Pi)].
+\end{multline*}
+Summing over $\ell$ gives~\eqref{PE:S-cond}.
+
+\ref{PE:S-cond-a} is the case $\Gamma=\emptyset$. \ref{PE:S-cond-b}: take $\Gamma=\{c\}$, $g_c=\mathbf 1_B$, $f=1$
+and the event $\mathcal E\cap\{L_c>t\}\in\mathcal F_t$; it is contained in $O$, and on it $R_c(t)=Z_c$ and
+$\kappa_c=P_Z(B)$. \ref{PE:S-cond-c}: under (K), $\nu_\theta$ is the exponential law of mean $\bar z$ for every
+$\theta$, so with $g_c=\mathbf 1_{[0,y)}$ every $\kappa_c$ equals $1-e^{-y/\bar z}$ on $O$.
+\end{proof}
+Equation~\eqref{PE:S-cond} is~\eqref{A:LF-61} of Lemma~\ref{A:LF-Lem6}\,(a) for the construction with preemption:
+the product over the tool calls that have not ended, with $\kappa_c=0$ for one that has. Steps 4 and~5 of the proof
+of Theorem~\ref{PE:thm-up} use \ref{PE:S-cond-a} and \ref{PE:S-cond-b}; Sub-section~\ref{PE:S-empty} uses
+\ref{PE:S-cond-c}.
+
+\begin{lemma}[Sessions in tool calls; Lemmas~\ref{A:FM-LemDfm} and~\ref{A:FM-LemO} with
+preemption]\label{PE:S-lem-tool}
+Assume \textup{(K$_{\rm fm}$)} and \textup{(Hi)}, in one of the two cases of this section.
+\begin{enumerate}[label=(\alph*), ref=(\alph*), leftmargin=*, itemsep=1pt]
+\item For every $u\ge0$, $E[n_{\rm tool}(u)]\le C_Y:=n_{\rm tool}(0)+b_C(1+\bar z)$. Hence
+$\liminf_{m\to\infty}n_{\rm tool}(m)<\infty$ almost surely, along the integers.
+\item Almost surely, the largest number of sessions in a tool call in an event state current at $t$, divided by
+$t$, tends to 0 as $t\to\infty$; in particular $n_{\rm tool}(t)/t\to0$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) By Lemma~\ref{A:LL-FactTC}, $n_{\rm tool}(u)\le n_{\rm tool}(0)+\sum_{c\notin\mathcal C_0}\mathbf 1\{L_c\le
+u<L_c+Z_c\}$. For $c\notin\mathcal C_0$, $L_c$ is a function of data independent of $Z_c$
+(Lemma~\ref{PE:S-lem-data}\,(d), (P5)), so $P(L_c\le u<L_c+Z_c)=E[\mathbf 1\{L_c\le u\}\bar G_>(u-L_c)]$ by Fubini.
+On every path, cover $[0,u]$ by the windows $[u-i-1,u-i]\cap[0,\infty)$, $i=0,\dots,\lfloor u\rfloor$, of length at
+most~1. By~\eqref{PE:S-win} at most $b_C$ indices $c$ have $L_c$ in the $i$-th window, and for them
+$\bar G_>(u-L_c)\le\bar G_>(i)$. So $\sum_{c\notin\mathcal C_0:\,L_c\le u}\bar G_>(u-L_c)\le
+b_C\sum_{i\ge0}\bar G_>(i)\le b_C(1+\bar z)$ (Lemma~\ref{A:FM-Eq01}). By Fatou's lemma
+$E[\liminf_mn_{\rm tool}(m)]\le C_Y$.
+
+(b) Let $\zeta(n)=\max_{m\le n,\,k\le K}Z_{m,k}$ over the fresh labels. For $\epsilon>0$,
+$\sum_mP(\max_kZ_{m,k}>\epsilon m)\le K\sum_m\bar G_>(\epsilon m)\le K\bar z/\epsilon<\infty$, so by the first
+Borel--Cantelli lemma $\limsup_n\zeta(n)/n\le\epsilon$ almost surely, for every rational $\epsilon$; with
+$N(t)/t\to\lambda$, $\zeta(N(t))/t\to0$ almost surely. In an event state current at $t$ the sessions in a tool call
+are initial or burst sessions, at most $n(0)+B$, or fresh sessions $m\le N(t)$ in a tool call $c=(m,k)$ with
+$L_c\le t\le L_c+Z_c$, so with $L_c\in[t-h,t]\cap[0,\infty)$, $h=\zeta(N(t))$; by~\eqref{PE:S-win} there are at
+most $R_{\max}+\bar I+\muhi h/c_{\min}$ of these.
+\end{proof}
+
+\subsubsection{Every position rule: proof of Proposition~\ref{PE:prop-back}\,\ref{PE:back-b}}\label{PE:S-back}
+In this sub-section the rules are those of the general case: any position rule, any victim, any item left,
+\textup{(Run-$\varsigma$)} and \textup{(Owe$^+$)}; $\bar I=\lfloor\poolM/\underline y\rfloor$.
+
+\begin{lemma}[Works, completions in a window and the valuation under \textup{(Owe$^+$)}]\label{PE:S-lem-win}
+Under the rules of this sub-section, on every locally finite path:
+\begin{enumerate}[label=(\alph*), ref=(\alph*), leftmargin=*, itemsep=1pt]
+\item\label{PE:S-win-a} If the work of run $l$ of a request is at least $c_{\min}$, in particular if run $l$ is its
+first run or is not admitted with an item of size at least $\underline y$, and the request completes in run
+$m\ge l$, then it receives at least $c_{\min}$ in the runs $l,\dots,m$.
+\item\label{PE:S-win-b} Under \textup{(Hi)}, for $0\le a\le a'$, at most
+$R_{\max}+\bar I+\muhi(a'-a)/c_{\min}$ requests complete at times in $[a,a']$.
+\item\label{PE:S-win-c} Take the valuation of Step~3 of the proof of Theorem~\ref{PE:thm-up}, except that a
+request that waits after a preemption is valued at $w-\omega$ if its session holds an idle item of size at least
+$\underline y$, and at $\max(c_{\min},w-\omega)$ otherwise. Then~\eqref{PE:val} of the paper holds, the state after the $n$-th
+event has at least $V_n/\Wmax$ present sessions, and in every event state every present session that does not run
+is worth at least $c_{\min}$, except at most $\bar I$ of them.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\ref{PE:S-win-a} By \textup{(Owe)}, as in Step~1, $w_m\ge w_l-\sum_{l\le l'<m}\omega_{l'}$; at the completion
+$\omega_m=w_m$, so $\sum_{l\le l'\le m}\omega_{l'}\ge w_l\ge c_{\min}$. The two cases named are (C) and the second
+half of \textup{(Owe$^+$)}.
+
+\ref{PE:S-win-b} Let $\Sigma_a$ be the event state after the last event before the time $a$. A request that
+completes in $[a,a']$ is of one of three kinds. (1) It runs in $\Sigma_a$: at most $R_{\max}$ requests. (2) It waits
+in $\Sigma_a$ after a preemption and its session holds there an idle item of size at least $\underline y$: at most
+$\bar I$ requests, by (Inv). (3) Neither. Then its first run admitted at a time $\ge a$ has work at least
+$c_{\min}$: by (C) if it is the first run of the request; otherwise the request waits in $\Sigma_a$ after a
+preemption, its session holds no idle item of size at least $\underline y$ in $\Sigma_a$, and none enters the pool
+while the request waits (an item of a session enters only at a completion or a preemption of one of its requests),
+so the run is not admitted with such an item. By \ref{PE:S-win-a} the request receives at least $c_{\min}$ from that
+run to its completion, all of it during $[a,a']$, in which at most $\muhi(a'-a)$ is delivered.
+
+\ref{PE:S-win-c} As in Step~3, with these events read differently. A preemption replaces the owed work $w-\omega$
+by $w-\omega$ or by $\max(c_{\min},w-\omega)$. A later admission with an item of size at least $\underline y$
+replaces $w-\omega$ by $w'\ge w-\omega$; another later admission replaces $\max(c_{\min},w-\omega)$ by
+$w'\ge\max(c_{\min},w-\omega)$, by \textup{(Owe$^+$)}. An eviction changes nothing, or, if it removes an item of
+size at least $\underline y$ of a session whose request waits after a preemption, replaces $w-\omega$ by
+$\max(c_{\min},w-\omega)$. So only a late hit lowers the value, by at most $\Delta$. A present session that does not
+run is in a tool call, or its request waits and is worth $c^h_k$, $c^m_k$ or $\max(c_{\min},w-\omega)$, all at
+least $c_{\min}$, or $w-\omega$ in the excepted case, which concerns at most $\bar I$ sessions.
+\end{proof}
+
+\begin{proposition}[Every position rule]\label{PE:S-prop-gen}
+Assume the rules of this sub-section, \textup{(K$_{\rm fm}$)}, \textup{(R)}, \textup{(Hi)}, \textup{(U$_\infty$)}
+with $b'$ and $\muinf$, and $\rhoK>\muinf$. Fix $\rho'\in(\muinf,\rhoK)$ and put $N_c=\poolM/x_{\min}$;
+$\tau=2\Delta N_c/(\rho'-\muinf)$ if $\Delta>0$ and $\tau=1$ if $\Delta=0$;
+$\varepsilon_h=\Delta N_c/\tau\le(\rho'-\muinf)/2$; $b''=\max\big(b',N_c+R_{\max}(1+\tau/\varsigma)\big)$;
+\[\eta=\frac1{\muhi}\min\Big\{\frac{c_{\min}^2}{2\Wmax},\ \frac{(\rho'-\muinf-\varepsilon_h)c_{\min}}
+{2\lambda\Wmax}\Big\};\]
+$\Lambda(t_0)$ as in clause (ii)(c), with this $\eta$ and the valuation of
+Lemma~\ref{PE:S-lem-win}\,\ref{PE:S-win-c}; and
+$v_\delta=b''+C_G/\Wmax+R_{\max}+\bar I+\muhi(\eta C_H+a_\delta)/c_{\min}$, with $C_G$, $C_H$ and
+$a_\delta$ as in clause (ii)(c) for this $\eta$. Then:
+\begin{enumerate}[label=(\alph*), ref=(\alph*), leftmargin=*, itemsep=1pt]
+\item\label{PE:S-gen-a} for every deterministic $t_0>t_B$ and $\delta\in(0,1)$, almost surely on
+$\{\Lambda(t_0)\ge v_\delta\}\cap\{\sigma_0<t_0\}$, with conditional probability at least $1-\delta$ given
+$\mathcal F_{t_0}$: $\outreq(t)\ge b'$ for every $t\ge t_0$, and at most $N_c(t-t_0)/\tau$ follow-ups sent after
+$t_0$ are admitted with their item at their first admission by the time $t$, for every $t\ge t_0$;
+\item\label{PE:S-gen-b} almost surely $\liminf_t\outreq(t)/t\ge(\rhoK-\muinf)/\Wmax$, and the same for $n(t)/t$ and
+for the number of sessions with a waiting request divided by $t$;
+\item\label{PE:S-gen-c} almost surely
+$\limsup_t\mathrm{Hits}(t)/\log t\le N_c/\log\big(1+\varsigma(\rhoK-\muinf)/(R_{\max}\Wmax)\big)$.
+\end{enumerate}
+Under \textup{(S$_*$)} and $\lambda>\mustar\lmiss$, \ref{PE:S-gen-b} and \ref{PE:S-gen-c} hold with $\mustar$ in
+place of $\muinf$: this is Proposition~\ref{PE:prop-back}\,\ref{PE:back-b}.
+\end{proposition}
+\begin{proof}
+$\mathcal B^\circ_{t_0}$ is the event of Step~4 of the proof of Theorem~\ref{PE:thm-up}, with the present $b''$.
+
+\emph{Step A (late hits).} Let $n>n_0$, and suppose that $\sigma_0<t_0$ and that the states after the events
+$n_0,\dots,n-1$ have at least $b''$ outstanding requests. Let $r$ be a late hit among the events $n_0+1,\dots,n$,
+sent at $S$ and admitted at $A$. As in (4a), $|\mathrm{Out}(S^-)|\ge b''$. By
+Lemma~\ref{PE:lem-order}\,\ref{PE:lo-wait} and $s_i\ge x_{\min}$,
+\begin{multline*}
+A-S\ \ge\ \varsigma\Big(\frac{b''-N_c+1}{R_{\max}}-1\Big)\\
+\ge\ \varsigma\Big(1+\frac\tau\varsigma+\frac1{R_{\max}}-1\Big)>\tau.
+\end{multline*}
+So no late hit is admitted before $t_0+\tau$. For an integer $j\ge1$ let $u=t_0+j\tau$. A late hit admitted at a
+time $A\in[u,u+\tau)$ was sent at $S<A-\tau<u$. In the event state after the last event before $u$ it waits, has
+never been admitted, and its item, which is resident from the completion of its previous turn to $A$, is resident.
+Each of these follow-ups holds the item of its previous turn, of size at least $x_{\min}$ (H2), and a session holds
+at most one idle item; by (Inv) there are at most $N_c$ of them. Hence $H_n\le N_c(t_n-t_0)/\tau$ and
+$\Delta H_n\le\varepsilon_h(t_n-t_0)$.
+
+\emph{Step B (a deep backlog persists).} Steps (4b) and (4c) hold with three changes: $\Delta H_n\le\varepsilon_hs$
+by Step~A, in place of $H_n=0$, so the state has at least
+$(V(t_0)-C_G+(\rho'-\muinf-\varepsilon_h)s)/\Wmax$ present sessions;
+Lemma~\ref{PE:S-lem-win}\,\ref{PE:S-win-b} in place of Step~2, so at most
+$R_{\max}+\bar I+\muhi h/c_{\min}$ tool calls; and the coefficient of $s$ is
+$(\rho'-\muinf-\varepsilon_h)/\Wmax-2\lambda\muhi\eta/c_{\min}\ge0$, by the choice of $\eta$. So, almost surely on
+$\{\Lambda(t_0)\ge v_\delta\}\cap\{\sigma_0<t_0\}$, $P(\mathcal B^\circ_{t_0}\mid\mathcal F_{t_0})\ge1-\delta$. On
+$\mathcal B^\circ_{t_0}$, $\outreq(t)\ge b''\ge b'$ for every $t\ge t_0$, and Step~A bounds the late hits. This is
+\ref{PE:S-gen-a}.
+
+\emph{Step C (a deep state is reached).} Step~5 holds with $R_{\max}+\bar I$ in place of $R_{\max}$ in
+$b_C$ and in $C_1$: of the sessions present at $m$ that do not leave in the window, at most $R_{\max}$ run at $m+1$,
+and every other one is worth at least $c_{\min}$ except at most $\bar I$ of them
+(Lemma~\ref{PE:S-lem-win}\,\ref{PE:S-win-c}). With Lemma~\ref{PE:S-lem-tool}\,(a),
+$P(\bigcup_m\mathcal B^\circ_m)=1$.
+
+\emph{Step D (growth).} Fix an integer $t_0>t_B$ and work on $\mathcal B^\circ_{t_0}$. Let $t>t_0$ and consider an
+event state current at $t$, the state after the $n$-th event, $n\ge n_0$, $t_n\le t\le t_{n+1}$. Since
+$\sigma\le\muinf$ on $[t_0,t_n)$, Lemma~\ref{PE:S-lem-win}\,\ref{PE:S-win-c} gives, if $n>n_0$, at least
+$(V(t_0)+A^m(t_0,t_n)-\muinf(t_n-t_0)-\Delta H_n)/\Wmax$ present sessions; for $n=n_0$ the state is $X(t_0)$, with at
+least $V(t_0)/\Wmax$ sessions. No event lies in $(t_n,t_{n+1})$, so the arrivals in $[t_n,t]$, and for $n=n_0$ those
+in $(t_0,t]$, are at the times $t_n$ or $t$: at most two, almost surely, each of work at most $\Wmax$. With $H(t)$ the
+number of late hits at times $\le t$, the state has, in both cases, at least
+$(V(t_0)+A^m(t_0,t]-\muinf(t-t_0)-\Delta H(t))/\Wmax-2$ present sessions. By the strong law,
+$A^m(t_0,t]/t\to\rhoK$; by Lemma~\ref{PE:S-lem-tool}\,(b) the sessions in a tool call in such a state are $o(t)$.
+Let $g(t)$ be the smallest number of outstanding requests of an event state current at $t$. Then, almost surely on
+$\mathcal B^\circ_{t_0}$,
+\begin{equation}\label{PE:S-growth}
+\liminf_{t\to\infty}\frac{g(t)}t\ \ge\ \frac1{\Wmax}\Big(\rhoK-\muinf-\Delta\limsup_{t\to\infty}\frac{H(t)}t\Big),
+\end{equation}
+and by Step~A the right side is at least $(\rhoK-\muinf-\varepsilon_h)/\Wmax>0$.
+
+\emph{Step E (few hits).} Let $0<\gamma\le(\rhoK-\muinf)/\Wmax$ be such that $g(t)\ge\gamma t$ for every
+$t\ge t_1$, for some finite random $t_1>t_0$; Step~D shows that such $\gamma$ exist. Let
+$d_1=\varsigma\gamma/R_{\max}$, $d_2=\varsigma(N_c/R_{\max}+1)$ and $\vartheta\in(0,d_1)$. Let $r$ be a follow-up
+sent at a time $S\ge t_1$ and admitted with its item at its first admission, at the time $A$. Its previous turn
+completes at an event of the process, and the state just before its send is current at $S$, so
+$|\mathrm{Out}(S^-)|\ge g(S)\ge\gamma S$; by Lemma~\ref{PE:lem-order}\,\ref{PE:lo-wait}, $A-S\ge d_1S-d_2$. Let
+$u\ge\max(t_1,d_2/(d_1-\vartheta))$. A follow-up admitted with its item at its first admission at a time
+$A\in[u,(1+\vartheta)u)$ was sent at a time $S<u$: either $S<t_1$, or $S\le(A+d_2)/(1+d_1)<u$. In the event state
+after the last event before $u$ it waits, has never been admitted, and its item is resident. As in Step~A, each of
+these follow-ups holds the item of its previous turn, of size at least $x_{\min}$ (H2), and a session holds at most
+one idle item; by (Inv) there are at most $N_c$ of them. So at most $N_c$ such admissions fall in
+$[u,(1+\vartheta)u)$ for every large $u$, and $\limsup_t\mathrm{Hits}(t)/\log t\le N_c/\log(1+\vartheta)$ (the
+finitely many follow-ups whose previous turn does not
+complete at an event of the process do not change the limit). In particular $H(t)/t\to0$,
+and~\eqref{PE:S-growth} gives $\liminf_tg(t)/t\ge(\rhoK-\muinf)/\Wmax$. This is \ref{PE:S-gen-b}:
+$\outreq(t)\ge g(t)$, $n(t)\ge\outreq(t)$, and the sessions with a waiting request are at least
+$\outreq(t)-R_{\max}$. So every $\gamma<(\rhoK-\muinf)/\Wmax$ is admissible above; letting $\vartheta\uparrow d_1$ and
+$\gamma\uparrow(\rhoK-\muinf)/\Wmax$ gives \ref{PE:S-gen-c}. Under \textup{(S$_*$)}, for
+$\epsilon\in(0,\rhoK-\mustar)$, \textup{(U$_\infty$)} holds with $\muinf=\min(\mustar+\epsilon,\muhi)$ and
+$b'=b'_\epsilon$; let $\epsilon\downarrow0$ along a sequence.
+\end{proof}
+
+\subsubsection{The place in arrival order, for an arbitrary initial state}\label{PE:S-place}
+Under \textup{(Place)} with an arbitrary initial state, \textup{(Ahead)} can fail, and with it
+Lemma~\ref{PE:lem-order}\,\ref{PE:lo-ahead}. But $\mathcal W=\emptyset$ in
+Lemma~\ref{PE:lem-order}\,\ref{PE:lo-cert} still holds. Under \textup{(Place)} the queue is sorted by $\prec$ in
+every event state: the waiting requests of the initial state stand in the order $\prec$, a send appends a request
+that follows every request sent before, a preemption inserts the request at its place, and an admission removes the
+head. A request $q\in\mathcal W$ was inserted behind $r$; but $q\in\mathrm{Out}(S^-)$ was sent before $r$, and
+\textup{(Place)} puts it before $r$. So (4a) of the proof of Theorem~\ref{PE:thm-up} holds. Under
+\textup{(Owe$^+$)}, Lemma~\ref{PE:S-lem-win} holds for every position rule. Hence Steps~3 to~6 of that proof go
+through with $R_{\max}+\bar I$ in place of $R_{\max}$ and the valuation of
+Lemma~\ref{PE:S-lem-win}\,\ref{PE:S-win-c}: \emph{Theorem~\ref{PE:thm-up} holds under \textup{(Place)} for every
+initial state when the works obey \textup{(Owe$^+$)}}, with
+$v_\delta=\max(b',\poolM/x_{\min})+C_G/\Wmax+R_{\max}+\bar I+\muhi(\eta C_H+a_\delta)/c_{\min}$. Under
+\textup{(Owe)} alone and an arbitrary initial state the statement is not proved here.
+
+\subsubsection{The system empties: proof of Theorem~\ref{PE:thm-low}\,\ref{PE:thm-low-c}}\label{PE:S-empty}
+Assume the hypotheses of Theorem~\ref{PE:thm-low}, with \textup{(K)} and \textup{(Sat$^m$-1)}, whose constant is
+$\muone$. Let $A_0$ be an integer with $P(\mathrm{Poisson}(\lambda)>A_0)\le\psi/4$, $N''=\hat N+A_0$, $s_0$ an
+integer with $s_0>(\Theta N''\Wmax+C_L)/\muone+N''(K-1)$, and
+\begin{equation}\label{PE:S-ce}
+\delta_\Theta=\big(1-e^{-1/\bar z}\big)^{N''(K-1)}e^{-\lambda(s_0+1)},\qquad c_\Theta=\frac{\delta_\Theta\,\psi}4.
+\end{equation}
+\emph{Step 1 (integer times with few sessions).} Let $\mathcal G$ be the set of the integers $m\ge t_B+1$ with
+$n(m)\le N''$ and $\sigma_0<m$. The number of $m\le n$ such that $[m-1,m)$ contains a $u$ with $n(u)\le\hat N$ is at
+least $|\{u\le n:n(u)\le\hat N\}|$; for such $m$, $n(m)\le\hat N+N_{\rm arr}(m-1,m]$. The numbers
+$N_{\rm arr}(m-1,m]$, $m\ge t_B+1$, are i.i.d.\ Poisson($\lambda$), so by the strong law the integers $m$ with
+$N_{\rm arr}(m-1,m]>A_0$ have density at most $\psi/4$; and $\sigma_0<\infty$. With
+Theorem~\ref{PE:thm-low}\,\ref{PE:thm-low-b}, $\liminf_n\frac1n|\mathcal G\cap[0,n]|\ge\psi/2-\psi/4=\psi/4$ almost
+surely.
+
+\emph{Step 2 (the emptying event).} For an integer $m\ge t_B$ let $\Gamma_m$ be the set of the tool calls
+$c=(j,k)$, $k<T_j$, of the sessions $j$ present in $X(m)$ that have not ended at $m$ (in progress or not started);
+it is an $\mathcal F_m$-measurable finite random set with at most $n(m)(K-1)$ elements, and on $\{\sigma_0<m\}$ it
+does not meet $\mathcal C_0$. Let
+\begin{multline*}
+E_m=\{m\in\mathcal G\}\cap\{\text{no arrival in }(m,m+s_0+1]\}\\
+\cap\{R_c(m)<1\text{ for every }c\in\Gamma_m\}.
+\end{multline*}
+Decomposing over the countably many values of $\Gamma_m$ and applying
+Lemma~\ref{PE:S-lem-cond}\,\ref{PE:S-cond-c} with $y=1$ and $f=\mathbf 1\{\text{no epoch in }(0,s_0+1]\}$ gives,
+for every $\mathcal E\in\mathcal F_m$, $P(E_m\cap\mathcal E)\ge\delta_\Theta\,P(\mathcal E\cap\{m\in\mathcal G\})$:
+almost surely $P(E_m\mid\mathcal F_m)\ge\delta_\Theta\mathbf 1\{m\in\mathcal G\}$.
+
+\emph{Step 3 (on $E_m$ the system is empty on $[m+s_0,m+s_0+1]$).} On $E_m$ no session arrives in
+$(m,m+s_0+1]$, so $n$ does not increase there. Suppose $n(m+s_0)\ge1$; then $n\ge1$ on $[m,m+s_0]$. Let $R$ be the
+set of the $u\in[m,m+s_0]$ at which a request runs and $Q$ its complement in $[m,m+s_0]$. By (Sat$^m$-1) and
+\textup{(Spend)}, $\muone|R|\le\int_m^{m+s_0}\sigmam\le\Theta\tilde V^m(m)+C_L\le\Theta N''\Wmax+C_L$. At $u\in Q$ no
+request runs, so none waits (by (I), as in the proof of Theorem~\ref{PE:thm-low}), and every session present is in
+a tool call $c$, with $u\in[L_c,\Gamma_c)$; this session was present at $m$, and $c$ had not ended at $m$, so
+$c\in\Gamma_m$. The part of $[L_c,\Gamma_c)$ after $m$ has length $R_c(m)<1$. So $|Q|\le|\Gamma_m|\le N''(K-1)$, and
+$s_0=|R|+|Q|\le(\Theta N''\Wmax+C_L)/\muone+N''(K-1)<s_0$, a contradiction. So $n(m+s_0)=0$, and $n$ stays $0$
+until the next arrival, after $m+s_0+1$.
+
+\emph{Step 4 (density).} $E_m$ need not be an event of the path up to a finite time: it contains tool times of tool
+calls that may not have ended. Let
+\begin{multline*}
+E'_m=\{m\in\mathcal G\}\cap\{\text{no arrival in }(m,m+s_0+1]\}\\
+\cap\{n(m+s_0)=0\}\ \in\ \mathcal F_{m+s_0+1}.
+\end{multline*}
+By Step~3, $E_m\subseteq E'_m$, so $P(E'_m\mid\mathcal F_m)\ge\delta_\Theta\mathbf 1\{m\in\mathcal G\}$ by Step~2;
+and on $E'_m$ the system is empty on $[m+s_0,m+s_0+1]$. Let $p=s_0+1$. For each residue $r$ modulo $p$, the indicators
+$\chi_j=\mathbf 1_{E'_{r+jp}}$ are $\mathcal F_{r+(j+1)p}$-measurable and bounded, so by the strong law for
+martingale differences, Lemma~\ref{A:TS-LemM},
+$\frac1J\sum_{j<J}(\chi_j-P(E'_{r+jp}\mid\mathcal F_{r+jp}))\to0$ almost surely. Summing over the residues,
+$\liminf_n\frac1n|\{m\le n:E'_m\}|\ge\delta_\Theta\liminf_n\frac1n|\mathcal G\cap[0,n]|\ge\delta_\Theta\psi/4$. The
+intervals $[m+s_0,m+s_0+1]$ of empty time given by the $E'_m$ overlap only at end points. Hence
+$\liminf_t\frac1t|\{u\le t:n(u)=0\}|\ge\delta_\Theta\psi/4=c_\Theta$. Clause \ref{PE:thm-low-c} is proved for
+exponential tool times only.
+
+\subsubsection{Three servers: Theorem~\ref{PE:thm-low} and
+Propositions~\ref{PE:prop-edge} and~\ref{PE:prop-back}}\label{PE:S-servers}
+\emph{\textup{(S1)} The factor $1+\kappa$ of Theorem~\ref{PE:thm-low} cannot be improved.} Take an instance with
+all sizes~1, $\poolM=1$, $c^h_k=c^m_k$ for every $k$ and the empty initial state, and $\lambda>\lmiss/(1+\kappa)$.
+Fix $\epsilon_1\in(0,1)$ with
+$\lambda>\lmiss/(1+(1-\epsilon_1)\kappa)$. One request runs at a time, because $\poolM=1$. The server admits the
+head as soon as it fits and serves it at rate~1; it preempts each of the first $\kappa$ runs of every request at
+the instant at which the service received in the run reaches $1-\epsilon_1$ times its work; nothing is left, the
+request returns to the head and is admitted again at once, with the miss work; its run number $\kappa+1$ is not
+preempted. The initial state is empty, so every run is admitted at an event of the process; a preempted run, of
+work at least $c_{\min}$, has received $1-\epsilon_1$ times its work at rate~1, so \textup{(Run-$\varsigma$)} holds
+with $\varsigma=(1-\epsilon_1)c_{\min}$. \textup{(Owe)} holds, and the
+rate is~1 whenever a request runs, so (I), (Hi), (Sat$^m$-1) and (S$_*$) hold with $\mustar=1$. A request $(j,k)$
+that completes has received $(1+(1-\epsilon_1)\kappa)c^m_k$, so a session $j$ that has left has received
+$W'_j=(1+(1-\epsilon_1)\kappa)\sum_{k\le T_j}c^m_k\le(1+\kappa)\Wmax$, and the service delivered by $t$ is at most
+$t$. Hence the fresh sessions present at $t$ have $\sum W'_l\ge\sum_{l\le N(t)}W'_l-t$, so
+$n(t)\ge(\sum_{l\le N(t)}W'_l-t)/((1+\kappa)\Wmax)$, and by the strong law
+\[\liminf_{t\to\infty}\frac{n(t)}t\ \ge\ \frac{\lambda(1+(1-\epsilon_1)\kappa)/\lmiss-1}{(1+\kappa)\Wmax}\ >\ 0.\]
+$n_{\rm tool}(t)/t\to0$ by Lemma~\ref{PE:S-lem-tool}\,(b), so the same bound holds for $\outreq(t)/t$.
+
+\emph{\textup{(S2)} Proposition~\ref{PE:prop-edge}\,\ref{PE:edge-d}.} Let $b_p\ge2$, and take an instance with
+the empty initial state. The server admits the head as soon as it fits and serves at the total rate~1. In a state
+with fewer than $b_p$ outstanding requests it gives the
+whole rate to the running request admitted last and preempts that request as soon as it has received half the work
+of its run, at once if it has received more; nothing is left, the request returns to the head, and every later run
+has the miss work. In a state with at least $b_p$ outstanding requests it does not preempt, and the whole rate goes
+to one running request, chosen at each event and kept until the next event. The initial state is empty, so every
+run is admitted at an event of the process; a preempted run has received at least half its work, at least
+$c_{\min}/2$, at a rate at most~1. So \textup{(Deep)} holds, \textup{(Run-$\varsigma$)} holds with
+$\varsigma=c_{\min}/2$, and the rate is~1 whenever a request runs. Between two
+consecutive events the service of one run only increases, so at most one completion falls due at an instant; a
+completion that is due comes before the server's candidate, by \textup{(Run-$\varsigma$)}, and arrivals and sends at
+that instant only raise the count. So a run that reaches its work while at least $b_p$ requests are outstanding
+completes from a state with at least $b_p$, and leaves at least $b_p-1\ge1$. In a state with fewer than $b_p$ only
+the run admitted last is served, and it is stopped when it has received half its work, or at once if it has already
+received more; in both cases it has received less than its work, because a completion that was due came first. So
+no completion leaves the system empty, at any arrival rate. The restriction on the rate is needed: if the rate
+could be shared in any way while at least $b_p$ requests are outstanding, two runs could reach their work at the
+same instant (with $b_p=2$ and unit works: $A$ has received $1/4$ when $B$ arrives, and the rates are $3/7$ and
+$4/7$); after the first completion one request would be outstanding with its work received, its completion would
+come before the server's preemption, and the system would empty.
+
+\emph{\textup{(S3)} Proposition~\ref{PE:prop-back}\,\ref{PE:back-a}.} The server serves the only running request at
+rate~1 and admits the head at once when no request runs. It has two modes. In the mode \textsc{normal} it does not
+preempt. When a non-final turn $(i,k)$ completes in the mode \textsc{normal}, at the time $L$, the mode becomes
+\textsc{protect}$(i)$, until the follow-up $r=(i,k+1)$ is admitted; in this mode every other request that is
+admitted is preempted when its run has lasted $\varsigma$, leaves nothing, re-enters at the back, and has the miss
+work again. When $r$ is admitted the mode is \textsc{normal} again.
+(1) \emph{In the mode \textsc{protect}$(i)$ the item of $i$ is not evicted.} A request admitted in this mode other
+than $r$ is preempted before it completes, since its work is at least $c_{\min}>\varsigma$ and the rate is~1. So no
+turn completes in this mode, the preemptions leave nothing, and the item of $i$, inserted at $L$, stays the most
+recent idle item. Every admission in this mode happens with no request running and evicts idle items in increasing
+recency until one reservation and the idle items fit in $\poolM\ge2$; the most recent idle item stays.
+(2) \emph{The mode ends, with a hit.} $r$ is sent at $S=L+Z_{i,k}<\infty$ and joins the end of the queue. From then
+on the requests before it are admitted one after the other, each run lasts $\varsigma$, and each preempted request
+re-enters behind $r$, as does every request sent later. After finitely many runs $r$ is the head and is admitted,
+with its item by (1).
+(3) \emph{Every follow-up is such an $r$.} Every completion is in the mode \textsc{normal}, by (1), and an admitted
+follow-up runs to its end, because it is the only running request and the mode is \textsc{normal} until it
+completes. So every preempted run is a first turn, which removed no item at its admission: the server obeys (S) as
+well as (E).
+(4) \emph{Infinitely many follow-ups are sent.} Otherwise the mode is \textsc{normal} from some time on; then the
+server is a single-server FCFS queue without preemption that is never idle while a request waits, every service
+lasts at most $\max_kc^m_k$, and every waiting request is completed after finitely many services. Almost surely
+infinitely many sessions with at least two turns arrive ($G_2>0$), and the first turn of one that arrives after
+that time completes in the mode \textsc{normal} and starts a mode \textsc{protect}: a contradiction.
+For every $N$, a send with $N$ requests of other sessions outstanding has positive probability ($N$ sessions arrive
+while the first turn of a session with two turns runs) and ends with a hit. The server holds the head while a
+request runs, which item~\ref{A:modelK-fcfs} of Definition~\ref{A:modelK} allows. For a server that admits the head
+as soon as it fits, take $\poolM=3$, every reservation of size~2 and every item of size~1: then one request runs at
+a time under that rule, an admission with no request running leaves the most recent idle item in the pool, and (1)
+to (4) hold as written.
+
+\subsubsection{Completions in a window at the back, under \textup{(Owe)} alone}\label{PE:S-bank}
+\begin{example}\label{PE:S-ex-bank}
+$\poolM=1$ and all sizes~1, so one request runs at a time; $T\equiv1$ and $c^m_1=c^h_1=1$, so $c_{\min}=1$; the rate
+is~1 while a request runs, so $\muhi=1$; $\varsigma=1/2$; the initial state is empty and $n\ge3$ burst sessions
+arrive at time~0. Consider a path with no Poisson arrival before the time $n$, an event of positive probability,
+and fix $\epsilon\in(0,1/2)$. The server admits the head at once when no request runs, preempts the first run of
+each burst request when the run has lasted $1-\epsilon\ge\varsigma$, leaves nothing, and sends the request to the
+back; the stopped run still owed $\epsilon$. From the time $n(1-\epsilon)$ on, each request is at the head in turn,
+is resumed with the work $w'=\epsilon$, and is not preempted again. \textup{(Owe)} holds:
+$w-\omega=\epsilon\le w'\le c^m_1$. The second half of \textup{(Owe$^+$)} fails: $w'<c_{\min}$ and its session holds
+no item. The $n$ requests complete at times in $[n(1-\epsilon),n]$, a window of length $n\epsilon$, while a bound of
+the form~\eqref{PE:S-win} would allow $R_{\max}+\bar I+\muhi n\epsilon/c_{\min}=1+\bar I+n\epsilon$
+completions; $n$ and $\epsilon$ are free, so no constant in place of $\bar I$ will do. The example shows
+no more than this: it does not show that
+Proposition~\ref{PE:prop-back}\,\ref{PE:back-b} fails under \textup{(Owe)}.
+\end{example}
+
+\subsection{Retraction: preemption with recomputation}\label{RT:sec}
+
+\ModelK{} has no preemption (App.~\ref{A:sub-A3}). Both engines can stop a running request when the pool runs out
+and compute it again later. This section adds that step to \modelK{}, as a \emph{retraction}, and says which
+statements of App.~\ref{app:model} survive it. The sufficient half of the hit rule survives every variant. The miss
+certificate survives when a retracted request returns to the head of the queue. It fails when the request goes to
+the back of the queue and leaves nothing in the pool, for every count of outstanding requests, and it holds again, with a larger count, when the request
+leaves its context behind (Proposition~\ref{RT:prop1}). Where a certificate holds, the trap above the threshold
+holds, whatever amount of work is discarded: with the printed constants under re-entry at the head with (E) or (S),
+and with a changed valuation or a larger count otherwise (Proposition~\ref{RT:prop2}). The lower side fails as printed.
+It holds when its rate bounds count only the service that is not discarded later (Proposition~\ref{RT:prop3}).
+
+\paragraph{What the two engines do.}
+What follows is read from the public source code of the two versions used here; the names are theirs.
+\emph{SGLang 0.5.22.} Before each decode step, \fpath{Scheduler.update_running_batch} asks whether the step fits,
+evicting unlocked cache entries as far as needed (\fpath{ScheduleBatch.check_decode_mem}). If it does not,
+\fpath{ScheduleBatch.retract_decode} takes running requests out one at a time, the one with the fewest decoded
+tokens first, until the rest fits or one request is left. For each, \fpath{release_kv_cache} frees the cache
+positions of its decoded tokens and unlocks its prompt in the prefix tree. The prompt was inserted there after the
+prefill (\fpath{checkpoint_kv_cache}); it stays cached and is evicted like any idle entry, in LRU order. The decoded
+token ids are kept. The request joins the \emph{back} of the waiting queue (\fpath{Scheduler._add_request_to_queue}),
+and FCFS does not reorder the queue. When it is admitted again, its prompt and its decoded ids are matched against
+the tree. A waiting request that does not fit waits, and nothing is retracted for it.
+\emph{vLLM 0.32.0.} In each step \fpath{Scheduler.schedule} first gives every running request the blocks of its next
+step (\fpath{KVCacheManager.allocate_slots}). If the free blocks do not suffice, cached blocks that no request uses
+counting as free, it preempts the running request admitted last (\fpath{Scheduler._preempt_request}): the blocks are
+freed, the count of computed tokens is set to zero, and the request goes to the \emph{front} of the waiting queue
+(\fpath{FCFSRequestQueue.prepend_request}). A freed block keeps its hash until it is handed out again, the last
+blocks of a request first (\fpath{BlockPool.free_blocks}); so a preempted request finds again what was not reused and
+computes the rest again. No waiting request is admitted in a step that preempted. So both engines discard work,
+neither discards at once what the request had cached, vLLM puts the request at the front of the queue, and SGLang at
+the back.
+
+\paragraph{Admission, matching and eviction: the functions read.} App.~\ref{app:hypotheses} reports what
+a reading of the two engines' scheduler and cache code, under our tests' flags, found against the hypotheses; these are
+the functions it read. At SGLang 0.5.22, admission is in \fpath{Scheduler.get_new_batch_prefill} with
+\fpath{SchedulePolicy} (first-come policy, no sorting) and \fpath{PrefillAdder}; matching is \fpath{match_kv_cache} in
+the cache's common module, and a finished request is inserted by \fpath{release_kv_cache}; eviction of unlocked leaves
+is in the full component of the unified radix tree (its device-eviction functions); retraction is
+\fpath{ScheduleBatch.retract_decode}, called from \fpath{Scheduler.update_running_batch}. At vLLM 0.32.0, admission is
+in \fpath{Scheduler.schedule} over the first-come request queue; matching is \fpath{KVCacheManager.get_computed_blocks}
+over chained hashes of 16-token blocks; eviction is \fpath{BlockPool.get_new_blocks}, which pops the free-block queue to
+which freed blocks are returned in reverse order; preemption is \fpath{Scheduler._preempt_request}, choosing the
+request admitted last.
+
+\paragraph{How often it happened in the scored runs (post hoc).}
+We counted retractions and preemptions in the \num{RTRUNS} scored runs of the burst tests and the rescue test, from
+each run's server log and from the engine's own counters, which the client recorded every 5\,s. In the
+\num{RTSGRUNS} SGLang runs, of which \num{RTSGLOST} lost their hits and \num{RTSGKEPT} kept them, no request was
+retracted. The evidence is the server logs: the engine writes a warning line at every decode step that retracts,
+and no log has it. The engine's gauge of retracted requests, which is set at such a step and was read only every
+5\,s, supports this: it is zero in all \num{RTSGSCR} samples. In the \num{RTVLLOST} vLLM runs of the burst arm, all
+of which lost their hits, the engine's counter shows \num{RTVLPRE} preemptions a run: \num{RTVLPRESUM} in all,
+\num{RTVLPREPCT} of the \num{RTVLPREREQ} requests they completed, none before the burst and \num{RTVLPRELATE} more
+than 600\,s after it began. The \num{RTVLKEPT} other vLLM runs (no burst, or the burst with the cap) kept their hits
+and had \num{RTVLKEPTPRE} preemptions in all, both in runs with the cap, after the burst. These counts were made after
+the runs were scored; no test had a criterion on them. The runs of the lifetime, bracket and recovery tests were not
+counted.
+
+\paragraph{The model with retraction.}
+\begin{definition}[\ModelK{} with retraction]\label{RT:def}
+\ModelK{} (Definition~\ref{A:modelK}) with these additions.
+\begin{enumerate}[label=\arabic*., ref=\arabic*, leftmargin=*, itemsep=1pt]
+\item\label{RT:def-run} \emph{Runs.} The server's candidate next event (item~\ref{A:modelK-con}) may also be the
+\emph{retraction} of a running request. A \emph{run} of a request lasts from one of its admissions to its next
+retraction or to its completion; a request may have several runs. The work rule (C) is read per run: the work $w$ of
+a run is fixed at its admission, the request is served only while it runs, and it completes when the service
+received in its current run reaches $w$. At a retraction of $q$ the request leaves the running set, its reservation
+$e_q$ is released, the service of the run is discarded, and $q$ waits again. A candidate retraction is legal only if
+the request runs and its run has lasted at least $\varsigma$, for a fixed $\varsigma>0$, the length of a run being
+measured from the later of its admission and time~0; for a request that runs in the initial state, whose admission
+is not an event of the process, the admission of its first run is read as event~0. The truncated rule of
+App.~\ref{A:sub-A2} drops an illegal candidate retraction as it drops an illegal candidate admission.
+\item\label{RT:def-queue} \emph{The queue.} The waiting requests form a list, the \emph{queue}. A request that is
+sent joins it at the end, and only its first element, the head, may be admitted (item~\ref{A:modelK-fcfs}). The
+order $\prec$ stays the order of the sends. A retracted request is put before every waiting request (re-entry at the
+head, (H)), or after every waiting request (re-entry at the back, (B)).
+\item\label{RT:def-leave} \emph{What a retraction leaves.} At the retraction of a run of $q=(j,k)$ the server leaves
+in the pool either nothing or one idle item of session $j$, of a size $y\in(0,e_q]$ and with a recency that is an
+event not later than the retraction. The leave rule is (E), \emph{evicted}: nothing is ever left; or (S),
+\emph{stays}: the item that the run removed at its admission, if it removed one, is put back with its size and its
+recency, and nothing else is ever left; or (G), \emph{general}: any rule as above, for example one that leaves the
+context the run has computed. Items of equal recency are evicted in the fixed order of labels (item~\ref{A:modelK-con}).
+\item\label{RT:def-adm} \emph{Admissions.} Every admission, the first or a later one, follows
+item~\ref{A:modelK-lru}: if the session's item is resident it is removed from the idle set, and the admission is
+\emph{with the item}; otherwise it is \emph{without}; then idle items are evicted in increasing recency until (Inv)
+holds. The first admission of a follow-up is a hit, with work $c^h_k$, if it is with the item, and a miss, with work
+$c^m_k$, if not. The work $w'$ of a later run obeys (W$_{\rm re}$): $c_{\min}\le w'\le c^m_k$ and $w'\ge w-\omega$,
+the work that the request still owed when its previous run, of work $w$ and received service $\omega$, was
+retracted. Under (E) and (S) every run has the work of (C): $c^h_k$ with the item, $c^m_k$ without.
+\item\label{RT:def-ref} \emph{Refresh} (an option, (F$_w$) with an integer $w\ge1$; used only in
+Lemma~\ref{RT:lem-refresh} and in the last clause of Proposition~\ref{RT:prop2}). The candidate may also be a
+\emph{refresh}: the idle item of a session whose request stands among the first $w$ of the queue gets the recency of
+that event. It is legal only if that item was not refreshed during the last $\varsigma$.
+\end{enumerate}
+The rules of items~\ref{RT:def-queue} to~\ref{RT:def-ref} are, like the candidate, measurable functions of
+$(\mathcal E_n,U)$ defined on every history, and (W$_{\rm re}$) holds on every history. The miss-valued rate $\sigmam$ uses the work of the current run. $\mathrm{Hits}$,
+$\mathrm{Fol}_a$, $\mathcal T_{t_0}$ and $\mathcal B_{t_0}$ are read for first admissions: $\mathcal T_{t_0}$ is the
+event that no follow-up sent at a time $>t_0$ is admitted with its item at its first admission.
+\end{definition}
+In \modelK{} a reservation covers the completion, so no step of a running request can fail for lack of room, and
+nothing forces a retraction: the server retracts at will, and the statements below hold for every such rule. An
+engine retracts because it does not reserve the whole completion at admission. Under (E) and (S) the works of (C)
+obey (W$_{\rm re}$), and a follow-up first admitted without its item is admitted without it at every later
+admission (Proposition~\ref{RT:prop1}\,(d)); so $\mathcal T_{t_0}$ is then the event of App.~\ref{A:sub-A1}. Under
+(G) a request can be admitted again with the item that its own retracted run left; (W$_{\rm re}$) then says that
+this saves no more work than the run had received.
+
+\begin{lemma}[The construction with retraction\qstatus{RTLEM}{; }{}]\label{RT:lem0}
+For every process built by the construction of Definition~\ref{RT:def} (either re-entry rule, any leave rule, any
+rate rule that is locally integrable on every history, any miss-declaration rule, with or without (F$_w$)), on every
+path with finitely many arrivals in bounded time:
+\begin{enumerate}[label=(\roman*), ref=\thetheorem(\roman*), leftmargin=*, itemsep=1pt]
+\item\label{RT:lem0-lf} finitely many events occur in bounded time; without (F$_w$), with $R(t)$ as in
+Lemma~\ref{A:LL-FactLF}, at most $B+N(t)+I_0+(4+3t/\varsigma)R(t)$ events other than event~0 occur at times $\le t$;
+\item\label{RT:lem0-inv} (Inv) holds in every event state, a session holds at most one idle item, and none while
+its request runs; at most $R_{\max}$ requests run;
+\item\label{RT:lem0-ord} the requests that have never been admitted stand in the queue in the order of their sends,
+and a request is admitted for the first time only after every request sent before it has been admitted;
+\item\label{RT:lem0-head} under (H), in an event state whose head has never been admitted, no retracted request
+waits.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) The runs of one request, each taken from the later of its admission and time~0 to its end, are disjoint
+intervals of $[0,\infty)$, and a retracted run has length at least $\varsigma$ (Definition~\ref{RT:def}, the initial
+runs included); so the $m$-th retraction of a request is at a time $\ge m\varsigma$, and a request has at most
+$t/\varsigma$ retractions and $1+t/\varsigma$ admissions at times $\le t$, one send and at most one completion. The
+requests of the initial state are among the $R(t)$ requests of Lemma~\ref{A:LL-FactLF}.
+An eviction removes an idle item that was in the initial state, was inserted at a completion, or was left at a
+retraction. Arrivals are counted as in Lemma~\ref{A:LL-FactLF}; the sum is the bound. With (F$_w$), each of these
+finitely many items is refreshed at most $1+t/\varsigma$ times.
+(ii) By induction over the events, as in the proof of Lemma~\ref{A:T1-TruncAdm}\,(ii). The new case is a retraction:
+the reservation $e_q$ leaves, at most an item $y\le e_q$ enters, and the session had no idle item while $q$ ran. At
+an admission the session's idle item, inserted or left, is removed first, so a session never holds two. A refresh
+changes no size.
+(iii) By induction: a send puts a request at the end, a retraction inserts a request that has been admitted, and an
+admission removes the head; so two requests that have never been admitted keep the order of their sends. A request
+admitted for the first time is the head, so no request that has never been admitted stands before it. Waiting
+requests of the initial state count as never admitted and running ones as admitted (item~\ref{A:modelK-init}).
+(iv) Under (H) the queue is, by the same induction, the retracted waiting requests followed by those never
+admitted.
+\end{proof}
+
+\paragraph{The hit rule and the certificate.}
+The notation is that of App.~\ref{A:sub-A3}: $r=(i,k+1)$ is a follow-up whose previous turn completes at an event
+$L$ of the process, $S$ is its send, $s_i=x_{i,k}$, and $\mathcal R$, $J$, $q^*_j$, $D^+$, $D^-$, $D^-_{\rm free}$,
+$\mathrm{Out}(S^-)$ and $\underline x_q$ are as there. $A$ is now the \emph{first} admission of $r$.
+
+\begin{proposition}[The hit rule and the certificate with retraction\qstatus{RTCERT}{; }{}]\label{RT:prop1}
+In \modelK{} with retraction and without refresh, for any server obeying Definition~\ref{RT:def}, on every locally
+finite path:
+\begin{enumerate}[label=(\alph*), ref=\thetheorem(\alph*), leftmargin=*, itemsep=1pt]
+\item\label{RT:prop1-a} \emph{Sufficient for a hit.} Under either re-entry rule and any leave rule, in either mode:
+if $D^++s_i\le\poolM$, then $r$ is admitted with its item at $A$.
+\item\label{RT:prop1-b} \emph{The certificate, re-entry at the head.} Under (H) and any leave rule: in keep mode, if
+$r$ is admitted with its item at $A$, then $D^-+s_i\le\poolM$; in free mode, $D^-_{\rm free}+s_i\le\poolM$. Hence
+Lemma~\ref{A:ST-A2b} holds for the first admission: in keep mode, if $\sum_{q\in\mathrm{Out}(S^-)}\underline
+x_q+s_i>\poolM$, in particular if at least $\poolM/x_{\min}$ requests of other sessions are outstanding at $S^-$,
+then $r$ misses at $A$.
+\item\label{RT:prop1-c} \emph{Re-entry at the back.} Let $\mathcal W$ be the set of the requests of
+$\mathrm{Out}(S^-)$ that, just before $A$, wait after a retraction while their session holds no idle item more recent
+than $L$. For $q\in\mathrm{Out}(S^-)\setminus\mathcal W$ let $h_q=x_q$, or, if $q$ waits just before $A$, the size
+of its session's idle item. In keep mode, under either re-entry rule: if $r$ is admitted with its item at $A$, then
+$\sum_{q\in\mathrm{Out}(S^-)\setminus\mathcal W}h_q+s_i\le\poolM$. Under (B) every request of $\mathcal W$ was
+retracted between $S$ and $A$, so $|\mathcal W|$ is at most the number $N_{\rm ret}(S,A)$ of retractions in that
+interval; under (B) with (E) or (S), every $h_q$ is at least $x_{\min}$, and $r$ misses at $A$ whenever
+$x_{\min}\,(|\mathrm{Out}(S^-)|-N_{\rm ret}(S,A))+s_i>\poolM$. Under (B),
+if every retraction leaves an item of size at least $\underline y$ whose recency is not earlier than the admission
+of its run, then every request of $\mathcal W$ runs in the event state at $L$, so $|\mathcal W|\le R_{\max}$, and
+$r$ misses at $A$ whenever $\min(x_{\min},\underline y)\,(|\mathrm{Out}(S^-)|-R_{\max})+s_i>\poolM$. Under (B) with
+(E) or (S), the statements of (b) can fail.
+\item\label{RT:prop1-d} \emph{Later admissions.} Under (E), every admission of $r$ after the first is without its
+item. Under (S), if $r$ is admitted without its item at $A$, it is admitted without it at every later admission.
+\item\label{RT:prop1-e} \emph{No count at the back when nothing is left.} Under (B) with (E) or (S), in keep mode,
+no number of outstanding requests guarantees a miss: for every integer $N\ge1$ there is a server obeying
+Definition~\ref{RT:def} and (I), which admits the head whenever fewer than two requests run and turn~1 of a fixed
+session $i$ does not run, with $\poolM=3$ and all sizes~1, and a path on which
+a follow-up of session $i$ sent while $N$ requests of other sessions are outstanding is admitted with its item at
+its first admission.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Session $i$ holds one idle item on the event interval $(L,A)$, the item $s_i$ inserted at $L$: an item that a run of
+$(i,k)$ left was removed at the next admission of $(i,k)$ or evicted (Lemma~\ref{RT:lem0-inv}). It has recency $L$,
+and it leaves the pool before $A$ only by an eviction at an admission, first or later, of another request.
+
+\emph{Step 0.} A request has an admission before $A$ if and only if it precedes $r$ in $\prec$. Indeed, by
+Lemma~\ref{RT:lem0-ord} a request sent after $S$ is admitted for the first time after $r$ is, and every request sent
+before $S$ has been admitted when $r$ is admitted for the first time; requests of the initial state precede $r$ and
+run or are admitted before $A$.
+
+\emph{(a)} Suppose $i$'s item is evicted at an admission of a request $q$ at an event $u\in(L,A)$. As in the proof
+of Lemma~\ref{A:ST-A1}\,(a), every idle item with recency before $L$ is gone and the eviction is needed, so the
+reservations of the requests running at $u$, $e_q$, the idle items still resident (each with a recency not before
+$L$) and $s_i$ sum to more than $\poolM$. None of these terms other than $s_i$ belongs to session $i$, whose only outstanding request between
+$L$ and $A$ is $r$, not yet admitted. A request $p$ running at $u$ has an admission before $A$, so $p\prec r$
+(Step~0), and it is not completed before $L$; the same holds for $q$. A resident idle item of another session was
+inserted at a completion, an event other than $L$ and not before it, hence after $L$, of a request admitted before
+$u$; or it was left at the retraction of a request $p$, an event not earlier than the recency, hence after $L$; so
+$p$ is not completed before $L$, and $p\prec r$ by Step~0. So every term other than $s_i$ belongs to a request of $\mathcal R$. Each session contributes at most one
+term (Lemma~\ref{RT:lem0-inv}; the own item of $q$ was removed before the evictions), and a term of session $j$ is at
+most $e_{q^*_j}$: a reservation $e_p$ with $p\preceq q^*_j$ by (H1), an inserted item $x_p\le e_p$ by (H2), a left
+item $y\le e_p$ by item~\ref{RT:def-leave}. Hence $D^++s_i>\poolM$.
+
+\emph{(b)} Let $r$ be admitted with its item at $A$, and $j\in J$. By Lemma~\ref{A:ST-Fact0}, whose proof is
+unchanged, $q^*_j\in\mathcal R$; by Step~0 it has been admitted before $A$. Just before $A$ the head is $r$, which
+has never been admitted, so under (H) no retracted request waits (Lemma~\ref{RT:lem0-head}): $q^*_j$ runs, and
+holds $e_{q^*_j}\ge x_{q^*_j}$, or it has completed, at an event after $L$. In the second case its item (keep mode,
+or free mode with $j\notin F$) has a recency after $L$; it was not evicted, since LRU would have evicted $i$'s item
+first; and it was not removed at an admission of $j$'s next request, which is sent after $S$ and so admitted for
+the first time after $A$ (Step~0). These objects belong to distinct sessions, and $i$'s item is resident; (Inv)
+gives $D^-+s_i\le\poolM$ (resp.\ $D^-_{\rm free}+s_i\le\poolM$). The certificate follows as in the proof of
+Lemma~\ref{A:ST-A2b}; and $x_{\min}n+s_i>\poolM$ for every $n\ge\poolM/x_{\min}$, because $s_i>0$.
+
+\emph{(c)} Let $r$ be admitted with its item at $A$ and $q\in\mathrm{Out}(S^-)\setminus\mathcal W$, of session $j$.
+Then $q=q^*_j$, $q\prec r$, and $q$ has been admitted before $A$ (Step~0). Just before $A$ it runs, or it has
+completed after $S$, hence after $L$, or it waits after a retraction. In the first two cases the argument of (b)
+shows that the pool holds an object of session $j$ of size at least $x_q$. In the third, $q\notin\mathcal W$ says
+that session $j$ holds an idle item more recent than $L$, of size $h_q$. (Inv) gives the inequality. Under (H) no
+request of $\mathrm{Out}(S^-)$ waits just before $A$, as in (b). Under (B), let $q\in\mathrm{Out}(S^-)$ wait just
+before $A$ after its last retraction, at $v$. If $v$ were before $S$, $q$ would stand in the queue before $r$ from
+$S$ on, since both joined at the end; so $q$ would be admitted between $v$ and $A$, against the choice of $v$. So
+$v\in(S,A)$, and $q$ is not admitted between $v$ and $A$, because it stands behind $r$. Distinct requests of
+$\mathcal W$ have distinct such $v$, so $|\mathcal W|\le N_{\rm ret}(S,A)$. Under (E) a waiting request of
+$\mathrm{Out}(S^-)$ that has been admitted has no idle item in its session: the item, if resident, was removed at
+the first admission, no item of the session enters before the request completes, and none is left; so such a request
+is in $\mathcal W$, and every $h_q$ is $x_q\ge x_{\min}$. Under (S) an item put back is an item that an admission removed,
+a whole-context item of a turn of the session (item~\ref{A:modelK-item}), so its size is at least $x_{\min}$ by (H2);
+so again every $h_q\ge x_{\min}$, and
+$\sum_{q\in\mathrm{Out}(S^-)\setminus\mathcal W}h_q\ge x_{\min}(|\mathrm{Out}(S^-)|-N_{\rm ret}(S,A))$ gives the
+miss. Assume moreover that the
+retraction at $v$ left an item of size at least $\underline y$ whose recency is not earlier than the admission $a_q$
+of that run. If $a_q$ is after $L$, this item is more recent than $i$'s; it is resident just before $A$, since LRU
+would have evicted $i$'s item first and $q$ has not been admitted since; so $q\notin\mathcal W$. Hence
+$q\in\mathcal W$ implies that $a_q$ is before $L$ and $v$ after $S\ge L$: the run contains the event $L$. At most
+$R_{\max}$ requests run in one event state, and each $h_q$ is at least $\min(x_{\min},\underline y)$, which gives the
+last inequality.
+
+\emph{An example for the last sentence of (c).} Keep mode, (B), (E) or (S), $\poolM=3$, every reservation and item
+of size~1. Session $i$ runs turn~1 together with turn~1 of sessions $a$ and $b$, and completes it at $L$: the pool
+holds the reservations of $a_1$, $b_1$ and $i$'s item. Session $c$ sends $c_1$, which the server lets wait
+(item~\ref{A:modelK-fcfs} allows it), and $i$ sends $r$ at $S$. Then $a_1$ is retracted and joins the queue behind
+$r$, leaving nothing; $c_1$ is admitted (the pool holds $b_1$, $c_1$ and $i$'s item: no eviction); then $r$ is
+admitted with its item. But $\mathrm{Out}(S^-)=\{a_1,b_1,c_1\}$ and $\sum_{\mathrm{Out}(S^-)}x_q+s_i=D^-+s_i=4>3$.
+Here $\mathcal W=\{a_1\}$. With $\poolM=4$, a second running request $d_1$ of size~1 in place of $b_1$, and $a_1$ and
+$c_1$ of size~2, the same happens under a server that admits the head as soon as it fits ($c_1$ does not fit until
+$a_1$ is retracted).
+
+\emph{(d)} An item of session $i$ enters the pool between $A$ and the completion of $r$ only as an item left at a
+retraction of $r$. Under (E) none is left. Under (S) one is left only by a run that removed an item at its
+admission; so if the first run of $r$ was admitted without an item, by induction no later run removes one or leaves
+one. The same argument holds for every request. So, under (E) and (S), a later run that is admitted with the item
+follows a run that was itself admitted with the item, and both have work $c^h_k$; a later run admitted without it
+has work $c^m_k$, the largest work; in both cases the work is at least the work owed before, and the works of (C)
+obey (W$_{\rm re}$).
+
+\emph{(e)} The server: unit-rate processor sharing among the running requests, and $\varsigma<c^m_1$, so that no run
+of a turn~1 completes before it has lasted $\varsigma$; the head is admitted whenever fewer than two requests run and
+turn~1 of session $i$ does not run; a run is retracted when it has lasted $\varsigma$, if its request has never been retracted; no
+other retraction. It obeys (I): when nothing runs, the head is admitted at once. Take the path on which session $i$
+arrives at time~0 and its turn~1 is admitted at once, sessions $1,\dots,N$ arrive in $(0,L)$ with one turn each and
+wait, turn~1 of $i$ completes at $L$, and $Z_{i,1}<\varsigma$ (for instance $Z_{i,1}=0$), so that $r=(i,2)$ is
+sent at $S<L+\varsigma$: no run admitted at or after $L$ has been retracted or completed by $S$, and all $N$
+requests are outstanding at $S^-$, so $|\mathrm{Out}(S^-)|=N$, and $r$ stands behind those of them that wait. From
+$L$ on, at most two reservations of size~1 run, so with $i$'s item the pool holds at most $3=\poolM$ and no
+admission evicts anything. Each of the $N$ requests is admitted, runs for $\varsigma$, and is retracted to the back
+of the queue, behind $r$, leaving nothing (under (S) its run removed no item, since it is a turn~1); none of them
+completes before $r$ is admitted, since its first run is retracted and its second run starts after $r$'s
+admission. $r$ becomes the head when the last of the $N$ requests is admitted for the first time; the server
+admits it as soon as fewer than two requests run, at the latest when that request is retracted. No admission from
+$L$ on evicts anything, so $i$'s item is resident. So $r$ is admitted with its item, although
+$x_{\min}N+s_i=N+1>\poolM$ for $N\ge3$.
+A server that retracts only when a running request cannot go on never retracts in \modelK{}, whose reservations
+cover the completion; the example uses the freedom of item~\ref{RT:def-run}.
+\end{proof}
+
+\begin{lemma}[A refresh confined to the first $w$ waiting requests\qstatus{RTREF}{; }{}]\label{RT:lem-refresh}
+In \modelK{} with retraction and with the refresh (F$_w$), in keep mode, on every locally finite path, let $r$ be as
+in Proposition~\ref{RT:prop1} and admitted with its item at $A$. Under (H), with any leave rule,
+$x_{\min}\,(|\mathrm{Out}(S^-)|-(w-1))+s_i\le\poolM$. Under (B), if every retraction leaves an item of size at least
+$\underline y$ whose recency is not earlier than the admission of its run,
+$\min(x_{\min},\underline y)\,(|\mathrm{Out}(S^-)|-(w-1)-R_{\max})+s_i\le\poolM$.
+\end{lemma}
+\begin{proof}
+Let $u$ be the first event at or after $S$ after which $r$ stands among the first $w$ of the queue; $u$ is not
+later than $A$. Until $u$, $i$'s item is not refreshed: session $i$ has no request in the queue during its tool
+call, and from $S$ to $u$ its request is not among the first $w$. So in every eviction up to $u$, $i$'s item has
+recency $L$, and it is resident in the state after $u$, because it is resident just before $A$. In that state take
+$q\in\mathrm{Out}(S^-)$, of session $j$. (1) At most $w-1$ requests stand before $r$ in the queue. (2) If $q$ runs,
+it holds $e_q\ge x_q$. (3) If $q$ has completed, it did so after $L$, and its item has a recency after $L$, which a
+refresh can only raise; it was not evicted, since $i$'s item would have gone first, and it was not removed by the
+session's next request, which was sent after $S$ and stands behind $r$. (4) If $q$ waits behind $r$, it was
+retracted after $S$; this cannot be under (H), where a retracted request is put before $r$. Under (B), as in the
+proof of Proposition~\ref{RT:prop1}\,(c), either the admission of its last run is after $L$ and the item it left is
+resident, of size at least $\underline y$, or that run contains the event $L$, which at most $R_{\max}$ requests do.
+(Inv) in the state after $u$ gives both inequalities.
+\end{proof}
+
+\paragraph{The trap.}
+\begin{proposition}[The trap above the threshold with retraction\qstatus{RTTRAP}{; }{}]\label{RT:prop2}
+Take \modelK{} with retraction, re-entry at the head (H), any leave rule with (W$_{\rm re}$), and no refresh.
+Assume (K$_{\rm fm}$), keep mode, (C) per run, (R), (Hi), (U$_\infty$) and $\lambda>\muinf\lmiss$. Then
+Proposition~\ref{A:UI-St2}, Corollary~\ref{A:UI-St3} and Proposition~\ref{A:UI-St4} hold, with the same constants:
+under (E) and (S) as printed; under (G) with $\mathcal T_{t_0}$ read for first admissions
+(Definition~\ref{RT:def}) and with $V(t_0)$ valuing a waiting request that has been retracted at the larger of
+$c_{\min}$ and the work it owed at its last retraction. Hence clause (ii) of Theorems~\ref{thm:threshold}
+and~\ref{A:thm1p} holds for \modelK{} with retraction under (H), in keep mode, read for first admissions under (G).
+The proof uses no bound on the number of
+retractions or on the work they discard.
+
+\emph{Other rules.} Each set of rules below is taken with (W$_{\rm re}$), and the trap is read for first admissions
+with the valuation of the case (G). Call $N_c$ a \emph{certificate count} of a set of rules (re-entry, leave rule, refresh) if, in
+\modelK{} with these rules, for any server and on every locally finite path, a follow-up in the scope of
+App.~\ref{A:sub-A3} that is sent while at least $N_c$ requests of other sessions are outstanding misses at its first
+admission. Then the same statements hold under these rules, with $\poolM/x_{\min}$ replaced by $N_c$ in $v_\delta$
+and in $E^\circ_{t_0}$. Under (B), if every retraction leaves an item of size at least $\underline y$ whose recency is
+not earlier than the admission of its run, $N_c=\poolM/\min(x_{\min},\underline y)+R_{\max}$ is a certificate count
+(Proposition~\ref{RT:prop1}\,(c)), and $N_c+w-1$ is one with the refresh (F$_w$) (Lemma~\ref{RT:lem-refresh}). Under
+(H) with (F$_w$), $\poolM/x_{\min}+w-1$ is one. Under (B) with (E) or (S) there is none
+(Proposition~\ref{RT:prop1}\,(e)), and the trap can fail: in the model with preemption of the paper,
+Proposition~\ref{PE:prop-back} gives a server with (E) and (S) under which almost surely infinitely many follow-ups
+hit at their first admission at every arrival rate, and under the full work rule \textup{(Owe$^+$)} the queue still
+grows linearly above $\mustar\lmiss$ and the hits at first admission number $O(\log t)$, a count, not a fraction.
+\end{proposition}
+\begin{proof}
+We go through Apps.~\ref{A:sub-A2}, \ref{A:sub-A8} and~\ref{A:sub-A10} in order; every line not
+named reads as written.
+
+\emph{The construction and the tools.} The state after an event now lists the queue, the runs with their works and
+received service, and the idle items with sizes and recencies; it is a measurable function of the history. A
+candidate retraction or refresh is legal or not by Definition~\ref{RT:def}, a measurable condition, and the
+truncated rule drops an illegal one. The proofs of Lemmas~\ref{A:T1-TruncAdm}\,(i), \ref{A:ST-N},
+\ref{A:T1-PathMeas}, \ref{A:UI-Lem0p}, \ref{A:UI-LemT}\,(i) to (iii), \ref{A:T1-LemG} and~\ref{A:FM-LemS} are
+inductions over the event sequence in which the candidate enters only as one measurable function of
+$(\mathcal E_n,U)$, the same for the processes compared; they never use its kind. Lemmas~\ref{A:LF-Lem6},
+\ref{A:LF-Lem7} and~\ref{A:ST-A0p} rest on these and on two facts that a retraction does not change: a tool call
+starts at the completion of its turn and ends at a send. In the proof of Lemma~\ref{A:UI-LemT}\,(iii) the remaining work of a running request is that of its
+current run, the same in $X$ and $X''$ while their events agree. Lemma~\ref{A:T1-TruncAdm}\,(ii) and
+Lemma~\ref{A:LL-FactLF} are replaced by Lemma~\ref{RT:lem0}. In Lemma~\ref{A:UI-LemT}\,(iv) every run has work at
+least $c_{\min}$ by (W$_{\rm re}$). Lemmas~\ref{A:UI-LemC} and~\ref{A:FM-LemC0}: a request that completes in
+$(a,a+\ell]$ is, at $a$, in the run that completes, or that run starts after $a$ and receives its whole work, at
+least $c_{\min}$, inside the window; the bounds are unchanged.
+
+\emph{The forced-miss process.} In Definition~\ref{A:UI-DefXF}, $\phi_{t_0}$ declares a miss at the first
+admission of every follow-up sent after $t_0$; later admissions follow item~\ref{RT:def-adm} in $X$ and in $X^F$.
+Under (S) an item that the declaration discards does not count as removed by the run (item~\ref{RT:def-leave}): a
+retraction of that run leaves nothing. Without this convention, in $X^F$ the discarded item could be put back and
+a later run of the same request admitted with it, with work $c^h_k$ below the $c^m_k$ of the declared run, and the
+valuation of the exit bound below could fall. On $E^\circ_{t_0}$ the declaration never discards an item (see
+below), so the convention changes nothing where $X^F$ is compared with $X$; and with it, a run of $X^F$ that follows
+a declared run is admitted without the item, by the argument of Proposition~\ref{RT:prop1}\,(d).
+Lemma~\ref{A:UI-LemA} reads as written, with candidate retractions among the candidate objects. In the proof of
+Lemma~\ref{A:UI-LemCpp}, while the events agree the candidate retractions agree, and so do the items left and the
+works of later runs, which are the same functions of the same history. At the first admission of a follow-up $r$
+sent at $S>t_0$, on $E^\circ_{t_0}$, Proposition~\ref{RT:prop1}\,(b) applied to $X$ gives a miss in $X$ (under the
+other rules: the certificate count). So $X=X^F$ event by event, and no follow-up of $X$ sent after $t_0$ is admitted
+with its item at its first admission, nor, under (E) and (S), at any later one
+(Proposition~\ref{RT:prop1}\,(d)).
+
+\emph{The exit bound, Lemma~\ref{A:UI-LemEfminf}.} In Step~2 a waiting request that has been retracted is valued,
+under (E) and (S), at the work of its last run, and under (G) at the larger of $c_{\min}$ and the work it owed at
+its last retraction. No event lowers $V^F$: a retraction replaces the owed work by a value that is not smaller; a
+later admission replaces that value by the work of the new run, which is not smaller, under (E) and (S) by
+Proposition~\ref{RT:prop1}\,(d) and its proof, read in $X^F$ with the convention above (a run after a run admitted
+without the item, or after a declared run, is admitted without it and has work $c^m_k$), under (G) by
+(W$_{\rm re}$), which the rule obeys on every history, those of $X^F$ included; a refresh changes no value; the other
+events are as printed, the first admission of a request sent after $t_0$ having work $c^m_k$ in $X^F$. Between events $V^F$ decreases at the
+rate $\sigma^F$. Under (E) and (S) the new value is at least $c^h_k$, so $V^F$ at $t_0$ is at least the printed
+$V(t_0)$; under (G) it is the $V(t_0)$ of the proposition. (W1) follows, (W3) is unchanged, and (W4) holds because a
+run has work at most $c^m_k$. Steps~3 to~8 do not read the cache; Step~5 uses Lemma~\ref{A:UI-LemC}. Step~9 gives
+$\outreq^F(S^-)\ge\max(\poolM/x_{\min},b')$ (resp.\ $\max(N_c,b')$) at every send after $t_0$, which is
+$E^\circ_{t_0}$. Remark~\ref{A:UI-RemEinf} changes Steps~4, 5, 7 and~8(a) only, as printed.
+
+\emph{Proposition~\ref{A:UI-St2}.} In Step~U1, turn~1 of an arrival of the window has first work $c^m_1$. Its value
+at $t_1$ plus the service it received in the window is at least $c^m_1$: when it waits without having run, its
+value is $c^m_1$; while it runs, its owed work plus the service of all its runs is at least $c^m_1$, because each
+new work is at least the work owed before ((W$_{\rm re}$)); when it waits after a retraction, its value is at least
+the work it owed; when it has completed, it has received at least $c^m_1$. A session present at $m$ that is
+present and not running at $t_1$ is worth at least $c_{\min}$. Lemma~\ref{A:FM-LemDfm} and Steps~U2 and~U3 read as
+written.
+
+\emph{Corollary~\ref{A:UI-St3} and Proposition~\ref{A:UI-St4}.} In step~(3) of the proof of the corollary the
+valuation is the one above; on $\mathcal B_{t_0}$ the first admission of a follow-up sent after $t_0$ is a miss, so
+no event lowers the value. Lemma~\ref{A:FM-LemO} uses Lemmas~\ref{A:UI-LemC} and~\ref{A:FM-LemC0}. The proposition
+is a change of units. Corollary~\ref{A:UI-St5ii} and the proof of clause (ii) of Theorem~\ref{thm:threshold} use
+these statements as stated.
+\end{proof}
+Under re-entry at the head, the first part of Proposition~\ref{RT:prop2} holds with the work rule
+$w-\omega\le w'\le c^m_k$ alone, with the same constants and with a retracted waiting request valued at the work it
+owed (Theorem~\ref{PE:thm-up} of the paper; Sec.~\ref{PE:S-sec}), for Proposition~\ref{A:UI-St2},
+Corollary~\ref{A:UI-St3} and part (a) of Proposition~\ref{A:UI-St4}, read for first admissions; part (b) of
+Proposition~\ref{A:UI-St4} (the form under (K)) and a bound on the time to the trap are not derived under that
+rule.
+
+\paragraph{The lower side.}
+For a run $\varrho$ of a request $(j,k)$, with work $w_\varrho$, and $0\le a\le a'$, let $m_\varrho(a,a']$ be its
+miss-valued service in $(a,a']$, the integral of $\sigma_q\,c^m_k/w_\varrho$ over the part of $(a,a']$ in which the
+run is in progress. A run is \emph{useful} if it does not end with a retraction. Let $U^m(a,a']$ be the sum of
+$m_\varrho(a,a']$ over the useful runs and $D^m(a,a']$ the sum over the retracted runs; so
+$\int_a^{a'}\sigmam=U^m(a,a']+D^m(a,a']$. Whether a run is useful is known only when it ends; $U^m$ is a quantity of
+the path. Let $\tilde V^m_{\rm u}(a)$ be the sum of $c^m_k$ over the turns, not completed by $a$, of the sessions
+present at $a$; it is at most $n(a)\Wmax$.
+
+\textbf{(Sat$^m_{\rm u}$)} \emph{The lower bounds, for useful service.} There are $0<\muone\le\mub$, an integer
+$b\ge1$ and $C_R\ge0$ such that on every path, for all $0\le a\le a'$, $U^m(a,a']$ is at least
+$\muone\,|\{u\in(a,a']:\text{some request runs at }u\}|-C_R$ and at least
+$\mub\,|\{u\in(a,a']:\text{some request runs at }u,\ \outreq(u)\ge b\}|-C_R$. Without retraction $U^m$ is the
+integral of $\sigmam$, and (Sat$^m$-1) with (Sat$^m$-b) give (Sat$^m_{\rm u}$) with $C_R=0$. Unlike the hypotheses
+of App.~\ref{app:model}, (Sat$^m_{\rm u}$) is not a condition on the state at each time, since whether a run is
+useful depends on the future; it cannot be checked from the state, and the proofs below use it only path by path.
+
+\begin{proposition}[The lower side with retraction\qstatus{RTLOW}{; }{}]\label{RT:prop3}
+Take \modelK{} with retraction (either re-entry rule, any leave rule with (W$_{\rm re}$), no refresh).
+\begin{enumerate}[label=(\alph*), ref=\thetheorem(\alph*), leftmargin=*, itemsep=1pt]
+\item\label{RT:prop3-a} \emph{The lower side fails as printed.} There is a server that satisfies (C) per run, (R),
+(I), (Hi) with $\muhi=1$, (Sat$^m$-1) with $\muone=1$ and (S$_*$) with $\mustar=1$, each at every instant of every
+path, under which, for every $\lambda>0$ and from the empty state, no request ever completes. Then no session ever
+leaves, the system is never empty after the first arrival, and no follow-up is ever sent: clauses (i)(a), (c) and
+(d) of Theorem~\ref{thm:threshold} fail for every $\lambda<\lmiss$.
+\item\label{RT:prop3-b} \emph{It holds for useful service.} Assume (K$_{\rm fm}$), (I), (C) per run,
+(R$_{\rm loc}$) or (R) with (Hi), (Sat$^m_{\rm u}$) and $\lambda<\mub\lmiss$. Then clauses (a) to (e) of
+Theorem~\ref{A:LF-Thm1} hold, in either mode, with the constants~\eqref{A:LF-const} in which $N_g\Wmax$ is replaced
+by $N_g\Wmax+C_R$ in $s_g$ and $c^m_1$ by $c^m_1+C_R$ in $s'_g$ and $\delta_H$. Hence clauses (i)(a) to (e) of
+Theorems~\ref{A:thm1p} and~\ref{thm:threshold} hold when (Sat$^m$-1) and the first half of (S$_*$) are read for
+useful service: for every $\epsilon>0$ there are $b_\epsilon$ and $C_\epsilon$ with
+$U^m(a,a']\ge(\mustar-\epsilon)\,|\{u\in(a,a']:\text{some request runs at }u,\ \outreq(u)\ge b_\epsilon\}|
+-C_\epsilon$ for all $a\le a'$.
+\item\label{RT:prop3-c} \emph{Two sufficient conditions.} If (Sat$^m$-1) and (Sat$^m$-b) hold as printed and
+$D^m(a,a']\le\theta\int_a^{a'}\sigmam+C$ for all $a\le a'$, with constants $\theta\in[0,1)$ and $C\ge0$, then
+(Sat$^m_{\rm u}$) holds with $(1-\theta)\muone$, $(1-\theta)\mub$ and $C_R=C$; so the lower side holds for
+$\lambda<(1-\theta)\mub\lmiss$. If no request is retracted more than $\kappa$ times, the lower side holds for
+$(1+\kappa)\lambda<\mub\lmiss$, with $(1+\kappa)c^m_k$ in place of $c^m_k$ in $\rhoK$, $\Wmax$ and $c^m_1$.
+\end{enumerate}
+The theorem after a change of rate, not printed in this version, was not checked with retraction.
+\end{proposition}
+\begin{proof}
+\emph{(a)} Let the server admit the head at the first instant at which it fits, share the unit rate equally among
+the running requests, and retract a run at the instant its received service reaches half its work, under either
+re-entry rule and any leave rule. A run that is retracted has lasted at least $c_{\min}/2$, since no rate exceeds 1;
+so the rule is that of Definition~\ref{RT:def} with $\varsigma=c_{\min}/2$. The rates and the candidate are
+functions of the history. While a request runs the total rate is 1, so $\sigmam\ge\sigma=1$: (Hi), (Sat$^m$-1) and
+(S$_*$) hold with the constants 1 and $b_\epsilon=b'_\epsilon=1$, and (I) holds. No run reaches its work, so no
+request completes.
+
+\emph{(b)} First, on every locally finite path, for $0\le a\le a'$,
+\begin{equation}\label{RT:acc}
+U^m(a,a']\ \le\ \tilde V^m_{\rm u}(a)+A^m(a,a'].
+\end{equation}
+A useful run in progress at an instant of $(a,a']$ is the last run of a request that is not completed by $a$ and
+belongs to a session present at $a$ or arriving in $(a,a']$; a request has at most one useful run, and a run
+receives service at most its work, hence miss-valued service at most $c^m_k$. Now go through App.~\ref{A:sub-A5}
+and~\ref{A:sub-A6}; the construction and its tools are those of the proof of Proposition~\ref{RT:prop2}.
+Theorem~\ref{A:LL-Thm1}: Step~2 uses (I), (H1), the admission rule and local finiteness, and reads as written;
+Steps~3 and~4 become $\mub\,|A_1|\le U^m(0,t]+C_R\le\tilde V^m_{\rm u}(0)+A^m(0,t]+C_R$, by (Sat$^m_{\rm u}$)
+and~\eqref{RT:acc}; so its (a) holds with $C_R$ added on the right, and its (b) as printed.
+Theorems~\ref{A:LL-Thm2} and~\ref{A:LL-Thm3} and Lemmas~\ref{A:LF-Lem4}, \ref{A:LF-Lem5}, \ref{A:LF-Lem8}
+and~\ref{A:LF-Lem9} use no rate, no work and no hit beyond clause (a). Lemma~\ref{A:LF-Lem10}: in Step~3 the instants
+of $[\tau,\tau+s)$ at which some request runs have measure at most $(U^m(\tau,\tau+s]+C_R)/\muone\le
+(N\Wmax+C_R)/\muone$, by (Sat$^m_{\rm u}$) and~\eqref{RT:acc} with no arrival in the window; the lemma holds with
+$s=(N\Wmax+C_R)/\muone+N(K-1)(r+1)+1$. Lemma~\ref{A:LF-Lem11}, with $c^m_1+C_R$ in place of $c^m_1$ in $Q_2$,
+$\delta_H(r_0)$ and the time bound: while $(\iota,1)$ is the only request, it runs at almost every instant until
+it completes, by (I), and $U^m$ over that time is at most $c^m_1$; so it completes within $(c^m_1+C_R)/\muone$ of
+its arrival, however often it is retracted. Its follow-up is then sent with $\mathcal R=\emptyset$ and is admitted
+at once, with its item, by Proposition~\ref{RT:prop1}\,(a). The proof of clauses (c) to (e) reads as written with
+these constants (a retraction, like every event other than an arrival, needs a present session), and so do the
+proofs of App.~\ref{A:sub-A7} for clauses (i)(a) to (e).
+
+\emph{(c)} $U^m=\int\sigmam-D^m\ge(1-\theta)\int\sigmam-C$, and $\int_a^{a'}\sigmam$ is at least $\muone$ (resp.\
+$\mub$) times the measure of the set in (Sat$^m_{\rm u}$). If no request has more than $1+\kappa$ runs, then
+$\int_a^{a'}\sigmam\le(1+\kappa)\big(\tilde V^m_{\rm u}(a)+A^m(a,a']\big)$, each run having miss-valued service at
+most $c^m_k$; the printed proofs then hold with this bound in place of~\eqref{A:LL-eq31}
+and~\eqref{A:LL-eqWorkInt}, that is, with every miss cost multiplied by $1+\kappa$.
+\end{proof}
+

@@ -1,0 +1,4 @@
+300000 1.35 noburst:s0:good burst:s0:stuck capped:s0:good noburst:s1:good burst:s1:stuck capped:s1:good noburst:s2:good burst:s2:stuck capped:s2:good
+300000 1.65 noburst:s0:good burst:s0:stuck capped:s0:good noburst:s1:good burst:s1:stuck capped:s1:good noburst:s2:good burst:s2:stuck capped:s2:good
+955757 2.5 noburst:s0:good burst:s0:stuck capped:s0:good noburst:s1:good burst:s1:stuck capped:s1:good noburst:s2:good burst:s2:stuck capped:s2:good
+955757 4.0 noburst:s0:good burst:s0:stuck capped:s0:good noburst:s1:good burst:s1:stuck capped:s1:good noburst:s2:good burst:s2:stuck capped:s2:good

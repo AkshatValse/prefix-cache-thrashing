@@ -1,0 +1,74 @@
+\usepackage[T1]{fontenc}
+\ifdefined\pdfgentounicode\input{glyphtounicode}\pdfgentounicode=1\fi
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{hyperref}
+
+\ifdefined\nvpreprint\usepackage[preprint]{icml2027}\else\usepackage{icml2027}\fi
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{amsthm}
+
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\textfraction}{0.08}
+\makeatletter\setlength{\@fptop}{0pt}\makeatother
+
+\def\UrlBreaks{\do\/\do\-\do\_\do\.}
+\renewcommand{\bibfont}{\raggedright}
+\setlength{\emergencystretch}{1em}
+
+\floatstyle{plain}
+\newfloat{statementbox}{tbp}{lob}
+\floatname{statementbox}{Box}
+
+\makeatletter
+\newwrite\nv@marks
+\newcount\nv@fc
+\gdef\nv@cursec{NONE}
+\AtBeginDocument{%
+  \immediate\openout\nv@marks=\jobname.marks
+  \immediate\write\nv@marks{V4DIMS paperheight=\the\paperheight\space voffset=\the\voffset\space
+    hoffset=\the\hoffset\space topmargin=\the\topmargin\space headheight=\the\headheight\space headsep=\the\headsep\space
+    textheight=\the\textheight\space textwidth=\the\textwidth\space columnwidth=\the\columnwidth\space
+    columnsep=\the\columnsep\space oddsidemargin=\the\oddsidemargin\space baselineskip=\the\baselineskip\space
+    textfloatsep=\the\textfloatsep\space dbltextfloatsep=\the\dbltextfloatsep\space intextsep=\the\intextsep}}
+\def\vmark#1{\xdef\nv@cursec{#1}\pdfsavepos
+  \write\nv@marks{V4MARK #1 p=\thepage\space x=\the\pdflastxpos sp y=\the\pdflastypos sp}}
+\g@addto@macro\@floatboxreset{\global\advance\nv@fc\@ne
+  \edef\nv@fid{\the\nv@fc}\pdfsavepos
+  \edef\nv@tmp{\noexpand\write\nv@marks{V4FLOATPOS \nv@fid\space p=\noexpand\thepage\space
+    x=\noexpand\the\noexpand\pdflastxpos sp y=\noexpand\the\noexpand\pdflastypos sp}}\nv@tmp}
+\g@addto@macro\@endfloatbox{\immediate\write\nv@marks{V4FLOAT \the\nv@fc\space type=\@captype\space owner=\nv@cursec\space
+  ht=\the\ht\@currbox\space dp=\the\dp\@currbox\space wd=\the\wd\@currbox}}
+\def\nv@keylog#1#2{\immediate\write\nv@marks{V4KEY undefined \string#1{#2} on input line \the\inputlineno}}
+\makeatother
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{observation}[theorem]{Observation}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{definition}{Definition}
+\newtheorem{convention}{Convention}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\input{macros}
+\input{labels}
+\input{sections/lean/leanmacros}
+\usepackage{placeins}
+
+\ifdefined\nvpreprint\input{sections/preprint_front}\fi
+\ifdefined\nvkind\ifnum\pdfstrcmp{\nvkind}{app}=0 \AtBeginDocument{\counterwithin{theorem}{section}}\fi\fi

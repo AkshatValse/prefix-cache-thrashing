@@ -1,0 +1,75 @@
+research_question: >-
+  X1 (exploratory, not registered): in a SYNCHRONOUS rollout batch of B = 256 multi-turn tool-calling sessions released together
+  at t = 0 with no other arrivals (the step-capped MIRROR workload, T = min(Geometric(1/1000), 20)), how long does the batch take
+  to finish (makespan = run.end_when_drained's drained_at_s) on SGLang FCFS with the prefix cache on, and does a client-side session
+  cap (gate.n_cap, FIFO) shorten it by keeping the engine out of the all-miss regime? Run uncapped and with n_cap in {32, 64, 96}.
+
+assumptions_note: >-
+  Workload, server pins, canary and metrics sections equal configs/agentload_e2_mirror_k20.yaml (r16 MIRROR: mean_turns 1000,
+  max_turns 20, all else as configs/agentload_e2_burst.yaml). Only the arrival process changes: arrivals.kind batch with n = 256
+  sessions at t_s = 0 and nothing else, and run.end_when_drained true so the run ends when the last session finishes
+  (duration_s 7200 stays the hard cap; drained_at_s is null then). Per-session specs and content come from the seeded per-session
+  streams, so runs with the same seed and different gate.n_cap have IDENTICAL plans (common random numbers); the job script gives
+  each run in a job its own content salt. EXPLORATORY: no pre-registration, results are labelled explore-<cell>.
+
+server:
+  base_url: http://127.0.0.1:8000
+  model: Qwen/Qwen2.5-7B-Instruct
+  request_timeout_s: 7200
+  # repetition_penalty/top_p pinned so a model generation_config (from memory Qwen2.5-Instruct sets repetition_penalty 1.05) cannot make one engine
+  # run penalty kernels the other does not; temperature 0 is greedy, so top_k is irrelevant (not sent).
+  # UNVERIFIED that both engines accept these fields on /v1/completions: the Stage-0 probe shows HTTP status.
+  extra_body: {ignore_eos: true, repetition_penalty: 1.0, top_p: 1.0}
+  request_token_ids: false
+
+workload:
+  prompt_mode: tokens
+  initial_context_tokens: 2000
+  new_prompt_tokens: 550
+  decode_tokens: 100
+  mean_turns: 1000                      # r16 MIRROR: step-capped turn count, T = min(Geometric(1/1000), 20)
+  max_turns: 20
+  tool_time_mean_s: 5.0
+  tool_time_dist: exp
+  token_id_low: 1000
+  token_id_high: 100000
+  output_feedback: auto                 # real-engine jobs pin server|synthetic via the job script (OUTPUT_FEEDBACK, required
+                                        # unless MODE=smoke); never compare cells with different sources (analysis guard)
+
+arrivals:
+  kind: batch
+  batch: {n: 256, t_s: 0, width_s: 0}    # exactly 256 sessions, all released at t = 0
+
+gate:
+  n_cap: null                            # uncapped; the capped cells set gate.n_cap=32|64|96 (client-side FIFO gate)
+
+run:
+  duration_s: 7200                       # hard cap; the run normally ends earlier, at drained_at_s
+  seed: 0
+  max_inflight: 4000
+  max_errors: 100
+  preflight_wait_s: 120
+  end_when_drained: true
+
+metrics:
+  enabled: true
+  interval_s: 5.0
+
+canary:                                  # start-state check around every cache flush (python -m agentload canary; also uses
+                                         # this file's server/metrics sections). Metric names are CANDIDATES (unverified).
+  tokens: 1024
+  resident_min_frac: 0.5                 # prime: 2nd identical canary request must report cached_tokens >= 0.5 * tokens
+  max_cached_after_flush: 15             # check: after the flush the canary may hit < 1 vLLM block (16 tokens)
+  idle_wait_s: 120
+  idle_poll_s: 2
+  kv_in_use_max: 0.02
+
+meta:
+  hardware: "NVIDIA A100 80GB (set by the job script)"
+  engine_label: "unset"                  # the job script sets explore-<cell>
+  arm: ""
+  notes: "EXPLORATORY (not registered)"
+
+output:
+  root: results/icml_explore
+  name: x1_batch

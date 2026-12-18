@@ -1,0 +1,14 @@
+Data License (CC BY 4.0)
+
+Processed benchmark summaries, calibration tables, and figure source CSV/JSON datasets in
+reproduce/ and calibration/ are licensed under the Creative Commons Attribution 4.0
+International License (CC BY 4.0).
+
+Copyright (c) 2026 Akshat Valse, Mahdi Samani, and Ali Jannesari
+
+Summary:    https://creativecommons.org/licenses/by/4.0/
+Legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+SPDX:       CC-BY-4.0
+
+Some trajectory length summaries under configs/dcal/ and scripts/traces/ are derived from
+public third-party datasets; see NOTICE for attributions and upstream licenses.

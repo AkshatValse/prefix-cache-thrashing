@@ -1,0 +1,11 @@
+branch,label,rate_lo,rate_hi,k_out,n,run_length_s,filled,x_offset,source
+after a burst,deep cut to 0.15,0.15,0.15,6,6,10800,true,1.0,"Table 1 (full version) deep-cut row: 0.15 drained 6/6 (0.54-1); labels.tex outcome RECOVER 'drained (6 of 6 and 6 of 6)'; 10800 s runs"
+after a burst,deep cut to 0.30,0.30,0.30,6,6,10800,true,1.0,"Table 1 (full version) deep-cut row: 0.30 drained 6/6 (0.54-1); labels.tex outcome RECOVER; 10800 s runs"
+after a burst,bracket 0.80 at 300k,0.80,0.80,6,6,43200,true,0.96,"labels.tex outcome BRK-P300: 0.80 drained 6/6 (0.54-1); 43200 s runs"
+after a burst,bracket 0.80 own pool,0.80,0.80,3,3,43200,true,1.04,"labels.tex outcome BRK-NAT: 0.80 drained 3/3 (0.29-1); 43200 s runs"
+after a burst,cut test 0.85,0.85,0.85,0,3,8700,false,1.0,"Table 1 (full version) cut-test 0.85 row: stuck 3/3 at 8700 s; backlog fell to 140, 77, 89 sessions; open marker"
+after a burst,cut test 1.15,1.15,1.15,0,3,8700,true,0.93,"Table 1 (full version) cut-test 1.15 row: stuck 3/3 (0.29-1) at 8700 s"
+after a burst,bracket 1.15 at 300k,1.15,1.15,0,3,43200,true,1.0,"labels.tex outcome BRK-P300: 1.15 trap in place 3/3, backlog not falling (0.29-1); 43200 s runs"
+after a burst,bracket 1.15 own pool,1.15,1.15,0,3,43200,true,1.07,"labels.tex outcome BRK-NAT: 1.15 trap in place 3/3 (0.29-1); 43200 s runs"
+after a burst,burst tests 1.35 to 4.0,1.35,4.0,0,30,8700,true,1.0,"Table 1 (full version) burst-test row: burst arm at zero hits 30/30 (0.88-1) over ten rates from 1.35 to 4.0; 8700 s runs"
+no burst,burst tests 1.35 to 4.0,1.35,4.0,30,30,8700,true,1.0,"Table 1 (full version) burst-test row: no-burst arm good 30/30 at rates below each cell's from-empty edge; 8700 s runs"

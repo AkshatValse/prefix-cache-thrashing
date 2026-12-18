@@ -1,0 +1,25 @@
+\begingroup
+\renewcommand{\thetheorem}{1}\renewcommand{\theHtheorem}{main.1}%
+\begin{theorem}[All-miss stability boundary]\label{thm:threshold}
+Assume:
+\begin{description}[leftmargin=0.8em,itemsep=0pt,parsep=0pt,topsep=1pt,font=\normalfont]
+\item[\textsc{Model}:] the queueing system of Definition~\ref{def:modelK};
+\item[\textsc{Greedy}:] first-come-first-served admission without skipping or capping, so the oldest waiting request enters as soon as its reservation fits beside running requests;
+\item[\textsc{Speed}:] whenever at least one request runs, total service rate equals \mustar, allocated by any non-anticipating rule (e.g., processor sharing).
+\end{description}
+Let $G_k=P(T\ge k)$ and define
+\begin{equation}\label{sec5:eq-boundary}
+\lambda_c=\mustar\lmiss,\qquad \lmiss=\Big(\sum_{k\ge1}G_k\,c^m_k\Big)^{-1}.
+\end{equation}
+Starting from any finite initial state:
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt,parsep=0pt,partopsep=0pt,topsep=1pt,label=(\roman*)]
+\item If $\lambda<\lambda_c$, then in either retention mode, almost surely, the system is empty a positive fraction of time; if moreover $G_2=P(T\ge2)>0$ for a fresh session, a positive fraction of follow-ups hit.
+\item If $\lambda>\lambda_c$, in keep mode or whenever $G_2>0$, then almost surely there exists a finite random time after which no newly sent follow-up hits, and the queue grows at least linearly:
+\[
+\liminf_{t\to\infty}\frac{\outreq(t)}t\ \ge\ \frac{\lambda-\lambda_c}{\lmiss\Wmax}.
+\]
+\end{enumerate}
+\end{theorem}
+\endgroup
+\addtocounter{theorem}{-1}%
+Not covered: the critical case $\lambda=\lambda_c$ and, above $\lambda_c$, free mode with $G_2=0$. Part~(i) establishes positive empty-time fraction and hit persistence below $\lambda_c$; part~(ii) establishes permanent hit cessation and linear backlog growth above $\lambda_c$. While subcritical emptying of an all-miss server is classical, the key result is that $\lambda_c$ is completely invariant to hit costs $c^h_k>0$, however small, via the miss certificate~\eqref{sec5:eq-miss}. Both parts are asymptotic, providing no finite-time bound on collapse onset and subcritical constants far from engine scale; session caps violate \textsc{Greedy} and are analyzed in Sec.~\ref{sec:cap}. Appendix~\ref{app:model} proves the general theorem with explicit constants for any server bounded by $\mu_{\rm hi}$, bounded below by $\mu_1>0$ when busy, saturating at \mustar{}, and admitting the head request when idle below threshold (Theorem~\ref{thm:threshold-full}).

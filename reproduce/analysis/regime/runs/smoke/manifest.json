@@ -1,0 +1,1618 @@
+{
+ "study": "operating-regime study; MODEL study with the calibrated simulator (src/prefixmeta), not an engine test",
+ "name": "smoke",
+ "config": {
+  "name": "smoke",
+  "note": "Smoke of the regime study (calibrated simulator, not an engine): offset 0 only, one seed, two levels at 300k and two at 955,757; every arm once; full 90,000-s horizon so that the wall times size the production.",
+  "pools": [
+   300000,
+   955757
+  ],
+  "levels": {
+   "300000": [
+    1.0,
+    3.0
+   ],
+   "955757": [
+    3.25,
+    4.55
+   ]
+  },
+  "caps": [
+   false,
+   true
+  ],
+  "seeds_per_offset": 1,
+  "offset_idx": [
+   0
+  ],
+  "arms": {
+   "primary": {
+    "traces": [
+     "copilot",
+     "azure24_code",
+     "azure24_conv",
+     "burstgpt"
+    ]
+   },
+   "thinned": {
+    "traces": [
+     "copilot",
+     "burstgpt"
+    ]
+   },
+   "hourly": {
+    "traces": [
+     "copilot",
+     "burstgpt"
+    ]
+   },
+   "global": {
+    "traces": [
+     "copilot"
+    ]
+   },
+   "poisson": {}
+  },
+  "workers": 5
+ },
+ "config_sha256": "e036a748bbdc65caaf4fb245e4ba2237bd21671abd533357b95abffd21a0fe28",
+ "inputs_sha256": {
+  "derived/azure24_code.csv": "fdb6919352eb294be22f8aed3de7935c3b289dd565307efe6180550665ecca71",
+  "derived/azure24_conv.csv": "ba6ba4ab764a77805dfa398530765512c5cef16e7de0bd752388b502c722278f",
+  "derived/burstgpt_12_all.csv": "a12f142e3519a0928a1553add7a7e0a4e3b3aef04ae0ea03f771b9e3f68023f2",
+  "derived/copilot_sessions.csv": "16dc6407752c7bf14f99d65fac4856bf130adb8210b3128f239eb4ea6da6a13f",
+  "scripts/regime_lib.py": "90dd40de93a773449f842d7a11511cd5514531f95c1140916d7bf055bb4b1c2f",
+  "scripts/run_regime.py": "9196ba3f960fac7943e1a01ce766314453efc479887b97ba3b7019e2d3d8f617",
+  "scripts/drive.py": "910f0bb29770db845678560687fe70c0c784a1905cd1e0c1b0bf21b288a38286",
+  "configs/r6_predict.yaml": "15240ebec2d58946592015df5a0ffc663f80debfe8cc5f69b8f6eb7f6f57bdb4",
+  "configs/r8_native_predict.yaml": "b808dd76a5cbd7891f13aeef731ce6cb740ffb49800f478ab65eeb6305fe5c0d",
+  "configs/prefix_meta_r5.yaml": "697b4266c5407cfc17eb77198681289f27b32bc6650a49f4107a628439fcb756",
+  "configs/prefix_meta.yaml": "3ae11c34e65237c33a9ae2e78a8477b63bbb489c13635c9767f3b185c25ae64b"
+ },
+ "git_head_at_manifest": "9b563f9623fc6de9c6441c6e1e3337323315a511",
+ "python": "3.12.10",
+ "numpy": "1.26.4",
+ "machine": "local-workstation",
+ "created_utc": "2026-11-30T21:22:48+00:00",
+ "constants": {
+  "WARMUP_S": 3600.0,
+  "DAY_S": 86400.0,
+  "WINDOW_S": 100.0,
+  "LAMBDA_MISS": {
+   "300000": 0.072187,
+   "955757": 0.072037
+  },
+  "C_ON_EDGE": {
+   "300000": 2.0,
+   "955757": 6.5
+  },
+  "C_ON_PEAK": {
+   "300000": 3.130757615637165,
+   "955757": 7.454502547302081
+  },
+  "CAP": {
+   "300000": 20,
+   "955757": 64
+  },
+  "N_OFFSETS": 16,
+  "strides_s": {
+   "copilot": 21600.0,
+   "azure24_code": 32400.0,
+   "azure24_conv": 32400.0,
+   "burstgpt": 529200.0
+  },
+  "MIN_COUNT_PER_SMOOTH": 100.0,
+  "HOURLY_BINS": 361,
+  "BURSTGPT_MIN_DAY_ARRIVALS": 50000
+ },
+ "segments": [
+  {
+   "trace": "azure24_code",
+   "offset_idx": 0,
+   "offset_s": 0.0,
+   "day_arrivals": 2473287,
+   "day_mean_per_bin": 286.26006944444447,
+   "day_mean_over_trace_mean": 1.0303096432064496,
+   "smooth_bins": 1,
+   "rel_noise_at_day_mean": 0.05910437290552256,
+   "zero_bin_fraction_day": 0.0
+  },
+  {
+   "trace": "azure24_code",
+   "offset_idx": 1,
+   "offset_s": 32400.0,
+   "day_arrivals": 2358449,
+   "day_mean_per_bin": 272.96863425925926,
+   "day_mean_over_trace_mean": 0.9824709981941472,
+   "smooth_bins": 1,
+   "rel_noise_at_day_mean": 0.060526230381500866,
+   "zero_bin_fraction_day": 0.0
+  },
+  {
+   "trace": "azure24_code",
+   "offset_idx": 2,
+   "offset_s": 64800.0,
+   "day_arrivals": 1473922,
+   "day_mean_per_bin": 170.5928240740741,
+   "day_mean_over_trace_mean": 0.613999123407084,
+   "smooth_bins": 1,
+   "rel_noise_at_day_mean": 0.07656311959162232,
+   "zero_bin_fraction_day": 0.0
+  },
+  {
+   "trace": "azure24_code",
+   "offset_idx": 3,
+   "offset_s": 97200.0,
+   "day_arrivals": 949479,
+   "day_mean_per_bin": 109.89340277777778,
+   "day_mean_over_trace_mean": 0.39552925710684467,
+   "smooth_bins": 1,
+   "rel_noise_at_day_mean": 0.09539249092115705,
+   "zero_bin_fraction_day": 0.0
+  },
+  {
+   "trace": "azure24_code",
+   "offset_idx": 4,
+   "offset_s": 129600.0,
+   "day_arrivals": 939012,
+   "day_mean_per_bin": 108.68194444444444,
+   "day_mean_over_trace_mean": 0.3911689661113225,
+   "smooth_bins": 1,
+   "rel_noise_at_day_mean": 0.0959226791147828,
+   "zero_bin_fraction_day": 0.0
+  },
+  {
+   "trace": "azure24_code",
+   "offset_idx": 5,
+   "offset_s": 162000.0,
+   "day_arrivals": 912130,
+   "day_mean_per_bin": 105.57060185185185,
+   "day_mean_over_trace_mean": 0.3799705957528984,
+   "smooth_bins": 1,
+   "rel_noise_at_day_mean": 0.0973259163197545,
+   "zero_bin_fraction_day": 0.0
+  },
+  {
+   "trace": "azure24_code",
+   "offset_idx": 6,
+   "offset_s": 194400.0,
+   "day_arrivals": 1026112,
+   "day_mean_per_bin": 118.76296296296296,
+   "day_mean_over_trace_mean": 0.42745265252672104,
+   "smooth_bins": 1,
+   "rel_noise_at_day_mean": 0.0917612852716679,
+   "zero_bin_fraction_day": 0.0
+  },
+  {
+   "trace": "azure24_code",
+   "offset_idx": 7,
+   "offset_s": 226800.0,
+   "day_arrivals": 1640533,
+   "day_mean_per_bin": 189.87650462962964,
+   "day_mean_over_trace_mean": 0.6834051082217334,
+   "smooth_bins": 1,
+   "rel_noise_at_day_mean": 0.0725712136048964,
+   "zero_bin_fraction_day": 0.0
+  },
+  {
+   "trace": "azure24_code",
+   "offset_idx": 8,
+   "offset_s": 259200.0,
+   "day_arrivals": 2972578,
+   "day_mean_per_bin": 344.0483796296296,
+   "day_mean_over_trace_mean": 1.2383018139760331,
+   "smooth_bins": 1,
+   "rel_noise_at_day_mean": 0.053912595642838096,
+   "zero_bin_fraction_day": 0.0
+  },
+  {
+   "trace": "azure24_code",
+   "offset_idx": 9,
+   "offset_s": 291600.0,
+   "day_arrivals": 3051872,
+   "day_mean_per_bin": 353.22592592592594,
+   "day_mean_over_trace_mean": 1.2713337155905293,
+   "smooth_bins": 1,
+   "rel_noise_at_day_mean": 0.053207605384406075,
+   "zero_bin_fraction_day": 0.0
+  },
+  {
+   "trace": "azure24_code",
+   "offset_idx": 10,
+   "offset_s": 324000.0,
+   "day_arrivals": 3212868,
+   "day_mean_per_bin": 371.8597222222222,
+   "day_mean_over_trace_mean": 1.3384006315277681,
+   "smooth_bins": 1,
+   "rel_noise_at_day_mean": 0.05185736312572921,
+   "zero_bin_fraction_day": 0.0
+  },
+  {
+   "trace": "azure24_code",
+   "offset_idx": 11,
+   "offset_s": 356400.0,
+   "day_arrivals": 3192910,
+   "day_mean_per_bin": 369.54976851851853,
+   "day_mean_over_trace_mean": 1.330086626780598,
+   "smooth_bins": 1,
+   "rel_noise_at_day_mean": 0.05201918368463612,
+   "zero_bin_fraction_day": 0.0
+  },
+  {
+   "trace": "azure24_code",
+   "offset_idx": 12,
+   "offset_s": 388800.0,
+   "day_arrivals": 3206496,
+   "day_mean_per_bin": 371.1222222222222,
+   "day_mean_over_trace_mean": 1.335746215341328,
+   "smooth_bins": 1,
+   "rel_noise_at_day_mean": 0.051908863442471025,
+   "zero_bin_fraction_day": 0.0
+  },
+  {
+   "trace": "azure24_code",
+   "offset_idx": 13,
+   "offset_s": 421200.0,
+   "day_arrivals": 3201215,
+   "day_mean_per_bin": 370.5109953703704,
+   "day_mean_over_trace_mean": 1.333546282528932,
+   "smooth_bins": 1,
+   "rel_noise_at_day_mean": 0.051951662464653436,
+   "zero_bin_fraction_day": 0.0
+  },
+  {
+   "trace": "azure24_code",
+   "offset_idx": 14,
+   "offset_s": 453600.0,
+   "day_arrivals": 3172691,
+   "day_mean_per_bin": 367.2096064814815,
+   "day_mean_over_trace_mean": 1.321663895946695,
+   "smooth_bins": 1,
+   "rel_noise_at_day_mean": 0.05218467498172118,
+   "zero_bin_fraction_day": 0.0
+  },
+  {
+   "trace": "azure24_code",
+   "offset_idx": 15,
+   "offset_s": 486000.0,
+   "day_arrivals": 3171792,
+   "day_mean_per_bin": 367.10555555555555,
+   "day_mean_over_trace_mean": 1.3212893949812823,
+   "smooth_bins": 1,
+   "rel_noise_at_day_mean": 0.05219206996521931,
+   "zero_bin_fraction_day": 0.0
+  },
+  {
+   "trace": "azure24_conv",
+   "offset_idx": 0,
+   "offset_s": 0.0,
+   "day_arrivals": 2547281,
+   "day_mean_per_bin": 294.8241898148148,
+   "day_mean_over_trace_mean": 0.6530572353663872,
+   "smooth_bins": 1,
+   "rel_noise_at_day_mean": 0.058239607994745625,
+   "zero_bin_fraction_day": 0.0
+  },
+  {
+   "trace": "azure24_conv",
+   "offset_idx": 1,
+   "offset_s": 32400.0,
+   "day_arrivals": 3361498,
+   "day_mean_per_bin": 389.0622685185185,
+   "day_mean_over_trace_mean": 0.8618015015106852,
+   "smooth_bins": 1,
+   "rel_noise_at_day_mean": 0.05069795512390459,
+   "zero_bin_fraction_day": 0.0
+  },
+  {
+   "trace": "azure24_conv",
+   "offset_idx": 2,
+   "offset_s": 64800.0,
+   "day_arrivals": 4306478,
+   "day_mean_per_bin": 498.4349537037037,
+   "day_mean_over_trace_mean": 1.104070032652922,
+   "smooth_bins": 1,
+   "rel_noise_at_day_mean": 0.044791515286615194,
+   "zero_bin_fraction_day": 0.0
+  },
+  {
+   "trace": "azure24_conv",
+   "offset_idx": 3,
+   "offset_s": 97200.0,
+   "day_arrivals": 4633859,
+   "day_mean_per_bin": 536.3262731481482,
+   "day_mean_over_trace_mean": 1.188002088351325,
+   "smooth_bins": 1,
+   "rel_noise_at_day_mean": 0.04318028095923046,
+   "zero_bin_fraction_day": 0.0
+  },
+  {
+   "trace": "azure24_conv",
+   "offset_idx": 4,
+   "offset_s": 129600.0,
+   "day_arrivals": 4713775,
+   "day_mean_per_bin": 545.5758101851852,
+   "day_mean_over_trace_mean": 1.2084904922696758,
+   "smooth_bins": 1,
+   "rel_noise_at_day_mean": 0.042812683163908793,
+   "zero_bin_fraction_day": 0.0
+  },
+  {
+   "trace": "azure24_conv",
+   "offset_idx": 5,
+   "offset_s": 162000.0,
+   "day_arrivals": 4798979,
+   "day_mean_per_bin": 555.4373842592593,
+   "day_mean_over_trace_mean": 1.2303346031793703,
+   "smooth_bins": 1,
+   "rel_noise_at_day_mean": 0.04243091981630884,
+   "zero_bin_fraction_day": 0.0
+  },
+  {
+   "trace": "azure24_conv",
+   "offset_idx": 6,
+   "offset_s": 194400.0,
+   "day_arrivals": 4694927,
+   "day_mean_per_bin": 543.3943287037036,
+   "day_mean_over_trace_mean": 1.2036583505577145,
+   "smooth_bins": 1,
+   "rel_noise_at_day_mean": 0.042898533828464765,
+   "zero_bin_fraction_day": 0.0
+  },
+  {
+   "trace": "azure24_conv",
+   "offset_idx": 7,
+   "offset_s": 226800.0,
+   "day_arrivals": 4578830,
+   "day_mean_per_bin": 529.957175925926,
+   "day_mean_over_trace_mean": 1.1738940701919713,
+   "smooth_bins": 1,
+   "rel_noise_at_day_mean": 0.04343897924955542,
+   "zero_bin_fraction_day": 0.0
+  },
+  {
+   "trace": "azure24_conv",
+   "offset_idx": 8,
+   "offset_s": 259200.0,
+   "day_arrivals": 4416378,
+   "day_mean_per_bin": 511.15486111111113,
+   "day_mean_over_trace_mean": 1.1322455618414042,
+   "smooth_bins": 1,
+   "rel_noise_at_day_mean": 0.0442306938613567,
+   "zero_bin_fraction_day": 0.0
+  },
+  {
+   "trace": "azure24_conv",
+   "offset_idx": 9,
+   "offset_s": 291600.0,
+   "day_arrivals": 4521746,
+   "day_mean_per_bin": 523.3502314814815,
+   "day_mean_over_trace_mean": 1.1592592029654443,
+   "smooth_bins": 1,
+   "rel_noise_at_day_mean": 0.043712313229503565,
+   "zero_bin_fraction_day": 0.0
+  },
+  {
+   "trace": "azure24_conv",
+   "offset_idx": 10,
+   "offset_s": 324000.0,
+   "day_arrivals": 4451284,
+   "day_mean_per_bin": 515.1949074074074,
+   "day_mean_over_trace_mean": 1.141194561130332,
+   "smooth_bins": 1,
+   "rel_noise_at_day_mean": 0.044056928798232954,
+   "zero_bin_fraction_day": 0.0
+  },
+  {
+   "trace": "azure24_conv",
+   "offset_idx": 11,
+   "offset_s": 356400.0,
+   "day_arrivals": 4443385,
+   "day_mean_per_bin": 514.2806712962963,
+   "day_mean_over_trace_mean": 1.1391694609933,
+   "smooth_bins": 1,
+   "rel_noise_at_day_mean": 0.0440960713838495,
+   "zero_bin_fraction_day": 0.0
+  },
+  {
+   "trace": "azure24_conv",
+   "offset_idx": 12,
+   "offset_s": 388800.0,
+   "day_arrivals": 4340581,
+   "day_mean_per_bin": 502.3820601851852,
+   "day_mean_over_trace_mean": 1.1128131634255773,
+   "smooth_bins": 1,
+   "rel_noise_at_day_mean": 0.04461520971271446,
+   "zero_bin_fraction_day": 0.0
+  },
+  {
+   "trace": "azure24_conv",
+   "offset_idx": 13,
+   "offset_s": 421200.0,
+   "day_arrivals": 4080601,
+   "day_mean_per_bin": 472.2917824074074,
+   "day_mean_over_trace_mean": 1.0461609880077285,
+   "smooth_bins": 1,
+   "rel_noise_at_day_mean": 0.046014510396723204,
+   "zero_bin_fraction_day": 0.0
+  },
+  {
+   "trace": "azure24_conv",
+   "offset_idx": 14,
+   "offset_s": 453600.0,
+   "day_arrivals": 3508234,
+   "day_mean_per_bin": 406.04560185185187,
+   "day_mean_over_trace_mean": 0.8994208322750266,
+   "smooth_bins": 1,
+   "rel_noise_at_day_mean": 0.04962637976347878,
+   "zero_bin_fraction_day": 0.0
+  },
+  {
+   "trace": "azure24_conv",
+   "offset_idx": 15,
+   "offset_s": 486000.0,
+   "day_arrivals": 2819818,
+   "day_mean_per_bin": 326.36782407407406,
+   "day_mean_over_trace_mean": 0.7229287021401938,
+   "smooth_bins": 1,
+   "rel_noise_at_day_mean": 0.05535365874564168,
+   "zero_bin_fraction_day": 0.0
+  },
+  {
+   "trace": "burstgpt",
+   "offset_idx": 0,
+   "offset_s": 0.0,
+   "day_arrivals": 3412,
+   "day_mean_per_bin": 0.39490740740740743,
+   "day_mean_over_trace_mean": 0.07807081954391432,
+   "smooth_bins": 255,
+   "rel_noise_at_day_mean": 0.09965113963753713,
+   "zero_bin_fraction_day": 0.7055555555555556
+  },
+  {
+   "trace": "burstgpt",
+   "offset_idx": 1,
+   "offset_s": 529200.0,
+   "day_arrivals": 3263,
+   "day_mean_per_bin": 0.37766203703703705,
+   "day_mean_over_trace_mean": 0.07466151353217831,
+   "smooth_bins": 265,
+   "rel_noise_at_day_mean": 0.09995980434095297,
+   "zero_bin_fraction_day": 0.7322916666666667
+  },
+  {
+   "trace": "burstgpt",
+   "offset_idx": 2,
+   "offset_s": 1058400.0,
+   "day_arrivals": 9332,
+   "day_mean_per_bin": 1.0800925925925926,
+   "day_mean_over_trace_mean": 0.2135278100773178,
+   "smooth_bins": 93,
+   "rel_noise_at_day_mean": 0.09977644632883823,
+   "zero_bin_fraction_day": 0.587037037037037
+  },
+  {
+   "trace": "burstgpt",
+   "offset_idx": 3,
+   "offset_s": 1587600.0,
+   "day_arrivals": 21522,
+   "day_mean_per_bin": 2.490972222222222,
+   "day_mean_over_trace_mean": 0.4924502280844443,
+   "smooth_bins": 41,
+   "rel_noise_at_day_mean": 0.09895178419345917,
+   "zero_bin_fraction_day": 0.5787037037037037
+  },
+  {
+   "trace": "burstgpt",
+   "offset_idx": 4,
+   "offset_s": 2116800.0,
+   "day_arrivals": 1875,
+   "day_mean_per_bin": 0.2170138888888889,
+   "day_mean_over_trace_mean": 0.04290234075171141,
+   "smooth_bins": 461,
+   "rel_noise_at_day_mean": 0.0999783056728112,
+   "zero_bin_fraction_day": 0.8399305555555555
+  },
+  {
+   "trace": "burstgpt",
+   "offset_idx": 5,
+   "offset_s": 2646000.0,
+   "day_arrivals": 2046,
+   "day_mean_per_bin": 0.23680555555555555,
+   "day_mean_over_trace_mean": 0.046815034228267494,
+   "smooth_bins": 423,
+   "rel_noise_at_day_mean": 0.09991573163716141,
+   "zero_bin_fraction_day": 0.8270833333333333
+  },
+  {
+   "trace": "burstgpt",
+   "offset_idx": 6,
+   "offset_s": 3175200.0,
+   "day_arrivals": 6325,
+   "day_mean_per_bin": 0.7320601851851852,
+   "day_mean_over_trace_mean": 0.14472389613577316,
+   "smooth_bins": 137,
+   "rel_noise_at_day_mean": 0.09985419681439402,
+   "zero_bin_fraction_day": 0.6831018518518519
+  },
+  {
+   "trace": "burstgpt",
+   "offset_idx": 7,
+   "offset_s": 3704400.0,
+   "day_arrivals": 24540,
+   "day_mean_per_bin": 2.8402777777777777,
+   "day_mean_over_trace_mean": 0.561505835758399,
+   "smooth_bins": 37,
+   "rel_noise_at_day_mean": 0.09754808095260095,
+   "zero_bin_fraction_day": 0.5550925925925926
+  },
+  {
+   "trace": "burstgpt",
+   "offset_idx": 8,
+   "offset_s": 4233600.0,
+   "day_arrivals": 7366,
+   "day_mean_per_bin": 0.8525462962962963,
+   "day_mean_over_trace_mean": 0.16854327572112335,
+   "smooth_bins": 119,
+   "rel_noise_at_day_mean": 0.09928131784417593,
+   "zero_bin_fraction_day": 0.6876157407407407
+  },
+  {
+   "trace": "burstgpt",
+   "offset_idx": 9,
+   "offset_s": 4762800.0,
+   "day_arrivals": 17228,
+   "day_mean_per_bin": 1.9939814814814816,
+   "day_mean_over_trace_mean": 0.3941981474509249,
+   "smooth_bins": 51,
+   "rel_noise_at_day_mean": 0.09916407191696334,
+   "zero_bin_fraction_day": 0.46099537037037036
+  },
+  {
+   "trace": "burstgpt",
+   "offset_idx": 10,
+   "offset_s": 5292000.0,
+   "day_arrivals": 148626,
+   "day_mean_per_bin": 17.202083333333334,
+   "day_mean_over_trace_mean": 3.400748424834059,
+   "smooth_bins": 7,
+   "rel_noise_at_day_mean": 0.0911298082343129,
+   "zero_bin_fraction_day": 0.26944444444444443
+  },
+  {
+   "trace": "burstgpt",
+   "offset_idx": 11,
+   "offset_s": 5821200.0,
+   "day_arrivals": 13713,
+   "day_mean_per_bin": 1.5871527777777779,
+   "day_mean_over_trace_mean": 0.3137705593217166,
+   "smooth_bins": 65,
+   "rel_noise_at_day_mean": 0.09845413364276856,
+   "zero_bin_fraction_day": 0.8042824074074074
+  },
+  {
+   "trace": "burstgpt",
+   "offset_idx": 12,
+   "offset_s": 6350400.0,
+   "day_arrivals": 147534,
+   "day_mean_per_bin": 17.075694444444444,
+   "day_mean_over_trace_mean": 3.375762101580262,
+   "smooth_bins": 7,
+   "rel_noise_at_day_mean": 0.09146644347300789,
+   "zero_bin_fraction_day": 0.22442129629629629
+  },
+  {
+   "trace": "burstgpt",
+   "offset_idx": 13,
+   "offset_s": 6879600.0,
+   "day_arrivals": 156930,
+   "day_mean_per_bin": 18.163194444444443,
+   "day_mean_over_trace_mean": 3.590754311555238,
+   "smooth_bins": 7,
+   "rel_noise_at_day_mean": 0.08868595843990168,
+   "zero_bin_fraction_day": 0.22152777777777777
+  },
+  {
+   "trace": "burstgpt",
+   "offset_idx": 14,
+   "offset_s": 7408800.0,
+   "day_arrivals": 137764,
+   "day_mean_per_bin": 15.944907407407408,
+   "day_mean_over_trace_mean": 3.152212304703345,
+   "smooth_bins": 7,
+   "rel_noise_at_day_mean": 0.094654219598235,
+   "zero_bin_fraction_day": 0.22372685185185184
+  },
+  {
+   "trace": "burstgpt",
+   "offset_idx": 15,
+   "offset_s": 7938000.0,
+   "day_arrivals": 8580,
+   "day_mean_per_bin": 0.9930555555555556,
+   "day_mean_over_trace_mean": 0.19632111127983143,
+   "smooth_bins": 101,
+   "rel_noise_at_day_mean": 0.09985102799676111,
+   "zero_bin_fraction_day": 0.7923611111111111
+  },
+  {
+   "trace": "copilot",
+   "offset_idx": 0,
+   "offset_s": 0.0,
+   "day_arrivals": 60050,
+   "day_mean_per_bin": 6.950231481481482,
+   "day_mean_over_trace_mean": 1.6266242789456342,
+   "smooth_bins": 15,
+   "rel_noise_at_day_mean": 0.09793879038009269,
+   "zero_bin_fraction_day": 0.01099537037037037
+  },
+  {
+   "trace": "copilot",
+   "offset_idx": 1,
+   "offset_s": 21600.0,
+   "day_arrivals": 59879,
+   "day_mean_per_bin": 6.9304398148148145,
+   "day_mean_over_trace_mean": 1.6219922597666214,
+   "smooth_bins": 15,
+   "rel_noise_at_day_mean": 0.0980785354782677,
+   "zero_bin_fraction_day": 0.011458333333333333
+  },
+  {
+   "trace": "copilot",
+   "offset_idx": 2,
+   "offset_s": 43200.0,
+   "day_arrivals": 57748,
+   "day_mean_per_bin": 6.683796296296296,
+   "day_mean_over_trace_mean": 1.56426809093343,
+   "smooth_bins": 15,
+   "rel_noise_at_day_mean": 0.09987177482553301,
+   "zero_bin_fraction_day": 0.011458333333333333
+  },
+  {
+   "trace": "copilot",
+   "offset_idx": 3,
+   "offset_s": 64800.0,
+   "day_arrivals": 55963,
+   "day_mean_per_bin": 6.477199074074074,
+   "day_mean_over_trace_mean": 1.5159163117840886,
+   "smooth_bins": 17,
+   "rel_noise_at_day_mean": 0.09529758976587957,
+   "zero_bin_fraction_day": 0.011921296296296296
+  },
+  {
+   "trace": "copilot",
+   "offset_idx": 4,
+   "offset_s": 86400.0,
+   "day_arrivals": 54884,
+   "day_mean_per_bin": 6.3523148148148145,
+   "day_mean_over_trace_mean": 1.486688541642834,
+   "smooth_bins": 17,
+   "rel_noise_at_day_mean": 0.09622978882005527,
+   "zero_bin_fraction_day": 0.014930555555555556
+  },
+  {
+   "trace": "copilot",
+   "offset_idx": 5,
+   "offset_s": 108000.0,
+   "day_arrivals": 53893,
+   "day_mean_per_bin": 6.237615740740741,
+   "day_mean_over_trace_mean": 1.4598445006697263,
+   "smooth_bins": 17,
+   "rel_noise_at_day_mean": 0.09711050905973623,
+   "zero_bin_fraction_day": 0.015625
+  },
+  {
+   "trace": "copilot",
+   "offset_idx": 6,
+   "offset_s": 129600.0,
+   "day_arrivals": 51209,
+   "day_mean_per_bin": 5.926967592592592,
+   "day_mean_over_trace_mean": 1.3871407610412485,
+   "smooth_bins": 17,
+   "rel_noise_at_day_mean": 0.09962291908738567,
+   "zero_bin_fraction_day": 0.015625
+  },
+  {
+   "trace": "copilot",
+   "offset_idx": 7,
+   "offset_s": 151200.0,
+   "day_arrivals": 48789,
+   "day_mean_per_bin": 5.646875,
+   "day_mean_over_trace_mean": 1.3215882089172113,
+   "smooth_bins": 19,
+   "rel_noise_at_day_mean": 0.09654262705976249,
+   "zero_bin_fraction_day": 0.016203703703703703
+  },
+  {
+   "trace": "copilot",
+   "offset_idx": 8,
+   "offset_s": 172800.0,
+   "day_arrivals": 47164,
+   "day_mean_per_bin": 5.458796296296296,
+   "day_mean_over_trace_mean": 1.277570482800864,
+   "smooth_bins": 19,
+   "rel_noise_at_day_mean": 0.09819169465310149,
+   "zero_bin_fraction_day": 0.028356481481481483
+  },
+  {
+   "trace": "copilot",
+   "offset_idx": 9,
+   "offset_s": 194400.0,
+   "day_arrivals": 39704,
+   "day_mean_per_bin": 4.595370370370371,
+   "day_mean_over_trace_mean": 1.0754952601375098,
+   "smooth_bins": 23,
+   "rel_noise_at_day_mean": 0.09726930709005412,
+   "zero_bin_fraction_day": 0.09756944444444444
+  },
+  {
+   "trace": "copilot",
+   "offset_idx": 10,
+   "offset_s": 216000.0,
+   "day_arrivals": 24494,
+   "day_mean_per_bin": 2.834953703703704,
+   "day_mean_over_trace_mean": 0.663489343688499,
+   "smooth_bins": 37,
+   "rel_noise_at_day_mean": 0.09763963616901271,
+   "zero_bin_fraction_day": 0.1681712962962963
+  },
+  {
+   "trace": "copilot",
+   "offset_idx": 11,
+   "offset_s": 237600.0,
+   "day_arrivals": 14362,
+   "day_mean_per_bin": 1.6622685185185184,
+   "day_mean_over_trace_mean": 0.3890354353741415,
+   "smooth_bins": 61,
+   "rel_noise_at_day_mean": 0.09930805876113111,
+   "zero_bin_fraction_day": 0.23032407407407407
+  },
+  {
+   "trace": "copilot",
+   "offset_idx": 12,
+   "offset_s": 259200.0,
+   "day_arrivals": 10348,
+   "day_mean_per_bin": 1.197685185185185,
+   "day_mean_over_trace_mean": 0.2803048799088996,
+   "smooth_bins": 85,
+   "rel_noise_at_day_mean": 0.09911039302787217,
+   "zero_bin_fraction_day": 0.30844907407407407
+  },
+  {
+   "trace": "copilot",
+   "offset_idx": 13,
+   "offset_s": 280800.0,
+   "day_arrivals": 9855,
+   "day_mean_per_bin": 1.140625,
+   "day_mean_over_trace_mean": 0.26695057900098623,
+   "smooth_bins": 89,
+   "rel_noise_at_day_mean": 0.09925069432112858,
+   "zero_bin_fraction_day": 0.3329861111111111
+  },
+  {
+   "trace": "copilot",
+   "offset_idx": 14,
+   "offset_s": 302400.0,
+   "day_arrivals": 10200,
+   "day_mean_per_bin": 1.1805555555555556,
+   "day_mean_over_trace_mean": 0.27629588085337997,
+   "smooth_bins": 85,
+   "rel_noise_at_day_mean": 0.09982683969692435,
+   "zero_bin_fraction_day": 0.31712962962962965
+  },
+  {
+   "trace": "copilot",
+   "offset_idx": 15,
+   "offset_s": 324000.0,
+   "day_arrivals": 10632,
+   "day_mean_per_bin": 1.2305555555555556,
+   "day_mean_over_trace_mean": 0.2879978240424643,
+   "smooth_bins": 83,
+   "rel_noise_at_day_mean": 0.09894875657616528,
+   "zero_bin_fraction_day": 0.305787037037037
+  }
+ ],
+ "n_runs": 80,
+ "runs": [
+  {
+   "arm": "primary",
+   "trace": "copilot",
+   "pool": 300000,
+   "level": 1.0,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "primary__copilot__p300000__L1__c0__o0__s100000"
+  },
+  {
+   "arm": "primary",
+   "trace": "azure24_code",
+   "pool": 300000,
+   "level": 1.0,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "primary__azure24_code__p300000__L1__c0__o0__s100000"
+  },
+  {
+   "arm": "primary",
+   "trace": "azure24_conv",
+   "pool": 300000,
+   "level": 1.0,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "primary__azure24_conv__p300000__L1__c0__o0__s100000"
+  },
+  {
+   "arm": "primary",
+   "trace": "burstgpt",
+   "pool": 300000,
+   "level": 1.0,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "primary__burstgpt__p300000__L1__c0__o0__s100000"
+  },
+  {
+   "arm": "primary",
+   "trace": "copilot",
+   "pool": 300000,
+   "level": 1.0,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "primary__copilot__p300000__L1__c1__o0__s100000"
+  },
+  {
+   "arm": "primary",
+   "trace": "azure24_code",
+   "pool": 300000,
+   "level": 1.0,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "primary__azure24_code__p300000__L1__c1__o0__s100000"
+  },
+  {
+   "arm": "primary",
+   "trace": "azure24_conv",
+   "pool": 300000,
+   "level": 1.0,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "primary__azure24_conv__p300000__L1__c1__o0__s100000"
+  },
+  {
+   "arm": "primary",
+   "trace": "burstgpt",
+   "pool": 300000,
+   "level": 1.0,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "primary__burstgpt__p300000__L1__c1__o0__s100000"
+  },
+  {
+   "arm": "primary",
+   "trace": "copilot",
+   "pool": 300000,
+   "level": 3.0,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "primary__copilot__p300000__L3__c0__o0__s100000"
+  },
+  {
+   "arm": "primary",
+   "trace": "azure24_code",
+   "pool": 300000,
+   "level": 3.0,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "primary__azure24_code__p300000__L3__c0__o0__s100000"
+  },
+  {
+   "arm": "primary",
+   "trace": "azure24_conv",
+   "pool": 300000,
+   "level": 3.0,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "primary__azure24_conv__p300000__L3__c0__o0__s100000"
+  },
+  {
+   "arm": "primary",
+   "trace": "burstgpt",
+   "pool": 300000,
+   "level": 3.0,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "primary__burstgpt__p300000__L3__c0__o0__s100000"
+  },
+  {
+   "arm": "primary",
+   "trace": "copilot",
+   "pool": 300000,
+   "level": 3.0,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "primary__copilot__p300000__L3__c1__o0__s100000"
+  },
+  {
+   "arm": "primary",
+   "trace": "azure24_code",
+   "pool": 300000,
+   "level": 3.0,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "primary__azure24_code__p300000__L3__c1__o0__s100000"
+  },
+  {
+   "arm": "primary",
+   "trace": "azure24_conv",
+   "pool": 300000,
+   "level": 3.0,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "primary__azure24_conv__p300000__L3__c1__o0__s100000"
+  },
+  {
+   "arm": "primary",
+   "trace": "burstgpt",
+   "pool": 300000,
+   "level": 3.0,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "primary__burstgpt__p300000__L3__c1__o0__s100000"
+  },
+  {
+   "arm": "primary",
+   "trace": "copilot",
+   "pool": 955757,
+   "level": 3.25,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "primary__copilot__p955757__L3.25__c0__o0__s100000"
+  },
+  {
+   "arm": "primary",
+   "trace": "azure24_code",
+   "pool": 955757,
+   "level": 3.25,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "primary__azure24_code__p955757__L3.25__c0__o0__s100000"
+  },
+  {
+   "arm": "primary",
+   "trace": "azure24_conv",
+   "pool": 955757,
+   "level": 3.25,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "primary__azure24_conv__p955757__L3.25__c0__o0__s100000"
+  },
+  {
+   "arm": "primary",
+   "trace": "burstgpt",
+   "pool": 955757,
+   "level": 3.25,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "primary__burstgpt__p955757__L3.25__c0__o0__s100000"
+  },
+  {
+   "arm": "primary",
+   "trace": "copilot",
+   "pool": 955757,
+   "level": 3.25,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "primary__copilot__p955757__L3.25__c1__o0__s100000"
+  },
+  {
+   "arm": "primary",
+   "trace": "azure24_code",
+   "pool": 955757,
+   "level": 3.25,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "primary__azure24_code__p955757__L3.25__c1__o0__s100000"
+  },
+  {
+   "arm": "primary",
+   "trace": "azure24_conv",
+   "pool": 955757,
+   "level": 3.25,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "primary__azure24_conv__p955757__L3.25__c1__o0__s100000"
+  },
+  {
+   "arm": "primary",
+   "trace": "burstgpt",
+   "pool": 955757,
+   "level": 3.25,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "primary__burstgpt__p955757__L3.25__c1__o0__s100000"
+  },
+  {
+   "arm": "primary",
+   "trace": "copilot",
+   "pool": 955757,
+   "level": 4.55,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "primary__copilot__p955757__L4.55__c0__o0__s100000"
+  },
+  {
+   "arm": "primary",
+   "trace": "azure24_code",
+   "pool": 955757,
+   "level": 4.55,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "primary__azure24_code__p955757__L4.55__c0__o0__s100000"
+  },
+  {
+   "arm": "primary",
+   "trace": "azure24_conv",
+   "pool": 955757,
+   "level": 4.55,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "primary__azure24_conv__p955757__L4.55__c0__o0__s100000"
+  },
+  {
+   "arm": "primary",
+   "trace": "burstgpt",
+   "pool": 955757,
+   "level": 4.55,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "primary__burstgpt__p955757__L4.55__c0__o0__s100000"
+  },
+  {
+   "arm": "primary",
+   "trace": "copilot",
+   "pool": 955757,
+   "level": 4.55,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "primary__copilot__p955757__L4.55__c1__o0__s100000"
+  },
+  {
+   "arm": "primary",
+   "trace": "azure24_code",
+   "pool": 955757,
+   "level": 4.55,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "primary__azure24_code__p955757__L4.55__c1__o0__s100000"
+  },
+  {
+   "arm": "primary",
+   "trace": "azure24_conv",
+   "pool": 955757,
+   "level": 4.55,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "primary__azure24_conv__p955757__L4.55__c1__o0__s100000"
+  },
+  {
+   "arm": "primary",
+   "trace": "burstgpt",
+   "pool": 955757,
+   "level": 4.55,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "primary__burstgpt__p955757__L4.55__c1__o0__s100000"
+  },
+  {
+   "arm": "thinned",
+   "trace": "copilot",
+   "pool": 300000,
+   "level": 1.0,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "thinned__copilot__p300000__L1__c0__o0__s100000"
+  },
+  {
+   "arm": "thinned",
+   "trace": "burstgpt",
+   "pool": 300000,
+   "level": 1.0,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "thinned__burstgpt__p300000__L1__c0__o0__s100000"
+  },
+  {
+   "arm": "thinned",
+   "trace": "copilot",
+   "pool": 300000,
+   "level": 1.0,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "thinned__copilot__p300000__L1__c1__o0__s100000"
+  },
+  {
+   "arm": "thinned",
+   "trace": "burstgpt",
+   "pool": 300000,
+   "level": 1.0,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "thinned__burstgpt__p300000__L1__c1__o0__s100000"
+  },
+  {
+   "arm": "thinned",
+   "trace": "copilot",
+   "pool": 300000,
+   "level": 3.0,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "thinned__copilot__p300000__L3__c0__o0__s100000"
+  },
+  {
+   "arm": "thinned",
+   "trace": "burstgpt",
+   "pool": 300000,
+   "level": 3.0,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "thinned__burstgpt__p300000__L3__c0__o0__s100000"
+  },
+  {
+   "arm": "thinned",
+   "trace": "copilot",
+   "pool": 300000,
+   "level": 3.0,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "thinned__copilot__p300000__L3__c1__o0__s100000"
+  },
+  {
+   "arm": "thinned",
+   "trace": "burstgpt",
+   "pool": 300000,
+   "level": 3.0,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "thinned__burstgpt__p300000__L3__c1__o0__s100000"
+  },
+  {
+   "arm": "thinned",
+   "trace": "copilot",
+   "pool": 955757,
+   "level": 3.25,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "thinned__copilot__p955757__L3.25__c0__o0__s100000"
+  },
+  {
+   "arm": "thinned",
+   "trace": "burstgpt",
+   "pool": 955757,
+   "level": 3.25,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "thinned__burstgpt__p955757__L3.25__c0__o0__s100000"
+  },
+  {
+   "arm": "thinned",
+   "trace": "copilot",
+   "pool": 955757,
+   "level": 3.25,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "thinned__copilot__p955757__L3.25__c1__o0__s100000"
+  },
+  {
+   "arm": "thinned",
+   "trace": "burstgpt",
+   "pool": 955757,
+   "level": 3.25,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "thinned__burstgpt__p955757__L3.25__c1__o0__s100000"
+  },
+  {
+   "arm": "thinned",
+   "trace": "copilot",
+   "pool": 955757,
+   "level": 4.55,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "thinned__copilot__p955757__L4.55__c0__o0__s100000"
+  },
+  {
+   "arm": "thinned",
+   "trace": "burstgpt",
+   "pool": 955757,
+   "level": 4.55,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "thinned__burstgpt__p955757__L4.55__c0__o0__s100000"
+  },
+  {
+   "arm": "thinned",
+   "trace": "copilot",
+   "pool": 955757,
+   "level": 4.55,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "thinned__copilot__p955757__L4.55__c1__o0__s100000"
+  },
+  {
+   "arm": "thinned",
+   "trace": "burstgpt",
+   "pool": 955757,
+   "level": 4.55,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "thinned__burstgpt__p955757__L4.55__c1__o0__s100000"
+  },
+  {
+   "arm": "hourly",
+   "trace": "copilot",
+   "pool": 300000,
+   "level": 1.0,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "hourly__copilot__p300000__L1__c0__o0__s100000"
+  },
+  {
+   "arm": "hourly",
+   "trace": "burstgpt",
+   "pool": 300000,
+   "level": 1.0,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "hourly__burstgpt__p300000__L1__c0__o0__s100000"
+  },
+  {
+   "arm": "hourly",
+   "trace": "copilot",
+   "pool": 300000,
+   "level": 1.0,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "hourly__copilot__p300000__L1__c1__o0__s100000"
+  },
+  {
+   "arm": "hourly",
+   "trace": "burstgpt",
+   "pool": 300000,
+   "level": 1.0,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "hourly__burstgpt__p300000__L1__c1__o0__s100000"
+  },
+  {
+   "arm": "hourly",
+   "trace": "copilot",
+   "pool": 300000,
+   "level": 3.0,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "hourly__copilot__p300000__L3__c0__o0__s100000"
+  },
+  {
+   "arm": "hourly",
+   "trace": "burstgpt",
+   "pool": 300000,
+   "level": 3.0,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "hourly__burstgpt__p300000__L3__c0__o0__s100000"
+  },
+  {
+   "arm": "hourly",
+   "trace": "copilot",
+   "pool": 300000,
+   "level": 3.0,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "hourly__copilot__p300000__L3__c1__o0__s100000"
+  },
+  {
+   "arm": "hourly",
+   "trace": "burstgpt",
+   "pool": 300000,
+   "level": 3.0,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "hourly__burstgpt__p300000__L3__c1__o0__s100000"
+  },
+  {
+   "arm": "hourly",
+   "trace": "copilot",
+   "pool": 955757,
+   "level": 3.25,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "hourly__copilot__p955757__L3.25__c0__o0__s100000"
+  },
+  {
+   "arm": "hourly",
+   "trace": "burstgpt",
+   "pool": 955757,
+   "level": 3.25,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "hourly__burstgpt__p955757__L3.25__c0__o0__s100000"
+  },
+  {
+   "arm": "hourly",
+   "trace": "copilot",
+   "pool": 955757,
+   "level": 3.25,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "hourly__copilot__p955757__L3.25__c1__o0__s100000"
+  },
+  {
+   "arm": "hourly",
+   "trace": "burstgpt",
+   "pool": 955757,
+   "level": 3.25,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "hourly__burstgpt__p955757__L3.25__c1__o0__s100000"
+  },
+  {
+   "arm": "hourly",
+   "trace": "copilot",
+   "pool": 955757,
+   "level": 4.55,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "hourly__copilot__p955757__L4.55__c0__o0__s100000"
+  },
+  {
+   "arm": "hourly",
+   "trace": "burstgpt",
+   "pool": 955757,
+   "level": 4.55,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "hourly__burstgpt__p955757__L4.55__c0__o0__s100000"
+  },
+  {
+   "arm": "hourly",
+   "trace": "copilot",
+   "pool": 955757,
+   "level": 4.55,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "hourly__copilot__p955757__L4.55__c1__o0__s100000"
+  },
+  {
+   "arm": "hourly",
+   "trace": "burstgpt",
+   "pool": 955757,
+   "level": 4.55,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "hourly__burstgpt__p955757__L4.55__c1__o0__s100000"
+  },
+  {
+   "arm": "global",
+   "trace": "copilot",
+   "pool": 300000,
+   "level": 1.0,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "global__copilot__p300000__L1__c0__o0__s100000"
+  },
+  {
+   "arm": "global",
+   "trace": "copilot",
+   "pool": 300000,
+   "level": 1.0,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "global__copilot__p300000__L1__c1__o0__s100000"
+  },
+  {
+   "arm": "global",
+   "trace": "copilot",
+   "pool": 300000,
+   "level": 3.0,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "global__copilot__p300000__L3__c0__o0__s100000"
+  },
+  {
+   "arm": "global",
+   "trace": "copilot",
+   "pool": 300000,
+   "level": 3.0,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "global__copilot__p300000__L3__c1__o0__s100000"
+  },
+  {
+   "arm": "global",
+   "trace": "copilot",
+   "pool": 955757,
+   "level": 3.25,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "global__copilot__p955757__L3.25__c0__o0__s100000"
+  },
+  {
+   "arm": "global",
+   "trace": "copilot",
+   "pool": 955757,
+   "level": 3.25,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "global__copilot__p955757__L3.25__c1__o0__s100000"
+  },
+  {
+   "arm": "global",
+   "trace": "copilot",
+   "pool": 955757,
+   "level": 4.55,
+   "cap": false,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "global__copilot__p955757__L4.55__c0__o0__s100000"
+  },
+  {
+   "arm": "global",
+   "trace": "copilot",
+   "pool": 955757,
+   "level": 4.55,
+   "cap": true,
+   "offset_idx": 0,
+   "seed": 100000,
+   "run_id": "global__copilot__p955757__L4.55__c1__o0__s100000"
+  },
+  {
+   "arm": "poisson",
+   "trace": null,
+   "pool": 300000,
+   "level": 1.0,
+   "cap": false,
+   "offset_idx": null,
+   "seed": 0,
+   "run_id": "poisson__none__p300000__L1__c0__ona__s0"
+  },
+  {
+   "arm": "poisson",
+   "trace": null,
+   "pool": 300000,
+   "level": 1.0,
+   "cap": true,
+   "offset_idx": null,
+   "seed": 0,
+   "run_id": "poisson__none__p300000__L1__c1__ona__s0"
+  },
+  {
+   "arm": "poisson",
+   "trace": null,
+   "pool": 300000,
+   "level": 3.0,
+   "cap": false,
+   "offset_idx": null,
+   "seed": 0,
+   "run_id": "poisson__none__p300000__L3__c0__ona__s0"
+  },
+  {
+   "arm": "poisson",
+   "trace": null,
+   "pool": 300000,
+   "level": 3.0,
+   "cap": true,
+   "offset_idx": null,
+   "seed": 0,
+   "run_id": "poisson__none__p300000__L3__c1__ona__s0"
+  },
+  {
+   "arm": "poisson",
+   "trace": null,
+   "pool": 955757,
+   "level": 3.25,
+   "cap": false,
+   "offset_idx": null,
+   "seed": 0,
+   "run_id": "poisson__none__p955757__L3.25__c0__ona__s0"
+  },
+  {
+   "arm": "poisson",
+   "trace": null,
+   "pool": 955757,
+   "level": 3.25,
+   "cap": true,
+   "offset_idx": null,
+   "seed": 0,
+   "run_id": "poisson__none__p955757__L3.25__c1__ona__s0"
+  },
+  {
+   "arm": "poisson",
+   "trace": null,
+   "pool": 955757,
+   "level": 4.55,
+   "cap": false,
+   "offset_idx": null,
+   "seed": 0,
+   "run_id": "poisson__none__p955757__L4.55__c0__ona__s0"
+  },
+  {
+   "arm": "poisson",
+   "trace": null,
+   "pool": 955757,
+   "level": 4.55,
+   "cap": true,
+   "offset_idx": null,
+   "seed": 0,
+   "run_id": "poisson__none__p955757__L4.55__c1__ona__s0"
+  }
+ ]
+}

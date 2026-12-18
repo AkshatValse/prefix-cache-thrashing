@@ -1,0 +1,5 @@
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig_trajectories.pdf}
+  \caption{Multi-GPU follow-up hit trajectories (100\,s bins; median and seed range; grey bar marks the $[1{,}200,1{,}260)$\,s surge). (a)~Four-replica A100 ($1.35\,\lref$/replica, 400-session surge on \texttt{e0}, 3 seeds): uncapped escape cascades thrashing to peers \texttt{e1}--\texttt{e3}; per-replica cap~32 protects all replicas. (b)~Four-GPU TP4 32B ($1.50\,\lref$, 4 seeds): pausing cap~18 engaged at 1,800\,s restores hits and auto-releases at \num{T8RELRNG}.}\label{fig:trajectories}
+\end{figure}

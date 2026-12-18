@@ -1,0 +1,670 @@
+\providecommand{\rcvF}{\mathcal F}
+\providecommand{\rcvG}{\mathcal G}
+\providecommand{\rcvD}{\mathcal D}
+\providecommand{\rcvVm}{\tilde V^m}
+\providecommand{\rcvVp}{V_\psi}
+\providecommand{\rcvsm}{\sigma^m}
+\providecommand{\rcvout}{n_{\rm out}}
+\providecommand{\rcvntool}{n_{\rm tool}}
+\providecommand{\rcvIdle}{\mathrm{Idle}}
+\providecommand{\rcvthit}{\tau_{\rm hit}}
+\providecommand{\rcvtcert}{\tau^{\rm cert}}
+\providecommand{\rcvzb}{\bar z}
+\providecommand{\rcvone}{\mathbf 1}
+
+\subsection{Post-cut recovery time to the first hit: upper bound, lower bound, and first-order law}\label{RCV:sec}
+
+Every statement in this subsection concerns \modelK{} (Definition~\ref{A:modelK}) started at time $0$ (representing an arrival-rate cut) from an arbitrary finite state $X_0$ at post-cut arrival rate $\lambda=\rho\,\lmiss$ ($\rho<1$); none is an engine measurement.
+
+\paragraph{Setting (R0).} Hypotheses (T1)--(T9) are those of App.~\ref{TM:sec-set}.
+\begin{itemize}[itemsep=1pt]
+\item (T1) with no burst session: Model K (Definition \ref{A:modelK}), keep mode, a finite initial state as that
+definition allows, Poisson($\lambda$) fresh arrivals, the independence (P5).
+\item (T2), that is (K): every tool time, initial residuals included, is i.i.d.\ $\mathrm{Exp}$ with mean $\rcvzb$.
+\item (T3): sizes by turn index, $e_{j,k}=e_k$, $x_{j,k}=x_k$, $x_1\le\dots\le x_K$, $x_k\le e_k$; so $x_{\min}=x_1$.
+\item (T5): $G_{k+1}/G_k=q$ for $1\le k<K$; $p=1-q\in(0,1)$.
+\item (T8$^0$) \emph{The turn counts of the sessions present at the cut.} Each active initial session $j$ (waiting, running, or in a tool call) has a \emph{turn
+index} $k_j\in\{1,\dots,K\}$: the turn of its waiting or running request, or, if it is in a tool call, the turn of
+the request it sends when the tool call ends (then $k_j\ge2$). Its turn count $T_j$ has the law of $T$ given
+$T\ge k_j$, that is $P(T_j\ge k)=q^{k-k_j}$ for $k_j\le k\le K$; the $T_j$ are independent of each other, of the
+families of (P5) and of $U$. Any initial session $j$ already ended with an idle cached item in $X_0$ (item (IS) of Definition \ref{A:modelK}) has no pending turn index and completes no further turn; its turn count is fixed at $T_j=c_j$ (the number of turns it already completed before the cut, $0$ for an artificial cached item). (Definition \ref{A:modelK} has a deterministic initial state, which fixes the active $k_j$ and ended $c_j$, and
+lists the initial turn counts among the turn counts of (P5), with any law; $\rcvF_0$ contains them. (T8$^0$) fixes this
+law, as (T8) does for burst sessions. So the model of (R0) is an instance of Definition \ref{A:modelK}, and the lemmas cited for that definition apply as printed.) Hypothesis (T8$^0$) is assumed. The definition of Model~K lets the turn counts of the initial sessions have any law, and that the state reached by a run before the cut has this law is not proved here.
+\item The server obeys (C), (R$_{\rm loc}$), (I) and (Sat$^m$-1) with a constant $\mu_1>0$ (App.\ \ref{A:sub-A1}):
+$\rcvsm(t)\ge\mu_1$ at every $t$ at which some request runs. \emph{The constant $c_{\min}$} is the one printed in (C):
+there $0<c^h_k\le c^m_k$ for every $k$, and $c_{\min}=\min_kc^h_k>0$; so every admitted request, hit or miss, has
+work at least $c_{\min}$.
+\item (T9$^0$) \emph{Turn-count blindness for every session:} hypothesis (T9), asked for every initial and every
+fresh session and read as a property of the server's rule on every history, as (T9$^+$) of App.\ \ref{BU:sec}: for
+every $n$, the candidate event and the rates fixed after the $n$-th event, as functions of $(\mathcal E_n,U)$, do not
+change when the turn count $T_j$ of a session $j$ that has arrived is replaced by any $T'_j$ with
+$\min(T'_j,c_j+1)=\min(T_j,c_j+1)$, where $c_j$ is the number of turns of $j$ completed so far, the $k_j-1$ turns
+completed before the cut included (for an initial session already ended in $X_0$, $c_j=T_j$, so $T'_j=T_j$ under every admissible replacement).
+\item $\lambda=\rho\,\lmiss$ with $\rho>0$, $\lmiss=1/W_m$, $W_m=\sum_kG_kc^m_k$. (At $\rho=0$ the constant
+$1/(\lambda p_0)$ below is infinite and the results say nothing.)
+\end{itemize}
+\emph{``At the cut''.} The initial state is the event state $X_0$ (event $0$ of item 9 of Definition
+\ref{A:modelK}). Events can occur at time $0$ (an admission; the completion of a running request of the initial state
+that owes no work), so $X(0)$, the state after all events at time $0$, can differ from $X_0$. Every quantity below
+with the argument $(0)$, namely $\rcvVm(0)$, $\rcvVp(0)$, $\rcvntool(0)$, $n_K(0)$, $D_0$, and $\rcvout(0)$ in the definitions of $\iota_0$
+and $I_0$, is read in $X_0$. Almost surely no Poisson arrival or tool-call completion occurs at time $0$ (Lemma~\ref{RCV:lem-null}\,(a)), and any completion at time $0$ of a running initial request that owes no work changes neither $\rcvVm$ nor admission order before $\rcvVm$ is evaluated (as in Lemma~\ref{RCV:lem-wb}), so $\rcvVm(X(0))=\rcvVm(X_0)=\rcvVm(0)$ almost surely; hence Lemma~\ref{RCV:lem-wb} at $s=0$ enters the proofs below with $\rcvVm(0)$ evaluated in $X_0$.
+
+\paragraph{Two further hypotheses, used by the lower bound and by Theorem~\ref{RCV:thm-R2} only.}
+(U1) \emph{Unit rate:} (Sat$^m$-1) holds with $\mu_1=1$ and (Hi) holds with $\mu_{\rm hi}=1$ ($\sigma(t)\le1$ at
+every $t$). (P$^0_\kappa$) \emph{At most $\kappa_s$ partly served:} on every path, in the initial state $X_0$ and in
+$X(u)$ for every $u\ge0$, at most $\kappa_s$ requests have received a positive amount of service and are not
+completed. (A running request of the initial state with work $w$ that owes $\omega$ has received $w-\omega$; so one
+that owes less than its work, in particular one that owes $0$, is partly served in $X_0$.)
+
+\paragraph{Members.} (i) \emph{The serial server} of Proposition \ref{BU:prop-class}\,(ii): unit rate to the running
+request admitted first, greedy FCFS admission. It obeys (C), (R) with bounded rates (hence (R$_{\rm loc}$)) and reads
+no turn count on any history (that proposition; its argument does not use where a session came from, so it gives
+(T9$^0$)). (I): if no request runs, the head fits ($e_k\le E_{\max}\le M$) and greedy admission admits it at once.
+(U1): $\sigma=1$ whenever a request runs, and $\rcvsm\ge\sigma$. (P$^0_\kappa$) holds with $\kappa_s=\max(1,\kappa_0)$,
+$\kappa_0$ the number of requests partly served in the initial state: a request with no service starts to be served
+only when every request admitted before it has completed, so the number of partly served requests never rises above
+$\max(1,\kappa_0)$. (ii) \emph{Unit-rate processor sharing with greedy FCFS admission}: (C), (R), bounded rates, (I)
+and (U1) as for (i); (T9$^0$) as in (T9) of App.\ \ref{TM:sec-set}; (P$^0_\kappa$) with
+$\kappa_s=\lfloor M/e_{\min}\rfloor$ (Proposition \ref{BU:prop-class}\,(i): a partly served request runs).
+
+\paragraph{Quantities.} $\rcvout(u)$, $\rcvntool(u)$, $n(u)$ are the numbers of outstanding requests, of sessions in tool
+calls and of sessions present in $X(u)$. $\rcvVm(u)$ and $A^m(a,a']$ are the miss-valued remaining work and the
+miss-valued arriving work of App.\ \ref{A:sub-A5}; $\rcvsm$ and $\sigma$ are the miss-valued and the total rate.
+\begin{itemize}[itemsep=1pt]
+\item $\psi_{K+1}=0$ and $\psi_k=c^m_k+q\,\psi_{k+1}$ for $k=K,\dots,1$: under (T5),
+$\psi_k=E[\sum_{i=k}^Tc^m_i\mid T\ge k]$ and $\psi_1=W_m$. $\psi^+=\max_{2\le k\le K}\psi_k$.
+\item For an event state $x$: $\rcvVp(x)$ is the sum over the sessions present of $\psi_k$ for a waiting request of turn
+$k$ and for a session in a tool call whose next turn is $k$, and of $c^m_k\,\omega/w+q\,\psi_{k+1}$ for a running
+request of turn $k$ with work $w$ and owed work $\omega$. $\rcvVp(0)$ is its value in the initial state; by (T8$^0$),
+$\rcvVp(0)=E[\rcvVm(0)]$.
+\item $\rcvthit$ is the time of the first admission with a hit of a follow-up \emph{of the process}: a follow-up
+$(i,k+1)$ whose previous turn $(i,k)$ completes at an event of the process (so the follow-ups that wait or run in the
+initial state, or end a tool call in progress at time $0$, are not counted; these are the follow-ups in the scope of
+Lemma \ref{A:ST-A1}). $\inf\emptyset=\infty$.
+\item $\rcvIdle(a,b)=|\{u\in[a,b):\rcvout(u)=0\}|$. $\tau_1=\inf\{t\ge0:\rcvout(t)=0\}$.
+\item $\iota_1=\rcvzb/(1+\lambda\rcvzb)$; $\iota_0=1/(\lambda+\rcvntool(0)/\rcvzb)$ if $\rcvout(0)=0$ and $\iota_0=0$ otherwise;
+$p_0=q\,e^{-\lambda c^m_1/\mu_1}/(1+\lambda\rcvzb)$; $\varepsilon_K=\lambda\,q^{K-1}\iota_1$;
+$n_K(0)=\sum_jq^{K-k_j}$ over the initial sessions present; and
+\begin{align*}
+C' &= \iota_0+\rcvzb+\frac1{\lambda p_0}+\frac pq\,(\rcvzb+\iota_1),\\
+C_{\rm idle} &= C'+\iota_1\,n_K(0).
+\end{align*}
+By (T8$^0$), $n_K(0)$ is the mean number of the sessions present at the cut whose turn count is $K$. \emph{It is a
+quantity of the state at the cut, not a constant:} $n_K(0)\le n(0)$, with equality when every session present is at
+turn $K$, and $C_{\rm idle}$ is not bounded over the states at the cut (Sec.~\ref{RCV:sec-num}).
+\item \emph{The certificate.} $t_n$ is the time of the $n$-th event and $X_n$ the event state after it ($X_0$ the
+initial state). $\nu^{\rm cert}$ is the least $n\ge0$ such that the items $x_{k(q)}$ of the requests outstanding in
+$X_n$ sum to at most $M-x_1$, and $\rcvtcert=t_{\nu^{\rm cert}}$.
+\item $Kn$ denotes the maximum of $\sum_i\psi_{k_i}$ over all finite multisets $(k_i)$ of turn indices satisfying $\sum_ix_{k_i}\le M-x_1$.
+\item $D_0=\sum_q(c^m_{k(q)}/c^h_{k(q)}-1)\,\omega_q(0)+\sum_j(c^m_{k_j}-c^h_{k_j})$, the first sum over the follow-ups
+$q$ that run with a hit in the initial state, the second over the initial sessions $j$ with $k_j\ge2$ that wait or
+are in a tool call in the initial state and whose item is in the pool in the initial state.
+\item For $w>0$: $N_1(w)=\rcvntool(0)+w/c_{\min}+\kappa_s+e^{-w/\rcvzb}\big(\rcvVp(0)/((1-\rho)c_{\min})+\kappa_s\big)$.
+\end{itemize}
+
+\begin{theorem}[Upper bound]\label{RCV:thm-R}
+Assume (R0) and $0<\rho<\mu_1(1-\varepsilon_K)$. Then
+\begin{align*}
+E[\rcvIdle(0,\rcvthit)] &\le C_{\rm idle}+\varepsilon_K\,E[\rcvthit],\\
+E[\rcvthit] &\le \frac{\rcvVp(0)+\mu_1\,C_{\rm idle}}{\mu_1(1-\varepsilon_K)-\rho},
+\end{align*}
+and $P(\rcvthit>s)\le E[\rcvthit]/s$ for $s>0$. For $\mu_1=1$: $E[\rcvthit]\le(\rcvVp(0)+C_{\rm idle})/(1-\rho-\varepsilon_K)$.
+\end{theorem}
+
+\begin{proposition}[Lower bound]\label{RCV:prop-L}
+Assume (R0), (U1), (P$^0_\kappa$) and $0<\rho<1$. Then $\rcvtcert\le\rcvthit$ on every locally finite path, and for every
+$w>0$,
+\begin{multline*}
+(1-\rho)\,E[\rcvthit]\ \ge\ (1-\rho)\,E[\rcvtcert]\\
+\ge\ \rcvVp(0)-D_0-Kn-\psi^+\,N_1(w).
+\end{multline*}
+\end{proposition}
+
+\begin{theorem}[Upper bound, second form]\label{RCV:thm-R2}
+Assume (R0), (U1), (P$^0_\kappa$) and $0<\rho<1-\varepsilon_K$. Then for every $w>0$,
+\begin{multline*}
+E[\rcvthit]\le\frac{\rcvVp(0)}{1-\rho}\\
++\frac{C'+\iota_1\,(1+N_1(w))+\varepsilon_K\,\psi^+N_1(w)/(1-\rho)}{1-\rho-\varepsilon_K}.
+\end{multline*}
+\end{theorem}
+
+\begin{corollary}[The first-order law]\label{RCV:cor-B}
+Under the hypotheses of Proposition~\ref{RCV:prop-L} and Theorem~\ref{RCV:thm-R2}, with
+$w^*=\rcvzb\log\big(\rcvVp(0)/((1-\rho)\rcvzb)\big)$ when this is positive,
+\[\frac{\rcvVp(0)-C_{\rm low}}{1-\rho}\le E[\rcvthit]\le\frac{\rcvVp(0)}{1-\rho}+C_2,\]
+where $C_{\rm low}=D_0+Kn+\psi^+N_1(w^*)$ and $C_2$ is the second term of Theorem~\ref{RCV:thm-R2} at $w^*$. Here
+$N_1(w^*)=\rcvntool(0)+\kappa_s(1+e^{-w^*/\rcvzb})+(\rcvzb/c_{\min})\big(1+\log(\rcvVp(0)/((1-\rho)\rcvzb))\big)$. Hence, for fixed
+$\rho$, $\rcvzb$, $q$, $K$, costs, sizes, pool and $\kappa_s$, along any family of initial states with
+$\rcvVp(0)\to\infty$, $\rcvntool(0)=o(\rcvVp(0))$, $D_0=o(\rcvVp(0))$ and $\iota_0$ bounded:
+\begin{multline*}
+E[\rcvthit]=\frac{\rcvVp(0)}{1-\rho}\,(1+o(1)),\\
+\text{with an error }O\big(\rcvntool(0)+D_0+\log\rcvVp(0)\big).
+\end{multline*}
+\end{corollary}
+\noindent Theorem~\ref{RCV:thm-R} is the smaller of the two upper bounds unless the depth is large (in the calibrated
+model, from $\rcvVp(0)\approx49{,}000$\,s at $\rho=0.80$ and $15{,}300$\,s at $0.95$ on); Theorem~\ref{RCV:thm-R2} removes $\varepsilon_K$ from the leading term.
+
+\subsubsection{Tools}\label{RCV:sec-tools}
+
+Throughout, statements ``on every path'' are made on locally finite paths, a set of probability one (Lemma
+\ref{A:LL-FactLF}). Hitting times of $u\mapsto X(u)$ and event times are stopping times of the completed filtration
+$(\rcvF_t)$ of item 4 of Definition \ref{A:modelK}, and quantities read from the path up to a stopping time are
+measurable for its $\sigma$-algebra (Remark \ref{A:G0}, item 1).
+
+\begin{lemma}[Work balance]\label{RCV:lem-wb}
+For every server obeying Definition \ref{A:modelK} with (C) and (R$_{\rm loc}$), on every locally finite path, for
+$0\le s\le t<\infty$:
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item $\rcvVm(t)=\rcvVm(s)+A^m(s,t]-\int_s^t\rcvsm(u)\,du$.
+\item $\int_s^t\rcvsm=\int_s^t\sigma+\Delta_{\rm hit}(s,t)$ with $\Delta_{\rm hit}(s,t)=\int_s^t(\rcvsm-\sigma)\ge0$, and
+$\Delta_{\rm hit}(s,t)\le\sum_qd_q$, the sum over the follow-ups $q$ admitted with a hit that run at some instant of
+$[s,t)$, where $d_q=(c^m_{k(q)}/c^h_{k(q)}-1)\,\omega_q(s)$ if $q$ runs in $X(s)$ and $d_q=c^m_{k(q)}-c^h_{k(q)}$
+otherwise.
+\item Under (I) and (Sat$^m$-1): $\mu_1\big(t-s-\rcvIdle(s,t)\big)\le\rcvVm(s)+A^m(s,t]-\rcvVm(t)$.
+\item Under (Hi) with $\mu_{\rm hi}=1$: $\int_s^t\sigma\le t-s$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a), (b) are direct pathwise accounting: For a request $q=(j,k)$ of a session arrived by $u$ let $v_q(u)=c^m_k$ if $q$ is not admitted in $X(u)$,
+$c^m_k\omega_q(u)/w_q$ if it runs, and $0$ if it has completed; by the definition of App.\ \ref{A:sub-A5},
+$\rcvVm(u)=\sum_qv_q(u)$, a finite sum. By (C), while $q$ runs $\omega_q$ decreases at rate $\sigma_q$ from $w_q$ at its
+admission to $0$ at its completion; so $v_q$ is continuous, absolutely continuous, with derivative
+$-\sigma_q(u)c^m_k/w_q\,\rcvone\{q\text{ runs at }u\}$ a.e. A session arriving at $\alpha\in(s,t]$ brings
+$\sum_{k\le T_j}c^m_k$, its term of $A^m(s,t]$. Summing over the finitely many requests concerned and using
+$\sum_{q\,\rm running}\sigma_qc^m_{k(q)}/w_q=\rcvsm$ gives (a). For (b): $\rcvsm-\sigma=\sum_{q\,\rm running}\sigma_q
+(c^m_{k(q)}/w_q-1)$; a miss has $w_q=c^m_{k(q)}$ and contributes $0$, a hit contributes
+$(c^m_k/c^h_k-1)\sigma_q\ge0$, and $\int_s^t\sigma_q\le\omega_q(s)$ if $q$ runs in $X(s)$ and $\le w_q=c^h_k$ always.
+(c) At a time $u$ that carries no event and has $\rcvout(u)\ge1$, some request runs (Step 2 of the proof of Theorem
+\ref{A:LL-Thm1}: (I), FCFS admission, local finiteness), so $\rcvsm(u)\ge\mu_1$; the event times in $[s,t]$ are
+finitely many, so $\int_s^t\rcvsm\ge\mu_1|\{u\in[s,t):\rcvout(u)\ge1\}|=\mu_1(t-s-\rcvIdle(s,t))$; insert in (a). (For
+$s=0$ and without the term $\rcvVm(t)$ this is Theorem \ref{A:LL-Thm1}\,(a) with $b=1$.) (d) is (Hi).
+\end{proof}
+
+\begin{lemma}[Wald]\label{RCV:lem-wald}
+Assume (R0). Let $N_K(a,a']$ be the number of fresh sessions with $T=K$ arriving in $(a,a']$. For all
+$(\rcvF_t)$-stopping times $\tau'\le\tau''$ with $E[\tau'']<\infty$:
+$E[A^m(\tau',\tau'']]=\rho\,E[\tau''-\tau']$ and $E[N_K(\tau',\tau'']]=\lambda q^{K-1}E[\tau''-\tau']$.
+\end{lemma}
+\begin{proof}
+By Lemma \ref{A:ST-A0p}\,(i) at a deterministic $s$, the fresh epochs after $s$ with their turn counts are independent
+of $\rcvF_s$ and have the law of $\Pi$. So $A^m(0,t]-\rho t$ and $N_K(0,t]-\lambda q^{K-1}t$ (compound Poisson with
+marks bounded by $W_{\max}$, minus their means; $\lambda E[W]=\rho$, $P(T=K)=q^{K-1}$) are right-continuous
+$(\rcvF_t)$-martingales. Optional sampling at the bounded stopping times $\tau'\wedge n\le\tau''\wedge n$
+(\textit{e.g.}\ Karatzas and Shreve, Ch.~1), then monotone convergence on both sides as $n\to\infty$.
+\end{proof}
+
+\begin{lemma}[An idle instant]\label{RCV:lem-idle}
+Assume (R0). Let $\sigma$ be an $(\rcvF_t)$-stopping time and $E_\sigma=\{\sigma<\infty,\ \rcvout(\sigma)=0\}$. On
+$E_\sigma$ let $m'=\rcvntool(\sigma)$, let $c_1,\dots,c_{m'}$ be the tool calls in progress at $\sigma$, and let $I$ be
+the time from $\sigma$ to the next event. Then on $E_\sigma$: $I=\min(X,R_{c_1}(\sigma),\dots,R_{c_{m'}}(\sigma))$,
+where $X$ is the first epoch of $\Pi_\sigma$; conditionally on $\rcvF_\sigma$ these $m'+1$ variables are independent,
+$X\sim\mathrm{Exp}$ of rate $\lambda$ and each residual $\mathrm{Exp}$ of mean $\rcvzb$. Hence, on $E_\sigma$,
+$E[I\mid\rcvF_\sigma]=1/(\lambda+m'/\rcvzb)$, and for an $\rcvF_\sigma$-measurable choice $c^*$ of one of these tool calls,
+$P(\text{the next event after $\sigma$ is the end of }c^*\mid\rcvF_\sigma)=(1/\rcvzb)/(\lambda+m'/\rcvzb)$.
+\end{lemma}
+\begin{proof}
+An admission needs a waiting request and a completion a running one; in a state with no outstanding request the
+server has no candidate event, and there is no burst, so the next event is the earlier of the next fresh arrival and
+the next end of a tool call in progress (item 9 of Definition \ref{A:modelK}). The conditional law is Lemma
+\ref{D:T1-LemR} (stated under (K), (P5) for a server fixed by item 9), for the $\rcvF_\sigma$-measurable finite list of
+the tool calls in progress at $\sigma$; a tool call that starts at $\sigma$ is in the list with its full length
+((Q2) of App.\ \ref{TM:sec-set}). The two formulas are those of a minimum of independent exponentials.
+\end{proof}
+
+\paragraph{The coins.} We realize the turn counts as in App.\ \ref{BU:sec} (before Lemma \ref{BU:lem-coins}) and
+App.~\ref{BU:S-coins}, with one change: every session is tracked. Give every active initial session and every fresh session $j$
+(fresh sessions by their label), coins $(\xi_{j,k})_{k<K}$, i.i.d.\ Bernoulli($p$), and put
+$T_j=\min(\{k:\ k_j\le k<K,\ \xi_{j,k}=1\}\cup\{K\})$, with $k_j=1$ for a fresh session; any initial session $j$ already ended with only an idle cached item in $X_0$ needs no coins and keeps its constant turn count $T_j=c_j$. Let $\rcvD$ be the
+$\sigma$-algebra of the other driving data: the initial state (hence also the constant $T_j=c_j$ of already ended initial sessions), all Poisson epochs, the tool times $(Z_c)_{c\in
+\mathcal C}$ and $U$ (by (T3) all size vectors are one fixed vector). The coins are independent of $\rcvD$ and of an
+i.i.d.\ Bernoulli($p$) sequence $(\eta_l)$. This realizes the law of (R0): $T_j$ has the law of $T$ given $T\ge k_j$,
+the fresh turn counts are i.i.d.\ and independent of the epochs, and all are independent of the rest. List the
+completions that are events of the process in event order; the $l$-th is $(j_l,k_l)$, at the event of index $n_l$
+and time $\tau_l$ ($n_l=\tau_l=\infty$ if there are fewer than $l$). Put $\xi_l=\xi_{j_l,k_l}$ if it exists and
+$k_l<K$, and $\xi_l=\eta_l$ otherwise; $\rcvG_l=\sigma(\rcvD,\xi_1,\dots,\xi_l)$, completed. The session $j_l$ ends at its
+$l$-th listed completion iff $k_l=K$ or $\xi_l=1$.
+
+\begin{lemma}[Coins]\label{RCV:lem-coins}
+Assume (R0). For every $l\ge1$:
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item $n_l$, $\tau_l$, $(j_l,k_l)$ and the first $n_l$ events of the path are $\rcvG_{l-1}$-measurable;
+\item $P(\xi_l=1\mid\rcvG_{l-1})=p$ almost surely;
+\item for every $l\ge0$, on $\{n_l<\infty\}$, conditionally on $\rcvG_l$ the coins at the positions $(j,k)$, $k<K$,
+that are not among the first $l$ listed completions are i.i.d.\ Bernoulli($p$). In particular
+$E[\rcvVm(X_{n_l})\rcvone_A]=E[\rcvVp(X_{n_l})\rcvone_A]$ for every $A\in\rcvG_l$ with $A\subseteq\{n_l<\infty\}$ ($n_0=0$).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) and (ii) are the statement of Lemma \ref{BU:lem-coins}, whose proof (App.~\ref{BU:S-coins}: Lemma
+\ref{BU:S-lem-agree} and Claims A and B) was written for the tracked sessions of that
+appendix, the burst sessions and the fresh sessions after $t_b$. That proof uses four facts about the tracked
+sessions, and each holds here for every session. (1) The coins are i.i.d.\ Bernoulli($p$) and independent of $\rcvD$ and
+$(\eta_l)$: by the realization. (2) In the proof of Lemma \ref{BU:S-lem-agree}: if the first $n$ events agree on two
+values of the driving data with the same $\rcvD$-part and the same coins at the completions among them, then
+$\min(T_j,c_j+1)$ agrees for every session $j$ present or arrived. For a fresh session this is the argument there. For an
+initial session already ended in $X_0$, $T_j=c_j$ is fixed in $\rcvD$ and agrees. For an
+active initial session with no completion among the first $n$ events, $c_j=k_j-1$ and $T_j\ge k_j$ on every value, so
+$\min(T_j,c_j+1)=k_j$; if completions of $j$ are among them, the last is $(j,c_j)$ with $c_j\ge k_j$, and $T_j=c_j$
+iff $c_j=K$ or $\xi_{j,c_j}=1$, by the definition of $T_j$, a condition on an agreed coin. So in all cases
+$\min(T_j,c_j+1)$ agrees, and it fixes whether $j$ is present and in which phase. (3) The server's rule is unchanged
+under a replacement of $T_j$ that keeps $\min(T_j,c_j+1)$, on every history: this is (T9$^0$). (4) The path is a
+measurable function of the driving data: Lemma \ref{A:T1-PathMeas}\,(a). With these four facts, Lemma~\ref{BU:S-lem-agree}, Claims A and B, and the proofs of (i) and (ii) in App.~\ref{BU:S-coins} apply directly with ``every session'' in place of ``tracked session''.
+
+(iii) For a list $\pi=(\pi_1,\dots,\pi_l)$ of distinct positions let $\Omega_\pi$ be the event that at least $l$
+completions occur and the first $l$ are those of $\pi$ in this order. By Claim B, $\Omega_\pi\in\sigma(\rcvD,\xi_{\pi_i}:
+i<l)$. Let $A\in\rcvG_l$. As in the proof of (ii), up to a null set $A\cap\Omega_\pi=\Gamma\cap\Omega_\pi$ with
+$\Gamma\in\sigma(\rcvD,\eta_i,\xi_{\pi_i}:i\le l)$ (on $\Omega_\pi$, $\xi_i$ is $\xi_{\pi_i}$ or $\eta_i$). The coins at
+the positions outside $\pi$ are i.i.d.\ Bernoulli($p$) and independent of $\sigma(\rcvD,\eta,\xi_{\pi_i}:i\le l)$, which
+contains $\Gamma\cap\Omega_\pi$; summing over the countably many $\pi$, which partition $\{n_l<\infty\}$, gives the
+first claim. For the second: by (i) and Claim A (which give agreement of the first $n_l$ events and of the inter-event rates up to $\tau_l$), the event state $X_{n_l}$, including the owed works of running requests up to the fate of $j_l$, is
+$\rcvG_{l-1}$-measurable, and the fate of $j_l$ is $\rcvG_l$-measurable; so the set of sessions present in $X_{n_l}$, their
+phases, turn indices and owed works are $\rcvG_l$-measurable. A session present in $X_{n_l}$ with an outstanding
+request of turn $k$ has $T_j=\min(\{i:k\le i<K,\xi_{j,i}=1\}\cup\{K\})$, and the positions $(j,i)$, $i\ge k$, are not
+among the first $l$ completions; so given $\rcvG_l$ its turns after $k$ have mean miss-valued work
+$\sum_{i>k}q^{i-k}c^m_i=q\psi_{k+1}$. A session in a tool call with next turn $k$ has the unused positions $(j,i)$,
+$i\ge k$, and mean remaining work $\psi_k$. Summing, $E[\rcvVm(X_{n_l})\mid\rcvG_l]=\rcvVp(X_{n_l})$ on $\{n_l<\infty\}$. For
+$l=0$ this is $E[\rcvVm(0)]=\rcvVp(0)$.
+\end{proof}
+
+\begin{lemma}[Sessions in tool calls at a stopping time]\label{RCV:lem-N}
+Assume (R0), (Hi) with $\mu_{\rm hi}=1$ and (P$^0_\kappa$). For every $(\rcvF_t)$-stopping time $\tau$ with
+$E[\tau]<\infty$ and every $w>0$:
+\[E[\rcvntool(\tau)]\le\rcvntool(0)+\frac w{c_{\min}}+\kappa_s+e^{-w/\rcvzb}\Big(\frac{E[\tau]}{c_{\min}}+\kappa_s\Big).\]
+\end{lemma}
+\begin{proof}
+$\mathcal C_0$ is the set of the tool calls in progress in the initial state $X_0$. Every other tool call $c$ starts
+at a completion that is an event of the process, at a time $L_c\ge0$; distinct tool calls start at distinct
+completions. $L_c=0$ is possible: a running request of $X_0$ that owes no work completes at an event of time $0$.
+
+\emph{Counting completions.} (a) For $0\le s<s'$ the number of completions at times in $(s,s']$ is at most
+$(s'-s)/c_{\min}+\kappa_s$: a request completed in $(s,s']$ either is partly served in $X(s)$ (at most $\kappa_s$ of
+them, by (P$^0_\kappa$)) or has received no service by $s$, and then it receives its whole work, at least $c_{\min}$
+((C)), in $(s,s']$, while the total service in $(s,s']$ is at most $s'-s$ ((Hi)). (b) For $s'\ge0$ the number of
+completions at times in $[0,s']$, those at events of time $0$ included, is at most $s'/c_{\min}+\kappa_s$: a request
+completed in $[0,s']$ either is partly served in $X_0$ (at most $\kappa_s$, by (P$^0_\kappa$) for $X_0$; a request
+that completes at time $0$ is of this kind, because no service is given in an interval of length $0$) or has
+received no service in $X_0$, and then it receives its whole work, at least $c_{\min}$, in $[0,s']$, while the total
+service in $[0,s']$ is at most $s'$.
+
+\emph{The tool calls in progress in $X(t)$, $t\ge0$.} (1) Those of $\mathcal C_0$: at most $\rcvntool(0)$. A tool call
+$c\notin\mathcal C_0$ in progress in $X(t)$ has $0\le L_c\le t$ and ends after $t$: $Z_c>t-L_c$. (2) Those with
+$L_c>t-w$. If $t>w$ they start at completions in $(t-w,t]$: at most $w/c_{\min}+\kappa_s$ by (a). If $t\le w$ they
+start at completions in $[0,t]$: at most $t/c_{\min}+\kappa_s\le w/c_{\min}+\kappa_s$ by (b). (3) Those with
+$L_c\le t-w$ (none if $t<w$): $Z_c>t-L_c\ge w$, so they are among the tool calls $c\notin\mathcal C_0$ with
+$L_c\le t$ and $Z_c>w$. Hence
+$\rcvntool(\tau)\le\rcvntool(0)+w/c_{\min}+\kappa_s+\sum_{c\notin\mathcal C_0}\rcvone\{L_c\le\tau,\ Z_c>w\}$.
+
+\emph{The long ones.} Fix $c\notin\mathcal C_0$. $L_c$ is a stopping time, $\{L_c\le\tau\}\in\rcvF_{L_c}$, and $c$
+starts at $L_c$ with its full length, so by Lemma \ref{D:T1-LemR} at the stopping time $L_c$ (index $c$, $u_1=w$,
+$A=\{L_c\le\tau\}$): $P(L_c\le\tau,\ L_c<\infty,\ Z_c>w)=e^{-w/\rcvzb}P(L_c\le\tau,\ L_c<\infty)$. Summing over the
+countably many $c$ (Tonelli): $E[\sum_c\rcvone\{L_c\le\tau,Z_c>w\}]=e^{-w/\rcvzb}E[\#\{c\notin\mathcal C_0:L_c\le\tau\}]
+\le e^{-w/\rcvzb}(E[\tau]/c_{\min}+\kappa_s)$, since these tool calls start at distinct completions at times in
+$[0,\tau]$, which number at most $\tau/c_{\min}+\kappa_s$ by (b).
+\end{proof}
+
+\begin{lemma}[No arrival and no end of a tool call at a completion time]\label{RCV:lem-null}
+Assume (R0). Almost surely: (a) no Poisson epoch and no end of a tool call is at time $0$; (b) no Poisson epoch is
+the time of a completion; (c) no end of a tool call is the time of a completion. Hence, almost surely: every event at
+the time of a completion is a completion or an admission; if no request is outstanding in the event state $X_n$ just
+after a completion at $t_n$, then $X(t_n)=X_n$; and if no request is outstanding in $X_0$, then $X(0)=X_0$.
+\end{lemma}
+\begin{proof}
+(a) The epochs are almost surely positive. A tool call in progress in $X_0$ ends at its residual, and a tool call
+that starts at an event of time $0$ ends at its length: countably many $\mathrm{Exp}$ variables of mean $\rcvzb$, almost
+surely positive.
+
+(b), (c). The argument is that of Lemma \ref{BU:S-lem-null} (App.~\ref{BU:S-null}), which is printed for the
+Poisson epochs after a burst time under (C) and (T7). We write it out for both kinds of objects, with no burst
+session, and with (R$_{\rm loc}$) in place of (T7). \emph{($\ast$)} By (C) and (R$_{\rm loc}$) the service received
+by a request is $0$ at its admission, is not changed by an event, and between two events is the integral of its
+rate, which is finite on bounded intervals; so it is a continuous function of time, the request completes when it
+reaches the work, and the work is at least $c_{\min}>0$: a request does not complete at the time of its admission.
+
+\emph{The object and the comparison process.} Either (b) the object is the $i$-th Poisson epoch
+$V_i=V_{i-1}+\Delta V_i$ ($V_0=0$); then $Y$ is the process built by item 9 of Definition \ref{A:modelK}, with the same
+rule, from the same data without the epochs $V_i,V_{i+1},\dots$, and we put $\beta=V_{i-1}$, $\zeta=\Delta V_i$. Or
+(c) the object is the end $\Gamma_c=L_c+Z_c$ of a tool call $c$ ($L_c=0$ and $Z_c$ the residual if $c$ is in progress
+in $X_0$), and $r>0$ is a rational number; then $Y$ is the process built with the same rule from the same data with
+$Z_c$ replaced by the constant $r$ (the construction is defined for every value of the data by item 9 of Definition \ref{A:modelK}, and is locally finite for arbitrary arrival epochs and tool times by Lemma \ref{A:LL-FactLF}), $\beta$ is the time at
+which $c$ starts in $Y$ ($\infty$ if it does not), and $\zeta=Z_c$. In both cases $Y$, hence $\beta$ and the
+countable set $\mathcal T_Y$ of the event times of $Y$ (locally finite by Lemma \ref{A:LL-FactLF}), is a measurable function (by the construction map of Lemma \ref{A:T1-PathMeas}\,(a) evaluated on deterministic data slices, as in Lemma \ref{A:T1-PathMeas}\,(b)) of
+data that are independent of $\zeta$ ((P5), (K)), and $\zeta$ has a density. So
+$P(\beta<\infty,\ \beta+\zeta\in\mathcal T_Y)=0$.
+
+\emph{Claim.} On a locally finite path, let $\theta>0$ be the time of the object ($\theta=V_i$; or $\theta=\Gamma_c$
+for a tool call $c$ that starts in $X$, with $0<Z_c<r$). If a request $\varrho$ completes in $X$ at the time $\theta$,
+then $\beta+\zeta=\theta$ and $\theta\in\mathcal T_Y$.
+
+\emph{Step 1.} Let $n^*$ be the number of events of $X$ at times $<\theta$. The first $n^*$ events of $X$ and of $Y$
+agree, with the same histories. Induction: after a common history $\mathcal E_n$ the objects that compete for the
+next event are the candidate, a function of $(\mathcal E_n,U)$, the next arrival, and the ends of the tool calls in
+progress, which are the same calls with the same starts. They are the same in $X$ and in $Y$ except for objects at
+times $\ge\theta$: in (b) the epochs $V_i,V_{i+1},\dots$, which only $X$ has; in (c) the end of $c$, at $\theta$ in
+$X$ and at $L_c+r>\theta$ in $Y$ (and the history does not contain $Z_c$ before the end of $c$: a tool time is
+revealed at the send, item 9). For $n<n^*$ the next event of $X$ is at a time $<\theta$; it is the first of the
+earliest common objects, so it is the next event of $Y$. In (c), $c$ starts at one of these events or is in progress
+in $X_0$ (because $Z_c>0$ by hypothesis), so $\beta=L_c$; in both cases $\beta+\zeta=\theta$. Also, after $\mathcal E_{n^*}$ every
+competing object of $X$ is at a time $\ge\theta$ (the next event of $X$ is at $\theta$), so every competing object of
+$Y$ is, and every event of $Y$ after its $n^*$-th is at a time $\ge\theta$.
+
+\emph{Step 2.} By ($\ast$), $\varrho$ was admitted at a time $<\theta$ or runs in $X_0$; so it runs in $X_{n^*}$, and since $X$ and $Y$ share the first $n^*$ events and inter-event rates, $\varrho$ also runs in $Y_{n^*}$ with the same owed work at $t_{n^*}$. On
+$[t_{n^*},\theta)$ the rates of $X$ are those fixed after $\mathcal E_{n^*}$ ((R$_{\rm loc}$)), and the events at the time
+$\theta$ that precede the completion of $\varrho$ do not change its received service; so under the rates fixed
+after $\mathcal E_{n^*}$ the received service of $\varrho$ is below its work before $\theta$ and reaches it at
+$\theta$. The same rates, determined by $(\mathcal E_{n^*},U)$ alone, are in force in $Y$ from $t_{n^*}$ to its next event. Hence the candidate event fixed after $\mathcal E_{n^*}$ is identical in $X$ and $Y$: its time cannot exceed $\theta$, or else $\varrho$ would reach its work in $Y$ before the next event without completing, against (C), which the rule obeys on every history; and by Step 1 every event of $Y$ after its $n^*$-th lies at a time $\ge\theta$. Thus $Y$'s $(n^*+1)$-th event occurs at $\theta$: $\theta\in\mathcal T_Y$. This proves the claim.
+
+By the claim, the event of (b) for the epoch $i$ lies in $\{\theta=0\}\cup\{\beta+\zeta\in\mathcal T_Y\}$, a null set, and the event
+of (c) for the tool call $c$ is contained in $\{Z_c=0\}\cup\{\theta=0\}\cup\bigcup_r\{\beta<\infty,\
+\beta+\zeta\in\mathcal T_Y\}$ for $Y=Y^{(c,r)}$; there are countably many $i$, $c$ and rational $r>0$, and $P(Z_c=0)=P(\theta=0)=0$ by (a).
+
+\emph{The consequences.} An event is an arrival, a send (the end of a tool call), an admission or a completion; by
+(b) and (c) the first two do not occur at the time of a completion. In an event state with no outstanding request the
+server has no candidate (an admission needs a waiting request, a completion a running one), so the next event is an
+arrival or a send; after a completion at $t_n$ it is almost surely not at $t_n$, by (b) and (c), and after event $0$
+it is almost surely not at time $0$, by (a).
+\end{proof}
+
+\subsubsection{Proof of Theorem~\ref{RCV:thm-R}}\label{RCV:sec-pfR}
+
+\paragraph{Notation.} Call the $l$-th listed completion \emph{emptying}, $l\in\mathcal E$, if $n_l<\infty$ and no
+request is outstanding in $X_{n_l}$ (equivalently, $(j_l,k_l)$ is the only outstanding request in $X_{n_l-1}$). For
+$l\in\mathcal E$: $m_l$ is the number of sessions other than $j_l$ in tool calls in $X_{n_l}$; $I_l$ is the time from
+$\tau_l$ to the next event; $\mathrm{cont}_l=\{k_l<T_{j_l}\}$ ($j_l$ goes to a tool call) and
+$\mathrm{end}_l$ its complement; $\mathrm{succ}_l$ is the event that $\mathrm{cont}_l$ holds and the next event
+after $n_l$ is the send of $(j_l,k_l+1)$. $H_l=1$ if no follow-up of the process is admitted with a hit at an event
+of index $\le n_l$, and $H_l=0$ otherwise. Fix an integer $n$ and put $\tau_n=\rcvthit\wedge n$ and
+$a_l=\rcvone\{l\in\mathcal E\}H_l\rcvone\{\tau_l<n\}$. If $\rcvout(0)=0$ let $I_0$ be the time of the first event; otherwise
+$I_0=0$.
+
+\paragraph{Step 1 (a success is a hit).} \emph{On $\mathrm{succ}_l$, $l\in\mathcal E$, the event after the send of
+$r=(j_l,k_l+1)$ is its admission with a hit, at the time $\tau_l+I_l$; so $\rcvthit\le\tau_l+I_l$, and
+$\sum_{l\in\mathcal E}H_l\rcvone_{\mathrm{succ}_l}\le1$.} After the send no request runs and $r$ waits, so by (I) it is
+admitted at once. Apply Lemma \ref{A:ST-A1}\,(a) to $r$ ($i=j_l$, $L=\tau_l$, an event of the process). In that
+lemma ``before $L$'' and ``sent before $S$'' are read in the order of the events (ties by the fixed strict order,
+Realization of App.\ \ref{TM:sec-set}; the proof of Lemma \ref{A:ST-A1} works on the event interval $(L,A)$): here $L$
+is the event of index $n_l$, and a request completed at an earlier event at the same time, which processor sharing
+allows, is completed before $L$. A request of another session sent at an event of index $<n_l$ is completed at an
+event of index $<n_l$, because no request is outstanding in $X_{n_l}$ and the completion at $n_l$ is of session $i$;
+no request is sent between $L$ and the send of $r$, because that send is the next event. So $\mathcal R=\emptyset$,
+$D^+=0$, and $D^++s_i=x_{k_l}\le e_{k_l}\le M$ ((H1), (H2)): $r$ hits. It is a follow-up of the process, admitted
+at the event $n_l+2$; every later emptying completion $l'$ has $n_{l'}>n_l+2$, hence $H_{l'}=0$.
+
+\paragraph{Step 2 (the idle set).} \emph{$\rcvIdle(0,\tau_n)\le I_0+\sum_la_lI_l$.} The number of outstanding
+requests decreases only at completions. So a maximal interval of $\{u:\rcvout(u)=0\}$ starts at $0$ or at an emptying
+completion $\tau_l$, and it ends at the next event, which is a send (in a state with no outstanding request the only
+possible events are an arrival and the end of a tool call, and each sends a request). So $\{u:\rcvout(u)=0\}=[0,I_0)
+\cup\bigcup_{l\in\mathcal E}[\tau_l,\tau_l+I_l)$. If $[\tau_l,\tau_l+I_l)$ meets $[0,\tau_n)$ then $\tau_l<n$ and
+$\tau_l<\rcvthit$; an admission at an event of index $\le n_l$ has a time $\le\tau_l<\rcvthit$, so it is not a hit of a
+follow-up of the process: $H_l=1$.
+
+\paragraph{Step 3 (one idle period).} $\tau_l$ is a stopping time, and $\rcvone\{l\in\mathcal E\}$, $H_l$, $m_l$, $k_l$
+and $\mathrm{cont}_l$ are $\rcvF_{\tau_l}$-measurable (the turn count of $j_l$ is revealed at its arrival). By
+Lemma~\ref{RCV:lem-null}, almost surely on $\{l\in\mathcal E\}$ no event follows the $l$-th completion at the time
+$\tau_l$: $X(\tau_l)=X_{n_l}$, so $\rcvout(\tau_l)=0$ (the event $E_{\tau_l}$ of Lemma~\ref{RCV:lem-idle} contains
+$\{l\in\mathcal E\}$ up to a null set), and the tool calls in progress at $\tau_l$ are those of the $m_l$ other
+sessions and, on $\mathrm{cont}_l$, the tool call $c^*=(j_l,k_l)$ that starts at $\tau_l$. Lemma~\ref{RCV:lem-idle} at
+$\sigma=\tau_l$ gives, almost surely on $\{l\in\mathcal E\}$,
+\begin{align}
+\text{on }\mathrm{cont}_l:&\quad E[I_l\mid\rcvF_{\tau_l}]=\frac1{\lambda+(m_l+1)/\rcvzb}\nonumber\\
+&=\rcvzb\,P(\mathrm{succ}_l\mid\rcvF_{\tau_l}),\nonumber\\
+&\quad P(\mathrm{succ}_l\mid\rcvF_{\tau_l})=\frac1{1+\lambda\rcvzb+m_l};\label{RCV:eq-cont}\\
+\text{on }\mathrm{end}_l:&\quad E[I_l\mid\rcvF_{\tau_l}]=\frac1{\lambda+m_l/\rcvzb}.\label{RCV:eq-end}
+\end{align}
+By \eqref{RCV:eq-cont} and Step 1,
+\begin{multline}\label{RCV:eq-A}
+\sum_lE[a_l\rcvone_{\mathrm{cont}_l}I_l]=\rcvzb\sum_lE[a_l\rcvone_{\mathrm{succ}_l}]\\
+\le\rcvzb\,E\Big[\sum_{l\in\mathcal E}H_l\rcvone_{\mathrm{succ}_l}\Big]\le\rcvzb .
+\end{multline}
+Likewise $E[I_0]=\iota_0$: if no request is outstanding in $X_0$ then $X(0)=X_0$ almost surely
+(Lemma~\ref{RCV:lem-null}) and Lemma~\ref{RCV:lem-idle} applies at $\sigma=0$; otherwise $I_0=0=\iota_0$.
+
+\paragraph{Step 4 (the session ends and the system is empty).} \emph{$\sum_lE[a_l\rcvone_{\mathrm{end}_l}\rcvone\{m_l=0\}
+I_l]\le1/(\lambda p_0)$.} By \eqref{RCV:eq-end} the left side is at most $\lambda^{-1}E[\mathcal N_0]$, where
+$\mathcal N_0$ is the number of $l\in\mathcal E$ with $H_l=1$, $\mathrm{end}_l$ and $m_l=0$. Let $\theta_v$ be the
+time of the $v$-th such $l$ ($\infty$ if there are fewer); the $\theta_v$ are stopping times, and at $\theta_v<
+\infty$ no session is present (in $X_{n_l}$ by the definition of $\mathcal N_0$, and $X(\theta_v)=X_{n_l}$ almost
+surely by Lemma~\ref{RCV:lem-null}). Let $X_1$ be the first epoch of $\Pi_{\theta_v}$, $T'$ its mark, $X_2$ the gap to
+the second epoch, and $Z'$ the tool time of $c'=(N(\theta_v)+1,1)$, the first tool call of the next fresh session;
+$c'$ is an $\rcvF_{\theta_v}$-measurable index of a tool call that has not started, so by Lemma \ref{D:T1-LemR}, given
+$\rcvF_{\theta_v}$, $Z'\sim\mathrm{Exp}$ with mean $\rcvzb$ is independent of $\Pi_{\theta_v}$, which has the law of $\Pi$.
+Let $E_v=\{\theta_v<\infty,\ T'\ge2,\ X_2>c^m_1/\mu_1+Z'\}$. Then
+\begin{align*}
+P(E_v\mid\rcvF_{\theta_v}) &= q\,E\big[e^{-\lambda(c^m_1/\mu_1+Z')}\big]\\
+&= \frac{q\,e^{-\lambda c^m_1/\mu_1}}{1+\lambda\rcvzb}=p_0\quad\text{on }\{\theta_v<\infty\}.
+\end{align*}
+On $E_v$: the next session arrives at $\alpha=\theta_v+X_1$ into a system with no session present, its turn~1 is
+admitted at once ((I)), it is the only running request and it misses, so $\rcvsm=\sigma_q\ge\mu_1$ and it completes at
+some $L\le\alpha+c^m_1/\mu_1$, provided no other event occurs before; the only other possible events are arrivals,
+and there is none before $\alpha+c^m_1/\mu_1+Z'$. This completion is emptying with $\mathrm{cont}$ ($T'\ge2$), and
+the next event is the send of its turn~2 at $L+Z'$: a success. By Step 1 a follow-up of the process is admitted with
+a hit at that time, and no emptying completion with $\mathrm{end}$ lies in between. So $\theta_{v+1}=\infty$ on $E_v$,
+$P(\theta_{v+1}<\infty)\le(1-p_0)P(\theta_v<\infty)$, and $E[\mathcal N_0]=\sum_{v\ge1}P(\theta_v<\infty)\le1/p_0$.
+
+\paragraph{Step 5 (the session ends at a turn $k<K$, others are in tool calls: the coin pays).} Let
+$b_l=a_l\rcvone\{k_l<K,\ m_l\ge1\}/(\lambda+m_l/\rcvzb)$. All its factors are read from the first $n_l$ events, so $b_l$
+is $\rcvG_{l-1}$-measurable (Lemma~\ref{RCV:lem-coins}\,(i)), and for $k_l<K$, $\mathrm{end}_l=\{\xi_l=1\}$ and
+$\mathrm{cont}_l=\{\xi_l=0\}$. By Lemma~\ref{RCV:lem-coins}\,(ii), $E[b_l\rcvone\{\xi_l=1\}]=p\,E[b_l]$ and
+$E[b_l\rcvone\{\xi_l=0\}]=q\,E[b_l]$, so
+\[E[b_l\rcvone_{\mathrm{end}_l}]=\frac pq\,E[b_l\rcvone_{\mathrm{cont}_l}].\]
+On $\mathrm{cont}_l$, by \eqref{RCV:eq-cont}, $1/(\lambda+m_l/\rcvzb)=\big(\rcvzb+1/(\lambda+m_l/\rcvzb)\big)P(\mathrm{succ}_l\mid
+\rcvF_{\tau_l})$, because $(1+\lambda\rcvzb+m)/(\lambda+m/\rcvzb)=\rcvzb+1/(\lambda+m/\rcvzb)$; and $1/(\lambda+m/\rcvzb)\le\iota_1$
+for $m\ge1$. The other factors of $b_l\rcvone_{\mathrm{cont}_l}$ are $\rcvF_{\tau_l}$-measurable, so $E[b_l
+\rcvone_{\mathrm{cont}_l}]\le(\rcvzb+\iota_1)E[a_l\rcvone_{\mathrm{succ}_l}]$. With \eqref{RCV:eq-end} and Step 1,
+\begin{align}\label{RCV:eq-B}
+&\sum_lE[a_l\rcvone_{\mathrm{end}_l}\rcvone\{k_l<K,m_l\ge1\}I_l]=\sum_lE[b_l\rcvone_{\mathrm{end}_l}]\nonumber\\
+&\quad\le\frac pq(\rcvzb+\iota_1)\sum_lE[a_l\rcvone_{\mathrm{succ}_l}]\le\frac pq(\rcvzb+\iota_1).
+\end{align}
+
+\paragraph{Step 6 (the session ends at turn $K$, others are in tool calls: a count).} By \eqref{RCV:eq-end},
+$E[a_l\rcvone\{k_l=K,m_l\ge1\}I_l]\le\iota_1E[a_l\rcvone\{k_l=K\}]$. If $a_l\rcvone\{k_l=K\}=1$ then $j_l$ has $T=K$, and
+$\tau_l\le\tau_n$ ($\tau_l<n$, and $H_l=1$ puts every hit of a follow-up of the process at an event of index
+$>n_l$); so $j_l$ is an initial session with $T_j=K$ or a fresh session with $T=K$ and epoch in $(0,\tau_n]$, and
+distinct $l$ have distinct sessions. By (T8$^0$) and Lemma~\ref{RCV:lem-wald},
+\begin{align}\label{RCV:eq-C}
+&\sum_lE[a_l\rcvone\{k_l=K,m_l\ge1\}I_l]\nonumber\\
+&\quad\le \iota_1\Big(\sum_jq^{K-k_j}+\lambda q^{K-1}E[\tau_n]\Big)\nonumber\\
+&\quad= \iota_1n_K(0)+\varepsilon_KE[\tau_n].
+\end{align}
+
+\paragraph{Step 7 (assembly).} Every $l\in\mathcal E$ is in exactly one of the cases of \eqref{RCV:eq-A}, Step 4,
+\eqref{RCV:eq-B}, \eqref{RCV:eq-C}. With Step 2,
+\begin{align}\label{RCV:eq-idle}
+E[\rcvIdle(0,\tau_n)] &\le \iota_0+\rcvzb+\frac1{\lambda p_0}+\frac pq(\rcvzb+\iota_1)+\iota_1n_K(0)\nonumber\\
+&\quad+\varepsilon_KE[\tau_n]=C_{\rm idle}+\varepsilon_KE[\tau_n].
+\end{align}
+Lemma~\ref{RCV:lem-wb}\,(c) at $s=0$, $t=\tau_n$ (using $\rcvVm(X(0))=\rcvVm(0)$ almost surely by Lemma~\ref{RCV:lem-null}\,(a)) gives $\mu_1(\tau_n-\rcvIdle(0,\tau_n))\le\rcvVm(0)+A^m(0,\tau_n]$. All terms
+are integrable ($\tau_n\le n$); take expectations with $E[\rcvVm(0)]=\rcvVp(0)$ and Lemma~\ref{RCV:lem-wald}:
+\[\mu_1E[\tau_n]\le\rcvVp(0)+\rho E[\tau_n]+\mu_1\big(C_{\rm idle}+\varepsilon_KE[\tau_n]\big),\]
+that is $(\mu_1(1-\varepsilon_K)-\rho)E[\rcvthit\wedge n]\le\rcvVp(0)+\mu_1C_{\rm idle}$. Let $n\to\infty$ (monotone
+convergence): the bound on $E[\rcvthit]$; then \eqref{RCV:eq-idle} and monotone convergence give the bound on
+$E[\rcvIdle(0,\rcvthit)]$, and Markov's inequality the tail. \qed
+
+\subsubsection{Proof of Proposition~\ref{RCV:prop-L}}\label{RCV:sec-pfL}
+
+\emph{(L1) $\rcvtcert\le\tau_1$ and $E[\tau_1]\le\rcvVp(0)/(1-\rho)$.} When no request is outstanding the items sum to
+$0\le M-x_1$, so the first such event state is a certificate state. By Lemma~\ref{RCV:lem-wb}\,(c) with $\mu_1=1$,
+$s=0$, $t=\tau_1\wedge n$ and $\rcvIdle(0,\tau_1\wedge n)=0$ (with $\rcvVm(X(0))=\rcvVm(0)$ almost surely): $\tau_1\wedge n\le\rcvVm(0)+A^m(0,\tau_1\wedge n]$; take
+expectations (Lemma~\ref{RCV:lem-wald}) and let $n\to\infty$.
+
+\emph{(L2) A follow-up of the process sent at an event of index $m+1\le\nu^{\rm cert}$ misses; hence
+$\rcvthit\ge\rcvtcert$.} Let $r=(i,k+1)$ be such a follow-up. Then $m<\nu^{\rm cert}$, so in $X_m$, the state just before
+its send, the items of the outstanding requests sum to more than $M-x_1$. In $X_m$ session $i$ is in a tool call, so
+these are requests of other sessions, and $s_i=x_k\ge x_1$: $\sum_{q\in\mathrm{Out}(S^-)}x_q+s_i>M$, and $r$
+misses (Lemma \ref{A:ST-A2b} with $\underline x=x$, keep mode). So a follow-up of the process that hits is sent at an
+event of index $>\nu^{\rm cert}$, at a time $\ge\rcvtcert$, and is admitted no earlier.
+
+\emph{(L3) $\Delta_{\rm hit}(0,\rcvtcert)\le D_0$.} By Lemma~\ref{RCV:lem-wb}\,(b) only the follow-ups $q$ admitted with a
+hit that run at some instant of $[0,\rcvtcert)$ contribute. (1) $q$ runs in the initial state: its term is the first
+sum of $D_0$. (2) $q$ is a follow-up of the initial state admitted after time $0$ (it waits at $0$ or ends a tool
+call in progress at $0$): it hits only if the item of its session is in the pool at its admission; an item enters
+the pool only at the completion of a request of its own session (item 6 of Definition \ref{A:modelK}), and the
+session completes none between time $0$ and that admission; so the item is in the pool in the initial state, and the
+term $c^m_{k_j}-c^h_{k_j}$ is in the second sum of $D_0$. (3) $q$ is a follow-up of the process: it is admitted at a
+time $<\rcvtcert=t_{\nu^{\rm cert}}$, so at an event of index $<\nu^{\rm cert}$, and sent earlier; by (L2) it misses.
+So there is no third kind.
+
+\emph{(L4) The balance.} By Lemma~\ref{RCV:lem-wb}\,(a), (b), (d) at $s=0$, $t=\rcvtcert$ (with $\rcvVm(X(0))=\rcvVm(0)$ almost surely) and (L3):
+$\rcvVm(\rcvtcert)\ge\rcvVm(0)+A^m(0,\rcvtcert]-\rcvtcert-D_0$. By (L1) and Lemma~\ref{RCV:lem-wald} all terms are integrable and
+\[(1-\rho)E[\rcvtcert]\ge\rcvVp(0)-D_0-E[\rcvVm(\rcvtcert)].\]
+
+\emph{(L5) $E[\rcvVm(\rcvtcert)]\le Kn+\psi^+E[\rcvntool(\rcvtcert)]$.} The sum of the items of the outstanding requests
+decreases only at completions, so $\nu^{\rm cert}$ is $0$ or the index $n_l$ of a listed completion; $\{\nu^{\rm
+cert}=n_l\}$ is read from the first $n_l$ events, so it is in $\rcvG_{l-1}\subseteq\rcvG_l$ (Lemma~\ref{RCV:lem-coins}\,(i)).
+By Lemma~\ref{RCV:lem-null}, almost surely the events at the time $\rcvtcert$ that follow the event $\nu^{\rm cert}$ are
+completions and admissions only (for $\nu^{\rm cert}=0$: no arrival and no end of a tool call is at time $0$, and
+then (b), (c) if a completion occurs at time $0$). Neither changes $\rcvVm$: in the sum $\rcvVm=\sum_qv_q$ of the proof
+of Lemma~\ref{RCV:lem-wb} only an arrival adds terms, an admission leaves $v_q=c^m_k$, and a request that completes
+has $v_q=0$ just before. And neither lowers the number of sessions in tool calls. So, almost surely,
+$\rcvVm(\rcvtcert)=\rcvVm(X_{\nu^{\rm cert}})$ and $\rcvntool(X_{\nu^{\rm cert}})\le\rcvntool(\rcvtcert)$. By
+Lemma~\ref{RCV:lem-coins}\,(iii) on each $\{\nu^{\rm cert}=n_l\}$, $l\ge0$,
+$E[\rcvVm(\rcvtcert)]=E[\rcvVp(X_{\nu^{\rm cert}})]$. In a certificate state the turn indices of the outstanding requests
+form a multiset with $\sum x_k\le M-x_1$, and an outstanding request of turn $k$ has value at most $c^m_k+q\psi_{k+1}
+=\psi_k$; so they contribute at most $Kn$. A session in a tool call has a next turn $k\ge2$ and value
+$\psi_k\le\psi^+$. So $\rcvVp(X_{\nu^{\rm cert}})\le Kn+\psi^+\rcvntool(X_{\nu^{\rm cert}})\le Kn+\psi^+\rcvntool(\rcvtcert)$
+almost surely.
+
+\emph{(L6)} Lemma~\ref{RCV:lem-N} with $\tau=\rcvtcert$ and $E[\rcvtcert]\le\rcvVp(0)/(1-\rho)$ gives
+$E[\rcvntool(\rcvtcert)]\le N_1(w)$. With (L4), (L5) and (L2) this is the proposition. \qed
+
+\subsubsection{Proof of Theorem~\ref{RCV:thm-R2} and of Corollary~\ref{RCV:cor-B}}\label{RCV:sec-pfR2}
+
+Keep the notation of Sec.~\ref{RCV:sec-pfR}, with $\mu_1=1$. Steps 1 to 5 hold unchanged; only the count of Step 6
+changes. Let $\Delta_n=E[\tau_n-\tau_1\wedge\tau_n]$.
+
+\emph{The count.} If $a_l\rcvone\{k_l=K\}=1$ then, almost surely, $\tau_1\le\tau_l\le\tau_n$ (no request is outstanding
+in $X_{n_l}$, and $X(\tau_l)=X_{n_l}$ almost surely by Lemma~\ref{RCV:lem-null}). Either $\tau_l=\tau_1$ (one $l$ at most), or $\tau_l>\tau_1$ and the session $j_l$, which has $T=K$
+and is present just before $\tau_l$, is present at $\tau_1$ or arrives in $(\tau_1\wedge\tau_n,\tau_n]$. At
+$\tau_1$ every session present is in a tool call. So $\sum_la_l\rcvone\{k_l=K\}\le1+\rcvntool(\tau_1)\rcvone\{\tau_1<\infty\}
++N_K(\tau_1\wedge\tau_n,\tau_n]$, and by Lemma~\ref{RCV:lem-wald} and Lemma~\ref{RCV:lem-N} (with (L1)):
+\begin{multline*}
+\sum_lE[a_l\rcvone\{k_l=K,m_l\ge1\}I_l]\\
+\le \iota_1\big(1+N_1(w)\big)+\varepsilon_K\Delta_n,
+\end{multline*}
+\[E[\rcvIdle(0,\tau_n)] \le C'+\iota_1(1+N_1(w))+\varepsilon_K\Delta_n .\]
+
+\emph{The time after $\tau_1$.} Lemma~\ref{RCV:lem-wb}\,(c) between $s=\tau_1\wedge\tau_n$ and $t=\tau_n$, with
+$\rcvIdle(s,t)\le\rcvIdle(0,\tau_n)$: $\tau_n-\tau_1\wedge\tau_n\le\rcvIdle(0,\tau_n)+\rcvVm(\tau_1)\rcvone\{\tau_1<\tau_n\}
++A^m(\tau_1\wedge\tau_n,\tau_n]$ (on $\{\tau_1\ge\tau_n\}$ the left side is $0$). Taking expectations
+(Lemma~\ref{RCV:lem-wald}): $(1-\rho)\Delta_n\le E[\rcvIdle(0,\tau_n)]+E[\rcvVm(\tau_1)]$. If a request is outstanding in
+$X_0$, then almost surely $\tau_1$ is the time $\tau_{l_1}$ of the first emptying completion $l_1$ and
+$X(\tau_1)=X_{n_{l_1}}$: by Step 2 of Sec.~\ref{RCV:sec-pfR} an instant with no outstanding request lies in some
+$[\tau_l,\tau_l+I_l)$, $l\in\mathcal E$, and by Lemma~\ref{RCV:lem-null} $X(\tau_{l_1})=X_{n_{l_1}}$ almost surely. The
+event $\{l_1=l\}$ is read from the first $n_l$ events, so it is in $\rcvG_{l-1}\subseteq\rcvG_l$, and by
+Lemma~\ref{RCV:lem-coins}\,(iii) on each $\{l_1=l\}$, as in (L5),
+$E[\rcvVm(\tau_1)]=E[\rcvVp(X(\tau_1))]\le\psi^+E[\rcvntool(\tau_1)]\le\psi^+N_1(w)$ (all sessions present at $\tau_1$ are in
+tool calls, with next turns $\ge2$; Lemma~\ref{RCV:lem-N} with (L1)). If no request is outstanding in $X_0$, then
+$\tau_1=0$, $X(0)=X_0$ almost surely and $E[\rcvVm(0)]=\rcvVp(0)\le\psi^+\rcvntool(0)\le\psi^+N_1(w)$. So
+\[(1-\rho-\varepsilon_K)\Delta_n\le C'+\iota_1(1+N_1(w))+\psi^+N_1(w),\]
+\begin{multline*}
+E[\rcvIdle(0,\tau_n)]\le\\
+\frac{(1-\rho)\big(C'+\iota_1(1+N_1(w))\big)+\varepsilon_K\psi^+N_1(w)}{1-\rho-\varepsilon_K}.
+\end{multline*}
+
+\emph{Assembly.} As in Step 7 with $\mu_1=1$: $(1-\rho)E[\tau_n]\le\rcvVp(0)+E[\rcvIdle(0,\tau_n)]$; divide by $1-\rho$
+and let $n\to\infty$. This is Theorem~\ref{RCV:thm-R2}. \qed
+
+\emph{Corollary~\ref{RCV:cor-B}.} The two sides are Proposition~\ref{RCV:prop-L} and Theorem~\ref{RCV:thm-R2} at $w=w^*$, where
+$e^{-w^*/\rcvzb}\rcvVp(0)/((1-\rho)c_{\min})=\rcvzb/c_{\min}$. Both $C_{\rm low}$ and $C_2$ are $O(\rcvntool(0)+D_0+
+\log\rcvVp(0))$ for fixed parameters and bounded $\iota_0$. \qed
+
+\subsubsection{Numbers in the calibrated model, and a sanity simulation}\label{RCV:sec-num}
+
+Calibrated data (App.\ \ref{CN:numbers}; as in App.\ \ref{BU:sec}): $x_k=e_k=2100+650(k-1)$ tokens, $K=60$,
+$c^m_k=a+b(x_k-100)$, $c^h_k=c_{\min}=a+551b$ for $k\ge2$, $a=0.2469263$\,s, $b=66.877276\,\mu$s per token,
+$q=14/15$, $\rcvzb=5$\,s, $M=300{,}000$. Then: $W_m=13.979362$\,s,
+$c^m_1=0.380681$\,s, $c_{\min}=0.283776$\,s, $q^{K-1}=0.017067$, $\psi^+=28.0445$\,s (at $k=36$), $Kn=1{,}972.27$\,s.
+
+\begin{table*}[t]
+\centering\small
+\caption{Calibrated Theorem~\ref{RCV:thm-R} constants across subcritical loads $\rho=\lambda/\lmiss$ (columns marked ``up'' are upper-bound losses rounded up).}\label{RCV:tab-const}
+\begin{tabular}{rrrrrrr}
+\toprule
+$\rho$ & $\lambda$ (1/s) & $\iota_1$ (s, up) & $p_0$ & $\varepsilon_K$ (up) & $C'-\iota_0$ (s, up) & $(1-\rho)/(1-\rho-\varepsilon_K)$ (up)\\
+\midrule
+0.30 & 0.021460 & 4.52 & 0.8360 & 0.0017 & 61.5 & 1.0024\\
+0.60 & 0.042920 & 4.12 & 0.7560 & 0.0031 & 36.5 & 1.0076\\
+0.70 & 0.050074 & 4.00 & 0.7324 & 0.0035 & 33.0 & 1.0116\\
+0.80 & 0.057227 & 3.89 & 0.7100 & 0.0038 & 30.3 & 1.0194\\
+0.90 & 0.064381 & 3.79 & 0.6890 & 0.0042 & 28.2 & 1.0434\\
+0.95 & 0.067957 & 3.74 & 0.6788 & 0.0044 & 27.4 & 1.0948\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Size of each side.} Theorem~\ref{RCV:thm-R} for $\mu_1=1$ reads
+$E[\rcvthit]\le(\rcvVp(0)+C'+\iota_1n_K(0))/(1-\rho-\varepsilon_K)$. Here $C'-\iota_0$ is a constant of the table (36.5\,s
+at $\rho=0.60$), but \emph{$\iota_1n_K(0)$ is a term of the state at the cut and is not bounded by a constant}: a
+session present at the cut with turn index $k$ adds $\iota_1q^{K-k}$, which at $\rho=0.60$ is 0.071\,s at $k=1$,
+0.52\,s at $k=30$, 2.07\,s at $k=50$ and the full 4.12\,s at $k=K$. For 150 sessions that wait at turn $K=60$ the
+work present is $\rcvVp(0)=441.8$\,s and $\iota_1n_K(0)=617.5$\,s: the term is larger than the work, and the bound is
+2{,}761\,s, not the 1{,}205\,s that the formula without the term would give. In general
+$\iota_1n_K(0)\le\iota_1n(0)$, and $\iota_1n_K(0)\le r^*\rcvVp(0)+\iota_1\cdot(\text{the number of requests that run at
+the cut})$ with $r^*=\max_k\iota_1q^{K-k}/\psi_k$ ($1.40$ at $\rho=0.60$, attained at $k=K$), because a session that
+waits or is in a tool call with turn index $k$ adds $\psi_k$ to $\rcvVp(0)$. In the 20 simulated states at a cut of
+Sec.~\ref{RCV:sec-num} the term is small, 15.2 to 30.3\,s at $\rho=0.60$ (0.71 to 1.02 per cent of $\rcvVp(0)$), because few
+of the sessions present are near turn $K$ ($n_K(0)=3.7$ to $7.4$ for 101 to 187 sessions); that is a property of
+those states, not of the theorem.
+
+Proposition~\ref{RCV:prop-L} for the serial server ($\kappa_s=1$) with $\rcvntool(0)=D_0=0$: $C_{\rm low}=Kn+\psi^+N_1(w^*)$
+is 6{,}250\,s at $\rcvVp(0)=4{,}000$\,s and $\rho=0.60$, and the lower side is positive only from $\rcvVp(0)\approx
+6{,}490$\,s ($\rho=0.60$) to $7{,}600$\,s ($\rho=0.95$) on; with
+$\rcvntool(0)=7$, from $6{,}702$\,s ($\rho=0.60$) and $6{,}855$\,s ($\rho=0.70$) on. The
+ratio of the smaller upper bound to the lower bound is 3.1 to 4.8 at $\rcvVp(0)=10^4$\,s, 1.09 to 1.12 at $10^5$\,s
+and 1.010 to 1.012 at $10^6$\,s.
+
+\paragraph{Sanity simulation (evidence only).} We simulate the calibrated model with the
+serial server. A state at the cut is produced by 2{,}400\,s at $2.0\,\lmiss$ with 100 extra sessions on
+$[1200,1260)$\,s; then independent futures from that same state are run at the level $\rho$, the remaining turn
+counts drawn from their law given the turn index. \emph{So the simulator imposes (T8$^0$) by construction and does
+not test it;} that the state reached by such a history obeys (T8$^0$) is the step that is not proved
+(Sec.~\ref{RCV:sec-not}, item 2), and the bounds quoted for simulated states rest on it. For the state of seed 1 ($\rcvVp(0)=3{,}031$\,s, 158 requests
+outstanding, 7 sessions in tool calls), 200 futures per level:
+\begin{table*}[t]
+\centering\small
+\caption{Serial-server post-cut recovery sanity simulation from seed-1 cut state ($\rcvVp(0)=3{,}031$\,s, 158 outstanding requests, 7 sessions in tool calls; 200 futures per level $\rho$, imposing (T8$^0$) by construction).}\label{RCV:tab-sim}
+\begin{tabular}{rrrrrr}
+\toprule
+$\rho$ & bound of Thm.~\ref{RCV:thm-R} (s) & simulated mean of $\rcvthit$ (s) & s.e. & mean$/$bound & $(\rcvVp(0)-\overline{\rcvVp(\rcvtcert)})/(1-\rho)$\\
+\midrule
+0.60 & 7{,}785 & 6{,}163 & 87 & 0.792 & 6{,}008\\
+0.70 & 10{,}406 & 8{,}147 & 140 & 0.783 & 7{,}905\\
+0.80 & 15{,}714 & 11{,}958 & 239 & 0.761 & 11{,}709\\
+0.90 & 32{,}140 & 23{,}610 & 680 & 0.735 & 23{,}096\\
+0.95 & 67{,}422 & 47{,}108 & 1{,}884 & 0.699 & 45{,}847\\
+\bottomrule
+\end{tabular}
+\end{table*}
+In these runs the first hit came before $\tau_1$ (200 of 200 runs at 0.60 to 0.80), shortly after $\rcvtcert$, with
+$\rcvVp(\rcvtcert)$ between 628 and 739\,s on average and 5.7 to 7.1 sessions in tool calls at $\rcvtcert$ (at most 13),
+against $N_1(w^*)\approx155$ to $191$: the upper bound is loose by the work still present at the first hit, which
+the proof drops, and the bound on the sessions in tool calls is loose by a factor of about 25. For three small
+states (one session at its last turn; the empty system; 12 sessions in tool calls before turn 59) the simulated mean
+idle time before the first hit is 0.7 to 29.5\,s against bounds of 34 to 84\,s (2{,}000 futures each).
+
+\emph{The ratio of the simulated mean to the bound is a property of the state, not of the bound.} The values 0.70
+to 0.80 above belong to one deep, mixed state. An independent simulation ($N$ fresh sessions that wait at turn 1
+at the cut, so $\rcvVp(0)=N\,W_m$; levels 0.60, 0.70, 0.95) never exceeded the bound and gave ratios of 0.80 to 0.82 at
+$N=250$ ($\rcvVp(0)=3{,}495$\,s), 0.18 to 0.21 at $N=150$ ($\rcvVp(0)=2{,}097$\,s) and about 0.001 at $N=50$
+($\rcvVp(0)=699$\,s; the first hit came after 2\,s on average). The time to the first hit depends on how the state is
+made up (on the items of the outstanding requests against the pool), not only on $\rcvVp(0)$; the bound of
+Theorem~\ref{RCV:thm-R} depends on the state through $\rcvVp(0)$, $n_K(0)$ and $\iota_0$ only. For the same reason the
+quantity $\rcvVp(0)/(1-\rho)$ is the leading term of the upper bound and no more: Corollary~\ref{RCV:cor-B} makes it a
+two-sided law only as $\rcvVp(0)\to\infty$, and its lower side is empty at these depths.
+
+\subsubsection{What is not proved}\label{RCV:sec-not}
+\begin{enumerate}[itemsep=1pt]
+\item Nothing on a hit fraction over a time bin, on the time after which hits persist, or on the first empty instant.
+\item Nothing for a model with two arrival rates as such: the results are for Model K started from the state at
+the cut under (T8$^0$). That, after a change of rate, the law of the future given the history without the turn counts
+is this law, is the Markov property of the model for a server that obeys (T9$^0$); it is not proved here. (A route,
+not carried out: Lemma~\ref{RCV:lem-coins}\,(iii) at the number of completions by the cut time gives the law of the
+unused coins; Lemma \ref{D:T1-LemR} at the cut time gives the residual tool times and the arrivals after it; what is
+left is to show that the rule after the cut, with the history before it frozen, is again a rule that obeys the
+hypotheses of (R0).) Definition \ref{A:modelK} itself lets the initial turn counts have any law; under another law
+Theorem~\ref{RCV:thm-R} is not proved.
+\item Servers that read turn counts; gates that hold sessions back; free mode; tool times that are not exponential.
+\item A lower bound that speaks at depths below about 6{,}500\,s of work in the calibrated model.
+\item The fluctuation of $\rcvthit$ (no central limit statement), and the depth at the cut as a function of the
+history before the cut.
+\item Nothing at $\rho=0$, and nothing for $\rho\ge\mu_1(1-\varepsilon_K)$.
+\end{enumerate}

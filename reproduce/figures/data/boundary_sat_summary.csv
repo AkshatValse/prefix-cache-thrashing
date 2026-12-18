@@ -1,0 +1,3 @@
+pool,name,c,lo,hi,k,S_ON,S_OFF
+300k,x_*,1.019425,1.008648,1.030202,7,SATURATED,SATURATED
+native,rate at the deepest level,1.028135,1.022781,1.033488,4,UNDECIDED,SATURATED

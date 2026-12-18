@@ -1,0 +1,62 @@
+research_question: >-
+  P2 engine test, later stages (FREEZE_A.md Sec. 7): the open runs of the cell of Sec. 2 at the test load. Used by the
+  shakedowns (stage 0), stage 3a, CONST0 (3b), the open runs of stage 4 and the rollback runs (stage 5), and by a smoke at
+  p = 1. Every value that makes a run one run of the list (seed, horizon, rate, treatment schedule, stop rule, registration
+  stamp) comes from the run list through the registration check (agentload.registration), never from this file and never
+  from GEN_EXTRA (which the check refuses).
+
+assumptions_note: >-
+  Derived from the stage 1 configurations of the cell (configs/agentload_e0_miss.yaml, configs/agentload_c_closed.yaml) and
+  FREEZE_A.md Sec. 2; the table of every key and its source is in notes/P2_HARNESS_ROUND2_GLUE_2026-11-13.md Sec. 4. The
+  session law is the cell's control law in the file itself: first prompt 2,000 tokens, 550 new prompt tokens and 100 decoded
+  tokens per turn, tool time Exp(5 s), turn count min(Geometric(1/15), 20) (FA Sec. 2 lines 471-475; stage 1 gave the cap 20
+  through GEN_EXTRA="--set workload.max_turns=20", line 468). The treated cap 40 and the fraction schedule come from the run
+  list as workload.treatment (FA Sec. 2 lines 498-501). No burst (FA Sec. 2 line 500). The rate is the list's test load
+  (FA Sec. 6.3 lines 1119-1121); the value below is a placeholder that the list always replaces, and the check refuses a run
+  whose effective rate is not the list's.
+
+server:
+  base_url: http://127.0.0.1:8000       # overridden by the job script (--set server.base_url=...)
+  model: Qwen/Qwen2.5-7B-Instruct
+  completions_path: /v1/completions
+  request_timeout_s: 7200
+  extra_body: {ignore_eos: true, repetition_penalty: 1.0, top_p: 1.0}
+  request_token_ids: false              # the job script sets true (OUTPUT_FEEDBACK=server, FA Sec. 2 line 462)
+
+workload:
+  prompt_mode: tokens
+  initial_context_tokens: 2000
+  new_prompt_tokens: 550
+  decode_tokens: 100
+  mean_turns: 15
+  max_turns: 20                         # the control cap of the cell (FA Sec. 2 line 468); the treated cap 40 is the list's
+  tool_time_mean_s: 5.0
+  tool_time_dist: exp
+  token_id_low: 1000
+  token_id_high: 100000
+  output_feedback: auto                 # the job script sets server (FA Sec. 2 line 462), as in stage 1
+
+arrivals:
+  kind: constant
+  rate: 1.0                             # placeholder: every run sets the list's test load (arrivals.rate, FA Sec. 6.3)
+
+run:
+  duration_s: 3600                      # placeholder: every run sets the list's horizon (run.duration_s, FA Sec. 7.2)
+  seed: 0                               # placeholder: every run sets the list's seed (FA Sec. 7.3 lines 1190-1193)
+  max_inflight: 4000
+  max_errors: 100
+  preflight_wait_s: 120
+
+metrics:
+  enabled: true
+  interval_s: 5.0
+  live_context_gauge: true              # signal 5 of FA Sec. 7.11 lines 1434-1435 (notes/P2_HARNESS_ROUND2_GAUGE_2026-11-13.md)
+
+meta:
+  hardware: "NVIDIA A100-SXM4-80GB, 81920 MiB (set by the job script)"
+  engine_label: "unset"                 # the job script sets it (ENGINE_LABEL)
+  notes: "P2 engine test, later stages: open run of the cell (FREEZE_A.md Sec. 7)"
+
+output:
+  root: results
+  name: agentload_p2_open               # the job script names every run's directory by its run id (--name)

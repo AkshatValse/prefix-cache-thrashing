@@ -1,0 +1,803 @@
+\subsection{Sharper persistence bound: proved constants and simulation comparison}\label{SH:top}
+App.~\ref{SH:sec} states and proves the lifetime bound that Sec.~\ref{sec5:time} states in words
+(Theorem~\ref{SH:thm-keep}, Corollary~\ref{SH:cor}). This section gives what the paper does not print: the proof that the
+constants of Table~\ref{SH:tab} are upper bounds, with every cut and rounding error bounded (Sec.~\ref{SH:sec-rig}),
+and the proved bounds in the calibrated model (Sec.~\ref{SH:sec-num}). Its notation is that of the
+paper's App.~\ref{SH:sec}.
+
+\subsubsection{The constants are proved bounds}\label{SH:sec-rig}
+
+The values of $p$ and $r$ of keep mode in Table~\ref{SH:tab} are proved upper bounds of the quantities of
+Theorem~\ref{SH:thm-keep}, in the calibrated model
+(\clause{LIFE2CAL}). This part gives the argument: the laws are exact on a lattice (Lemma~\ref{SH:lem-lat}), the two
+cuts are bounded (Lemmas~\ref{SH:lem-cut} and~\ref{SH:lem-ch}), inputs are rounded up (Lemma~\ref{SH:lem-mono}), and
+the rounding of the arithmetic is bounded (Lemmas~\ref{SH:lem-fp} and~\ref{SH:lem-dir}).
+
+\paragraph{The model's constants.} $T=\min(\mathrm{Geom}(1/15),60)$, so $G_k=(14/15)^{k-1}$; $e_k=x_k=2100+650(k-1)$
+tokens; $\bar z=5$\,s; the hit costs are $c_1=a+2000b$ and $c_k=a+551b$ for $k\ge2$, where $(a,b)$ solves the two
+calibration equations $\sum_kG_k(a+bu^m_k)=W_m$ and $\sum_kG_k(a+bu^h_k)=W_h$, with $u^m_k=2000+650(k-1)$,
+$u^h_1=2000$, $u^h_k=551$, $W_m=1/\lref$ and $W_h$ the calibrated all-hit work. We read $\lref$ and $W_h$ as the
+binary64 numbers of the calibration, that is, as exact rationals, and solve the equations exactly; then $\lambda$
+(a decimal multiple of $\lref$), $a_k:=\lambda G_kc_k$, $\rhoh=\sum_ka_k$, $\nu_k=\lambda\bar zG_{k+1}$ and
+$\nu=\sum_k\nu_k$ are exact rationals. (The floating-point fit of the earlier evaluation agrees with this one to
+about $10^{-16}$, relatively.)
+
+\begin{lemma}[The laws are exact on the 50-token lattice; rests on the product form, proved in App.~\ref{PF:sec}]\label{SH:lem-lat}
+Let $L=50$ tokens, $\varepsilon_k=e_k/L=42+13(k-1)$, and $m=\lfloor\poolM/L\rfloor$.
+\begin{enumerate}[label=(\alph*), leftmargin=*, itemsep=1pt]
+\item $A^0$, $C^0$, $W^0$, $W^0_+$ take values in $L\mathbb N$, and for integers $i\le j$ and every
+$V\in L\mathbb N$: $V\le\poolM\iff V/L\le m$ and $\poolM-jL<V\le\poolM-iL\iff m-j<V/L\le m-i$.
+\item The law $f_A$ of $A^0/L$ solves $f_A(0)=1-\rhoh$, $f_A(y)=\sum_ka_kf_A(y-\varepsilon_k)$ for $y\ge1$.
+\item The law $g$ of $\sum_kI_kx_k/L$ solves $g(0)=e^{-\nu}$, $yg(y)=\sum_{k<K}\varepsilon_k\nu_kg(y-\varepsilon_k)$.
+\item For $j\ge1$ put $q_j=\lambda\bar z/(j+\lambda\bar z)$ and let $h_j$ solve $h_j(0)=1-q_j$,
+$h_j(y)=\sum_kq_jP(T=k)h_j(y-\varepsilon_k)$. Let $\kappa$ have $P(\kappa=k)=\nu_k/\nu$ and $t$ be the law of
+$x_\kappa/L$. Then $W^0/L$ has the law
+\[f_A*\sum\nolimits_{n\ge0}P(I=n)\,t^{*n}*h_1*\dots*h_n,\]
+and $W^0_+/L$ the same with $h_1*\dots*h_{n+1}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Every $e_k$ and $x_k$ is a multiple of $L$. For an integer $n$, $n\le\poolM/L$ iff $n\le m$, and
+$n>\poolM/L-j$ iff $n+j\ge m+1$. (b) Under $\pi$ (App.~\ref{D:LT-FactPF}) the number at the server is geometric,
+$P(J=n)=(1-\rhoh)\rhoh^{\,n}$, with i.i.d.\ classes of law $a_k/\rhoh$; so $f_A=(1-\rhoh)\sum_na^{*n}$, which
+solves $f_A=(1-\rhoh)\delta_0+a*f_A$. (c) The $I_k$ are independent Poisson($\nu_k$); the generating function
+$\exp(\sum_k\nu_k(s^{\varepsilon_k}-1))$, differentiated, gives the recursion. (d) By
+Lemma~\ref{SH:lem-aug}(iii), given $I=n$ the ages are i.i.d.\ $\mathrm{Exp}(\bar z)$, independent of the classes,
+of $A^0$ and of the record. Their maximum is $D_1+\dots+D_n$ with independent $D_j\sim\mathrm{Exp}$ of mean $\bar z/j$
+(the spacings of exponential order statistics). Cut $(0,\max_ia_i)$ into consecutive pieces of lengths $D_j$.
+Given the lengths, the points of the record in the pieces are independent Poisson numbers of means $\lambda D_j$
+with i.i.d.\ marks; integrating over $D_j$, the number in piece $j$ is geometric,
+$\int_0^\infty e^{-\lambda d}\frac{(\lambda d)^i}{i!}\frac j{\bar z}e^{-jd/\bar z}\,dd=(1-q_j)q_j^{\,i}$, and the
+pieces are independent. So $\Gamma(\max_ia_i)/L$ has the law $h_1*\dots*h_n$ ($h_j$ solves the recursion of (b)
+for a geometric compound), independent of the items, which have the law $t^{*n}$. For $W^0_+$ the $n+1$ ages
+include $Z$.
+\end{proof}
+
+\begin{lemma}[The two cuts]\label{SH:lem-cut}
+Fix integers $X\ge m$ and $n^*$ with $n^*+2>\nu$. (a) The values on $\{0,\dots,X\}$ of every recursion and
+convolution of Lemma~\ref{SH:lem-lat} use only values on $\{0,\dots,X\}$. (b) $P(I>n^*)\le P(I=n^*+1)/(1-\nu/(n^*+2))
+=:R$. (c) Let $\tilde f_W$, $\tilde f_{W+}$ be the sums of Lemma~\ref{SH:lem-lat}(d) cut at $n\le n^*$, on
+$\{0,\dots,X\}$. Then $p_{\mathsf W}\le\tilde f_W((m,X])+R+P(W^0/L>X)$ and, for $i\le j$, $P(m-j<W^0/L\le m-i)\le
+\tilde f_W((m-j,m-i])+R$; the same holds for $W^0_+$, and for $A^0$, $C^0$ with $R=0$.
+\end{lemma}
+\begin{proof}
+(a) All laws live on $\mathbb N$. (b) $P(I=n+1)/P(I=n)=\nu/(n+1)\le\nu/(n^*+2)$ for $n>n^*$: a geometric series.
+(c) The neglected terms are non-negative and their total mass is $P(I>n^*)$.
+\end{proof}
+
+\begin{lemma}[Rounding the inputs up]\label{SH:lem-mono}
+Every value on $\{0,\dots,X\}$ of $f_A$, $g$, $h_j$, $\tilde f_W$, $\tilde f_{W+}$ and $f_A*g$ is a polynomial with
+non-negative coefficients in the inputs $1-\rhoh$, $a_k$, $e^{-\nu}$, $\varepsilon_k\nu_k$, $1-q_j$, $q_jP(T=k)$,
+$\nu_k/\nu$ and $P(I=n)$, $n\le n^*$ (the division by $y$ in (c) of Lemma~\ref{SH:lem-lat} is by a fixed
+integer). So no value decreases when every input is replaced by a larger number.
+\end{lemma}
+\begin{proof}
+Induction on $y$ in each recursion; sums and convolutions of non-negative arrays are non-decreasing in each entry.
+\end{proof}
+
+\begin{lemma}[The tail beyond the arrays]\label{SH:lem-ch}
+Let $\theta>0$, $S(\theta)=\sum_ka_ke^{\theta\varepsilon_k}<1$, $\phi_T(\theta)=\sum_kP(T=k)e^{\theta\varepsilon_k}$
+and $q_1\phi_T(\theta)<1$. With $\gamma=(1-q_1)/(1-q_1\phi_T(\theta))$,
+\begin{gather*}
+P(A^0/L>X)\le\frac{1-\rhoh}{1-S(\theta)}\,e^{-\theta(X+1)},\\
+P(C^0/L>X)\le\frac{1-\rhoh}{1-S(\theta)}\,e^{\sum_k\nu_k(e^{\theta\varepsilon_k}-1)-\theta(X+1)},\\
+P(W^0/L>X)\le\frac{1-\rhoh}{1-S(\theta)}\,e^{\sum_k\nu_k(\gamma e^{\theta\varepsilon_k}-1)-\theta(X+1)}.
+\end{gather*}
+\end{lemma}
+\begin{proof}
+$V/L>X$ iff $V/L\ge X+1$; Markov's inequality for $e^{\theta V/L}$. $E[e^{\theta A^0/L}]=(1-\rhoh)/(1-S(\theta))$
+by (b) of Lemma~\ref{SH:lem-lat}; $C^0$ adds independent Poisson numbers. For $W^0$: the generating function of
+$h_j$ at $e^\theta$ is $(1-q_j)/(1-q_j\phi_T(\theta))$, which increases in $q_j$ because $\phi_T\ge1$, and
+$q_j\le q_1$; so given $I=n$ the record adds at most $\gamma^n$, and
+$\sum_nP(I=n)(\gamma\sum_k\tfrac{\nu_k}\nu e^{\theta\varepsilon_k})^n$ is the stated exponential.
+\end{proof}
+
+\begin{lemma}[Floating-point rounding; assumes IEEE 754 binary64 in the library]\label{SH:lem-fp}
+Let $u=2^{-53}$ and $\ell=-\ln(1-u)$. Assume every operation of the evaluation is a binary64 operation rounded to
+nearest (a fused multiply--add rounded once is allowed), and every convolution output is formed as a sum of the
+products $\alpha_i\beta_{y-i}$ in some order (no transform). (a) If $\hat s$ is the computed value of
+$\sum_{i\le n}\alpha_i\beta_i$, with $\alpha_i,\beta_i\ge0$ binary64 numbers and the additions in any order, and
+$\hat s\ge2^{-1021}$, then $\sum_i\alpha_i\beta_i\le e^{2n\ell}\hat s$. (b) If $\hat r$ is the computed $\hat s/y$,
+$y\ge1$ an integer, and $\hat r\ge2^{-1020}$, then $\hat s\ge2^{-1021}$ and $\hat s/y\le e^{2\ell}\hat r$. (c) Let
+every stored value be formed from earlier stored values and binary64 inputs by (a) or (b), and assign it a rounding-step count
+$\varepsilon$: $2n$ for a sum of $n$ products, $2$ for a division, plus the largest count among the
+stored values it uses (for a product of two stored values, the sum of their counts). If every stored value
+$\hat v$ is $0$ exactly where the exact value $v$ of the same recursion on the same inputs is $0$, and
+$\hat v\ge2^{-1020}$ elsewhere, then $v\le e^{\varepsilon\ell}\hat v$ for every stored value.
+\end{lemma}
+\begin{proof}
+For an exact non-negative result $z$, rounding to nearest gives $\mathrm{fl}(z)\ge(1-u)z=e^{-\ell}z$ when
+$z\ge2^{-1022}$, $\mathrm{fl}(z)=z$ for a sum below $2^{-1022}$ (it is representable), and
+$\mathrm{fl}(z)\ge z-\eta$, $\eta=2^{-1075}$, for a product or quotient below $2^{-1022}$. (a) Each computed
+product is at least $e^{-\ell}\alpha_i\beta_i-\eta$, and each term passes through at most $n-1$ rounded additions,
+each of which loses at most the factor $e^{-\ell}$; so $\hat s\ge e^{-n\ell}\sum_i\alpha_i\beta_i-n\eta$ (with a
+fused operation the product is not rounded apart, which only helps). Since $\eta\le u\hat s$,
+$\sum_i\alpha_i\beta_i\le e^{n\ell}(1+nu)\hat s\le e^{2n\ell}\hat s$. (b) $\hat r\ge e^{-\ell}\hat s/y-\eta$ and
+$\eta\le u\hat r$ give the bound; $\hat s/y\ge(1-u)\hat r>2^{-1021}$. (c) Induction in the order of evaluation. If
+$\hat v=0$ then $v=0$. Otherwise $v=\sum_ic_iw_i$ with $c_i$ inputs or stored values and $w_i$ stored values, and
+$v\le\sum_ic_ie^{\varepsilon_i\ell}\hat w_i\le e^{(\max_i\varepsilon_i)\ell}\sum_ic_i\hat w_i$, to which (a) or
+(b) applies.
+\end{proof}
+The script checks the hypothesis of (c) for every stored array: it computes, in integer arithmetic, the set where
+the exact value is positive (all inputs used are positive), and compares. In every cell below the check passes,
+the smallest stored positive value is above $10^{-189}$, far above $2^{-1020}$, and
+$\varepsilon\ell\le1.9\times10^{-9}$.
+
+\begin{lemma}[Directed evaluation of the inputs and of the final bounds]\label{SH:lem-dir}
+(a) Each input of Lemma~\ref{SH:lem-mono} that is a rational is rounded to the least binary64 number not below
+it, found by exact comparison. (b) $e^{-\nu}$ and $P(I=n)=e^{-\nu}\nu^n/n!$ are bounded above in decimal arithmetic
+of 60 digits rounded toward $+\infty$, with $e^{-\nu}\le\exp(-\nu^-)$ for a lower decimal $\nu^-\le\nu$ and the
+decimal exponential moved one unit up; this is an upper bound because that exponential is correctly rounded
+(the documented behaviour of Python's \texttt{decimal} module, which we assume). (c) The sums over the windows and
+tails are formed exactly, as rationals, from the stored binary64 values, multiplied by an upper bound of
+$e^{\varepsilon\ell}$ (with $\ell\le u+u^2$), and combined with $R$ and the Chernoff bound of
+Lemma~\ref{SH:lem-ch}, the latter evaluated at a decimal $\theta$ in the same directed arithmetic, with
+$1-S(\theta)$ and $1-q_1\phi_T(\theta)$ bounded below and checked positive.
+\end{lemma}
+\begin{proof}
+Each step rounds in the direction that keeps an upper bound (a lower bound for denominators), and every
+operation is a sum, product or quotient of non-negative quantities, or an exponential.
+\end{proof}
+
+\begin{proposition}[The constants of Table~\ref{SH:tab} are proved; rests on the product form, proved in App.~\ref{PF:sec},
+and on the arithmetic of Lemmas~\ref{SH:lem-fp} and~\ref{SH:lem-dir}]\label{SH:prop-num}
+In the calibrated model, for each pool and rate of Table~\ref{SH:tab}, the
+printed $p$ and $r$ of keep mode are at least $p_{\mathsf W},r_{\mathsf W}$; so the printed lower bounds on
+$E[\tau_1]$ and upper bounds on $P(\tau_1\le t)$ of keep mode hold, by Theorem~\ref{SH:thm-keep}.
+\end{proposition}
+\begin{proof}
+By Lemmas~\ref{SH:lem-lat} and~\ref{SH:lem-cut}, $p$ and $r$ are at most sums of window and tail masses of the cut
+arrays, plus $R$ and the Chernoff bound. By Lemma~\ref{SH:lem-mono} the arrays computed from inputs rounded up are
+not below the exact ones, and by Lemmas~\ref{SH:lem-fp} and~\ref{SH:lem-dir} the stored values times
+$e^{\varepsilon\ell}$ are not below the exact values of those arrays. Our evaluation uses $X=m+24{,}000$ and
+$n^*=\lfloor\nu+14\sqrt\nu+15\rfloor$, verifying $R$, the Chernoff bound, the count $\varepsilon$, and the condition of
+Lemma~\ref{SH:lem-fp}(c) for each cell. Lower bounds are rounded down and upper bounds up.
+\end{proof}
+The added terms are tiny: $R\le4\times10^{-34}$, the Chernoff bound is at most $1.2\times10^{-8}$ times
+$p_{\mathsf W}$, and $e^{\varepsilon\ell}-1\le1.9\times10^{-9}$. So the proved values agree with the earlier lattice
+values to every printed digit. The lattice was never an approximation: every size of the calibrated model is a multiple of 50
+tokens (Lemma~\ref{SH:lem-lat}(a)).
+In long runs of the all-hit network from $\pi$ (\status{SIM}), the fractions of time above the pool
+and the rates of upward crossings of $\mathsf C$ and $\mathsf W$ agree with $p_F$, $r_{\mathsf C}$, $p_{\mathsf W}$
+and with $r_{\mathsf W}$, which is an upper bound of the rate for $\mathsf W$.
+
+\subsubsection{Proved bounds in the calibrated model}\label{SH:sec-num}
+Table~\ref{SH:tab} summarizes the proved upper-bound constants across calibrated pools and arrival rates.
+
+\input{sections/supp/tab_sharpen_bounds_v2}
+
+\begin{remark}[What is not proved]\label{SH:rem-not}
+\emph{From the first miss to the first blocked send.} No statement here bounds $\tau_{\rm blk}$ beyond
+$\tau_{\rm ev}$. After the first eviction of a live item the cached system has a request with more work than in $Y$,
+and it is no longer the all-hit network. \emph{The bound for $Y$ is not a bound for $X$.}
+A bound on the first overflow of $Y$, not printed in this version, gives $121{,}700$\,s at 300{,}000 tokens and $2.0\lref$,
+and the simulated mean time to the first blocked send of $X$ from the same start is 41{,}100\,s: the misses bring
+the first blocked send of $X$ forward. \emph{The empty start.} The bounds carry the factor $1/\pi(\varnothing)$
+from the empty state. \emph{The trap.} Nothing here bounds the time to the trap.
+\end{remark}
+
+
+\subsection{Post-burst trapping lower bounds: martingale and coupling proofs}\label{BU:S-sec}
+This section completes App.~\ref{BU:sec} above. The
+setting, the class $\mathfrak S(\kappa_s)$, the hypotheses (T9$^+$), (P$_\kappa$), the potential and its constants
+are those of that subsection. Every statement is about \modelK; none is about an engine. Throughout,
+$\theta,\kappa>0$ are fixed and $\psi$ is admissible \eqref{BU:eq-adm}, so $\psi_1\le x_1$; the only consequence of
+\eqref{BU:eq-adm} used besides $0<\psi_k\le x_k$ is
+\begin{equation}\label{BU:S-eq-drift}
+e^{\theta\psi_k}\big(1-q+q\,e^{-\theta\psi_{k+1}}\big)\le e^{\theta\kappa c^m_k}\qquad(1\le k\le K).
+\end{equation}
+
+\subsubsection{Fresh coins for every tracked session}\label{BU:S-coins}
+\emph{Realization.} Give every burst session $j$ coins $(\xi_{j,k})_{k<K}$ and the $\iota$-th fresh session after $t_b$
+coins $(\xi'_{\iota,k})_{k<K}$; for the fresh session with label $j=N(t_b)+\iota$ write $\xi_{j,k}=\xi'_{\iota,k}$. All
+coins are i.i.d.\ Bernoulli$(1-q)$, and $T_j=\min(\{k<K:\xi_{j,k}=1\}\cup\{K\})$ for a tracked $j$. Let $(T'_m)$ be
+i.i.d.\ of the law of $T$; put $T_m=T'_m$ for the fresh sessions $m\le N(t_b)$ and $T_m=T(\xi'_{m-N(t_b),\cdot})$ for
+$m>N(t_b)$. $\mathcal D$ is the $\sigma$-algebra of the initial state, the burst times, all epochs, $(T'_m)$, the tool
+times and $U$; $(\eta_l)$ are i.i.d.\ Bernoulli$(1-q)$; coins, $\mathcal D$ and $(\eta_l)$ are independent. So, given
+$\mathcal D$, the coins at distinct positions $(j,k)$ are i.i.d.\ and independent of $(\eta_l)$. By (T5) and (T8) each
+$T_j$ has the law of $T$; given the epochs, $(T_m)_{m\ge1}$ has independent coordinates of the law of $T$, so it is
+independent of the epochs with that law (item~\ref{A:modelK-ind}); the path is a measurable function of the data
+(Lemma~\ref{A:T1-PathMeas}), so the law of the process is the model's.
+
+\begin{lemma}[Agreement]\label{BU:S-lem-agree}
+Assume (T9$^+$). Let $\omega,\tilde\omega$ have the same $\mathcal D$-part, let their first $n$ events agree (time,
+kind, session, request, hit decision, evicted items), and let $\xi_{j,k}(\omega)=\xi_{j,k}(\tilde\omega)$ for every
+completion $(j,k)$, $k<K$, of a tracked session among them. Then their $(n+1)$-th events agree (or are absent on both).
+\end{lemma}
+\begin{proof}
+The histories $\mathcal E_n$ agree except possibly in the turn counts $T_j$ of the tracked sessions that arrived. If
+$j$ completed $c_j$ turns among the first $n$ events, then $T_j\ge c_j$ on both, and $T_j=c_j$ iff $c_j=K$ or
+($1\le c_j<K$ and $\xi_{j,c_j}=1$), the same on both; so $\min(T_j,c_j+1)$ agrees. It fixes whether $j$ ended at its
+$c_j$-th completion or continued, so replacing $T_j(\omega)$ by $T_j(\tilde\omega)$, one session at a time, gives
+histories of the model with the same events, on which the rule is defined (item~\ref{A:modelK-con}); by (T9$^+$) each
+replacement keeps the candidate and the rates. The next arrival (in $\mathcal D$) and the tool calls in progress with
+their lengths (in $\mathcal D$) agree, and the next event is the earliest object in the fixed order of ties.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{BU:lem-coins}]
+For a list $\pi=(\pi_1,\dots,\pi_m)$ of distinct tracked requests let $\Omega_\pi$ be the event that the first $m$
+tracked completions are those of $\pi$, in order ($\Omega_\emptyset$ is the whole space), and $\omega^\pi$ the data
+with the $\mathcal D$-part of $\omega$, the coins of $\omega$ at the positions of $\pi$, and $0$ elsewhere; so
+$\omega\mapsto\omega^\pi$ is $\sigma(\mathcal D,\xi_{\pi_i}:i\le m)$-measurable.
+\emph{Claim A.} On $\Omega_\pi$, $\omega$ and $\omega^\pi$ have the same events up to and including the $(m+1)$-th
+tracked completion: induction with Lemma~\ref{BU:S-lem-agree}, since the completions met are those of $\pi$.
+\emph{Claim B.} $\Omega_\pi=\Omega_{\pi_{<m}}\cap\{$the $m$-th tracked completion on $\omega^{\pi_{<m}}$ is $\pi_m\}$
+by Claim A for $\pi_{<m}$; by induction from $\Omega_\emptyset$, $\Omega_\pi\in\sigma(\mathcal D,\xi_{\pi_i}:i<m)$,
+which does not involve the coin of $\pi_m$.
+
+\emph{Measurability.} Induction on $l$. For $\pi$ of length $l-1$, $\Omega_\pi=\bigcap_{i<l}\{(j_i,k_i)=\pi_i\}$ is in
+$\mathcal G_{l-2}$, and on it $\xi_i=\xi_{\pi_i}$ when $k_i<K$, so $\omega^\pi$ restricted to $\Omega_\pi$ is
+$\mathcal G_{l-1}$-measurable; by Claim A the first $n_l$ events on $\Omega_\pi$ are those of $\omega^\pi$
+(Lemma~\ref{A:T1-PathMeas}). These events and $\{n_{l-1}=\infty\}$ cover the space.
+
+\emph{The coin.} Let $A\in\mathcal G_{l-1}$. The events $\Omega_{\pi'}$, $\pi'=(\pi,(j,k))$ of length $l$ with $k<K$,
+and $\Omega_\circ=\{n_l=\infty\}\cup\{k_l=K\}$ partition the space and lie in $\mathcal G_{l-1}$. On $\Omega_{\pi'}$,
+$\xi_l=\xi_{j,k}$ and $\xi_i=\tilde\xi_i$ for $i<l$, with $\tilde\xi_i=\xi_{\pi_i}$ ($k_i<K$) or $\eta_i$ ($k_i=K$);
+writing $A=\{(\omega_{\mathcal D},\xi_1,\dots,\xi_{l-1})\in C\}$ up to a null set and $A'=\{(\omega_{\mathcal D},
+\tilde\xi_1,\dots,\tilde\xi_{l-1})\in C\}$, we get $A\cap\Omega_{\pi'}=A'\cap\Omega_{\pi'}$ up to a null set, with
+$A'\cap\Omega_{\pi'}\in\sigma(\mathcal D,\eta,\xi_{\pi_i}:i<l)$ (Claim B). A request completes once, so $(j,k)$ is not
+in $\pi$, and given $\mathcal D$ its coin is independent of that $\sigma$-algebra: $P(A\cap\Omega_{\pi'}\cap\{\xi_l=1\})
+=(1-q)P(A\cap\Omega_{\pi'})$. On $\Omega_\circ$, $\xi_l=\eta_l$ and $A\cap\Omega_\circ$ is independent of $\eta_l$.
+Summing over the partition, $P(A\cap\{\xi_l=1\})=(1-q)P(A)$.
+\end{proof}
+
+\subsubsection{Values}\label{BU:S-val}
+\begin{lemma}[Values]\label{BU:S-lem-val}
+(V1) $\Phi(X_n)\ge\Psi(X_n)-\Theta(X_n)$. (V2) With $A^{\rm tr}_n$ the tracked arrivals and $l_n$ the tracked
+completions among the first $n$ events, $\delta_l=\mathbf 1\{k_l=K\text{ or }\xi_l=1\}$, and $\Sigma^{\rm sw}_n$ the
+sum of $\psi_k-\psi_1$ over the switches (to turn $k$) among them,
+\begin{multline*}
+\Psi(X_n)=\psi_1A^{\rm tr}_n-\sum_{l\le l_n,\ \rm early}\psi_1\delta_l\\
++\sum_{l\le l_n,\ \rm late}\big((1-\delta_l)\psi_{k_l+1}-\psi_{k_l}\big)+\Sigma^{\rm sw}_n.
+\end{multline*}
+\end{lemma}
+\begin{proof}
+(V1) A session with an outstanding request of turn $k$ adds $x_k$ to $\Phi$ and at most $\max(\psi_k,\psi_1)\le x_k$
+to $\Psi-\Theta$; a session in a tool call adds $0$ to both. (V2) Follow one session. It arrives late at turn~1,
+value $\psi_1$. Before an early completion of $(j,k)$ its value is $\psi_1$ (if $k=1$ it is late at turn~1; if $k\ge2$
+the request was sent by $t_0$, so $j$ completed turn $k-1$ by $t_0$ and is early); after it, $j$ is early or gone:
+change $-\psi_1\delta_l$. Before a late completion of $(j,k)$ it is late with value $\psi_k$; after it, late in the
+tool call before turn $k+1$, or gone: change $(1-\delta_l)\psi_{k+1}-\psi_k$. A send by $t_0$, or by a late session,
+changes nothing; a switch to turn $k$ changes $\psi_1$ to $\psi_k$; other events change nothing.
+\end{proof}
+
+\subsubsection{Depth and accounting}\label{BU:S-acc}
+For a tracked $j$ let $P_j=\max\{m\in\{0,\dots,K\}:Z_{j,1}+\dots+Z_{j,m}\le w\}$; for $w>0$, $G_d$ is the event
+$\{P_j\le k_1-2\}$ for every burst session and every fresh session with epoch in $(t_b,t_0]$; for $w=0$ it is the whole
+space.
+
+\begin{lemma}[Depth]\label{BU:S-lem-depth}
+Assume (C) and (T7). (a) $P(G_d^c)\le\varepsilon_d$. (b) If $w>0$, on $G_d$ every tracked completion by $t_0$ has turn
+index $\le k_1-1$, every early completion has $k_l\le k_1<K$, every tracked request outstanding at $t_0$ has turn
+index $\le k_1$, and every switch is to a turn $k\le k_1+1$, so $\psi_k\ge\psi_1$. (c) If $w=0$, on every path no
+tracked request completes by $t_0$, there is no early completion, no early session and no switch, and the tracked
+requests outstanding at $t_0$ have received no service.
+\end{lemma}
+\begin{proof}
+(a) For $w=0$ both sides are $0$. For $w>0$, under (T2) $P(P_j\ge m)=P(\mathrm{Poisson}(w/\bar z)\ge m)$ for $1\le
+m\le K$, and both are $1$ for $m\le0$; the fresh sessions with epoch in $(t_b,t_0]$ are Poisson$(\lambda w)$ in number,
+independent of their tool times; the expected number of listed sessions with $P_j\ge k_1-1$ is $\varepsilon_d$; apply
+Markov's inequality. (b) If $(j,k)$ completes by $t_0$, the tool calls $(j,1),\dots,(j,k-1)$ ended in $[t_b,t_0]$, so
+$k-1\le P_j\le k_1-2$. An early completion after $t_0$ is that of a request outstanding at $t_0$; a switch sends the
+request after one outstanding or in a tool call at $t_0$. The definition of $k_1$ gives $\psi_k\ge\psi_1$ for $2\le
+k\le k_1+1$. (c) With $t_0=t_b$, each tracked request is sent at a time $\ge t_0$ and its service at $t_0$ is the
+integral of a rate at most $1$ over an interval of length $0$, while its work is positive; a turn $k\ge2$ is sent after
+turn $k-1$ completes, so after $t_0$.
+\end{proof}
+
+\begin{lemma}[Accounting]\label{BU:S-lem-acc}
+Assume (C), (T7), (P$_\kappa$). On $G_d$, for $n_0\le n\le n_\zeta$,
+$\bar\chi N^{\rm e}_n+\kappa S_n\le\psi_1B+\lambda_\theta w-\Lambda_0+\kappa(t_n-t_0)^+$.
+\end{lemma}
+\begin{proof}
+Let $n_s$ be the tracked sessions with a completion by $t_0$ and $C_w$ the tracked completions by $t_0$. Their work,
+at least $c^m_1$ for a turn~1 and $c_{\min}$ otherwise, was served in $[t_b,t_0]$, at most $w$ in all (T7): so
+$n_s\le w/c^m_1$ and $C_w\le n_s+(w-c^m_1n_s)/c_{\min}$. The early completions after $t_0$, $N^{\rm e,post}_n=N^{\rm e}_n
+-C_w$, are of distinct sessions counted in $n_s$. Let $\mathcal O_0$ be the tracked requests outstanding at $t_0$ and
+$\pi_q$ the service $q\in\mathcal O_0$ received by $t_0$. A late completion among the first $n\le n_\zeta$ events is a
+turn~1 or a follow-up sent at an index in $(n_0,n_\zeta]$, which misses by Theorem~\ref{BU:thm}(a): its work
+$c^m_{k_l}$ was served after $t_0$ except $\pi_q$; an early one after $t_0$ has work $\ge c_{\min}$. So
+$S_n+c_{\min}N^{\rm e,post}_n\le(t_n-t_0)^++\sum_{\mathcal O_0}\pi_q$, and $\sum\pi_q\le P_s$: for $w=0$ both are $0$
+(Lemma~\ref{BU:S-lem-depth}(c)); for $w>0$ the sum is at most $w$; the $q$ with $\pi_q>0$ are partly served at $t_0$,
+at most $\kappa_s$ of them (P$_\kappa$), each with $\pi_q\le c^m_{k(q)}\le c^m_{k_1}$
+(Lemma~\ref{BU:S-lem-depth}(b)); and they run, so by (Inv) $\sum\pi_q\le\kappa_sa'+b\poolM$. Then
+$\bar\chi N^{\rm e}_n+\kappa S_n\le\bar\chi C_w+(\bar\chi-\kappa c_{\min})N^{\rm e,post}_n+\kappa(t_n-t_0)^++\kappa P_s$,
+and $\bar\chi[n_s+(w-c^m_1n_s)/c_{\min}]+\chi_{\rm post}n_s$ is affine in $n_s\in[0,w/c^m_1]$, so it is at most the
+larger of its end values $\bar\chi w/c_{\min}$ and $(\bar\chi+\chi_{\rm post})w/c^m_1$.
+\end{proof}
+
+\subsubsection{The exponential supermartingale}\label{BU:S-ville}
+$Q_l=\prod_{i\le l}f_i$ with $f_i$ of App.~\ref{BU:sec}; whether the $l$-th completion exists, is early, and its $k_l$
+are $\mathcal G_{l-1}$-measurable (Lemma~\ref{BU:lem-coins}), and $E[f_l\mid\mathcal G_{l-1}]\le1$: early with $k_l<K$,
+$(q+(1-q)e^{\theta\psi_1})e^{-\theta\bar\chi}=1$; late with $k_l<K$, \eqref{BU:S-eq-drift}; late with $k_l=K$,
+$\psi_K\le\kappa c^m_K$. Let $\mathcal H_t$ be generated by the data other than the epochs after $t_b$, all coins,
+$\eta$, and $N(t_b,s]$ for $s\le t$. $N(s,t]$ is independent of $\mathcal H_s$ (item~\ref{A:modelK-ind}), so
+$\mathsf A$ is a non-negative right-continuous $(\mathcal H_t)$-martingale with $\mathsf A_{t_b}=1$; the path up to $t$
+is $\mathcal H_t$-measurable (Lemmas~\ref{A:ST-N}, \ref{A:T1-PathMeas}), and its event times are stopping times.
+Let $\tau_0=\rho_0=t_b$, $\rho_m=\min\{\tau_m,\max(\tau_{m-1},t_0)\}$, $\nu_m=m$ if $\tau_m\le t_0$ and $m-1$
+otherwise ($\nu_0=0$), and $\Upsilon_m=\mathsf A_{\rho_m}Q_{\nu_m}$ on $\{\rho_m<\infty\}$, $0$ otherwise.
+
+\begin{lemma}[Maximal inequality]\label{BU:S-lem-ville}
+Under (T9$^+$), $P(\exists m:\Upsilon_m\ge c)\le1/c$ for every $c>1$.
+\end{lemma}
+\begin{proof}
+With $T^*=\inf\{m:\Upsilon_m\ge c\}$ it suffices that $E[\Upsilon_{m+1};T^*>m]\le E[\Upsilon_m;T^*>m]$ for all $m$.
+\emph{The coin.} On $W=\{T^*>m,\nu_m=l,\nu_{m+1}=l+1,\rho_{m+1}<\infty\}$, $\Upsilon_{m+1}=\mathsf A_{\tau_{l+1}}Q_lf_{l+1}$,
+and $W$, $\mathsf A_{\tau_{l+1}}Q_l$ are $\mathcal G_l$-measurable (Lemma~\ref{BU:lem-coins}; $\mathsf A$ is
+$\mathcal D$-measurable); all factors are non-negative, so $E[\Upsilon_{m+1};W]\le E[\mathsf A_{\tau_{l+1}}Q_l;W]$.
+Summing over $l$ and adding the step at $t_0$: $E[\Upsilon_{m+1};T^*>m]\le E[\mathsf A_{\rho_{m+1}}\mathbf 1\{\rho_{m+1}<
+\infty\}Y]$, $Y=Q_{\nu_m}\mathbf 1\{T^*>m,\rho_m<\infty\}$.
+\emph{Measurability.} For a deterministic $t$, $Y\mathbf 1\{\rho_m\le t\}$ reads the coins, $\eta$, and the path and $N$
+up to $t$, so it is $\mathcal H_t$-measurable; hence, for a constant $t_*$, $Y\mathbf 1\{\rho_m\le t_*\}$ is
+$\mathcal H_{\rho_m\wedge t_*}$-measurable.
+\emph{Optional sampling.} For bounded stopping times $\sigma\le\sigma'$ and bounded $\mathcal H_\sigma$-measurable
+$Z\ge0$, $E[\mathsf A_{\sigma'}Z]=E[\mathsf A_\sigma Z]$, without the usual conditions: it holds for the dyadic
+stopping times $\lceil2^k\sigma\rceil/2^k\le\lceil2^k\sigma'\rceil/2^k$ (finitely many values, and $Z$ is measurable at
+the larger time), which decrease to $\sigma,\sigma'$; $\mathsf A$ is right-continuous and
+$\mathsf A_{\lceil2^k\sigma\rceil/2^k}=E[\mathsf A_{t'_*}\mid\mathcal H_{\lceil2^k\sigma\rceil/2^k}]$ ($t'_*$ a
+bound) is uniformly integrable.
+\emph{The arrivals.} With $\sigma=\rho_m\wedge t_*$, $\sigma'=\rho_{m+1}\wedge t_*$, $Z=(Y\wedge c')\mathbf 1\{\rho_m\le
+t_*\}$ and $c'\uparrow\infty$: $E[\mathsf A_{\rho_{m+1}\wedge t_*}Y\mathbf 1\{\rho_m\le t_*\}]=E[\mathsf A_{\rho_m}Y
+\mathbf 1\{\rho_m\le t_*\}]\le E[\Upsilon_m;T^*>m]$. Let $t_*\to\infty$ and use Fatou's lemma.
+\end{proof}
+
+\subsubsection{No fresh arrival at a completion time}\label{BU:S-null}
+\begin{lemma}[No fresh arrival at a completion time]\label{BU:S-lem-null}
+Under (C) and (T7), almost surely no Poisson epoch after $t_b$ is the time of a completion.
+\end{lemma}
+\begin{proof}
+Let $V_i=V_{i-1}+\Delta V_i$ be the $i$-th epoch after $t_b$ and $Y^{(i)}$ the process built by
+item~\ref{A:modelK-con}, with the same rule, from the same data without the epochs $V_i,V_{i+1},\dots$; it does not
+depend on $\Delta V_i,\Delta V_{i+1},\dots$, and its event times form a countable set $\mathcal T^{(i)}$. Suppose a
+request $\varrho$ completes in $X$ at $V_i$, on a locally finite path (Lemma~\ref{A:LL-FactLF}), and let $n^*$ be the
+number of events of $X$ before $V_i$. \emph{Step 1.} The first $n^*$ events of $X$ and $Y^{(i)}$ agree (by induction:
+same history, same candidate and rates, same tool ends; the arrivals of $Y^{(i)}$ are those of $X$ without the epochs
+$\ge V_i$), and every object of $Y^{(i)}$ after its $n^*$-th event is at a time $\ge V_i$. \emph{Step 2.} $\varrho$
+has positive work and rate at most $1$, so it was admitted before $V_i$ and runs on $[t_{n^*},V_i)$, where the rates of
+$X$ and $Y^{(i)}$ are the same function of $\mathcal E_{n^*}$, $U$ and the time (R). Its received service is
+$1$-Lipschitz (T7); in $X$ it is below the work before $V_i$ and reaches it at $V_i$, so in $Y^{(i)}$ it reaches the
+work at $V_i$ too. If $Y^{(i)}$ had no event by $V_i$, $\varrho$ would reach its work without completing, against (C),
+which the rule obeys on every history. So $V_i\in\mathcal T^{(i)}$. $\Delta V_i$ has a density and is independent of
+$(V_{i-1},\mathcal T^{(i)})$, so $P(V_i\in\mathcal T^{(i)})=0$; take the union over $i$.
+\end{proof}
+
+\begin{corollary}[The lower bound on the values]\label{BU:S-cor-low}
+Assume $\mathfrak S(\kappa_s)$ and $y>0$; let $G_Z=\{\Upsilon_m<e^{\theta y}\ \forall m\}\cap G_d$. Almost surely on
+$G_Z$, for $n=n_0$ and for every $n=n_l$ with $\tau_l>t_0$, if $n\le n_\zeta$ then \eqref{BU:eq-low} holds.
+\end{corollary}
+\begin{proof}
+Such an $n$ is a skeleton point: $X_{n_0}=X(t_0)$ at the step $\rho=t_0$, $X_{n_l}$ at $\rho=\tau_l$; there
+$\Upsilon=\mathsf A_{t^+_n}Q_{l_n}<e^{\theta y}$, $t^+_n=\max(t_n,t_0)$. All burst sessions have arrived, and the fresh
+tracked arrivals number $N(t_b,t^+_n]$ (for $n_l$ by Lemma~\ref{BU:S-lem-null}). On $G_d$ no early completion has
+$k_l=K$ and $\Sigma^{\rm sw}_n\ge0$ (Lemma~\ref{BU:S-lem-depth}), so by (V2)
+$e^{-\theta[\Psi(X_n)-\psi_1A^{\rm tr}_n+\bar\chi N^{\rm e}_n+\kappa S_n]}\le Q_{l_n}<e^{\theta y}/\mathsf A_{t^+_n}$,
+that is, $\Psi(X_n)>\psi_1B+\lambda_\theta(t^+_n-t_b)-\bar\chi N^{\rm e}_n-\kappa S_n-y$. Lemma~\ref{BU:S-lem-acc} and
+$t^+_n-t_b=w+(t^+_n-t_0)$ give \eqref{BU:eq-low}; no sign of $\gamma$ is used.
+\end{proof}
+
+\subsubsection{Weighted tool calls: Steps 2 and 3}\label{BU:S-tool}
+With $\bar G(v)=e^{-v/\bar z}$, Step~1 of Lemma~\ref{BU:lem-tool} on $(u-z-\epsilon,u']$, $\epsilon\downarrow0$, and
+Tonelli give $\Sigma:=\sum_{c:\,n_c\le n_\zeta,\,L_c\le u'}\varphi_c\bar G((u-L_c)^+)\le\rho_*(u'-u+\bar z)+\beta_s$.
+For $n\ge1$ let $c_n$ be the tracked tool call started by the $n$-th event (if any), $g_n$ its weight,
+$I_n=\mathbf 1\{c_n\text{ defined},n\le n_\zeta,t_n\le u',Z_{c_n}\ge u-t_n\}$,
+$p_n=\mathbf 1\{c_n\text{ defined},n\le n_\zeta,t_n\le u'\}\bar G((u-t_n)^+)$, $\varphi_n=e^{\vartheta g_n}-1$ and
+$D_n=\prod_{m\le n}e^{\vartheta g_mI_m}/(1+\varphi_mp_m)$. Then $D_n-D_{n-1}=F_n(I_n-p_n)$ with
+$0\le F_n\le e^{\vartheta\psi_{\max}n}$, and $E[D_n]=E[D_{n-1}]$: for each tracked tool call $c$, with $Y'$ the process
+with $Z_c=\infty$ and $\mathcal K^c$ the data other than $Z_c$, the event $\{c_n=c\}$ and the first $n$ events are
+the same for $X$ and $Y'$ (($\alpha$), ($\beta$) of the proof of Lemma~\ref{TT:lemT}); $g_n$ and
+$\mathbf 1\{n\le n_\zeta\}=\mathbf 1\{\Phi(X_m)>\poolM-x_1$ for $m<n$ with $t_{m+1}>t_0\}$ are functions of the first
+$n$ events, and $I_m$, $m<n$, use other tool times; so $F_n\mathbf 1\{c_n=c,n\le n_\zeta,t_n\le u'\}$ is
+$\mathcal K^c$-measurable while $Z_c$ is independent of $\mathcal K^c$ with law $\mathrm{Exp}(\bar z)$ ($c\notin\mathcal
+C_0$), and Fubini gives the claim. \emph{Step 3.} $E[D_n]=1$, and $1+v\le e^v$ gives
+$e^{\vartheta\sum_{m\le n}g_mI_m}\le D_ne^{\Sigma}$ on locally finite paths; let $n\to\infty$.
+
+\subsubsection{The numbers}\label{BU:S-num}
+The constants are recomputed from App.~\ref{appC1:proxy}: $a=\num{BUCONA}$\,s, $b=\num{BUCONB}\,\mu$s per token,
+$a'=\num{BUCONAP}$\,s, $c_{\min}=\num{BUCONCMIN}$\,s, $c^m_1=\num{BUCONCM1}$\,s, $W_m=\num{BUCONWM}$\,s; $\poolM-x_1=\num{BULEVEL}$ and
+$\lfloor\poolM/x_1\rfloor=\num{SRL300}$. The search runs in double precision over $\theta\in\{2,5,\dots,\num{BUGRIDTHMAX}\}\cdot
+10^{-6}$, $\vartheta\in\{2,6,\dots,\num{BUGRIDVTHMAX}\}\cdot10^{-5}$ and $h\in\{\num{BUGRIDHA},\num{BUGRIDHB},\num{BUGRIDHC},1,2\}$\,s, with $y$ optimised in closed
+form; for each $\theta$, $\kappa$ is the upper end of a bisection for the least value with $\psi_1=x_1$, inflated by
+the relative margin $10^{-9}$, and $\psi$ is built by the recursion at that $\kappa$, a relative $10^{-\num{BUNUDGEEXP}}$ lower so that
+rounding cannot break \eqref{BU:eq-adm}; $\bar\chi$, $\rho_*$, $\beta_s$ are inflated and $\lambda_\theta$ deflated by
+$10^{-9}$. Each printed value of Table~\ref{BU:tab} was then evaluated at its $(\theta,\vartheta,h)$ in $\num{BUDIG60}$- and
+$\num{BUDIG90}$-digit decimal arithmetic, from exact fractions for the constants, with an evaluator written from the statement,
+independently of the search code; the two precisions agree to $10^{-\num{BUAGREEEXP}}$, and every printed value is at most the
+decimal value rounded down to four decimals (\num{BUCELLS} of \num{BUCELLS}). The smallest sizes were found by bisection in $B$ over the grid
+and by a finer search (closed-form inversion and a simplex refinement); both are certified the same way. The finer
+search improves two entries of the table by one (to $\num{BUNK142W0R165T99}$ and $\num{BUNK142W60R165T99}$). $k_1\in\{\num{BUK1LO},\num{BUK1MID},\num{BUK1HI}\}$ and
+$\psi_2\approx\num{BUPSI2}>\psi_1=\num{GBMODE1}$ at every point used.
+
+\emph{One entry in detail} ($\kappa_s=1$, $w=0$, $B=\num{BUB200}$, $\num{BURATE135}\,\lref$): $\theta=\num{BUEXTH}\cdot10^{-5}$ per token,
+$\kappa\approx\num{BUEXKAPPA}$ tokens per second of work (it tends to $x_1/W_m\approx\num{BUX1WM}$ as $\theta\to0$),
+$\gamma\approx\num{BUEXGAMMA}$ tokens/s, $y\approx\num{BUEXY}$, $\vartheta=\num{BUEXVTH}\cdot10^{-4}$, $h=\num{BUEXH}$\,s, $\Lambda_0=\num{BUEXLAMBDA0}$,
+$m_0\approx\num{BUEXM0}$, $C_\Xi\approx\num{BUEXCXI}$, $k_1=\num{BUEXK1}$; $\varepsilon\le\num{BUEXEPS}$, of which $e^{-\theta y}\le\num{BUEXEXPTY}$. In units
+of $x_1$ the three terms are the level $(\poolM-x_1)/x_1\approx\num{BUEXLEVX1}$, the allowance $m_0$ for the sessions in tool
+calls (about $\num{BUEXM0X1}$) and the margin $y$ (about $\num{BUEXYX1}$). For $w=\num{BUW60}$\,s the bound reaches $\num{BUTGT90}$ with about $\num{BUEXDW}$ more
+sessions ($\num{BUNK1W60R135T90}$ against $\num{BUNK1W0R135T90}$), and for $\kappa_s=\num{SRL300}$ at $w=0$ with about $\num{BUEXDK}$ more ($\num{BUNK142W0R135T90}$).
+
+\subsubsection{Theorem~\ref{BU:W-thm}: marks}\label{BU:S-W-sec}
+This subsection and the five after it prove Theorem~\ref{BU:W-thm} of App.~\ref{BU:W-sec} of the paper; its classes
+$\mathfrak S(1)$, $\mathfrak S_{\rm ord}(1)$, hypothesis (Ord), constants and window functions are used as defined there.
+Throughout, $\theta,\kappa>0$, an admissible $\psi$, $\mu\ge0$ and $\phi>0$ are fixed.
+
+\emph{Realization.} As in Sec.~\ref{BU:S-coins}, with the tool times of the tracked sessions taken out of $\mathcal D$.
+Every burst session $j$ has coins $(\xi_{j,k})_{k<K}$ and tool times $(Z_{j,k})_{k<K}$; the $\iota$-th fresh session
+after $t_b$ has coins $(\xi'_{\iota,k})_{k<K}$ and tool times $(Z'_{\iota,k})_{k<K}$, and for its label
+$j=N(t_b)+\iota$ we write $\xi_{j,k}=\xi'_{\iota,k}$, $Z_{j,k}=Z'_{\iota,k}$. The coins are i.i.d.\
+Bernoulli$(1-q)$, these tool times i.i.d.\ $\mathrm{Exp}(\bar z)$. $\mathcal D^\circ$ is the $\sigma$-algebra of all the
+other data: the initial state, the burst times, all epochs, the turn counts $(T'_m)$ and the tool times of the fresh
+sessions up to $t_b$, all the tool times of the initial sessions (the initial tool calls included), and $U$. $(\eta_l)_{l\ge1}$ are i.i.d.\
+Bernoulli$(1-q)$, $(\eta'_l)_{l\ge1}$ i.i.d.\ $\mathrm{Exp}(\bar z)$; the coins, the tracked tool times,
+$\mathcal D^\circ$, $(\eta_l)$ and $(\eta'_l)$ are independent. This realizes the law of the model: for the turn counts
+as in Sec.~\ref{BU:S-coins}; for the tool times, given the epochs the array of the tool times of the fresh sessions
+$m\le N(t_b)$ and of $(Z'_{m-N(t_b),k})_k$ for $m>N(t_b)$ is i.i.d.\ $\mathrm{Exp}(\bar z)$, hence independent of the
+epochs and of the other data, as (P5) (item~\ref{A:modelK-ind}) and (T2) ask. In this realization the tool time of every
+tracked tool call is $\mathrm{Exp}(\bar z)$ and independent of all the other data. Secs.~\ref{BU:S-W-sec}
+to~\ref{BU:S-W-proof} all use it, so the events of Lemmas~\ref{BU:S-W-lem-ville} and~\ref{BU:S-W-lem-tool} lie in one
+probability space.
+
+\emph{Marks.} List the tracked completions in event order; the $l$-th is that of $(j_l,k_l)$, at the event $n_l$ and
+time $\tau_l$. Its \emph{mark} is $\varsigma_l=(\xi_l,Z_l)=(\xi_{j_l,k_l},Z_{j_l,k_l})$ if the $l$-th exists and
+$k_l<K$, and $(\eta_l,\eta'_l)$ otherwise; $\delta_l=\mathbf 1\{k_l=K\text{ or }\xi_l=1\}$ says that $j_l$ ends. Let
+$\mathcal G^\circ_l=\sigma(\mathcal D^\circ,\varsigma_1,\dots,\varsigma_l)$, completed.
+
+\begin{lemma}[Marks]\label{BU:S-W-lem-marks}
+Assume (T9$^+$). For every $l\ge1$: (i) $n_l$, $\tau_l$, $(j_l,k_l)$ and the first $n_l$ events (all events if
+$n_l=\infty$) are $\mathcal G^\circ_{l-1}$-measurable; (ii) for every bounded measurable $g$ on
+$\{0,1\}\times(0,\infty)$, $E[g(\varsigma_l)\mid\mathcal G^\circ_{l-1}]=\int g\,d\nu_\varsigma$ almost surely, with
+$\nu_\varsigma=\mathrm{Bernoulli}(1-q)\otimes\mathrm{Exp}(\bar z)$.
+\end{lemma}
+\begin{proof}
+By item~\ref{A:modelK-con}, a tool time is revealed only at the send that ends it, so the history $\mathcal E_n$ holds
+the length of no tool call in progress, and the rule, a function of $(\mathcal E_n,U)$, does not read it. We follow
+Sec.~\ref{BU:S-coins} with marks in place of coins and $\mathcal D^\circ$ in place of $\mathcal D$; these are all the
+changes.
+
+\emph{Agreement.} Lemma~\ref{BU:S-lem-agree} holds when $\omega,\tilde\omega$ have the same $\mathcal D^\circ$-part, the
+same first $n$ events, and the same coin \emph{and the same tool time} at every completion $(j,k)$, $k<K$, of a tracked
+session among them. In its proof, the histories $\mathcal E_n$ agree except possibly in the turn counts of the tracked
+sessions: the tool times revealed at the sends among the first $n$ events end tool calls that started at completions
+among them, so they agree (tracked sessions: by assumption; the other sessions and the initial tool calls: in
+$\mathcal D^\circ$); the replacement with (T9$^+$) is unchanged. The tool calls in progress after the $n$-th event have
+the same starts and the same lengths (tracked: they started at a tracked completion among the first $n$ events; the
+others: in $\mathcal D^\circ$), so the next end of a tool call agrees; the next arrival is in $\mathcal D^\circ$.
+
+\emph{Claims A and B.} For a list $\pi$ of distinct tracked requests, $\omega^\pi$ has the $\mathcal D^\circ$-part of
+$\omega$, the coins and tool times of $\omega$ at the positions of $\pi$, and the coin $0$ and the tool time $1$ at every
+other tracked position; $\omega\mapsto\omega^\pi$ is measurable for $\mathcal D^\circ$ and the marks at the positions of
+$\pi$. Claims A and B of Sec.~\ref{BU:S-coins} hold with the same proofs and the agreement above: if the first $n$
+events of $\omega$ and $\omega^\pi$ agree and contain at most $m$ tracked completions, these are the first ones of
+$\pi$, where the marks agree, so the $(n+1)$-th events agree; and
+$\Omega_\pi\in\sigma(\mathcal D^\circ,\text{marks at }\pi_i:i<m)$.
+
+\emph{(i)} is the paragraph ``Measurability'' of Sec.~\ref{BU:S-coins} with $\mathcal G^\circ$ for $\mathcal G$ and
+$\varsigma_i$ for $\xi_i$.
+
+\emph{(ii).} Let $A\in\mathcal G^\circ_{l-1}$. The events $\Omega_{\pi'}$, $\pi'=(\pi,(j,k))$ of length $l$ with
+$k<K$, and $\Omega_\circ=\{n_l=\infty\}\cup\{k_l=K\}$ partition the space and lie in $\mathcal G^\circ_{l-1}$ by (i).
+On $\Omega_{\pi'}$, $\varsigma_l=(\xi_{j,k},Z_{j,k})$ and $\varsigma_i=\tilde\varsigma_i$ for $i<l$, with
+$\tilde\varsigma_i$ the mark at $\pi_i$ if $k_i<K$ and $(\eta_i,\eta'_i)$ if $k_i=K$. Write
+$A=\{(\omega_{\mathcal D^\circ},\varsigma_1,\dots,\varsigma_{l-1})\in C\}$ up to a null set and
+$A'=\{(\omega_{\mathcal D^\circ},\tilde\varsigma_1,\dots,\tilde\varsigma_{l-1})\in C\}$; then
+$A\cap\Omega_{\pi'}=A'\cap\Omega_{\pi'}$ up to a null set, and $A'\cap\Omega_{\pi'}$ lies in the $\sigma$-algebra of
+$\mathcal D^\circ$, $(\eta_i,\eta'_i)_{i<l}$ and the marks at $\pi_i$, $i<l$ (Claim B). A request completes once, so
+$(j,k)$ is not in $\pi$, and its mark is independent of that $\sigma$-algebra with the law $\nu_\varsigma$; so
+$E[g(\varsigma_l);A\cap\Omega_{\pi'}]=\int g\,d\nu_\varsigma\cdot P(A\cap\Omega_{\pi'})$. On $\Omega_\circ$,
+$\varsigma_l=(\eta_l,\eta'_l)$, which is independent of $A\cap\Omega_\circ$ (it lies in the $\sigma$-algebra of
+$\mathcal D^\circ$, all coins, all tracked tool times and $(\eta_i,\eta'_i)_{i<l}$) and has the law $\nu_\varsigma$. Summing over
+the partition, $E[g(\varsigma_l);A]=\int g\,d\nu_\varsigma\cdot P(A)$.
+\end{proof}
+
+\subsubsection{Theorem~\ref{BU:W-thm}: the window and the lower bound on the values}\label{BU:S-W-win}
+\emph{Kinds of completions.} The $l$-th tracked completion is a \emph{window completion} if $\tau_l\le t_0$; a
+\emph{P-completion} if $\tau_l>t_0$, $k_l\ge2$ and its request was sent at a time $\le t_0$; and \emph{late} otherwise
+($\tau_l>t_0$, and $k_l=1$ or the request was sent after $t_0$). The kind is read from the first $n_l$ events, so it is
+$\mathcal G^\circ_{l-1}$-measurable (Lemma~\ref{BU:S-W-lem-marks}(i)).
+
+\emph{Values after $t_0$.} For $n\ge n_0$, a tracked session present in $X_n$ is \emph{early} if among the first $n$
+events it has completed a turn at a time $\le t_0$ and has sent nothing at a time $>t_0$, and \emph{late} otherwise.
+Its value is $\psi_k$ if it is late ($k$ the turn index of its outstanding request, or of its next request if it is in
+a tool call); $P_k$ if it is early with an outstanding request of turn $k$ (then $k\ge2$ and the request was sent at a
+time $\le t_0$); $\phi_{k+1}$ if it is early and in the tool call after turn $k$. $\Psi^\circ(X_n)$ is the sum of the
+values of the tracked sessions present, $\Theta^\circ(X_n)$ the sum over those in a tool call.
+
+\emph{Values in the window.} For $k<K$, $u\in[0,w]$ and $z>0$ put $J_k(u,z)=\phi_{k+1}$ if $z>u$ and
+$J_k(u,z)=V_{k+1}(u-z)$ if $z\le u$. For $n\le n_0$ the window value of a tracked session present in $X_n$ is $v_1$ if
+it has completed no turn, and $J_k(u,Z_{j,k})$ if it has completed turn $k$ at the time $t_0-u$ and not turn $k+1$
+(whether it is in the tool call or has sent turn $k+1$; in the second case the send was at the time $t_0-(u-Z_{j,k})$
+and the value is $V_{k+1}$ at the time left at the send). $\Psi^w(X_n)$ is the sum.
+
+\emph{Factors.} For the $l$-th tracked completion, of $(j,k)=(j_l,k_l)$, put $u_l=t_0-\tau_l$ and $f^\circ_l=1$ if it is a
+window completion with $k=K$ or there is no $l$-th completion; otherwise
+\begin{gather*}
+f^\circ_l=e^{\theta H_k(u_l)-\theta(1-\delta_l)J_k(u_l,Z_l)}\quad\text{(window, }k<K),\\
+f^\circ_l=e^{\theta P_k-\theta(1-\delta_l)\phi_{k+1}-\theta\kappa c_{\min}}\quad\text{(P-completion)},\\
+f^\circ_l=e^{\theta\psi_k-\theta(1-\delta_l)\psi_{k+1}-\theta\kappa c^m_k}\quad\text{(late)},
+\end{gather*}
+with $\phi_{K+1}=\psi_{K+1}=0$; $Q^\circ_l=\prod_{i\le l}f^\circ_i$. Then
+\begin{equation}\label{BU:S-W-eq-coin}
+E[f^\circ_l\mid\mathcal G^\circ_{l-1}]\le1\quad\text{almost surely.}
+\end{equation}
+Indeed the kind, $k_l$ and $u_l$ are $\mathcal G^\circ_{l-1}$-measurable and the mark has the law $\nu_\varsigma$ given
+$\mathcal G^\circ_{l-1}$ (Lemma~\ref{BU:S-W-lem-marks}). Window, $k<K$: $\delta_l=\xi_l$ and, by \eqref{BU:W-eq-H},
+$E[e^{-\theta(1-\xi)J_k(u,Z)}]=1-q+q\big[e^{-u/\bar z-\theta\phi_{k+1}}+\int_0^u\bar z^{-1}e^{-z/\bar z}
+e^{-\theta V_{k+1}(u-z)}dz\big]=e^{-\theta H_k(u)}$ for $(\xi,Z)$ of law $\nu_\varsigma$: equality. P-completion, $k<K$:
+$e^{\theta(P_k-\kappa c_{\min})}(1-q+qe^{-\theta\phi_{k+1}})=e^{\theta(P_k-\kappa c_{\min}-F_\theta(\phi_{k+1}))}\le1$
+by the definition of $P_k$; $k=K$: $e^{\theta(P_K-\kappa c_{\min})}\le1$. Late: \eqref{BU:S-eq-drift} for $k<K$, and
+$\psi_K\le\kappa c^m_K$ \eqref{BU:eq-adm} for $k=K$.
+
+\begin{lemma}[Window]\label{BU:S-W-lem-win}
+Assume (C) and (T7). Let $\hat c_l=c^m_1$ if $k_l=1$ and $\hat c_l=c_{\min}$ if $k_l\ge2$; let $A^{\rm tr}_n$ and $l_n$
+be the tracked arrivals and the tracked completions among the first $n$ events, $N^P_n$ the P-completions among them,
+$S^\circ_n=\sum_{l\le l_n\ \rm late}c^m_{k_l}+c_{\min}N^P_n$, $\mathcal O_0$ the tracked requests outstanding in
+$X(t_0)$ and $\pi_q$ the service that $q\in\mathcal O_0$ received by $t_0$. On every locally finite path:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item[(W1)] $\Psi^w(X_{n_0})\ge v_1A^{\rm tr}_{n_0}-\sum_{l:\tau_l\le t_0}\big[\theta^{-1}\log f^\circ_l+\kappa(1+\mu)\hat
+c_l\big]$;
+\item[(W2)] $\Psi^\circ(X_{n_0})\ge\Psi^w(X_{n_0})$;
+\item[(W3)] for $n_0\le n\le n_\zeta$, $\Psi^\circ(X_n)\ge\Psi^\circ(X_{n_0})+\psi_1(A^{\rm tr}_n-A^{\rm tr}_{n_0})
+-\sum_{l\le l_n,\,\tau_l>t_0}\theta^{-1}\log f^\circ_l-\kappa S^\circ_n$;
+\item[(W4)] $\sum_{l:\tau_l\le t_0}\hat c_l+\sum_{\mathcal O_0}\pi_q\le w$, and for $n_0\le n\le n_\zeta$,
+$S^\circ_n\le(t_n-t_0)^++\sum_{\mathcal O_0}\pi_q$.
+\end{itemize}
+\end{lemma}
+\begin{proof}
+(W1) Follow $\Psi^w$ through the first $n_0$ events; no tracked session is present before $t_b$. A tracked arrival adds
+$v_1$. A send changes nothing (the value $J_k(u,Z_{j,k})$ is kept). Admissions, evictions and the events of other
+sessions change nothing. At a window completion of $(j,1)$, at the time $t_0-u'$: the request was sent at the arrival
+of $j$, at a time $\ge t_b$; its work is $c^m_1$, served at rate at most one ((C), (T7)), so $u'\le w-c^m_1$, and by
+\eqref{BU:W-eq-v1} the value before, $v_1$, is at most $\kappa(1+\mu)c^m_1+H_1(u')$. At a window completion of
+$(j,k)$, $k\ge2$, at the time $t_0-u'$: the request was sent at a time $t_0-u_s\ge t_b$ and its work is at least
+$c_{\min}$ (a hit has work $c_{\min}$, a miss $c^m_k>c_{\min}$), so $u'\le u_s-c_{\min}$, and by \eqref{BU:W-eq-V} the
+value before, $V_k(u_s)$, is at most $\kappa(1+\mu)c_{\min}+H_k(u')$. The value after is $(1-\delta_l)J_k(u',Z_l)$
+(for $k=K$ it is $0$, and $H_K=0$). So the change at the completion is at least
+$(1-\delta_l)J_k(u',Z_l)-H_k(u')-\kappa(1+\mu)\hat c_l=-\theta^{-1}\log f^\circ_l-\kappa(1+\mu)\hat c_l$.
+
+(W2) Compare the two values of a tracked session present in $X(t_0)$. If it has completed no turn, it is late with an
+outstanding first turn: $\psi_1\ge v_1$. If it completed turn $k$ at $t_0-u$ and is in the tool call in $X(t_0)$, then
+$Z_{j,k}>u$ (a send at a time $\le t_0$ is among the first $n_0$ events), it is early, and both values are
+$\phi_{k+1}$. If turn $k+1$ was sent at a time $\le t_0$ and is outstanding, it is early, with value
+$P_{k+1}\ge V_{k+1}(\cdot)$ by \eqref{BU:W-eq-V}.
+
+(W3) Follow the value of a tracked session through the events after $n_0$. An arrival adds $\psi_1$. At a late
+completion of $(j,k)$, $j$ is late with value $\psi_k$ before it, and after it late in the tool call before turn $k+1$
+or gone: the change is $(1-\delta_l)\psi_{k+1}-\psi_k=-\theta^{-1}\log f^\circ_l-\kappa c^m_k$. At a P-completion of $(j,k)$,
+$j$ is early with the outstanding request $(j,k)$, value $P_k$, before it, and after it early in the tool call after
+turn $k$, value $\phi_{k+1}$, or gone: the change is $(1-\delta_l)\phi_{k+1}-P_k=-\theta^{-1}\log f^\circ_l-\kappa c_{\min}$.
+A send after $t_0$ by an early session in the tool call after turn $k$ changes its value from $\phi_{k+1}$ to
+$\psi_{k+1}\ge\phi_{k+1}$. Other sends and events change nothing.
+
+(W4) Every tracked request is sent at a time $\ge t_b$. The requests completed by $t_0$ received their whole work, at
+least $\hat c_l$, in $[t_b,t_0]$, and those of $\mathcal O_0$ received $\pi_q$ there; the total service in
+$[t_b,t_0]$ is at most $w$ (T7). A late completion among the first $n\le n_\zeta$ events is that of a first turn, of
+work $c^m_1$, or of a follow-up sent after $t_0$ and before its completion, so at an event of index in
+$(n_0,n_\zeta]$, that ends a tracked tool call (not in
+$\mathcal C_0$), which misses by Theorem~\ref{BU:thm}(a), of work $c^m_{k_l}$; a P-completion has work at least
+$c_{\min}$. These requests completed in $(t_0,t_n]$ and received their work after $t_0$ except the parts $\pi_q$; the
+total service in $(t_0,t_n]$ is at most $(t_n-t_0)^+$ (T7).
+\end{proof}
+
+\emph{Arrival factor and skeleton.} For $t\ge t_b$ let
+\begin{multline*}
+\mathsf A^\circ_t=\exp\big\{-\theta\big[v_1N(t_b,t\wedge t_0]+\psi_1N(t\wedge t_0,t]\big]\\
++\theta\big[\lambda_v(t\wedge t_0-t_b)+\lambda_\theta(t-t_0)^+\big]\big\}.
+\end{multline*}
+With $\mathcal H^\circ_t$ generated by the data other than the epochs after $t_b$ (all coins, all tool times, $\eta$ and
+$\eta'$ included) and by $N(t_b,s]$, $s\le t$, $\mathsf A^\circ$ is a non-negative right-continuous
+$(\mathcal H^\circ_t)$-martingale with $\mathsf A^\circ_{t_b}=1$ (the product of the exponential martingales of the
+Poisson process on $[t_b,t_0]$ with the mark $v_1$ and after $t_0$ with the mark $\psi_1$; $N(s,t]$ is independent of
+$\mathcal H^\circ_s$, item~\ref{A:modelK-ind}), and it is $\mathcal D^\circ$-measurable. The skeleton
+$(\rho_m,\nu_m)$ is that of Sec.~\ref{BU:S-ville}, and $\Upsilon^\circ_m=\mathsf A^\circ_{\rho_m}Q^\circ_{\nu_m}$ on
+$\{\rho_m<\infty\}$, $0$ otherwise.
+
+\begin{lemma}[Maximal inequality with marks]\label{BU:S-W-lem-ville}
+Under (T9$^+$), $P(\exists m:\Upsilon^\circ_m\ge c)\le1/c$ for every $c>1$.
+\end{lemma}
+\begin{proof}
+The proof of Lemma~\ref{BU:S-lem-ville} with $\mathcal G^\circ$, $\mathcal H^\circ$, $\mathsf A^\circ$, $Q^\circ$,
+$\Upsilon^\circ$ in place of $\mathcal G$, $\mathcal H$, $\mathsf A$, $Q$, $\Upsilon$, Lemma~\ref{BU:S-W-lem-marks} in
+place of Lemma~\ref{BU:lem-coins} and \eqref{BU:S-W-eq-coin} in place of $E[f_l\mid\mathcal G_{l-1}]\le1$. Two
+paragraphs read differently. \emph{The coin:} on $\{\nu_m=l\}$ the variables $\Upsilon^\circ_0,\dots,\Upsilon^\circ_m$
+are functions of $\mathsf A^\circ$, of $\tau_1,\dots,\tau_{l+1}$ and of the marks $\varsigma_1,\dots,\varsigma_l$ with
+the kinds, indices and times of the completions $i\le l$, which are $\mathcal G^\circ_{i-1}$-measurable; so $W$ and
+$\mathsf A^\circ_{\tau_{l+1}}Q^\circ_l\mathbf 1_W$ are $\mathcal G^\circ_l$-measurable, and
+$E[\Upsilon^\circ_{m+1};W]\le E[\mathsf A^\circ_{\tau_{l+1}}Q^\circ_l;W]$ by \eqref{BU:S-W-eq-coin}.
+\emph{Measurability:} the factors $f^\circ_i$ now read tool times too, which are data other than the epochs, so
+$Y\mathbf 1\{\rho_m\le t\}$ is $\mathcal H^\circ_t$-measurable. ``Optional sampling'' and ``The arrivals'' are
+unchanged.
+\end{proof}
+
+\begin{corollary}[The lower bound on the values]\label{BU:S-W-cor-low}
+Assume a server of $\mathfrak S(1)$ and $y>0$; let $G^\circ_Z=\{\Upsilon^\circ_m<e^{\theta y}\ \forall m\}$, so
+$P((G^\circ_Z)^c)\le e^{-\theta y}$. Almost surely on $G^\circ_Z$, for $n=n_0$ and for every $n=n_l$ with $\tau_l>t_0$,
+if $n\le n_\zeta$ then, with $t^+_n=\max(t_n,t_0)$, $\Psi^\circ(X_n)>\Lambda_W+\gamma\,(t^+_n-t_0)-y$.
+\end{corollary}
+\begin{proof}
+Such an $n$ is a point of the skeleton, so $\mathsf A^\circ_{t^+_n}Q^\circ_{l_n}<e^{\theta y}$. As in
+Corollary~\ref{BU:S-cor-low} (Lemma~\ref{BU:S-lem-null}), $A^{\rm tr}_{n_0}=B+N(t_b,t_0]$ and
+$A^{\rm tr}_n-A^{\rm tr}_{n_0}=N(t_0,t^+_n]$. By (W1)--(W3),
+\begin{multline*}
+\Psi^\circ(X_n)\ge v_1A^{\rm tr}_{n_0}+\psi_1(A^{\rm tr}_n-A^{\rm tr}_{n_0})-\theta^{-1}\log Q^\circ_{l_n}\\
+-\kappa(1+\mu)\sum_{\tau_l\le t_0}\hat c_l-\kappa S^\circ_n,
+\end{multline*}
+and by (W4) the last two terms are at least
+$-\kappa(1+\mu)(w-\sum\pi_q)-\kappa(t^+_n-t_0)-\kappa\sum\pi_q\ge-\kappa(1+\mu)w-\kappa(t^+_n-t_0)$. With
+$-\theta^{-1}\log Q^\circ_{l_n}>-y+\theta^{-1}\log\mathsf A^\circ_{t^+_n}$, that is
+$>-y-v_1N(t_b,t_0]-\psi_1N(t_0,t^+_n]+\lambda_vw+\lambda_\theta(t^+_n-t_0)$, the right side exceeds
+$v_1B+(\lambda_v-\kappa(1+\mu))w+(\lambda_\theta-\kappa)(t^+_n-t_0)-y$.
+\end{proof}
+\noindent No depth event is used: a switch raises the value by construction, and the charge $\kappa(1+\mu)w$ for the
+whole window takes the place of $\kappa P_s$ of Lemma~\ref{BU:S-lem-acc}.
+
+\subsubsection{Theorem~\ref{BU:W-thm}: under (Ord) a follow-up sent after \texorpdfstring{$t_0$}{t0} stays outstanding}\label{BU:S-W-soj}
+\begin{lemma}[Sojourn]\label{BU:S-W-lem-soj}
+Assume (C), (T7) and (Ord). Let $\varrho$ be a tracked follow-up sent at an event of index $m$ with $n_0<m\le n_\zeta$,
+at the time $S=t_m$. Then $\varrho$ is not completed at any time $\le S+W_1$.
+\end{lemma}
+\begin{proof}
+$n_0\le m-1<n_\zeta$, so $\Phi(X_{m-1})>\poolM-x_1$. Let $\mathcal O$ be the set of the tracked requests outstanding in
+$X_{m-1}$; all were sent before $\varrho$. Let $q_1$ be the first of them in $\prec$. By (Ord) every
+$q\in\mathcal O\setminus\{q_1\}$ has received no service up to $S$ ($q_1$, sent before $q$, has not completed), and
+$\varrho$ receives service only when all of $\mathcal O$ have completed. The total rate is at most one (T7), so
+$\varrho$ starts no earlier than $S+\sum_{q\in\mathcal O\setminus\{q_1\}}\omega_q$, $\omega_q$ the work of $q$, and its
+own work is positive. We bound the sum from below by $W_1$.
+
+Let $\mathcal O_P$ be the set of the follow-ups in $\mathcal O$ sent at times $\le t_0$, and $n_P$ their number. The
+other requests of $\mathcal O$ are first turns, of work $c^m_1=a'+b\,x_1$, or follow-ups sent at events of index in
+$(n_0,m)$ that end tracked tool calls (not in $\mathcal C_0$), which miss by Theorem~\ref{BU:thm}(a) and have work
+$a'+b\,x_k\ge b\,x_k$. Theorem~\ref{BU:thm}(a) makes each of them miss from the state at its send, and these sends
+have indices below $m\le n_\zeta$, so these works hold whatever happens after the $n_\zeta$-th event. A request of $\mathcal O_P$ has
+work at least $c_{\min}$. \emph{The contexts of $\mathcal O_P$.} If $w=0$, $\mathcal O_P$ is empty
+(Lemma~\ref{BU:S-lem-depth}(c)). Let $w>0$. A request $(j,k)\in\mathcal O_P$ has $k\ge2$, and $j$ completed its turns
+$1,\dots,k-1$ at times $\le t_0$; the sessions are distinct, and the tracked completions at times $\le t_0$ number at
+most $\bar C_w$ (each received a work $\ge c_{\min}$ in $[t_b,t_0]$, (T7)). So $\sum_{\mathcal O_P}(k-1)\le \bar C_w$ and
+$\sum_{\mathcal O_P}x_k\le x_1n_P+\num{GBMODG}\,\bar C_w$; also $\le x_Kn_P$; so the contexts of $\mathcal O_P$ sum to at
+most $m_P(n_P)$.
+
+If $q_1\notin\mathcal O_P$, the requests of $\mathcal O\setminus(\mathcal O_P\cup\{q_1\})$ have contexts that sum to more
+than $\poolM-x_1-x_K-m_P(n_P)$, so $\sum_{\mathcal O\setminus\{q_1\}}\omega_q\ge c_{\min}n_P+b\,(\poolM-x_1-x_K-
+m_P(n_P))^+$. If $q_1\in\mathcal O_P$ (so $n_P\ge1$), those of $\mathcal O\setminus\mathcal O_P$ have contexts that sum
+to more than $\poolM-x_1-m_P(n_P)$, so the sum is at least $c_{\min}(n_P-1)+b\,(\poolM-x_1-m_P(n_P))^+$. Both are at
+least $W_1$. (The proof of Theorem~\ref{BU:W-thm} uses the lemma only at the time $\zeta$.)
+\end{proof}
+\noindent At $w=\num{BUW60}$\,s, $\bar C_w=\lfloor\num{BUW60}/c_{\min}\rfloor$ and the least of the two minima defining $W_1$
+is that of the first family at $n=4$; $W_1\ge\num{BUWTWONE}$\,s ($\num{BUWTWONEI}$\,s at $w=0$).
+
+\subsubsection{Theorem~\ref{BU:W-thm}: tool calls with slack}\label{BU:S-W-tool}
+A tracked tool call $c=(j,k)$, $k<K$, starts at the completion of $(j,k)$, at the event $n_c$ and time $L_c$, when $j$
+continues, and ends at $\Gamma_c=L_c+Z_c$. Its \emph{weight} $g_c$ is the value of $j$ during the tool call:
+$\phi_{k+1}$ if the completion is a window completion or a P-completion, $\psi_{k+1}$ if it is late. Its \emph{slack}
+is $\sigma_c=x_{k+1}-\psi_{k+1}\ge0$. For $t_0\le\ell\le u\le u'$ let $\Xi^\circ(u,u';\ell)$ be the sum of $g_c$ over
+the tracked tool calls with $n_c\le n_\zeta$, $L_c\le u'$ and $\Gamma_c\ge u$, minus the sum of $\sigma_c$ over those
+with $n_c\le n_\zeta$, $L_c\le u'$ and $\ell<\Gamma_c<u$.
+
+\begin{lemma}[Tool calls with slack]\label{BU:S-W-lem-tool}
+Assume (C), (R), (T7) and (P$_\kappa$) with $\kappa_s=1$. For $\vartheta>0$, $t_0\le\ell\le u$ and $u'=u+h$,
+$E[e^{\vartheta\,\Xi^\circ(u,u';\ell)}]\le\exp\{C^\circ(\vartheta,u-\ell)\}$.
+\end{lemma}
+\begin{proof}
+Write $d=u-\ell$.
+
+\emph{Step 0 (separation).} Let $L<L'$ be the times of two consecutive tracked completions. Just before $L$ the request
+completed at $L$ has received a positive amount of service and is not completed; by (P$_\kappa$) with $\kappa_s=1$ no
+other request sent at or after $t_b$ has received service then, and received service is continuous in time. So the
+request completed at $L'$ received its whole work in $(L,L']$, and by (T7) $L'-L$ is at least its work. Two tracked
+completions at the same time are excluded in the same way.
+
+\emph{Step 1 (one tool call).} For a tool call that starts at $v\le u'$ with weight $g$ and slack $\sigma$, and $Z$ of
+law $\mathrm{Exp}(\bar z)$, the events $\{Z\ge u-v\}$ and $\{\ell-v<Z<u-v\}$ are disjoint, and
+$E\exp\{\vartheta g\mathbf 1\{Z\ge u-v\}-\vartheta\sigma\mathbf 1\{\ell-v<Z<u-v\}\}=1+\alpha(v)$ with
+\begin{multline*}
+\alpha(v)=(e^{\vartheta g}-1)P(Z\ge u-v)\\
+-(1-e^{-\vartheta\sigma})P(\ell-v<Z<u-v)>-1 .
+\end{multline*}
+With $r=u-v$: for $r\le0$, $\alpha=e^{\vartheta g}-1$; for $r>0$, $P(Z\ge r)=e^{-r/\bar z}$ and
+$P(r-d<Z<r)=e^{-(r-d)^+/\bar z}-e^{-r/\bar z}$. So $\alpha(v)\le A_{\tau,d}(u-v)$ for a type $\tau$ with $g_\tau=g$ and
+$\sigma_\tau=\sigma$ \eqref{BU:W-eq-A}. For $0<r\le d$ the bracket of \eqref{BU:W-eq-A} is
+$(e^{\vartheta g}-e^{-\vartheta\sigma})e^{-r/\bar z}-(1-e^{-\vartheta\sigma})$, decreasing in $r$; for $r>d$ it is
+$e^{-r/\bar z}[e^{\vartheta g}-e^{-\vartheta\sigma}-(1-e^{-\vartheta\sigma})e^{d/\bar z}]$, decreasing if the constant
+is positive and negative otherwise; it is continuous at $r=d$ and at most $e^{\vartheta g}-1$. Hence
+$r\mapsto A_{\tau,d}(r)$ is non-increasing on $\mathbb R$, and it is non-decreasing in $g_\tau$.
+
+\emph{Step 2 (every locally finite path).} We show
+\begin{equation}\label{BU:S-W-eq-path}
+\Sigma^\circ:=\sum_{c:\,n_c\le n_\zeta,\,L_c\le u'}A_{\tau_c,d}(u-L_c)\le C^\circ(\vartheta,d),
+\end{equation}
+the sum over the tracked tool calls, where $\tau_c\in\mathcal T$ is a type with $g_c\le g_{\tau_c}$,
+$\sigma_c=\sigma_{\tau_c}$ and the work of the completed request at least $\omega_{\tau_c}$: a late completion of turn
+$k$ at an event of index $\le n_\zeta$ has work $c^m_k$ (a first turn, or a miss by Theorem~\ref{BU:thm}(a)) and weight
+$\psi_{k+1}$: the late type $k$; a window completion of turn~1 has work $c^m_1$ and weight $\phi_2\le\psi_2$: the late
+type~1; a window completion or a P-completion of turn $k\ge2$ has work at least $c_{\min}$ and weight $\phi_{k+1}$: the
+early type $k$ (these exist only if $w>0$, Lemma~\ref{BU:S-lem-depth}(c)). Fix such a $c$, with $\tau=\tau_c$, and let
+$I_c=(L_c-\omega_\tau,L_c]$. By Step~0 the intervals $I_c$ are pairwise disjoint (each lies after the previous tracked
+completion), and they lie in $(-\infty,u']$. For $t\in I_c$, $\min(t+\omega_\tau,u')\ge L_c$, and
+$A_{\tau,d}(u-\cdot)$ is non-decreasing, so
+\begin{multline*}
+A_{\tau,d}(u-L_c)\le\frac1{\omega_\tau}\int_{I_c}A_{\tau,d}\big(u-\min(t+\omega_\tau,u')\big)\,dt\\
+\le\int_{I_c}\max_{\tau'\in\mathcal T}\frac{A_{\tau',d}\big(u-\min(t+\omega_{\tau'},u')\big)}{\omega_{\tau'}}\,dt .
+\end{multline*}
+Sum over $c$ and substitute $s=u'-t$: then $u-\min(t+\omega,u')=(s-\omega)^+-h$, and
+$A_{\tau,d}((s-\omega)^+-h)=A_{\tau,d}(s-h-\omega)$ because $A_{\tau,d}$ is constant on $(-\infty,0]$; this gives
+\eqref{BU:S-W-eq-path}.
+
+\emph{Step 3 (the martingale).} If the $n$-th event is the completion of a tracked $(j,k)$ and $j$ continues, let
+$c_n=(j,k)$; put $\mathbf 1_n=\mathbf 1\{c_n\text{ defined},\ n\le n_\zeta,\ t_n\le u'\}$,
+$I_n=\mathbf 1_n\mathbf 1\{Z_{c_n}\ge u-t_n\}$, $I'_n=\mathbf 1_n\mathbf 1\{\ell-t_n<Z_{c_n}<u-t_n\}$,
+$\alpha_n=\mathbf 1_n\alpha_{c_n}(t_n)$ (the $\alpha$ of Step~1 with the weight $g_n$ and slack $\sigma_n$ of $c_n$) and
+$D^\circ_n=\prod_{m\le n}e^{\vartheta(g_mI_m-\sigma_mI'_m)}/(1+\alpha_m)$. Then
+$D^\circ_n-D^\circ_{n-1}=D^\circ_{n-1}\big(e^{\vartheta(g_nI_n-\sigma_nI'_n)}-1-\alpha_n\big)/(1+\alpha_n)$, where
+$D^\circ_{n-1}/(1+\alpha_n)$ is bounded ($1+\alpha\ge e^{-\vartheta\sigma}$), and $E[D^\circ_n]=E[D^\circ_{n-1}]$: for
+each tracked tool call $c$, on $\{c_n=c\}$ the first $n$ events, hence $t_n$, $\mathbf 1_n$, the weight, the slack and
+$D^\circ_{n-1}$ (which reads the tool times $Z_{c_m}$, $c_m\ne c$), are functions of the data other than $Z_c$ (the
+argument ($\alpha$), ($\beta$) of Sec.~\ref{BU:S-tool}, with the process in which $Z_c$ is replaced by $+\infty$),
+$Z_c$ is independent of them with the law $\mathrm{Exp}(\bar z)$, and by Step~1 the conditional expectation of
+$e^{\vartheta(gI-\sigma I')}$ is $1+\alpha$. So $E[D^\circ_n]=1$. On locally finite paths the two sums of $\Xi^\circ$
+have finitely many terms, $\Xi^\circ=\lim_n\sum_{m\le n}(g_mI_m-\sigma_mI'_m)$, and
+$e^{\vartheta\sum_{m\le n}(g_mI_m-\sigma_mI'_m)}=D^\circ_n\prod_{m\le n}(1+\alpha_m)\le D^\circ_ne^{\Sigma^\circ}\le
+D^\circ_ne^{C^\circ(\vartheta,d)}$, by $1+\alpha\le e^\alpha\le e^A$ and \eqref{BU:S-W-eq-path}. Fatou's lemma gives the
+claim.
+\end{proof}
+\noindent For $d=0$ the second term of \eqref{BU:W-eq-A} vanishes, $A_{\tau,0}(r)=(e^{\vartheta g_\tau}-1)e^{-r^+/\bar
+z}$, and for a single type $C^\circ(\vartheta,0)=\frac{e^{\vartheta g}-1}{\omega}(\bar z+h)+(e^{\vartheta g}-1)$: the
+constant of Lemma~\ref{BU:lem-tool} with $\beta_s$ replaced by the weight term of that type.
+
+\subsubsection{Proof of Theorem~\ref{BU:W-thm}}\label{BU:S-W-proof}
+Fix the parameters. For $i\ge0$ let $u_i=t_0+ih$, $u'_i=u_i+h$, $m_i=m_W+\gamma ih$; in case (B) let
+$\ell_i=\max(u'_i-W_1,t_0)$, so that $u_i-\ell_i=\min(W_1-h,ih)=d_i$ (and $\ell_i\le u_i$ as $h<W_1$); in case (A) let
+$\ell_i=u_i$ ($d_i=0$; the second sum of $\Xi^\circ$ is empty). Let $\Xi^\circ_i=\Xi^\circ(u_i,u'_i;\ell_i)$ and
+$G^\circ_T=\{\Xi^\circ_i\le m_i\ \forall i\}$. By Markov's inequality with the exponent $\vartheta_i$ in the block $i$
+and Lemma~\ref{BU:S-W-lem-tool}, $P((G^\circ_T)^c)\le\sum_i\exp\{C^\circ(\vartheta_i,d_i)-\vartheta_im_i\}$, and
+$P((G^\circ_Z)^c)\le e^{-\theta y}$ (Corollary~\ref{BU:S-W-cor-low}). We show that $\zeta=\infty$ almost surely on
+$G^\circ_Z\cap G^\circ_T$.
+
+Suppose $\zeta<\infty$ and let $n=n_\zeta$. As in the proof of Theorem~\ref{BU:thm}(b), $n=n_0$ or $n=n_l$ with
+$\tau_l>t_0$, so by Corollary~\ref{BU:S-W-cor-low}, with $s=\zeta-t_0$, $\Psi^\circ(X_n)>\Lambda_W+\gamma s-y$. Let
+$i=\lfloor s/h\rfloor$, so $u_i\le\zeta\le u'_i$.
+
+\emph{The sessions in tool calls.} A tracked session in a tool call $c$ in $X_n$ has $n_c\le n_\zeta$,
+$L_c\le\zeta\le u'_i$ and $\Gamma_c\ge\zeta\ge u_i$, and its value in $X_n$ is $g_c$ (a tool call started at a window
+completion or a P-completion belongs to an early session until its end). So $\Theta^\circ(X_n)$ is at most the first
+sum of $\Xi^\circ_i$.
+
+\emph{The slack (case (B)).} Let $c=(j,k)$ be a tracked tool call with $n_c\le n_\zeta$ and $\ell_i<\Gamma_c<u_i$. Its
+end is the send of $\varrho=(j,k+1)$ at the time $S=\Gamma_c$, with $t_0\le\ell_i<S<u_i\le\zeta$, hence at an event of
+index in $(n_0,n_\zeta)$. By Lemma~\ref{BU:S-W-lem-soj}, $\varrho$ is not completed by the time $S+W_1>u'_i\ge\zeta$, so
+it is outstanding in $X_n$. The session $j$ has sent a request after $t_0$, so it is late, with value $\psi_{k+1}$,
+while it adds $x_{k+1}=\psi_{k+1}+\sigma_c$ to $\Phi(X_n)$. Distinct such tool calls belong to distinct sessions (a
+session has one outstanding request). Every other tracked session with an outstanding request adds to $\Phi(X_n)$ at
+least its value ($\psi_k\le x_k$, $P_k\le x_k$), and a session in a tool call adds $0$. Hence
+\begin{multline*}
+\Phi(X_n)\ge\Psi^\circ(X_n)-\Theta^\circ(X_n)\\
++\sum\{\sigma_c:n_c\le n_\zeta,\ \ell_i<\Gamma_c<u_i\}\\
+\ge\Psi^\circ(X_n)-\Xi^\circ_i.
+\end{multline*}
+In case (A) the same holds with the empty slack sum.
+
+On $G^\circ_T$, $\Xi^\circ_i\le m_W+\gamma ih\le m_W+\gamma s$ ($\gamma>0$), so
+$\Phi(X_n)>\Lambda_W+\gamma s-y-m_W-\gamma s=\poolM-x_1$, against $\Phi(X_{n_\zeta})\le\poolM-x_1$. So $\zeta=\infty$
+almost surely on $G^\circ_Z\cap G^\circ_T$. The conclusions on $\{\zeta=\infty\}$ are those of
+Theorem~\ref{BU:thm}(a), which holds for every server. \qed
+
+\subsubsection{The numbers of Theorem~\ref{BU:W-thm}}\label{BU:S-W-num}
+\emph{How the bounds are computed.} $\psi$ is the backward recursion of App.~\ref{BU:sec} at the least $\kappa$ with
+$\psi_1=x_1$, and $\phi=\psi_2$. The window functions are bounded on a grid of step $\delta$ with every rounding towards
+a smaller $v_1$: $V_{k+1}$ is non-increasing, so $g=e^{-\theta V_{k+1}}$ is non-decreasing, the integral $I(u)$ of
+\eqref{BU:W-eq-H} is non-decreasing and obeys $I(u+\delta)\le e^{-\delta/\bar z}I(u)+(1-e^{-\delta/\bar z})g(u+\delta)$,
+$I(0)=0$; on a cell $[u_i,u_{i+1}]$, $e^{-\theta H_k}\le1-q+q[e^{-u_i/\bar z-\theta\phi_{k+1}}+\bar I(u_{i+1})]$, $\bar
+I$ the bound of $I$; the infima of \eqref{BU:W-eq-V} and \eqref{BU:W-eq-v1} are bounded below through the running
+maximum of these cell bounds. $C^\circ(\vartheta,d)$ is bounded above by the left Riemann sum of the non-increasing
+integrand of \eqref{BU:W-eq-C} and a bound of the tail. The blocks $i$ with $ih<W_1-h$ are grouped, each group using
+the $C^\circ(\vartheta,d)$ of its least $d$ ($C^\circ$ is non-increasing in $d$) and its own $\vartheta$; the blocks
+beyond form a geometric series. The arithmetic is double precision with relative safety factors, not interval
+arithmetic and not the decimal evaluation of Sec.~\ref{BU:S-num}. A second program, written from the formulas without
+the first one's library, recomputed the bounds at $B=\num{BUB200}$ of part (A) and of part (B) within a minute. Every printed value is rounded down to three decimals (Table~\ref{BU:W-tab}).
+
+\emph{The parameters of part (B), $w=\num{BUW60}$\,s, $B=\num{BUB200}$.} At $\num{BURATE135}\,\lref$:
+$\theta=\num{BUWTTH135}\cdot10^{-5}$ per token, $\kappa\approx\num{BUWTKAP135}$, $\gamma\approx\num{BUWTGAM135}$\,tokens/s,
+$\mu=\num{BUWTMU135}$, $\phi=\psi_2$, $v_1=\psi_1=\num{GBMODE1}$, $h=\num{BUWTH}$\,s, $y\approx\num{BUWTY135}$,
+$\Lambda_W\approx\num{BUWTLAM135}$, $m_W\approx\num{BUWTMZ135}$. At $\num{BURATE165}\,\lref$:
+$\theta=\num{BUWTTH165}\cdot10^{-5}$, $\kappa\approx\num{BUWTKAP165}$, $\gamma\approx\num{BUWTGAM165}$\,tokens/s,
+$\mu=\num{BUWTMU165}$, $\phi=\psi_2$, $v_1=\psi_1$, $h=\num{BUWTH}$\,s, $y\approx\num{BUWTY165}$,
+$\Lambda_W\approx\num{BUWTLAM165}$, $m_W\approx\num{BUWTMZ165}$. The bounds at $\num{BUWTB198}$, $\num{BUWTB202}$ and
+$\num{BUWTB205}$ sessions of App.~\ref{BU:W-sec} keep these parameters.
+

@@ -1,0 +1,10 @@
+# FLEET calibration Stage C (PLAN_FLEET.md Sec. 3, 7). FINAL. Cache on (RADIX=1), eight n values in two waves of four engines.
+# job: bash slurm/delta_submit.sh gpuA100x4 02:55:00 MODE=fleet_calib RADIX=1 FLEET_RUNS=runlists/fleet_calib_stagec.tsv FLEET_KV_TOKENS=300000 FLEET_MEM_FRACTION=0.82 OUTPUT_FEEDBACK=server
+F-CAL-SC-n8	configs/fleet/fleet_mix_stagec.yaml	834	-	2700	e0	arrivals.closed_n=8
+F-CAL-SC-n12	configs/fleet/fleet_mix_stagec.yaml	835	-	2700	e1	arrivals.closed_n=12
+F-CAL-SC-n16	configs/fleet/fleet_mix_stagec.yaml	836	-	2700	e2	arrivals.closed_n=16
+F-CAL-SC-n20	configs/fleet/fleet_mix_stagec.yaml	837	-	2700	e3	arrivals.closed_n=20
+F-CAL-SC-n24	configs/fleet/fleet_mix_stagec.yaml	838	-	2700	e0	arrivals.closed_n=24
+F-CAL-SC-n32	configs/fleet/fleet_mix_stagec.yaml	839	-	2700	e1	arrivals.closed_n=32
+F-CAL-SC-n48	configs/fleet/fleet_mix_stagec.yaml	840	-	2700	e2	arrivals.closed_n=48
+F-CAL-SC-n96	configs/fleet/fleet_mix_stagec.yaml	841	-	2700	e3	arrivals.closed_n=96

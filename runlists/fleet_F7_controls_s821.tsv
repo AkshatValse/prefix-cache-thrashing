@@ -1,0 +1,6 @@
+# FLEET job F7 (controls N, LO, G; seed 821, matching F1 seed 820 to complete N=3).
+# inputs (fill_runlists.py): calibration.json sha256=67aa58c4559b487e05ab3ae278f459325a2be87eb42296a67fe08dd035f09d46; mu_curve.json sha256=f578d85e854283d648315f18a928adc89dad4cad71172da8dca38597ed2301d0; chosen.txt sha256=4105b6bb61bfab352fcbff2cc98c059c540d59d9d799e91e1d1d9683aacc3369; FRAC=0.82 LREF=0.210414 LREF_SUM=0.841656 NCAP=32 NCAP_GLOBAL=128 POOL=300000 TOK=11718.7 TOK_SUM=46874.8
+# job: bash slurm/delta_submit.sh gpuA100x4 09:00:00 MODE=fleet_run FLEET_RUNS=runlists/fleet_F7_controls_s821.tsv FLEET_ROUTER=sticky_weighted FLEET_GATE=none FLEET_AIMED_BURST=e0 FLEET_WEIGHTS=1 FLEET_LAMBDA_REF=0.210414 FLEET_ALL_MISS_TOKENS=11718.7 FLEET_KV_TOKENS=300000 FLEET_MEM_FRACTION=0.82 OUTPUT_FEEDBACK=server
+F-N-s821	configs/fleet/fleet_mix_run.yaml	821	noburst	8700	arrivals.burst=null fleet.aimed_burst=null arrivals.lambda_ref=0.841656 arrivals.uncached_tokens_ref=46874.8
+F-LO-s821	configs/fleet/fleet_mix_run.yaml	821	burst	8700	fleet.router.policy=least_outstanding arrivals.lambda_ref=0.841656 arrivals.uncached_tokens_ref=46874.8
+F-G-s821	configs/fleet/fleet_mix_run.yaml	821	burst	8700	fleet.gate=global gate.n_cap=128 arrivals.lambda_ref=0.841656 arrivals.uncached_tokens_ref=46874.8

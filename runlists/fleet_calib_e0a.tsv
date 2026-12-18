@@ -1,0 +1,6 @@
+# FLEET calibration E0a (PLAN_FLEET.md Sec. 3, 7). FINAL. Cache off (RADIX=0), closed n = 32, one 2,700 s run per engine at once.
+# job: bash slurm/delta_submit.sh gpuA100x4 01:55:00 MODE=fleet_calib RADIX=0 FLEET_RUNS=runlists/fleet_calib_e0a.tsv FLEET_KV_TOKENS=300000 FLEET_MEM_FRACTION=0.82 OUTPUT_FEEDBACK=server
+F-CAL-E0A-e0	configs/fleet/fleet_mix_e0a.yaml	830	-	2700	e0
+F-CAL-E0A-e1	configs/fleet/fleet_mix_e0a.yaml	831	-	2700	e1
+F-CAL-E0A-e2	configs/fleet/fleet_mix_e0a.yaml	832	-	2700	e2
+F-CAL-E0A-e3	configs/fleet/fleet_mix_e0a.yaml	833	-	2700	e3

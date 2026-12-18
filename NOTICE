@@ -1,0 +1,29 @@
+NOTICE
+
+This repository contains software by the authors (MIT License, see LICENSE) and processed
+experimental summary data by the authors (CC BY 4.0, see LICENSE-DATA). No model weights or
+raw third-party datasets are redistributed. Derived trajectory-length configurations credit
+the upstream public projects below:
+
+1. mini-SWE-agent and SWE-bench Verified trajectories
+   https://github.com/SWE-agent/mini-swe-agent
+   https://github.com/SWE-bench/experiments
+   License: MIT License (Copyright (c) 2025 Kilian A. Lieret and Carlos E. Jimenez).
+   Usage: configs/dcal/mswe_v2_replay.csv records per-turn prompt/output token counts and
+   inter-turn tool-execution gaps parsed via scripts/traces/parse_mini_swe.py from public
+   mini-SWE-agent v2.0.0 SWE-bench Verified trajectories; no raw source text is included.
+
+2. SyFI TraceLab (University of Washington), v0.0.2
+   https://github.com/uw-syfi/TraceLab
+   Dataset license: Creative Commons Attribution 4.0 International (CC BY 4.0).
+   Usage: aggregate and per-turn token/timing statistics parsed via
+   scripts/traces/parse_tracelab.py and configs/dcal/build_tracelab_replay.py from public
+   TraceLab coding-agent traces (Kan Zhu, Mathew Jacob, Chenxi Ma, Yi Pan, Stephanie Wang,
+   Arvind Krishnamurthy, and Baris Kasikci, "TraceLab: Characterizing Coding Agent Workloads
+   for LLM Serving", arXiv:2606.30560).
+
+3. SGLang and vLLM serving engines
+   https://github.com/sgl-project/sglang (Apache License 2.0)
+   https://github.com/vllm-project/vllm (Apache License 2.0)
+   No SGLang or vLLM source code is redistributed; src/prefixmeta/probe.py and slurm/ drive
+   unmodified upstream engine releases via their OpenAI-compatible HTTP endpoints.

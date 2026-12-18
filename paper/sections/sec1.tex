@@ -1,0 +1,19 @@
+\section{Introduction}\label{sec:intro}
+
+Tool-using LLM agents run multi-turn \emph{sessions} against an inference engine. Every turn after the first---a \emph{follow-up}---resends the growing conversation history with the latest tool output. GPU prefix caching~\citep{zheng2024sglang,kwon2023vllm} retains recent KV tensors in a fixed device-memory \emph{pool}, evicting older blocks as memory fills. A follow-up is a \emph{hit} when over half of its prompt remains cached so only the uncached suffix requires prefill, and a \emph{miss} otherwise.
+\input{floats/fig_pair}
+\IfFileExists{floats/box_terms.tex}{\input{floats/box_terms}}{}
+
+Because prefix hits skip prefill recomputation, serving throughput depends on KV-cache residency. Each platform has a cache-disabled (\emph{all-miss}) throughput \lref; above \lref, steady-state throughput holds only while working sets fit in the KV pool and follow-ups hit.
+
+Figure~\ref{fig:pair} runs identical traffic at $1.65\,\lref$: baseline without a surge, with a 1\,min \emph{burst} of 200 extra sessions, and behind a lossless \emph{session cap} (Box~\ref{box:terms}). Baselines stay in the high-hit regime. Uncapped, the surge triggers persistent KV-cache thrashing (a collapsed \emph{trap}) where hits vanish and queues grow to run end, even when spread over 10--30\,min. Post-surge median session latency rose $\ge\num{SC-RLLO}$--\num{SC-RLHI}$\times$ over capped runs with \num{SC-KRLO}--\num{SC-KRHI}$\times$ more uncached prefill and SLO goodput cut to \num{OPGPUTPBNMED} of baseline (Sec.~\ref{sec:twostates}; App.~\ref{app:cost}), whereas capping preserved hits. Without synthetic spikes, driving our calibrated simulator at 70\% of warm capacity with public diurnal LLM traces left it collapsed \num{RGRANGE300PCT} (\num{RGRANGE956PCT} native) of the day vs.\ \num{RGPOIPCT} Poisson, while static capping eliminated collapse across all \num{RGNCAP} runs (App.~\ref{app:regime}).
+
+Collapse stems from working-set eviction amplification: excess concurrency evicts active KV prefixes before follow-ups arrive, turning hits into full-prefill misses that lengthen queues and lock thrashing in place above \lref{}.
+
+We analyze this instability across single engines and multi-replica clusters. In an FCFS/LRU queueing model (Sec.~\ref{sec:model}), we prove the stability boundary is $\lambda_c=\mustar\lmiss$ (\lmiss: unit-speed all-miss capacity; \mustar: deep-queue speed): below $\lambda_c$, queues empty infinitely often and follow-ups hit; above $\lambda_c$, hits eventually cease and backlog grows linearly (Theorem~\ref{thm:threshold}), however cheap hits are. Empirically, post-surge cuts recovered at $0.80\,\lref$ but never at $1.15\,\lref$, and fine cuts localized default SGLang's boundary to $\num{FINEL4C}\,\lref$ (\num{FINEL4CI}), matching $\num{SATXSTAR}\,\lref$ from measured speed (Sec.~\ref{sec:wheredrain}).
+
+Bounding concurrent sessions prevented thrashing via queuing (capping) or rejection (shedding), and a mid-overload pausing cap restored hits losslessly (Fig.~\ref{fig:trajectories}b; Proposition~\ref{prop:rescue}), while shedding ($\sim$25\% rejected) and parking achieved higher on-time goodput (Sec.~\ref{sec:remedies}). Across four A100 replicas, load-aware escape routing cascaded a localized surge to all \num{FLTK5M} replicas (\num{FLTK5K}), whereas per-replica caps kept hits cluster-wide (\num{FLTK6K}; Fig.~\ref{fig:trajectories}a), analyzed for $R$-replica routing and pooled gates in Sec.~\ref{sec:cap}. Concurrent preprints study prefix-cache overload~\citep{lu2026cachetrap,huang2026bursts,dai2026salt} without proving cache-stability thresholds, lossless cap rates, or multi-replica cascades (Sec.~\ref{sec:related}). Table~\ref{tab:claims} summarizes our results and scope (Sec.~\ref{sec:limits}; App.~\ref{app:limits}).
+
+\ifdefined\nvpreprint
+\paragraph{Note.} This manuscript supersedes and extends an earlier technical report~\citep{valse2026trap}.
+\fi

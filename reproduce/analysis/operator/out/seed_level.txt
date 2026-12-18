@@ -1,0 +1,9 @@
+Burst tests with the seed value as the unit (post hoc)
+
+configurations: 5 (h200_600k, llama, own_pool, standard, vllm); configuration-rate pairs: 10; seed values: 3 (0, 1, 2); pairs: 30
+seed 0: burst at zero and no burst good in 10 of 10; capped good and burst at zero in 10 of 10; burst end hit max 0.0000, no-burst min 0.9976, capped min 0.9975
+seed 1: burst at zero and no burst good in 10 of 10; capped good and burst at zero in 10 of 10; burst end hit max 0.0000, no-burst min 0.9996, capped min 0.9996
+seed 2: burst at zero and no burst good in 10 of 10; capped good and burst at zero in 10 of 10; burst end hit max 0.0000, no-burst min 0.9890, capped min 0.9971
+
+seed values agreeing in all their pairs: burst/no burst 3 of 3, exact one-sided p = 1/8 (two-sided 1/4); capped/burst 3 of 3, p = 1/8
+floor with 3 units: 1/8; with the 5 configurations as units: 1/32; on the 30 pairs: 2^-30 (the existing keys PAIRE2SEED, PAIRE2CELL, PAIRE2; the 30 pairs share 3 seed values and are not independent)

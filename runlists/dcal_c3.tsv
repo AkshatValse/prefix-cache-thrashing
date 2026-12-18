@@ -1,0 +1,21 @@
+# DCAL C3 A40-200-OFF: as C1 at pool 200,000. Wave 1: lref200; waves 2-3: x*200 cache off.
+# job: bash slurm/delta_submit.sh gpuA40x4 07:00:00 MODE=fleet_calib RADIX=0 FLEET_RUNS=runlists/dcal_c3.tsv FLEET_KV_TOKENS=200000 FLEET_CALIB_SALT=1 OUTPUT_FEEDBACK=server
+# plan (slurm/fleet_tool.py plan_seconds, the helper's allowances): planned 20930 s + TIME_MARGIN_S 300 + helper 60 = 21290 s; limit 07:00:00 = 25200 s; margin 3910 s; worst 14.00 GPU-h (4 GPUs x 7.0000 h x 0.5)
+# generator: paper_icml/dcal_2026-12-09/make_run_lists.py (PLAN_DCAL.md); columns: run config seed arm planned_s engine sets
+# seeds: 1325 to 1336, never named by an earlier test (PLAN_DCAL.md Sec. 9)
+# x* rows (waves 2, 3) carry arrivals.closed_start=stationary (SAT's stationary closed start); no other row does
+# wave 1: e0 n=32 2700s, e1 n=32 2700s, e2 n=32 2700s, e3 n=32 2700s
+# wave 2: e0 n=256 6300s, e1 n=512 6300s, e2 n=256 6300s, e3 n=512 6300s
+# wave 3: e0 n=512 6300s, e1 n=512 6300s, e2 n=512 6300s, e3 n=512 6300s
+DCAL-C3-w1-n32-s1325	configs/agentload_e0_miss.yaml	1325	-	2700	e0	arrivals.closed_n=32 run.duration_s=2700
+DCAL-C3-w1-n32-s1326	configs/agentload_e0_miss.yaml	1326	-	2700	e1	arrivals.closed_n=32 run.duration_s=2700
+DCAL-C3-w1-n32-s1327	configs/agentload_e0_miss.yaml	1327	-	2700	e2	arrivals.closed_n=32 run.duration_s=2700
+DCAL-C3-w1-n32-s1328	configs/agentload_e0_miss.yaml	1328	-	2700	e3	arrivals.closed_n=32 run.duration_s=2700
+DCAL-C3-w2-n256-s1329	configs/agentload_e0_miss.yaml	1329	-	6300	e0	arrivals.closed_n=256 run.duration_s=6300 arrivals.closed_start=stationary
+DCAL-C3-w2-n512-s1330	configs/agentload_e0_miss.yaml	1330	-	6300	e1	arrivals.closed_n=512 run.duration_s=6300 arrivals.closed_start=stationary
+DCAL-C3-w2-n256-s1331	configs/agentload_e0_miss.yaml	1331	-	6300	e2	arrivals.closed_n=256 run.duration_s=6300 arrivals.closed_start=stationary
+DCAL-C3-w2-n512-s1332	configs/agentload_e0_miss.yaml	1332	-	6300	e3	arrivals.closed_n=512 run.duration_s=6300 arrivals.closed_start=stationary
+DCAL-C3-w3-n512-s1333	configs/agentload_e0_miss.yaml	1333	-	6300	e0	arrivals.closed_n=512 run.duration_s=6300 arrivals.closed_start=stationary
+DCAL-C3-w3-n512-s1334	configs/agentload_e0_miss.yaml	1334	-	6300	e1	arrivals.closed_n=512 run.duration_s=6300 arrivals.closed_start=stationary
+DCAL-C3-w3-n512-s1335	configs/agentload_e0_miss.yaml	1335	-	6300	e2	arrivals.closed_n=512 run.duration_s=6300 arrivals.closed_start=stationary
+DCAL-C3-w3-n512-s1336	configs/agentload_e0_miss.yaml	1336	-	6300	e3	arrivals.closed_n=512 run.duration_s=6300 arrivals.closed_start=stationary

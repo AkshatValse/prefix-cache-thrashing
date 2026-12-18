@@ -1,0 +1,11 @@
+KAT pool 300000 constant           rate 0.11803 seed 0 H 3000: windows True, summary True, all window fields True -> PASS  (sessions 393, end state good, wall 0.1 s)
+KAT pool 300000 two equal pieces   rate 0.11803 seed 0 H 3000: windows True, summary True, all window fields True -> PASS  (sessions 393, end state good, wall 0.1 s)
+KAT pool 300000 burst + cap        rate 0.11803 seed 0 H 3000: windows True, summary True, all window fields True -> PASS  (sessions 593, end state between, wall 0.1 s)
+KAT pool 300000 arrival-time list    : PASS (393 sessions)
+KAT determinism (three-piece schedule twice): PASS; arrivals/s per piece 0.1320 0.0580 0.2610 against 0.1180 0.0590 0.2361
+KAT pool 955757 constant           rate 0.28719 seed 0 H 3000: windows True, summary True, all window fields True -> PASS  (sessions 923, end state good, wall 0.1 s)
+KAT pool 955757 two equal pieces   rate 0.28719 seed 0 H 3000: windows True, summary True, all window fields True -> PASS  (sessions 923, end state good, wall 0.1 s)
+KAT pool 955757 burst + cap        rate 0.28719 seed 0 H 3000: windows True, summary True, all window fields True -> PASS  (sessions 1123, end state good, wall 0.2 s)
+KAT pool 955757 arrival-time list    : PASS (923 sessions)
+KAT determinism (three-piece schedule twice): PASS; arrivals/s per piece 0.3000 0.1510 0.6320 against 0.2872 0.1436 0.5744
+ALL KAT PASS

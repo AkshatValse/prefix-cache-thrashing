@@ -1,0 +1,34 @@
+\section{Admission Control and Multi-Replica Theory}\label{sec:cap}
+
+We next analyze what bounding concurrent sessions achieves and what any lossless (non-refusing) policy must satisfy in the calibrated default model (server total rate at most one; rates in multiples of \lref{}, Sec.~\ref{sec:mapping}). Let $W_h$ be a session's mean all-hit work and $D$ its mean total tool time.
+
+\begingroup
+\renewcommand{\thetheorem}{2}\renewcommand{\theHtheorem}{main.2}%
+\begin{theorem}[Pool-sized lossless session cap]\label{thm:capmain}
+Take the calibrated model in keep mode with turn-indexed sizes and costs, i.i.d.\ exponential tool times of mean 5\,s (residuals included), and an FCFS gate notified of session completions. For cap $n$, let $\lambda_B(n)=\big(W_h+\bar m_n+D/(n\beta_n)\big)^{-1}$, where $\bar m_n\ge0$ bounds mean extra miss work per session and $\beta_n\ge1$ is Eq.~\eqref{appC1:beta} in App.~\ref{appC1:t3s}; both are computed in finitely many steps from $\poolM$, the size/cost schedules, the turn law, and mean tool time (general-$n$ statements in App.~\ref{appS:sec}). At each pool of Table~\ref{tab:capcert} (each fitting one maximum context), let $n^*$ maximize $\lambda_B(n)$ over caps $n$ leaving follow-up room ($n-1$ maximum contexts plus a post-turn context fit in $\poolM$). Start from any finite state with at most $n^*$ active sessions:
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt,parsep=0pt,partopsep=0pt,topsep=1pt,label=(\roman*)]
+\item Under unit-rate processor sharing with cap $n^*$: at every $\lambda>0$, almost surely at least the ``hits at least'' share of follow-ups hit long-run (positive, so trap probability is zero). If $\lambda<\lambda_B(n^*)$, the gate queue empties arbitrarily late a.s., with conditional mean drain time from late times bounded linearly in one plus the gate queue.
+\item For every non-anticipating server of total rate $\le1$ (and $1$ while busy) admitting the head request when idle: under the ``unit-rate server'' cap, the gate queue empties arbitrarily late a.s.\ below its certified rate.
+\end{enumerate}
+\end{theorem}
+\endgroup
+\addtocounter{theorem}{-1}%
+\IfFileExists{floats/tab_capcert.tex}{\input{floats/tab_capcert}}{}
+
+Under processor sharing, $n^*$ eliminates the trap at every rate across Table~\ref{tab:capcert}'s pools; overload queues at the gate and grows above $n^*/(D+W_h)$ (no stationary law or practical mean-wait bound is proved). Certified rates track how many full contexts fit in $\poolM$: at 150,000 tokens no cap is certified at \lref{}, since reaching \lref{} requires $n\ge\num{CSNNEEDREF}$ where no follow-up has guaranteed room (Proposition~\ref{appS:prop-limits}). Engaging a between-turn pausing gate mid-overload transfers Theorem~\ref{thm:capmain}(i) from any surged state (App.~\ref{appS:rescue}):
+
+\begingroup
+\renewcommand{\thetheorem}{3}\renewcommand{\theHtheorem}{main.3}%
+\begin{proposition}[Mid-overload pausing-cap recovery and auto-release]\label{prop:rescue}
+In Theorem~\ref{thm:capmain}(i)'s processor-sharing model, run uncapped until deterministic time $t_{\mathrm{on}}$ (after all bursts, reaching $N_0$ active sessions and $R_0\le N_0$ outstanding requests) and engage the between-turn pausing gate at cap $n\ge1$ (prioritizing paused sessions FIFO ahead of post-$t_{\mathrm{on}}$ arrivals):
+(i)~under permanent engagement at any $\lambda>0$, active concurrency drops to $\le n$ in conditional mean time $\le R_0\max_k c^m_k+\bar z\sum_{j=1}^{N_0}1/j$ with zero later pauses, all paused sessions drain within conditional mean time $\le N_0(\Wmax+(K-1)\bar z)$, and at $n^*$ long-run hits obey Table~\ref{tab:capcert}'s floor with zero trap probability;
+(ii)~if $\lambda<\lambda_B(n)$, auto-release after any continuous both-queues-empty hold $\tau_{\mathrm{hold}}>0$ ($\tau_{\min}\ge\tau_{\mathrm{hold}}$, grid $\Delta_{\mathrm{chk}}>0$) fires in finite conditional mean time bounded affinely in $N_0$ (with constants independent of $X(t_{\mathrm{on}})$).
+\end{proposition}
+\endgroup
+\addtocounter{theorem}{-1}%
+
+\paragraph{Necessary conditions.} With $W_m=1/\lmiss$, any lossless policy stable along a time sequence at $\lambda>\lmiss$ in keep mode (App.~\ref{app:lossless}) must save at hits a share $h^*=(1-\lmiss/\lambda)/(1-W_h/W_m)$ of savable work (\num{CNHSTAR165} at $1.65\,\lmiss$; satisfied by the uncapped model while hits hold). Because cap $n$ serves at most $n/(D+W_h)$ sessions per unit time~\citep{denning1978operational}, no cap fixed independently of tool time fits all workloads: at $1.65\,\lmiss$ every $n\le\num{CSNFAIL165}$ is unstable ($1.65\,(D+W_h)\lmiss=\num{CNS5D165VAL}$), and cap \num{T3SAN956} destabilizes above \lmiss{} for mean tool time $>\num{CNZBAR12}$\,s.
+
+\paragraph{Tested caps.} At the native pool ($955{,}757$ tokens, 5\,s tool time), cap $n=\num{T3SAN956}$ is certified up to $\num{CSRB12}\,\lref$ under processor sharing and $\num{CSRA12}\,\lref$ across unit-rate servers (Table~\ref{appS:tab-caps}; in from-start native-pool runs at $\num{CAPTRATE}\,\lref$, \num{CAPTTRAP} uncapped runs collapsed, App.~\ref{app:policies}). At 300k tokens, static and pausing cap \num{CAPSTD} is certified up to $\num{CNNOFIT20}\,\lref$, and caps with follow-up room have ceiling $<\num{CSCEILHAT300}\,\lref$. Tested post-surge at \num{CRSPOOL} tokens and $\num{CRSRATE}\,\lref<\lambda_B(n^*)$, $n^*=\num{CSNSTAR300}$ kept hits in \num{CRSCAP7HIT} A100 runs and bounded queues in \num{CRSCAP7KEEP} (\num{CR2NSKEEP} on A40; engines batch rather than processor-share), while uncapped native runs collapsed in \num{CRNNONETRAP}. Shedding at $n^*$ shares Theorem~\ref{thm:capmain}(i)'s hit floor and zero collapse probability (App.~\ref{GB:sec}), whereas capping rejects zero sessions.
+
+\paragraph{Parallel replicas.} On $R\ge2$ replicas of Theorem~\ref{thm:capmain}'s model (App.~\ref{FT:sec}), migrating a follow-up misses (Lemma~\ref{FT:lem-cert}); under processor sharing, load-oblivious equal-weight sticky and round-robin routing collapse all $R$ above $R\,\lref$, whereas uncapped packing of $R-1$ to $n^*$ (spilling to replica $R$) recovers from any finite burst and keeps Theorem~\ref{thm:capmain}(i)'s hit bound on $R-1$ replicas at all rates (Theorem~\ref{FT:thm-uncapped}). One lossless FCFS gate dispatching whenever any replica is below $n^*$ keeps that bound on all $R$ at every rate and empties arbitrarily late below $R\,\lambda_B(n^*)$ (or $R\times$ the unit-rate bound; Theorem~\ref{FT:thm-pooled}), unlike global cap $R\,n^*$ (Proposition~\ref{FT:prop-global}; mixed-traffic cap \num{FLTNCAP} lies outside).

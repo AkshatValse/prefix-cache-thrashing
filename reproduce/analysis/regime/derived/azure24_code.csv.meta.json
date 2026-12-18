@@ -1,0 +1,19 @@
+{
+ "group": null,
+ "n_arrivals": 16803695,
+ "span_s": 604799.9195709229,
+ "window_s": 10.0,
+ "n_windows": 60480,
+ "origin_raw_seconds": 1715299200.00993,
+ "inputs": [
+  "AzureLLMInferenceTrace_code_1week.csv"
+ ],
+ "params": {
+  "time_col": "TIMESTAMP",
+  "group_col": null,
+  "time_unit": "iso",
+  "reduce_min": false,
+  "filter": null
+ },
+ "origin_utc": "2024-05-10T00:00:00.009930+00:00"
+}

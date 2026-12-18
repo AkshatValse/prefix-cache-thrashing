@@ -1,0 +1,55 @@
+{
+ "part": "allmiss",
+ "wall_s": 1.5173063278198242,
+ "python": "3.12.10",
+ "machine": "local-workstation",
+ "configs": {
+  "300000": "configs/r6_predict.yaml",
+  "955757": "configs/r8_native_predict.yaml"
+ },
+ "batching": "mixed",
+ "rows": [
+  {
+   "pool": 300000,
+   "seed": 0,
+   "lambda_miss_turns_based": 0.0727517708074581,
+   "sessions_per_s": 0.08000000000000002,
+   "prefill_tok_per_s": 11119.605555555556
+  },
+  {
+   "pool": 300000,
+   "seed": 1,
+   "lambda_miss_turns_based": 0.07007956401628918,
+   "sessions_per_s": 0.05722222222222222,
+   "prefill_tok_per_s": 11306.06111111111
+  },
+  {
+   "pool": 300000,
+   "seed": 2,
+   "lambda_miss_turns_based": 0.07373032540704108,
+   "sessions_per_s": 0.07111111111111112,
+   "prefill_tok_per_s": 11233.498888888886
+  },
+  {
+   "pool": 955757,
+   "seed": 0,
+   "lambda_miss_turns_based": 0.07263886066135236,
+   "sessions_per_s": 0.08055555555555556,
+   "prefill_tok_per_s": 11132.011111111111
+  },
+  {
+   "pool": 955757,
+   "seed": 1,
+   "lambda_miss_turns_based": 0.07053120460071209,
+   "sessions_per_s": 0.058333333333333334,
+   "prefill_tok_per_s": 11340.147777777778
+  },
+  {
+   "pool": 955757,
+   "seed": 2,
+   "lambda_miss_turns_based": 0.07293995438430098,
+   "sessions_per_s": 0.07055555555555557,
+   "prefill_tok_per_s": 11244.868888888888
+  }
+ ]
+}

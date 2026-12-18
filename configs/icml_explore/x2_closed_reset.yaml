@@ -1,0 +1,68 @@
+research_question: >-
+  X2 (exploratory, not registered): in an asynchronous-RL-like closed population of n = 64 multi-turn tool-calling sessions
+  (the standard workload of configs/agentload_c_closed.yaml), what does a periodic weight update cost? Every period_s = 300 s from
+  t = 1200 s the client stops sending, waits until the requests in flight have finished (in_flight: drain), keeps the engine idle
+  for pause_s = 20 s, and every live session's KV becomes invalid (its next turn must prefill its whole context). How far does the
+  follow-up hit fraction fall, how long does it take to return to 80% of the pre-first-reset baseline (the same baseline for every
+  reset), and does it return at all ("never" = the engine stays trapped after the reset)? Vary the period (600 / 300 / 150 s) and
+  the population (48 / 64 / 80). REQUIRES KV_TOKENS=native: with the job default pool of 300000 tokens n = 48..96 is already all-miss
+  before the first reset (Stage C FCFS), the baseline is below the floor and the run table reports "trapped_before"; at 300000 use
+  n below the knee (16-24).
+
+assumptions_note: >-
+  Workload and server pins equal configs/agentload_c_closed.yaml; the only addition is workload.context_reset. The reset is
+  EMULATED on the client: no cache flush is sent, so the stale KV of the old contexts stays in the pool until the engine evicts it
+  (a real weight update flushes it). Resets fall at 1200, 1500, ..., 3000 s of a 3300 s run; the first one is after the 900 s warm-up
+  of the registered closed protocol, so its pre-reset baseline window [900, 1200) is outside the start-together transient. An open Poisson stream is obtained with
+  --set arrivals.kind=constant plus a rate. EXPLORATORY: no pre-registration, results are labelled explore-<cell>.
+
+server:
+  base_url: http://127.0.0.1:8000       # overridden by the job script (--set server.base_url=...)
+  model: Qwen/Qwen2.5-7B-Instruct
+  completions_path: /v1/completions
+  request_timeout_s: 7200
+  extra_body: {ignore_eos: true, repetition_penalty: 1.0, top_p: 1.0}
+  request_token_ids: false              # the job script sets true iff OUTPUT_FEEDBACK=server (REQUIRED item: server ids)
+
+workload:
+  prompt_mode: tokens
+  initial_context_tokens: 2000
+  new_prompt_tokens: 550
+  decode_tokens: 100
+  mean_turns: 15
+  max_turns: 60
+  tool_time_mean_s: 5.0
+  tool_time_dist: exp
+  token_id_low: 1000
+  token_id_high: 100000
+  output_feedback: auto                 # real-engine jobs pin server|synthetic via the job script (required unless MODE=smoke)
+  context_reset:                         # emulated weight updates: every 300 s from t = 1200 s, generation pauses 20 s and every
+    first_s: 1200                        # live session's next prompt is remapped to fresh token ids of the same length
+    period_s: 300                        # (its whole context is a cache miss)
+    pause_s: 20
+    in_flight: drain                     # new sends stop at t_r, requests in flight finish, then 20 s idle (run_on: old behaviour)
+
+arrivals:
+  kind: closed
+  closed_n: 64
+
+run:
+  duration_s: 3300
+  seed: 0
+  max_inflight: 4000
+  max_errors: 100
+  preflight_wait_s: 120
+
+metrics:
+  enabled: true
+  interval_s: 5.0
+
+meta:
+  hardware: "NVIDIA A100 80GB (set by the job script)"
+  engine_label: "unset"                  # the job script sets explore-<cell>
+  arm: ""
+  notes: "EXPLORATORY (not registered)"
+
+output:
+  root: results/icml_explore
+  name: x2_closed_reset

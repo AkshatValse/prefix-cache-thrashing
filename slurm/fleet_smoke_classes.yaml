@@ -1,0 +1,63 @@
+research_question: >-
+  FLEET bring-up (MODE=fleet_smoke, slurm/fleet_common.sh): does the whole fleet path run once on real engines -- several
+  single-GPU SGLang engines behind the generator's sticky router, a two-class session mixture, a small burst -- and leave the
+  fleet files of SPEC Sec. 3 (requests.csv engine column, routes.csv, metrics_<engine>.csv)? A smoke, not a test: no criterion.
+assumptions_note: >-
+  Low rate on purpose (0.05 sessions/s fleet-wide, about 30 sessions in 600 s plus a burst of 8 at t=300 s), far below any
+  engine's all-miss rate, so no engine should lose its hits. Two law classes: "chat" (short) and "agent" (the paper's E2 shape).
+  The router (sticky_weighted), gate (none) and aimed burst come from the job's fleet block (FLEET_ROUTER, FLEET_GATE,
+  FLEET_AIMED_BURST); the duration is set by the job (run.duration_s=FLEET_SMOKE_S). A replay class is NOT included: the replay
+  table lives under paper_icml/, which the deployed Delta tree does not carry (slurm/delta/make_tree_manifest.sh).
+  Validated by the fleet client's config code with a fleet block of the job (tests/test_fleet_glue.py, 2026-12-03); not yet run
+  on an engine.
+server:
+  base_url: http://127.0.0.1:8000        # not used in a fleet run (SPEC Sec. 1.3); the engines come from --fleet
+  model: Qwen/Qwen2.5-7B-Instruct
+  request_timeout_s: 1800
+  extra_body: {ignore_eos: true, repetition_penalty: 1.0, top_p: 1.0}
+  request_token_ids: false
+workload:
+  prompt_mode: tokens
+  initial_context_tokens: 2000
+  new_prompt_tokens: 550
+  decode_tokens: 100
+  mean_turns: 15
+  max_turns: 60
+  tool_time_mean_s: 5.0
+  tool_time_dist: exp
+  token_id_low: 1000
+  token_id_high: 100000
+  output_feedback: auto
+  classes:
+    - name: chat
+      share: 0.5
+      kind: law
+      law: {initial_context_tokens: 300, new_prompt_tokens: 100, decode_tokens: 100, mean_turns: 4.0, max_turns: 12,
+            tool_time_mean_s: 5.0}
+    - name: agent
+      share: 0.5
+      kind: law
+      law: {}
+  burst_class: null
+arrivals:
+  kind: constant
+  rate: 0.05
+  burst: {n: 8, t_s: 300, width_s: 30}
+  analysis_t_burst_s: 300
+run:
+  duration_s: 600
+  seed: 0
+  max_inflight: 4000
+  max_errors: 50
+  preflight_wait_s: 120
+metrics:
+  enabled: true
+  interval_s: 5.0
+meta:
+  hardware: "set by the job script"
+  engine_label: "unset"
+  arm: ""
+  notes: "FLEET bring-up smoke (not a test)"
+output:
+  root: results
+  name: fleet_smoke

@@ -1,0 +1,19 @@
+# FINE-2 part A300: Qwen2.5-7B, one A40 per engine, pool 300,000, cache on (RADIX=1), FCFS; burst 200 at [1,200, 1,260) s on 1.65 lref, cut at 2,400 s to L, 39,600 s runs (PLAN_FINE2.md).
+# job: bash slurm/delta_submit.sh gpuA40x4 12:45:00 MODE=fleet_calib RADIX=1 FLEET_RUNS=runlists/fine2_a300_j2.tsv FLEET_KV_TOKENS=300000 FLEET_CALIB_SALT=1 OUTPUT_FEEDBACK=server
+# plan (slurm/fleet_tool.py plan_seconds, the helper's allowances): planned 43430 s + TIME_MARGIN_S 300 + helper 60 = 43790 s; limit 12:45:00 = 45900 s; margin 2110 s; worst 25.50 GPU-h (4 GPUs x 12.7500 h x 0.5)
+# generator: paper_icml/fine2_2026-12-10/make_run_lists.py (paper_icml/fine2_2026-12-10/PLAN_FINE2.md); columns: run config seed arm planned_s engine sets
+# seeds: 1781 to 1786 (part A300 s1..s6), never named by an earlier test (PLAN_FINE2 Sec. 2)
+# mode: lref (cell not SATURATED (S UNDECIDED)); L = level; J2 not computed (PLAN_FINE2 Sec. 4 rule 3)
+# dcal: calibration_C1.json sha256 cd93bf397d74e42bf772da30f1300b7e61b58dbfdeb3a789a82c7a73f32a2a7d; cell C1; jobs 25157206; lref 0.037117683574687824; TOK 5668.100432434573
+# c1 timing: calibration_C1.json sha256 cd93bf397d74e42bf772da30f1300b7e61b58dbfdeb3a789a82c7a73f32a2a7d: L = -224 s (gate L <= 2000 s; one wave of 43,430 s ends in time with its 300 s margin iff L <= 2,170)
+# lane table of part A300 (PLAN_FINE2 Sec. 3; jobs 4 and 5 hold a level twice, a departure from the row's "each job holds 4 different levels", LEAD_RULINGS_W2 item 8):
+#   j1: e0 F2-A300-L090-s1781 (level 0.90, seed 1781)  e1 F2-A300-L095-s1782 (level 0.95, seed 1782)  e2 F2-A300-L105-s1783 (level 1.05, seed 1783)  e3 F2-A300-L110-s1785 (level 1.10, seed 1785)
+#   j2: e0 F2-A300-L105-s1781 (level 1.05, seed 1781)  e1 F2-A300-L090-s1782 (level 0.90, seed 1782)  e2 F2-A300-L095-s1783 (level 0.95, seed 1783)  e3 F2-A300-L100-s1784 (level 1.00, seed 1784)
+#   j3: e0 F2-A300-L110-s1786 (level 1.10, seed 1786)  e1 F2-A300-L105-s1782 (level 1.05, seed 1782)  e2 F2-A300-L100-s1785 (level 1.00, seed 1785)  e3 F2-A300-L095-s1784 (level 0.95, seed 1784)
+#   j4: e0 F2-A300-L095-s1785 (level 0.95, seed 1785)  e1 F2-A300-L105-s1784 (level 1.05, seed 1784)  e2 F2-A300-L095-s1786 (level 0.95, seed 1786)  e3 F2-A300-L090-s1783 (level 0.90, seed 1783)
+#   j5: e0 F2-A300-L105-s1785 (level 1.05, seed 1785)  e1 F2-A300-L110-s1784 (level 1.10, seed 1784)  e2 F2-A300-L105-s1786 (level 1.05, seed 1786)  e3 F2-A300-L095-s1781 (level 0.95, seed 1781)
+# lanes: e0 F2-A300-L105-s1781, e1 F2-A300-L090-s1782, e2 F2-A300-L095-s1783, e3 F2-A300-L100-s1784
+F2-A300-L105-s1781	configs/agentload_e2_cut_a115.yaml	1781	burst	39600	e0	run.duration_s=39600 arrivals.rate_mult=1.65 arrivals.lambda_ref=0.037117683574687824 arrivals.uncached_tokens_ref=5668.100432434573 arrivals.ramp=[[0,1.65],[2400,1.65],[2400.001,1.0500],[39600,1.0500]] arrivals.burst.n=200
+F2-A300-L090-s1782	configs/agentload_e2_cut_a115.yaml	1782	burst	39600	e1	run.duration_s=39600 arrivals.rate_mult=1.65 arrivals.lambda_ref=0.037117683574687824 arrivals.uncached_tokens_ref=5668.100432434573 arrivals.ramp=[[0,1.65],[2400,1.65],[2400.001,0.9000],[39600,0.9000]] arrivals.burst.n=200
+F2-A300-L095-s1783	configs/agentload_e2_cut_a115.yaml	1783	burst	39600	e2	run.duration_s=39600 arrivals.rate_mult=1.65 arrivals.lambda_ref=0.037117683574687824 arrivals.uncached_tokens_ref=5668.100432434573 arrivals.ramp=[[0,1.65],[2400,1.65],[2400.001,0.9500],[39600,0.9500]] arrivals.burst.n=200
+F2-A300-L100-s1784	configs/agentload_e2_cut_a115.yaml	1784	burst	39600	e3	run.duration_s=39600 arrivals.rate_mult=1.65 arrivals.lambda_ref=0.037117683574687824 arrivals.uncached_tokens_ref=5668.100432434573 arrivals.ramp=[[0,1.65],[2400,1.65],[2400.001,1.0000],[39600,1.0000]] arrivals.burst.n=200

@@ -1,0 +1,494 @@
+
+\subsection{Path measurability, full-fit corollary, and recursive window constants}\label{C:S-not}
+This sub-section prints, in the notation of App.~\ref{app:capproofs}, what that appendix does not: a remark on the convention
+for gate admissions; the proof of the path measurability of the gated class, whose statement the paper prints
+(Lemma~\ref{C:G1-PathMeas}); remarks on the count (Lemma~\ref{C:G1-Lem31}); the cap theorem when the $n$ largest
+contexts fit (Corollary~\ref{C:T3S-cor}); remarks on the cap theorem; and the window
+functional $\beta_n$ in closed recursive form, with its values in the calibrated model (Lemma~\ref{C:T3-LemS6}).
+
+\begin{remark}[The same process under the merged convention]\label{C:G1-Rem14}
+Let $\mathfrak X_n^{=}$ be the convention in which each gate admission is part of the event that causes it (the final
+completion that frees the slot, the arrival that finds a free slot, or the initial state). By
+Lemma~\ref{C:G1-Lem12}(d), in $\mathfrak X_n$ the gate admissions come in runs, each right after an arrival, a final
+completion or the start, at the same time. A run has length 1, except the run right after event 0, which admits
+$\min(n-a_0,q_0)$ sessions ($a_0$ initially active, $q_0$ initially queued): after an arrival or a final completion at
+most one gate admission can be due, since (G) failed after the event before it, so before it $n$ sessions were active or
+the queue was empty, and the arrival adds one session to the queue, the final completion frees one slot. Call a
+history of $\mathfrak X_n$ \emph{run-closed} if (G) fails after its last event. Merging each event with the run that
+follows it is a bijection $\Phi$ between the run-closed histories of $\mathfrak X_n$ and the histories of
+$\mathfrak X_n^{=}$ that keeps every time and the order of the non-gate events. In $\mathfrak X_n$ the server is
+consulted only at run-closed histories, because (G) forces the run. So a server rule $\varsigma$ of $\mathfrak X_n^{=}$
+gives the rule $\varsigma\circ\Phi$ of $\mathfrak X_n$, defined wherever the server is consulted, and conversely; with
+corresponding rules and the same data, induction over the merged events gives the same event times and the same state
+$X(u)$ at every $u\ge0$. Event-indexed objects differ: indices after a gate admission shift, and the record of a final
+completion contains the admission only in $\mathfrak X_n^{=}$. The proofs of Lemma~\ref{C:G1-Lem31} and of
+Theorem~\ref{C:T3S} use only states $X(u)$, event times, event states followed by non-gate events and the order of
+non-gate events, so they hold in either convention.
+\end{remark}
+
+Parts (b) and (d) of the proof of Proposition~\ref{C:G1-Prop} use results of App.~\ref{app:model} whose printed
+proofs cite its path measurability, Lemma~\ref{A:T1-PathMeas}, which App.~\ref{app:model} states for \modelK{} and the
+class $\mathfrak X_0$. It is a property of the construction, and it holds in $\mathfrak X_n$. We state it and read its
+proof line by line.
+
+\begin{lemma}[Path measurability in $\mathfrak X_n$: full proof]\label{C:G1-PathMeas-proof}
+Let $Y$ be a member of $\mathfrak X_n$, either mode, and let $N(t)$ be the number of Poisson epochs in $(0,t]$.
+(a) The path of $Y$ is a measurable function of the initial state $s$, its admission queue included, and of the other
+driving data and $U$, written $\xi$.
+(b) For every deterministic $t\ge0$ the path of $Y$ up to $t$ is a measurable function of the Poisson epochs in
+$[0,t]$, the turn counts and size vectors of the sessions arrived by $t$ (initial sessions, active or queued, and burst
+sessions included), $U$ and the tool times. On $\{N(t)=\ell\}$ only $T_1,\dots,T_\ell$ among the fresh turn counts, and
+only the tool times of the sessions arrived by $t$, enter.
+\end{lemma}
+
+\begin{proof}
+We read the proof of Lemma~\ref{A:T1-PathMeas} line by line, quoting each line with $\nu$ for its event index $n$
+(here $n$ is the cap). Every line holds in $\mathfrak X_n$, for the reason given; none is replaced.
+
+(a) ``The initial state is event~0'': here the initial state of Definition~\ref{C:G1-Def11}(b), with its active sessions
+and its admission queue. Each later event ``is a measurable function of the history before it, of $U$ and of the
+driving data'': the kinds are those of Definition~\ref{C:G1-Def11}(d), and the line follows from the next three. ``The
+candidate is a measurable function of $\mathcal E_\nu$ and $U$'': rule (G) enters here. The gate's state, the active set
+and the admission queue of the event state after the $\nu$-th event, is a measurable function of $\mathcal E_\nu$. The
+active sessions are the initially active ones and those gate-admitted among the first $\nu$ events, minus those whose
+final turn completes among them; the completion of $(j,k)$ is final when $k=T_j$, and $T_j$ is in the initial state or
+is revealed at the arrival of $j$. The queue is the initial queue followed by the sessions of the arrival records in
+their order, minus those gate-admitted. So whether (G) holds is measurable, and when it holds the candidate is the gate
+admission of the head of the queue, whose record is the time $t_\nu$, that session and its turn~1, with no hit decision
+and no evicted items. Otherwise the candidate is the server's, a measurable function of $(\mathcal E_\nu,U)$. Its
+replacement by ``no candidate admission'' (Definition~\ref{C:G1-Def11}(e)) tests whether it is the admission of the head
+waiting request at a state in which that request fits; the waiting requests in the order of their sends, the running
+reservations and the pool are measurable functions of $\mathcal E_\nu$ (the size vectors are revealed at the arrivals),
+so the test is measurable. The hit decision and the evictions of an admission are read from the state, after a
+miss-replacement rule, if any, which is a measurable function of $(\mathcal E_\nu,U)$. ``The next arrival and the next
+end of a tool call'' are measurable functions of the data and of $\mathcal E_\nu$, as in \modelK: the next arrival is
+the first epoch or burst not among the arrival records, and the tool calls in progress, with their ends $L+Z$, are read
+from $\mathcal E_\nu$ and the tool times; a gate admission starts and ends none. ``The earliest of these, after the fixed
+tie rule, is a measurable choice'': the order of Definition~\ref{C:G1-Def11}(e), with the gate candidate first, is
+fixed, and the data revealed at the event (a turn count and a size vector at an arrival, $Z_{j,k}$ at a send, nothing at
+a gate admission) are coordinates of the data. ``The path is the sequence of these histories, a countable composition of
+measurable maps of $(s,\xi)$'': this is the induction over $\nu$ of the paragraph after Definition~\ref{C:G1-Def11}. No
+line uses the law of the data, so (a) holds for every process built by this construction from other values of the data
+and $U$, such as tool times set to $+\infty$ or the arrivals after a time deleted.
+
+(b) ``Fix $t$ and let $Y^{(t)}$ be built by the same construction from the same data and $U$ with every arrival after
+$t$ (fresh or burst) deleted'': the construction of Definition~\ref{C:G1-Def11}(e), with rule (G), the server's
+functions, the miss-replacement rule if any and the tie order of $Y$, from the same initial state. It builds $Y^{(t)}$
+on every path, because the server's functions are defined on every history; after $t$ the histories of $Y^{(t)}$ may be
+ones that $Y$ never has. ``By the induction of Lemma~\ref{A:ST-N}'': the induction of the proof of (N), with the
+arrivals after $t$ deleted in place of a tool time moved to $+\infty$. Its step is the next five lines; it shows that
+the events of $Y$ and $Y^{(t)}$ at times $\le t$ coincide, with the same revealed data. ``Suppose the first $\nu$
+events agree'': with the same revealed data, the $\nu$-th at a time $t_\nu\le t$ (for $\nu=0$, the initial state);
+both processes then have the history $\mathcal E_\nu$ of $Y$. ``The candidate is the same function of
+$\mathcal E_\nu$ and $U$, and the ends of the tool calls in progress are the same'': the gate's state is the same
+function of $\mathcal E_\nu$ in both, as read in (a), so (G) holds in both or in neither. If it holds, both candidates
+are the gate admission of the same session at $t_\nu$; if not, both are the server's candidate, the same function of
+$(\mathcal E_\nu,U)$ with the same replacement. The tool calls in progress and their ends are read from
+$\mathcal E_\nu$ and the common tool times. ``The two processes differ only in the arrivals after $t$'': the next
+arrival of $Y^{(t)}$ is that of $Y$ if it is at a time $\le t$, and there is none otherwise, so the objects of $Y^{(t)}$
+are a subset of those of $Y$. ``If the $(\nu+1)$-th event of $Y$ is at a time $\le t$'', it is not an arrival after
+$t$, and it is the earliest object of $Y$, hence of $Y^{(t)}$: the earliest object is the first by time and, at equal
+times, in the fixed strict total order of Definition~\ref{C:G1-Def11}(e), and the first element of a set in a strict
+total order is the first element of every subset that contains it (Remark~\ref{C:G1-Rem-tie}). So the $(\nu+1)$-th
+events are the same object, with the same record (the session of a gate admission, and the hit decision and evictions
+of an admission, are read from the common state or come from the common replacement rule) and the same revealed data.
+``If it is at a time $>t$'' (or there is no $(\nu+1)$-th event), every object of either process is at a time $>t$.
+(G) fails after the $\nu$-th event, since otherwise its candidate would be an object at $t_\nu\le t$. Neither process
+has a further event at a time $\le t$: the induction of the proof of Lemma~\ref{C:G1-Lem12}(b), which uses only the
+construction and so applies to $Y^{(t)}$ as well, puts every later event, a later gate admission included, at a time no
+earlier than the $(\nu+1)$-th. ``The process $Y^{(t)}$ is built only from'' the epochs in $[0,t]$, the turn counts and
+size vectors of the sessions arrived by $t$, $U$ and the tool times of these sessions: its sessions are the initial ones,
+active or queued (an initially queued session is queued from time~0, Definition~\ref{C:G1-Def11}(c)), the bursts with
+times $\le t$ and the fresh labels arrived by $t$, and the construction reads no datum of another session. ``By the
+countable composition of measurable maps of (a)'': (a) holds for $Y^{(t)}$ by its last sentence. So the path of
+$Y^{(t)}$ up to $t$, which is the path of $Y$ up to $t$, is a measurable function of these data. ``On
+$\{N(t)=\ell\}$'' the fresh sessions arrived by $t$ are those with labels $1,\dots,\ell$: fresh labels are numbered in
+the order of their arrival events, as in \modelK, whether or not a session has passed the gate by $t$. So only
+$T_1,\dots,T_\ell$ and the tool times of the sessions arrived by $t$ enter.
+\end{proof}
+
+The next remark is on the count, Lemma~\ref{C:G1-Lem31}, and its hit certificate, Corollary~\ref{C:G1-Cor32}, in their
+notation.
+\begin{remark}\label{C:G1-Rem33}
+(1) A session $j\in\mathrm{Act}(L)$ that ends at $\epsilon\in(L,S)$ and the session $j'$ admitted right after $\epsilon$
+may both be in $J$; $j$ is counted in $\mathrm{Act}(L)$ and in $\mathrm{End}(L,S)$, $j'$ in $\mathrm{Adm}(L,S)$, and
+Lemma~\ref{C:G1-Lem31}(iv) charges the pair one slot plus one end. (2) The count does not depend on the convention:
+merging a gate admission with the event before it (Remark~\ref{C:G1-Rem14}) moves no admission across $L$ (no gate
+admission comes right after a non-final completion, Lemma~\ref{C:G1-Lem12}(d)) or across $S$ (nor right after a send), so
+the four sets are the same in $\mathfrak X_n^{=}$. (3) The hit certificate is false for a member with a miss-replacement
+rule: the rule ``every follow-up misses'' makes misses with no session ends. The count itself holds for any member.
+\end{remark}
+
+The next three statements use the notation of App.~\ref{appC1:t3s}: hypothesis ($\bar X$), $\gamma_k$,
+$f_k$, $K_w$, $W'_n(w)$, the window functional $\beta_n$ with $F$ and $m^*$, and $\lambda_S(n,w)$ of
+Theorem~\ref{C:T3S}.
+\begin{corollary}[The $n$ largest contexts fit]\label{C:T3S-cor}
+Under the hypotheses of Theorem~\ref{C:T3S}, if $n\Emax\le\poolM$, the admission queue is empty at arbitrarily large
+times almost surely whenever $\lambda<\big((W_h+(n-1)\Delta_{\max})/\mu+D/n\big)^{-1}$.
+\end{corollary}
+
+\begin{proof}
+Take $\bar x_k=\Emax$, allowed by ($\bar X$), and $w=\Delta_{\max}$. As $\poolM-\bar x_k\ge(n-1)\Emax$, every
+$\gamma_k\ge0$, so $f_k\le\Delta_{k+1}\le w$ and $K_w$ is empty: $W'_n(w)=W_h+(n-1)\Delta_{\max}$. As $m^*\ge1$,
+$\beta_n\ge1$ and $D/(n\beta_n)\le D/n$. Hence $\lambda<\lambda_S(n,w)$, and Theorem~\ref{C:T3S} applies.
+\end{proof}
+
+\begin{remark}\label{C:T3-Rem22}
+(a) If $\gamma_k<0$ for all $k$ (the cap certifies no hit), then $K_w=\{1,\dots,K-1\}$ for every $w$,
+$W'_n(w)=W_m+w(n-1)\ge W_m$, and $\lambda_S\le\lmiss$, with strict inequality when $P(T\ge2)>0$. (b) With $\bar x_k=\Emax$ the condition $\gamma_k\ge g$ for all $k$
+is the condition $(n+g)\Emax\le\poolM$ of Corollary~\ref{C:G1-Cor32}; ($\bar X$) with the true own size is the sharper
+condition, proved in Lemma~\ref{C:T3-LemS1}.
+\end{remark}
+
+
+Part~(b) of Lemma~\ref{A:T1-StepL0} also follows from Step~2 of the proof of Theorem~\ref{A:LL-Thm1}, which shows that
+the set, read in $X(u)$, is empty.
+
+\begin{lemma}[$\beta_n$ in closed recursive form]\label{C:T3-LemS6}
+Let $q=1-e^{-c_{\min}/\bar z}$ and $F_m=F(mc_{\min})$. Then $F_0=0$ and, given $F_0,\dots,F_{m-1}$, the increment
+$F_m-F_{m-1}$ is $\mathrm{Binomial}(n-1-F_{m-1},q)$. Hence
+\[
+\beta_n=\sum_{m=0}^{n-1}P\big(F_j\ge j\ \text{for } j=1,\dots,m\big),
+\]
+computed exactly by a recursion over the law of $F_m$ on the event $\{F_j\ge j,\ j\le m\}$.
+\end{lemma}
+
+\begin{proof}
+By memorylessness, given which $R_l$ are $<(m-1)c_{\min}$, the others are $(m-1)c_{\min}$ plus i.i.d.\
+$\mathrm{Exp}(\bar z)$, so each lands in $[(m-1)c_{\min},mc_{\min})$ independently with probability $q$. $m^*>m$ if and
+only if $F_j\ge j$ for $j=1,\dots,m$, and $E[m^*]=\sum_{m\ge0}P(m^*>m)$ with $P(m^*>m)=0$ for $m\ge n$.
+\end{proof}
+
+In the calibrated model (Sec.~\ref{appC1:proxy}) the recursion gives $\beta_2=1.05517$, $\beta_4=1.18361$, $\beta_7=1.43603$,
+$\beta_9=1.65969$ and $\beta_{12}=2.11730$ with the full-precision calibration inputs ($\lref=0.071534021$ and
+$\mu_{\max}=0.233332255$ sessions/s); with the rounded inputs of
+Sec.~\ref{appC1:proxy}, $c_{\min}$ differs by $3\times10^{-7}$ and $\beta_9$, $\beta_{12}$ are $1.65970$, $2.11731$. No
+certified ratio changes.
+
+
+\begin{table}[h]
+\caption{Theorem~\ref{C:T3S} in the calibrated model: at each pool, the cap with the largest certified rate \clause{T3SABEST}.
+Terms in seconds; $\beta_n$ is a
+count. Unit-rate server; rates rounded down.}\label{appC1:tab}
+\centering\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}rrrrrrrl@{}}
+\toprule
+pool $\poolM$ & $n$ & $\gamma_k$ & $w$ & $\lvert K_w\rvert$ & $\beta_n$ & $W'_n(w)$ & $\lambda_S/\lref$\\
+\midrule
+150{,}000 & 4 & $-1$ to 0 & 1.7053 & 22 & 1.18361 & 11.1797 & \num{T3SA150}\\
+300{,}000 & 7 & 0 to 1 & 0.5484 & 36 & 1.43603 & 11.7926 & \num{T3SA300}\\
+600{,}000 & 9 & 5 to 6 & 0.3181 & 10 & 1.65969 & 7.4104 & \num{T3SA600}\\
+955{,}757 & 12 & 11 to 12 & 0.2218 & 0 & 2.11730 & 6.7256 & \num{T3SA956}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\subsection{The cap as a closed network fed by a queue}\label{CN:sec}
+
+Theorem~\ref{C:T3S} bounds the work of the gated model from above and its cap-idle time from below, path by path. This
+sub-section uses instead that, while the admission queue is not empty, the $n$ active sessions form a closed system whose
+sessions are replaced as they end. Under unit-rate processor sharing, exponential tool times and sizes and costs set by
+the turn index, the stability region of the gated model is bracketed by the long-run completion rates of that closed
+system, in either mode and at every pool (Theorem~\ref{appS:thm-sat}). In free mode with $n\Emax\le\poolM$ every
+follow-up whose previous turn is not in the initial state hits, for any server (Lemma~\ref{appN:lem-free}); this gives a
+proved rate for every server of Theorem~\ref{thm:cap} (Corollary~\ref{CN:cor-free}), and under processor sharing a single
+threshold (Proposition~\ref{CN:prop-exact}), which, on the product form of the closed network proved in App.~\ref{PF:sec}
+(exponential tool times; stationarity only), is the standard closed-network Erlang/Jackson throughput formula (Remark~\ref{CN:rem-cpf}). Every number below is a number of the calibrated model
+(App.~\ref{appC1:proxy}), not an engine measurement.
+
+\paragraph{Setting (CN).} The gated model $\mathfrak X_n$ (Definition~\ref{C:G1-Def11}), keep or free mode, any pool
+$\poolM\ge\Emax$, with: the server (PS) of App.~\ref{D:LT-sec4} (unit-rate processor sharing over the running requests;
+the head is admitted at the first instant at which $\sum_{\rm running}e+e_{\rm head}\le\poolM$; it obeys (W), so $\mu=1$,
+and (I)) together with the gate rule (G); sizes and costs that depend on the turn index only, the first half of (D) of
+App.~\ref{D:LT-sec4} ($e_{j,k}=e_k$, $x_{j,k}=x_k$, $c^m_{j,k}=c^m_k$, $c^h_{j,k}=c^h_k$), with (H1), (H2); Poisson($\lambda$)
+fresh arrivals, i.i.d.\ turn counts $T\le K$ with $G_2=P(T\ge2)>0$, exponential tool times $Z\sim\mathrm{Exp}(\bar z)$
+for all sessions (initial residuals included), (P5); a finite initial state with $N_0$ initial sessions; $B<\infty$
+bursts, the last at $t_B$; the model's hit rule. $W_h$, $W_m$, $D$, $c_{\min}$, $\Wmax$ are as in App.~\ref{appC1:t3s};
+$c^m_{\max}=\max_kc^m_k$. Initial and burst sessions are \emph{given-count} sessions (their turn counts are given,
+Definition~\ref{C:G1-Def11}(a)); fresh sessions are \emph{random-count} sessions.
+
+App.~\ref{appN:gated} and~\ref{appS:sat} state and prove, under (CN), the lemmas and the bracket that this
+sub-section builds on: turn counts revealed at the gate, with the filtration $(\mathcal F'_t)$
+(Lemma~\ref{appS:lem-rep}); the saturated system $\Sigma_n$ with its facts \ref{appS:T1} to~\ref{appS:T4}, its
+discrete states and its long-run completion rates $X_c$, with $X_-(n,\poolM)$ their minimum and $X_+(n,\poolM)$ their
+maximum (Lemma~\ref{appS:lem-sat}); the bracket of the stability region (Theorem~\ref{appS:thm-sat}); and no miss in free mode
+when $n$ full contexts fit (Lemma~\ref{appN:lem-free}). Their notation is used below. As in the paper, \emph{positive
+recurrent} means the return to empty of Theorem~\ref{appS:thm-sat}(i): from every stopping time $t\ge t_*$ the time to
+the next instant at which no session is present has conditional mean at most $C(1+Q(t))$.
+
+Lemma~\ref{appN:lem-free} is false in keep mode for every $n\ge2$, at any slack: an ended session's item is more recent
+than the item of a session in a long tool call, so LRU evicts the latter first. (For $n=1$ it holds in keep mode too:
+while the only active session is in a tool call, the gate admits no one, no request is admitted and nothing is evicted.) In the calibrated sizes with $n=2$ and
+$\poolM=2\Emax=80{,}900$ tokens: session $i$ is in a tool call after turn 59 (item 39{,}800), session $j$ completes its
+final turn 60 (item 40{,}450, kept), and the next session is admitted with $e_1=2{,}100$; then $39{,}800+40{,}450+2{,}100>\poolM$,
+$i$'s item is evicted, and turn 60 of $i$ misses. With exponential tool times such paths have positive probability. In
+keep mode with $(n+g)\Emax\le\poolM$ a miss needs more than $g$ session ends during the tool call
+(Corollary~\ref{C:G1-Cor32}), and for every $g$ and every $n\ge2$ such a miss has positive probability: during one
+exponential tool call of $i$ another slot can end arbitrarily many sessions (Poisson arrivals supply them), each kept item
+of these has size at least $x_{\min}>0$ and is more recent than $i$'s, and LRU evicts older idle items first, so once
+these items no longer fit beside the next admitted request, $i$'s item is evicted.
+
+\begin{corollary}[A proved free-mode rate for every server]\label{CN:cor-free}
+Under the hypotheses of Theorem~\ref{C:T3S} (any server of (W$_\mu$), normalized; ($\bar X$) not needed), in free mode
+with $n\Emax\le\poolM$, the gated model is stable in the weak sense at every
+\[
+\lambda\ <\ \lambda_F(n,\mu):=\Big(\frac{W_h}{\mu}+\frac{D}{n\beta_n}\Big)^{-1}.
+\]
+Under (CN) (so $\mu=1$ and the server is (PS)) it is positive recurrent in the sense of Theorem~\ref{appS:thm-sat}(i) there.
+\end{corollary}
+\begin{proof}
+Every follow-up of a fresh session has its previous turn completing at an event, so it hits (Lemma~\ref{appN:lem-free}(a)):
+$\mathrm{Miss}(t)=\emptyset$ in Step~1 of the proof of Theorem~\ref{C:T3S}, and the first inequality
+of~\eqref{appC1:workbound} gives service in $[0,t]$ at most
+$V^m(0)+B\Wmax+\sum_{j\le N(t)}(c^m_1+\sum_{2\le k\le T_j}c^h_k)$; so $\limsup_t\mathrm{Busy}(t)/t\le\lambda W_h/\mu$
+almost surely. Steps~2 and~3 of that proof and Lemma~\ref{C:T3-LemS4} are unchanged and give $1\le\lambda(W_h/\mu+D/(n\beta_n))$
+on $\Omega_Q$. Under (CN), Lemma~\ref{appS:lem-sat}(d) gives $X_-\ge\lambda_F(n,1)$; apply Theorem~\ref{appS:thm-sat}(i).
+\end{proof}
+
+With $n\Emax\le\poolM$, $\gamma_k\ge0$ for every $k$, and Theorem~\ref{C:T3S} with $w=\max_kf_k$ gives
+$W'_n(w)=W_h+(n-1)\max_kf_k$; Corollary~\ref{CN:cor-free} removes the term $(n-1)\max_kf_k$, which free mode makes
+unnecessary. It rests on no product form.
+
+\begin{corollary}[Theorem~\ref{thm:cap}'s rates in the strong sense under processor sharing]\label{CN:cor-T2}
+Under (CN) with $(\bar X)$, the gated model is positive recurrent in the sense of Theorem~\ref{appS:thm-sat}(i) at every
+$\lambda<\max_w\lambda_S(n,w)$, in keep or free mode. In the calibrated model, Theorem~\ref{C:T3S} certifies
+\num{T3SA956}\,\lref{} at 955{,}757 tokens with $n=\num{T3SAN956}$ (\clause{T3SA}) and \num{T3SA600}\,\lref{} at 600{,}000
+tokens with $n=\num{T3SAN600}$ (the certificate \clause{T3SA600}); under the server (PS) these rates hold in the
+positive-recurrence sense.
+\end{corollary}
+\begin{proof}
+Lemma~\ref{appS:lem-sat}(d) gives $X_-\ge\max_w\lambda_S(n,w)$; apply Theorem~\ref{appS:thm-sat}(i). The calibrated model has
+deterministic sizes, costs by turn index, exponential tool times and turn counts $T\le K$ with $P(T\ge2)>0$, so it
+satisfies (CN) and ($\bar X$) with $\bar x_k=e_k$.
+\end{proof}
+
+Corollary~\ref{CN:cor-T2} upgrades the sense of stability, not the rates, and only for processor sharing:
+Theorem~\ref{C:T3S} holds for every server of (W$_\mu$), while Theorem~\ref{appS:thm-sat} needs a server whose next event is a
+fixed function of the current state and reads no turn count, which the proofs use through Lemma~\ref{appS:lem-rep} and the
+Markov property.
+
+\begin{proposition}[One threshold in free mode when $n$ full contexts fit]\label{CN:prop-exact}
+Under (CN), free mode and $n\Emax\le\poolM$: $X_-(n,\poolM)=X_+(n,\poolM)$. So the gated model is positive recurrent in
+the sense of Theorem~\ref{appS:thm-sat}(i) below this common value, its queue grows linearly above it, and at every
+$\lambda$ no follow-up of a fresh session misses (Lemma~\ref{appN:lem-free}).
+\end{proposition}
+\begin{proof}
+Call a cap-idle instant \emph{regular} if no active session is in a tool call that was in progress at time 0; after
+the end of the last such tool call (at most $n$, finite almost surely) every cap-idle instant is regular. From a regular
+cap-idle instant on, every follow-up hits and every request is admitted at its send (Lemma~\ref{appN:lem-free}, \ref{appS:T1}). So the
+\emph{projected} path after a regular cap-idle stopping time $\tau$ (turn indices, turn counts, residual works and residual
+tool times of the slots, and the completions) is a measurable function of the projection $\bar{\mathbf d}(\tau)$ of
+$\mathbf d(\tau)$ on the turn indices and turn counts and of the independent data of Lemma~\ref{appS:lem-sat}(b); the pool is
+never read. Hence the projected discrete states at the regular entrances form a Markov chain on the finite set of
+projected states, with a kernel $\bar P$ that does not depend on the pool, and the completions between entrances are
+functions of the projected path. \emph{One class for $\bar P$.} Pick $t^*\ge2$ with $P(T=t^*)>0$ ($G_2>0$). From any
+projected state, with positive probability the slots, one at a time and while the others stay in long tool calls, run
+their sessions to the end with short tool calls, each next session has $T=t^*$, and the slot then stays in the tool call
+after its turn~1; when the last slot completes its turn~1, the entrance has the projected state $\bar s^*$ in which every
+slot is in the tool call after turn~1 of a session with $T=t^*$. So $\bar s^*$ is reachable from every projected state,
+and $\bar P$ has exactly one closed class. \emph{One limit.} The renewal-reward argument of
+Lemma~\ref{appS:lem-sat}(c), run on the visits of the projected chain to $\bar s^*$, gives one constant $X^{\rm free}$ with
+$E_\Sigma(t)/t\to X^{\rm free}$ almost surely from every $y$. For every closed class $\mathcal C_c$ of the full chain,
+$X_c$ is the almost sure limit of $E_\Sigma(t)/t$ on the event that the full chain enters $\mathcal C_c$, so
+$X_c=X^{\rm free}$. (The full chain may have several closed classes: an idle item of the initial state whose owner is not
+active is evicted only on demand, and in free mode with $n\Emax\le\poolM$ demand need never reach it; but every class has
+the same projection.) The consequences are Theorem~\ref{appS:thm-sat} and Lemma~\ref{appN:lem-free}.
+\end{proof}
+
+\begin{remark}[The value of the threshold; closed-network product form (App.~\ref{PF:sec}); exponential tool
+times; stationarity only]\label{CN:rem-cpf}
+Under (CN) in free mode with $n\Emax\le\poolM$, by Lemma~\ref{appN:lem-free} $\Sigma_n$, after the follow-ups of the
+sessions in tool calls at time 0, never misses and never delays an admission. Since the turn counts are drawn at
+admission \ref{appS:T2} and the dynamics read $T_j$ only through $\mathbf 1\{T_j\ge k\}$ at the completion of turn $k$ (the proof of
+Lemma~\ref{D:LT-Lem40}, which uses only this), $\Sigma_n$ is then, in law, the following closed network of $n$ customers
+(the slots): one unit-rate processor-sharing station with classes $P_1,\dots,P_K$ and deterministic works $c_1=c^m_1$,
+$c_k=c^h_k$ ($k\ge2$); one infinite-server station with tool classes $T_1,\dots,T_{K-1}$ and $\mathrm{Exp}(\bar z)$
+services; routing $P_k\to T_k$ with probability $G_{k+1}/G_k$, $P_k\to P_1$ otherwise (the session ends and the next is
+admitted at once), $T_k\to P_{k+1}$. The statement, proved in Corollary~\ref{PF:cor-A3} from Theorem~\ref{PF:thm-A}(b):
+the law $\pi_n$ under which the number $J$ at the processor-sharing station has
+\[
+\pi_n(J=j)=\frac{W_h^{\,j}D^{\,n-j}/(n-j)!}{\sum_{i=0}^nW_h^{\,i}D^{\,n-i}/(n-i)!},\qquad 0\le j\le n,
+\]
+and, given $J=j$, the $j$ server customers carry i.i.d.\ (class, residual) pairs, class $k$ with probability $G_kc_k/W_h$
+and residual $\mathrm{Uniform}(0,c_k)$, and the $n-j$ tool customers carry i.i.d.\ tool classes, $k$ with probability
+$G_{k+1}/E[T-1]$, is stationary for this network with the residual works in its state. The traffic equations are solved
+by $\rho_{P_k}=G_k$, $\rho_{T_k}=G_{k+1}$ (check: $\sum_k\rho_{P_k}(1-G_{k+1}/G_k)=\sum_k(G_k-G_{k+1})=1=\rho_{P_1}$), and
+the sums over classes give $\sum_kG_kc_k=W_h$ and $\bar z\sum_kG_{k+1}=D$. Its classical forms: for exponential works
+the product form of closed multi-class networks of processor-sharing and infinite-server stations with class switching
+\citep{baskett1975open}; for the deterministic works here \citet[Theorem~2 and Example~1, $\nu=0$]{zachary2007note}. The
+statement itself is Corollary~\ref{PF:cor-A3}, proved in Section~\ref{PF:sec} for tool times $\mathrm{Exp}(\bar z)$, for
+stationarity only (no uniqueness, no convergence in law); that proof does not use the classical forms, whose hypotheses
+are not checked here.
+
+\emph{The value, given the stationarity of $\pi_n$.} The common value of Proposition~\ref{CN:prop-exact} is then
+\begin{gather*}
+X(n):=\frac{1-p_0(n)}{W_h},\\
+p_0(n)=\pi_n(J=0)=\Big(\sum_{j=0}^{n}\frac{n!}{(n-j)!}\Big(\frac{W_h}{D}\Big)^{j}\Big)^{-1}.
+\end{gather*}
+Let $a$ be the almost sure limit of the cap-idle fraction of $\Sigma_n$; it exists and is the same from every $y$, by the
+proof of Proposition~\ref{CN:prop-exact} with the cap-idle time as the reward. Start $\Sigma_n$ from $\pi_n$, with each
+active session's turn count drawn from the law of $T$ given $T\ge k$ at its turn index $k$, and with a pool that holds
+exactly the items of the sessions in tool calls (they fit: $n\Emax\le\poolM$); the start is random and is handled as in
+the paragraph ``Starts drawn from $\pi$'' of App.~\ref{D:LT-sec4} (condition on it and integrate). From this start the
+follow-ups of the sessions in tool calls at time 0 also hit: in the argument of Lemma~\ref{appN:lem-free}(a), every idle
+item more recent than $i$'s was inserted after time 0 or is the item of a session in a tool call at time 0 that has not
+yet been admitted again, and in both cases its owner is active. So the projected process is the network above started
+from $\pi_n$, which is stationary by Theorem~\ref{PF:thm-A}(b); the expected cap-idle fraction on $[0,t]$ is
+$\pi_n(J=0)$ for
+every $t$ (in $\Sigma_n$ cap-idle is $J=0$), and bounded convergence gives $a=p_0(n)$. In $\Sigma_n$ the server works at
+rate 1 exactly when some request is outstanding, so $\mathrm{Busy}(t)/t\to1-p_0(n)$. With no miss, the work served by $t$
+is $\sum_{j\le A(t)}(c^m_1+\sum_{2\le k\le T'_j}c^h_k)$ up to at most $2n\Wmax$ (the sessions active at time 0 and those
+in progress at $t$), and by the strong law $A(t)W_h/t\to1-p_0(n)$; $A(t)=E_\Sigma(t)$. Each term $n!/(n-j)!$ of the sum
+increases with $n$ and a term is added, so $p_0(n)$ decreases and $X(n)$ increases with $n$; and
+$\lambda_F(n,1)\le X(n)\le\min(n/(D+W_h),1/W_h)$ by Lemma~\ref{appS:lem-sat}(d). So, by the stationarity of $\pi_n$, among
+the caps
+$n\le n_\poolM=\lfloor\poolM/\Emax\rfloor$ in free mode the threshold is $X(n)$, the largest is $X(n_\poolM)$, and no such
+cap is stable above its $X(n)$ (Theorem~\ref{appS:thm-sat}(ii)). Column $X$ of Table~\ref{CN:tab} and every value of
+$X(n)$ quoted in Sec.~\ref{CN:numbers} (for instance $X(12)=2.1393\,\lref$) rest on this remark; no proved statement
+of this sub-section does.
+\end{remark}
+
+\begin{remark}[What is standard]\label{CN:rem-std}
+Every ingredient is classical. Theorem~\ref{appS:thm-sat} is an instance of the \emph{saturation rule}: a queue that feeds a
+system whose throughput under an inexhaustible supply is $X$ is stable below $X$ and unstable above it
+\citep{baccelli1995saturation}; the proof here is the elementary one for a process whose inner part, seen at its cap-idle
+instants, is a finite Markov chain, with a Foster-type drift for the queue, and it gives a two-sided bracket
+$[X_-,X_+]$ rather than one threshold. $X(n)$ is the throughput of the finite-source (machine-interference) system with $n$
+sources, think time $D$ and processor-sharing demand $W_h$, from the product form of closed networks
+\citep{baskett1975open} and its insensitivity \citep{zachary2007note}; $n/(D+W_h)$ is its asymptotic bound
+\citep{denning1978operational}. What is specific to the cache is Lemma~\ref{appN:lem-free} (free mode removes every miss once
+$n$ full contexts fit, for any server; keep mode does not), the counterexample after it, Corollary~\ref{CN:cor-free}, and
+the use of these facts to give the gated cache model a threshold set by its saturated system.
+\end{remark}
+
+\begin{corollary}[A rule for the cap at a new pool]\label{CN:cor-rule}
+In the setting (CN), for a pool $\poolM$ with $n_\poolM=\lfloor\poolM/\Emax\rfloor$:
+\begin{enumerate}[(a),leftmargin=*,itemsep=1pt]
+\item (Free mode; proved.) Every cap $n\le n_\poolM$ is positive recurrent at every $\lambda<\lambda_F(n,1)$ and at every
+$\lambda<X_-(n,\poolM)=X_+(n,\poolM)$, its queue grows linearly above this common value, and it never misses a
+follow-up of a fresh session; among these caps $n_\poolM$ gives the largest rate $\lambda_F$. (The value of the common
+threshold, $X(n)$, rests on the product form of Remark~\ref{CN:rem-cpf}, proved in App.~\ref{PF:sec} for exponential tool
+times; stationarity only.)
+\item (Keep mode; proved.) Every cap $n$ is positive recurrent at every $\lambda<\max_w\lambda_S(n,w)$ (Corollary~\ref{CN:cor-T2}).
+\item (Any cap, either mode.) Stability is decided below $X_-(n,\poolM)$ and above $X_+(n,\poolM)$, the long-run
+completion rates of a closed population of $n$ sessions that are replaced as they end (Theorem~\ref{appS:thm-sat}). They can be
+estimated by simulating that closed population, with no arrival process; a simulation is an estimate, not a proof, and it
+does not separate $X_-$ from $X_+$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+(a) Corollary~\ref{CN:cor-free} and Proposition~\ref{CN:prop-exact}. $\beta_n$ does not decrease with $n$: build
+$m^*$ of~\eqref{appC1:beta} for $n$ and $n+1$ from $R_1,\dots,R_{n-1}$ and $R_1,\dots,R_n$; $F$ only grows, so the
+first $m$ with $F(mc_{\min})\le m-1$ does not come earlier. Hence $n\beta_n$ increases with $n$, and so does
+$\lambda_F(n,1)$. (b) Corollary~\ref{CN:cor-T2}. (c) Theorem~\ref{appS:thm-sat}.
+\end{proof}
+
+The rule in (a) is a rule among the caps whose full contexts fit: at 150{,}000 tokens Theorem~\ref{C:T3S} at caps that
+certify no hit gives $0.9992\,\lref$ at $n=80$, the largest cap searched, more than $\lambda_F(3,1)=0.5628\,\lref$ and
+$X(3)=0.5696\,\lref$ (Remark~\ref{CN:rem-cpf}); all three are below \lref{} (Remark~\ref{C:T3-Rem22}(a)). The engine tests
+chose their caps by the engine's form of (c): the smallest population whose closed-population throughput, measured on the
+engine, reached 0.95 of its peak. Theorem~\ref{appS:thm-sat} says that in the model this quantity, and not a pathwise
+certificate, brackets the stability threshold; it does not say that an engine is the model.
+
+\subsection{The engine caps in the calibrated model}\label{CN:numbers}
+
+\paragraph{The constants of Theorem~\ref{appS:thm-sat}.} In the calibrated model $c^m_{\max}=2.9454$\,s, $G_2=14/15$ and
+$\bar z=5$\,s, so $\ell=2nc^m_{\max}$ and $q=G_2^{\,n}e^{-3n\ell/\bar z}$ of Lemma~\ref{appS:lem-sat}(a) give
+$\log_{10}(1/q)=75.4$, 221.4, 301.3, 614.6, 812.7, 3538.1 and 6289.4 at $n=7$, 12, 14, 20, 23, 48 and 64. So $\ell/q$
+exceeds $10^{77}$\,s at every one of these caps, and $C\ge\Delta\ge\ell/q$ in the proof (the choice of $\Delta$ with
+$\varepsilon=(X_--\lambda)/3$ forces $\Delta\ge\ell/q$): the
+positive recurrence of Theorem~\ref{appS:thm-sat}(i) and Corollary~\ref{CN:cor-T2} says that the mean time to empty is
+finite and carries no time scale.
+
+\paragraph{Certified rates.} Table~\ref{CN:tab} gives, at each pool, the largest cap whose full contexts fit, the proved
+free-mode rate $\lambda_F$ there (Corollary~\ref{CN:cor-free}, any server of (W) in free mode, weak sense; positive
+recurrence under (PS); the values are for $\mu=1$), $X$ there (Remark~\ref{CN:rem-cpf}, free mode, product form proved
+in App.~\ref{PF:sec}, stationarity only), and
+Theorem~\ref{C:T3S}'s best rate among the caps that certify a hit, in the positive-recurrence sense under processor sharing
+(Corollary~\ref{CN:cor-T2}, either mode). In free mode Corollary~\ref{CN:cor-free} certifies a rate above \lref{} at
+300{,}000 tokens, where Theorem~\ref{C:T3S} certifies none; the engines run in keep mode, so this concerns a retention mode
+that the engine tests did not use.
+
+\begin{table}[h]
+\caption{Certified rates in the calibrated model (unit-rate server, exponential tool times), in units of \lref, rounded
+down (the last column up). $n_\poolM=\lfloor\poolM/\Emax\rfloor$. Free mode: $\lambda_F$ (Corollary~\ref{CN:cor-free}, proved, any server of
+(W$_\mu$) with $\mu=1$) and $X$ (Remark~\ref{CN:rem-cpf}, product form proved in App.~\ref{PF:sec}, stationarity only;
+processor sharing). Either mode:
+Theorem~\ref{C:T3S} \clause{T3SABEST}, in the positive-recurrence sense under processor sharing
+(Corollary~\ref{CN:cor-T2}); at 600{,}000 tokens the certificate \clause{T3SA600}, and at 955{,}757 tokens Theorem~\ref{C:T3S}
+holds \clause{T3SA}. Last column: $1/(W_h\lref)$, rounded up, since no cap is stable above $1/W_h$, for any server
+with $\sigma\le1$. Model numbers, not engine measurements.}\label{CN:tab}
+\centering\footnotesize\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+pool $\poolM$ & $n_\poolM$ & $\lambda_F(n_\poolM)$ & $X(n_\poolM)$ & Thm.~\ref{C:T3S}, & $1/(W_h\lref)$\\
+ & & free & free & best cap that & \\
+ & & & & certifies a hit ($n$) & \\
+\midrule
+150{,}000 & 3 & 0.5628 & 0.5696 & \num{T3SA150} (4) & \num{CNWHINV}\\
+300{,}000 & 7 & 1.2559 & 1.3028 & \num{T3SA300} (7) & \num{CNWHINV}\\
+600{,}000 & 14 & 2.2462 & 2.4305 & \num{T3SA600} (\num{T3SAN600}) & \num{CNWHINV}\\
+955{,}757 & 23 & 2.9482 & 3.1870 & \num{T3SA956} (\num{T3SAN956}) & \num{CNWHINV}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The engine caps.} The engine tests used the caps 20 at 300{,}000 tokens (1.35 and 1.65\,\lref), 48 at
+600{,}000 tokens on the H200 (1.5 and 2.0), 64 at the engine's native pool (2.5 and 4.0) and 12 in the trace-fitted cell; the native-pool cap test (App.~\ref{app:policies}) used 12 at 955{,}757 tokens at 1.40,
+below the rate certified for that cap: capped, the engine kept its hits in \num{CAPTGOOD} seed values; uncapped, it fell
+into the trap in \num{CAPTTRAP}, leaving little uncapped collapse to contrast against.
+\emph{None of the four caps of
+the engine tests (20, 48, 64, and 12 in the trace-fitted cell) is certified above \lref{} by any result of this
+sub-section, of App.~\ref{app:capproofs}.} The calibrated model is fitted to the 300{,}000-token A100 cell; it is not a model of the H200
+cell, of the trace-fitted workload or of the own-pool cell at high rates, and it says nothing about the trace-fitted cell's
+cap.
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item \emph{12 at 955{,}757 tokens (the cap test)} is the only cap of the engine tests whose full contexts fit
+(485{,}400 tokens). In keep mode, the engines' mode, it is positive recurrent under (PS) up to \num{T3SA956}\,\lref{}
+(Corollary~\ref{CN:cor-T2}; Theorem~\ref{C:T3S}'s certificate, \clause{T3SA}). In free mode it is stable up to
+$\lambda_F(12,1)=1.9988\,\lref$ for any server of (W$_\mu$) with $\mu=1$ (Corollary~\ref{CN:cor-free}), and under (PS) its
+threshold is $X(12)=2.1393\,\lref$ on the product form proved in App.~\ref{PF:sec} (Remark~\ref{CN:rem-cpf}; stationarity
+only). The cap test's
+rate, 1.40, lies below all three; only the first concerns the engines' mode.
+\item \emph{20 at 300{,}000, 48 at 600{,}000 and 64 at 955{,}757 tokens} do not fit (809{,}000, 1{,}941{,}600 and
+2{,}588{,}800 tokens). Proved: positive recurrence under (PS) below $\lambda_S$, 0.9502, 0.9974 and 0.9987\,\lref{}
+(rounded down); queue growth above $\min(n/(D+W_h),1/W_h)=1/W_h$, that is above $\num{CNWHINV}\,\lref$. Nothing above \lref{} is certified, so none of their tested rates is.
+\item \emph{4.0 at the native pool} exceeds $1/(W_h\lref)=\num{CNWHINV}$, the all-hit capacity of the calibrated model. There no cap
+is stable, even in the weak sense, for any server with $\sigma\le1$ and any tool-time law: the fresh sessions admitted by
+$t$ are the labels $1,\dots,A(t)$, all but at most $n$ of them have ended, each ended one received at least
+$c^m_1+\sum_{2\le k\le T_j}c^h_k$ of service, and the service in $[0,t]$ is at most $t$; so the strong law gives
+$\limsup_tA(t)/t\le1/W_h$ and $\liminf_tQ(t)/t\ge\lambda-1/W_h>0$ almost surely, as in the proof of
+Proposition~\ref{appN:prop-ceiling}. The engine's no-burst arm kept its hits at 4.0 at its native pool, so the calibrated model, whose
+$W_h$ comes from the 300{,}000-token cell, does not describe that cell at that rate.
+\end{itemize}
+
+\paragraph{The calibrated model at its native pool (simulation).} The calibration sets $1/W_h=\mu_{\max}$, the closed-loop
+maximum measured in the calibration at 300{,}000 tokens, so $1/(W_h\lref)=\num{CNWHINV}$. In the model at 300{,}000 tokens the
+saturated throughput, simulated at every cap from 16 to 24 (8 seeds of 80{,}000\,s), is largest at $n=20$: $2.959\pm0.013$
+in keep mode and $3.015\pm0.013$ in free mode (3.015 also at $n=21$), with 1.3\% and 0.4\% of follow-ups missed; it falls
+on both sides. So no cap simulated at 300{,}000 tokens (16 to 24, and the grid 28, 32, 40, 48, 56, 64, 80, 96 below)
+reaches the closed-loop rate that the calibration measured there; for $n\le17$ the proved ceiling $n/(D+W_h)$
+(Lemma~\ref{appS:lem-sat}(d); 3.2514\,\lref{} at $n=17$) already excludes it, and caps 25 to 27 and the caps between the
+grid points were not simulated. The model is strained at 300{,}000 tokens, and at the native pool, where the engine kept its hits at 4.0, it
+is contradicted. Model numbers at the engine caps are weak evidence about the engines.
+
+\paragraph{Simulations (not results of a theorem).} A simulator of $\Sigma_n$ in the calibrated model (unit-rate processor
+sharing, keep and free mode; 8 seeds of 80{,}000\,s on a grid of caps, and 16 seeds of 300{,}000\,s at the engine caps,
+the first tenth discarded) gives, in free mode at $n=12$ and 955{,}757 tokens, $2.1399\pm0.0029\,\lref$ (mean $\pm$ s.e.)
+against $X(12)=2.1393$; at every cap whose full contexts fit, no follow-up missed, in either mode. Past the fit the
+saturated throughput first follows $X(n)$ and then falls to about \lref, because the closed system itself loses its hits
+when its contexts do not fit (keep mode: at 300{,}000 tokens 2.96 at $n=20$, 2.55 at 23, 1.21 at 28 and 1.0 from 32; at
+600{,}000 tokens 3.26 at 40, 1.02 at 56; at 955{,}757 tokens 3.25 at 64 and 1.14 at 80). At the engine caps, in keep mode:
+$2.958\pm0.005\,\lref$ at 20 and 300{,}000 tokens (1.3\% of follow-ups missed) and $3.263\pm0.004$ at 64 and 955{,}757
+tokens ($2\times10^{-5}$ missed). At 48 and 600{,}000 tokens the saturated throughput is not resolved: the system is
+bistable between the two regimes (3.26 at $n=40$, 1.02 at 56), single runs of 300{,}000\,s range from 1.77 to 2.21\,\lref{}
+with 28\% of follow-ups missed on average, and their mean is an average over metastable phases, not an estimate of a
+threshold. In the open gated model with a burst of 200 sessions at 1{,}000\,s (keep mode), every run at the engine caps and
+rates (20 at 1.35 and 1.65; 48 at 1.5 and 2.0; 64 at 2.5; 12 at 1.40) ended with an empty gate queue or one that was falling;
+at 48, 600{,}000 tokens and 2.0, two of 8 runs of 300{,}000\,s had gate-queue excursions to 1{,}160 and 2{,}171 sessions
+before draining. So in the calibrated model the caps 20 and 64 ran well below their simulated saturated throughputs, 12 at
+1.40 below its certified rate, and for 48 at 2.0 the model gives no resolved comparison. The calibrated model is fitted to
+the 300{,}000-token A100 cell; it is not a model of the H200 cell, of the trace-fitted cell or of the own-pool cell at high
+rates.

@@ -1,0 +1,17 @@
+{
+ "name": "production",
+ "note": "Operating-regime study, production (calibrated simulator, not an engine). Fixed by PLAN_REGIME.md before any production run; do not edit after the manifest is written (a change needs a new name and a dated note in the plan).",
+ "pools": [300000, 955757],
+ "levels": {"300000": [0.6, 0.8, 1.0, 1.25, 1.4, 1.5, 2.0, 2.5, 3.0],
+            "955757": [0.6, 1.0, 1.5, 1.95, 2.5, 3.0, 3.25, 4.0, 4.55]},
+ "caps": [false, true],
+ "seeds_per_offset": 5,
+ "arms": {
+  "primary": {"traces": ["copilot", "azure24_code", "azure24_conv", "burstgpt"]},
+  "poisson": {},
+  "thinned": {"traces": ["copilot"]},
+  "hourly": {"traces": ["copilot", "burstgpt"]},
+  "global": {"traces": ["copilot"]}
+ },
+ "workers": 5
+}

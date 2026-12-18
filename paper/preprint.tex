@@ -1,0 +1,93 @@
+\def\nvpreprint{}
+\documentclass{article}
+\input{preamble}
+
+\makeatletter
+\def\addcontentsline#1#2#3{%
+  \ifnum\pdfstrcmp{#1}{toc}=0
+    \begingroup
+      \let\label\@gobble
+      \ifx\@currentHref\@empty\else
+        \expandafter\ifx\csname toclevel@#2\endcsname\relax\else
+          \edef\Hy@toclevel{\csname toclevel@#2\endcsname}%
+          \Hy@writebookmark{\csname the#2\endcsname}{#3}{\@currentHref}{\Hy@toclevel}{#1}%
+        \fi
+      \fi
+    \endgroup
+  \fi}
+\makeatother
+\hypersetup{bookmarksnumbered=true}
+
+\icmltitlerunning{Prefix-Cache Thrashing: Stability Limits and Admission Control in LLM Agent Serving}
+
+\begin{document}
+
+\twocolumn[
+  \icmltitle{Prefix-Cache Thrashing: Stability Limits and\\ Admission Control in LLM Agent Serving}
+
+  \ifdefined\nvpreprint\nvauthorblock\else
+  \begin{icmlauthorlist}
+    \icmlauthor{Anonymous Authors}{anon}
+  \end{icmlauthorlist}
+  \icmlaffiliation{anon}{Anonymous Institution, Anonymous City, Anonymous Region, Anonymous Country}
+  \icmlcorrespondingauthor{Anonymous Author}{anon.email@domain.com}
+  \fi
+
+  \vskip 0.3in
+  \vmark{TITLEEND}%
+]
+
+\ifdefined\nvpreprint\nvnotice\else\printAffiliationsAndNotice{}\fi
+\hypersetup{pdftitle={Prefix-Cache Thrashing: Stability Limits and Admission Control in LLM Agent Serving}}
+
+\vmark{ABS}\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+
+\raggedbottom
+\vmark{S1}\input{sections/sec1}
+\vmark{S2}\input{sections/sec2}
+\vmark{S3}\input{sections/sec4}
+\vmark{S4}\input{sections/sec5}
+\vmark{S5}\input{sections/sec_cap}
+\vmark{S6}\input{sections/sec6}
+\raggedbottom
+\vmark{S7}\input{sections/sec7}
+\label{mainend}\vmark{MAINEND}%
+
+\vmark{STMT}\ifdefined\nvpreprint\input{sections/preprint_statements}\else\input{sections/statements}\fi
+
+\vmark{REFS}%
+\bibliography{refs,refs_add_appA_2,refs_add_appA_3,refs_add_appA_4,refs_add_appC_2,refs_add_appD,refs_add_regime,refs_add_sec5,refs_add_sec6,refs_add_capN,refs_add_theory6}
+\bibliographystyle{icml2027}
+
+\clearpage\flushbottom
+\appendix
+\counterwithin{theorem}{section}
+\let\nvFloatBarrierOn\FloatBarrier
+\makeatletter\def\nvColReset{\par\ifx\@toplist\@empty\ifx\@botlist\@empty\if@firstcolumn\ifdim\pagetotal=\z@\global\@colroom\@colht\global\vsize\@colht\fi\fi\fi\fi}\makeatother
+
+\renewcommand{\dbltopfraction}{0.95}\renewcommand{\dblfloatpagefraction}{0.6}\setcounter{dbltopnumber}{3}%
+\vmark{APPMETH}\input{sections/lean/app_methodology}
+\vmark{APPMOVED}\input{sections/lean/app_empirical}
+\FloatBarrier
+
+\renewcommand{\dbltopfraction}{0.9}\renewcommand{\dblfloatpagefraction}{0.5}\setcounter{dbltopnumber}{2}%
+\vmark{APPA}\input{sections/lean/appA}
+\let\FloatBarrier\relax
+\input{sections/lean/unified_appC_ext}
+\vmark{APPC}\input{sections/lean/appC}
+\input{sections/lean/unified_appD_ext}
+\vmark{APPTIME}\input{sections/lean/appTime}
+\input{sections/lean/unified_appE_ext}
+\input{sections/lean/appRecover}
+\vmark{APPB}\input{sections/lean/appB}
+\input{sections/lean/unified_appF_ext}
+\vmark{APPCAPN}\input{sections/lean/appCapN}
+\input{sections/lean/unified_appG_ext}
+\vmark{APPFT}\input{sections/lean/appFleetTheory}
+\let\FloatBarrier\nvFloatBarrierOn
+\FloatBarrier
+\vmark{END}%
+
+\end{document}

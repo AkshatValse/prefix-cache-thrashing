@@ -1,0 +1,325 @@
+\begin{thebibliography}{42}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Baccelli \& Foss(1995)Baccelli and Foss]{baccelli1995saturation}
+Baccelli, F. and Foss, S.
+\newblock On the saturation rule for the stability of queues.
+\newblock \emph{Journal of Applied Probability}, 32\penalty0 (2):\penalty0
+  494--507, 1995.
+\newblock \doi{10.2307/3215303}.
+
+\bibitem[Baskett et~al.(1975)Baskett, Chandy, Muntz, and
+  Palacios]{baskett1975open}
+Baskett, F., Chandy, K.~M., Muntz, R.~R., and Palacios, F.~G.
+\newblock Open, closed, and mixed networks of queues with different classes of
+  customers.
+\newblock \emph{Journal of the ACM}, 22\penalty0 (2):\penalty0 248--260, 1975.
+\newblock \doi{10.1145/321879.321887}.
+
+\bibitem[Bronson et~al.(2021)Bronson, Aghayev, Charapko, and
+  Zhu]{bronson2021metastable}
+Bronson, N., Aghayev, A., Charapko, A., and Zhu, T.
+\newblock Metastable failures in distributed systems.
+\newblock In \emph{Proceedings of the Workshop on Hot Topics in Operating
+  Systems (HotOS '21)}, pp.\  221--227, Ann Arbor, MI, 2021.
+\newblock \doi{10.1145/3458336.3465286}.
+
+\bibitem[Chen et~al.(2026)Chen, Ye, Tang, Sun, Tian, Wang, Li, Wen, Han, and
+  Zhang]{chen2026concur}
+Chen, Q., Ye, Z., Tang, T., Sun, P., Tian, B., Wang, G., Li, S., Wen, Y., Han,
+  Z., and Zhang, T.
+\newblock {CONCUR}: High-throughput agentic batch inference of {LLM} via
+  congestion-based concurrency control.
+\newblock In \emph{Proceedings of the 43rd International Conference on Machine
+  Learning}, volume 306 of \emph{Proceedings of Machine Learning Research},
+  pp.\  17881--17891, 2026.
+\newblock arXiv:2601.22705.
+
+\bibitem[Chowdhury et~al.(2024)Chowdhury, Aung, Chan, Jaffe, Sherburn, Starace,
+  Mays, Dias, Aljubeh, Glaese, Jimenez, Yang, Ho, Patwardhan, Liu, and
+  Madry]{openai2024swebenchverified}
+Chowdhury, N., Aung, J., Chan, J.~S., Jaffe, O., Sherburn, D., Starace, G.,
+  Mays, E., Dias, R., Aljubeh, M., Glaese, M., Jimenez, C.~E., Yang, J., Ho,
+  L., Patwardhan, T., Liu, K., and Madry, A.
+\newblock Introducing {SWE-bench Verified}.
+\newblock OpenAI blog post, 13 August 2024 (updated 24 February 2025);
+  \url{https://openai.com/index/introducing-swe-bench-verified/}, 2024.
+
+\bibitem[Dai et~al.(2026)Dai, Hao, Zhang, Li, Yang, He, and Wang]{dai2026salt}
+Dai, J., Hao, M., Zhang, W., Li, J., Yang, H., He, H., and Wang, D.
+\newblock {SALT}: Fail-fast session admission for prefix-cached {LLM} serving
+  under overload.
+\newblock arXiv preprint arXiv:2612.11196, 2026.
+
+\bibitem[Dai et~al.(2025)Dai, Deng, Li, and Peng]{dai2025throughput}
+Dai, J.~G., Deng, T., Li, Y., and Peng, T.
+\newblock Throughput-optimal scheduling algorithms for {LLM} inference and {AI}
+  agents.
+\newblock arXiv preprint arXiv:2504.07347 (v3), 2025.
+
+\bibitem[Davis(1993)]{davis1993markov}
+Davis, M. H.~A.
+\newblock \emph{Markov Models and Optimization}.
+\newblock Chapman and Hall, London, 1993.
+
+\bibitem[Denning(1968{\natexlab{a}})]{denning1968thrashing}
+Denning, P.~J.
+\newblock Thrashing: Its causes and prevention.
+\newblock In \emph{Proceedings of the AFIPS Fall Joint Computer Conference,
+  Part I}, volume~33, pp.\  915--922, 1968{\natexlab{a}}.
+\newblock \doi{10.1145/1476589.1476705}.
+
+\bibitem[Denning(1968{\natexlab{b}})]{denning1968working}
+Denning, P.~J.
+\newblock The working set model for program behavior.
+\newblock \emph{Communications of the ACM}, 11\penalty0 (5):\penalty0 323--333,
+  1968{\natexlab{b}}.
+\newblock \doi{10.1145/363095.363141}.
+
+\bibitem[Denning \& Buzen(1978)Denning and Buzen]{denning1978operational}
+Denning, P.~J. and Buzen, J.~P.
+\newblock The operational analysis of queueing network models.
+\newblock \emph{ACM Computing Surveys}, 10\penalty0 (3):\penalty0 225--261,
+  September 1978.
+\newblock \doi{10.1145/356733.356735}.
+
+\bibitem[Fayolle et~al.(1976)Fayolle, Gelenbe, and
+  Labetoulle]{fayolle1975stability}
+Fayolle, G., Gelenbe, E., and Labetoulle, J.
+\newblock Stability and control of packet-switching broadcast channels.
+\newblock In \emph{Proceedings of the Workshop on Data Communications,
+  September 15--19, 1975}, number CP-76-9 in IIASA Collaborative Paper, pp.\
+  117--140, Laxenburg, Austria, 1976. International Institute for Applied
+  Systems Analysis.
+\newblock Workshop version of the paper in Journal of the ACM 24(3):375--386,
+  1977.
+
+\bibitem[Gandhi et~al.(2026)Gandhi, Hari, Dally, and
+  Kozyrakis]{gandhi2026pacing}
+Gandhi, S., Hari, S. K.~S., Dally, W.~J., and Kozyrakis, C.
+\newblock Pacing branch parallelism in {LLM} serving.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2026.
+
+\bibitem[Gibbens et~al.(1990)Gibbens, Hunt, and Kelly]{gibbens1990bistability}
+Gibbens, R.~J., Hunt, P.~J., and Kelly, F.~P.
+\newblock Bistability in communication networks.
+\newblock In Grimmett, G.~R. and Welsh, D. J.~A. (eds.), \emph{Disorder in
+  Physical Systems}, pp.\  113--127. Oxford University Press, 1990.
+
+\bibitem[Grattafiori et~al.(2024)Grattafiori, Dubey, Jauhri,
+  et~al.]{grattafiori2024llama3}
+Grattafiori, A., Dubey, A., Jauhri, A., et~al.
+\newblock The {Llama} 3 herd of models.
+\newblock arXiv preprint arXiv:2407.21783, 2024.
+
+\bibitem[Hong et~al.(2026)Hong, Shan, Pang, Lu, Guo, Shivaraman, Luo, Choukse,
+  Lin, and Ustiugov]{hong2026contexture}
+Hong, C., Shan, B., Pang, W.~S., Lu, C., Guo, X., Shivaraman, N., Luo, T.,
+  Choukse, E., Lin, K., and Ustiugov, D.
+\newblock Contexture: Runtime context eviction for high-throughput agent
+  serving.
+\newblock arXiv preprint arXiv:2611.26980, 2026.
+
+\bibitem[Huang et~al.(2022)Huang, Magnusson, Muralikrishna, Estyak, Isaacs,
+  Aghayev, Zhu, and Charapko]{huang2022metastable}
+Huang, L., Magnusson, M., Muralikrishna, A.~B., Estyak, S., Isaacs, R.,
+  Aghayev, A., Zhu, T., and Charapko, A.
+\newblock Metastable failures in the wild.
+\newblock In \emph{16th USENIX Symposium on Operating Systems Design and
+  Implementation (OSDI 22)}, pp.\  73--90, 2022.
+\newblock URL
+  \url{https://www.usenix.org/conference/osdi22/presentation/huang-lexiang}.
+
+\bibitem[Huang \& Liu(2026)Huang and Liu]{huang2026bursts}
+Huang, W. and Liu, J.
+\newblock Bursts that outlast themselves: Persistent degradation in
+  prefix-cached agent serving.
+\newblock arXiv preprint arXiv:2611.13412, 2026.
+
+\bibitem[Kang et~al.(2026)Kang, Li, Xu, Yang, Chen, Wang, Chen, Krishna, Xu,
+  and Arora]{kang2026thunderagent}
+Kang, H., Li, Z., Xu, W., Yang, X., Chen, Y., Wang, J., Chen, B., Krishna, T.,
+  Xu, C., and Arora, S.
+\newblock {ThunderAgent}: A fast, simple, and program-aware agentic inference
+  system.
+\newblock In \emph{Proceedings of the 43rd International Conference on Machine
+  Learning}, volume 306 of \emph{Proceedings of Machine Learning Research},
+  pp.\  55630--55657, 2026.
+\newblock arXiv:2602.13692.
+
+\bibitem[Karatzas \& Shreve(1991)Karatzas and Shreve]{karatzas1991brownian}
+Karatzas, I. and Shreve, S.~E.
+\newblock \emph{Brownian Motion and Stochastic Calculus}, volume 113 of
+  \emph{Graduate Texts in Mathematics}.
+\newblock Springer, New York, second edition, 1991.
+\newblock \doi{10.1007/978-1-4612-0949-2}.
+
+\bibitem[Kleinrock \& Lam(1975)Kleinrock and Lam]{kleinrock1975aloha}
+Kleinrock, L. and Lam, S.~S.
+\newblock Packet switching in a multiaccess broadcast channel: Performance
+  evaluation.
+\newblock \emph{IEEE Transactions on Communications}, 23\penalty0 (4):\penalty0
+  410--423, 1975.
+\newblock \doi{10.1109/TCOM.1975.1092814}.
+
+\bibitem[Kwon et~al.(2023)Kwon, Li, Zhuang, Sheng, Zheng, Yu, Gonzalez, Zhang,
+  and Stoica]{kwon2023vllm}
+Kwon, W., Li, Z., Zhuang, S., Sheng, Y., Zheng, L., Yu, C.~H., Gonzalez, J.~E.,
+  Zhang, H., and Stoica, I.
+\newblock Efficient memory management for large language model serving with
+  {PagedAttention}.
+\newblock In \emph{Proceedings of the 29th Symposium on Operating Systems
+  Principles (SOSP '23)}, pp.\  611--626. ACM, 2023.
+\newblock \doi{10.1145/3600006.3613165}.
+
+\bibitem[Li et~al.(2025)Li, He, Mang, Zhang, Mao, Chen, Zhou, Zhang, Cheung,
+  Gonzalez, and Stoica]{li2025continuum}
+Li, H., He, R., Mang, Q., Zhang, Q., Mao, H., Chen, X., Zhou, H., Zhang, H.,
+  Cheung, A., Gonzalez, J., and Stoica, I.
+\newblock Continuum: Efficient and robust multi-turn {LLM} agent scheduling
+  with {KV} cache time-to-live.
+\newblock arXiv preprint arXiv:2511.02230; poster at the ICLR 2026 workshop on
+  Lifelong Agents, 2025.
+
+\bibitem[Ling et~al.(2026)Ling, Yu, Wang, Li, Zhang, Lu, Zhang, Fan, Pan,
+  Cheng, and Zeng]{ling2026core}
+Ling, C., Yu, X., Wang, Y., Li, E., Zhang, S., Lu, L., Zhang, R., Fan, S., Pan,
+  C., Cheng, X., and Zeng, L.
+\newblock Coordinated {KV} cache residency and adaptive prefix eviction for
+  agentic {LLM} serving.
+\newblock arXiv preprint arXiv:2612.16206, 2026.
+
+\bibitem[Liu et~al.(2026)Liu, Qiu, Goiri, Fonseca, Bianchini, and
+  Choukse]{liu2026copilot}
+Liu, B., Qiu, H., Goiri, {\'I}., Fonseca, R., Bianchini, R., and Choukse, E.
+\newblock Agentic coding in the wild: Characterizing {GitHub} {Copilot} traces
+  at production scale.
+\newblock arXiv preprint arXiv:2608.00101, 2026.
+
+\bibitem[Lu et~al.(2026)Lu, Zhou, Lin, and Ustiugov]{lu2026cachetrap}
+Lu, C., Zhou, B., Lin, Y., and Ustiugov, D.
+\newblock When cache pressure becomes a trap: Metastability in agent serving.
+\newblock arXiv preprint arXiv:2611.02543, 2026.
+
+\bibitem[Malvankar \& Castro(2026)Malvankar and Castro]{malvankar2026residency}
+Malvankar, A. and Castro, P.
+\newblock Residency is not enough: Where agent prompts lose the prefix cache,
+  and what the serving layer can recover.
+\newblock arXiv preprint arXiv:2612.11419, 2026.
+
+\bibitem[Mattson et~al.(1970)Mattson, Gecsei, Slutz, and
+  Traiger]{mattson1970evaluation}
+Mattson, R.~L., Gecsei, J., Slutz, D.~R., and Traiger, I.~L.
+\newblock Evaluation techniques for storage hierarchies.
+\newblock \emph{IBM Systems Journal}, 9\penalty0 (2):\penalty0 78--117, 1970.
+
+\bibitem[Miao et~al.(2026)Miao, Nie, Zhou, Yuan, Lu, and Zhu]{miao2026park}
+Miao, S., Nie, T., Zhou, Y., Yuan, S., Lu, Y., and Zhu, Y.
+\newblock Routing and cache retention for multi-turn {LLM} inference: Theory
+  and implementation.
+\newblock arXiv preprint arXiv:2611.34584, 2026.
+
+\bibitem[Nie et~al.(2026)Nie, Si, and Zhou]{nie2026queueing}
+Nie, C., Si, N., and Zhou, Z.
+\newblock A queueing-theoretic framework for stability analysis of {LLM}
+  inference with {KV} cache memory constraints.
+\newblock In \emph{Proceedings of the 43rd International Conference on Machine
+  Learning}, volume 306 of \emph{Proceedings of Machine Learning Research},
+  pp.\  93016--93031, 2026.
+\newblock arXiv:2605.04595.
+
+\bibitem[Pan et~al.(2026)Pan, Patel, Shen, Hu, Guan, Li, Qin, Wang, and
+  Ding]{pan2026kvflow}
+Pan, Z., Patel, A.~D., Shen, Y., Hu, Z., Guan, Y., Li, W.-L., Qin, L., Wang,
+  Y., and Ding, Y.
+\newblock {KVFlow}: Efficient prefix caching for accelerating {LLM}-based
+  multi-agent workflows.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2026.
+
+\bibitem[Ravi et~al.(2026)Ravi, Hong, Wang, Zhu, Ye, Franke, Lai, and
+  Torrellas]{ravi2026aggron}
+Ravi, R., Hong, T., Wang, C., Zhu, Y., Ye, M., Franke, H., Lai, F., and
+  Torrellas, J.
+\newblock Aggron: Aggressive compression of agentic {KV} caches during
+  head-of-line stalls in the request queue.
+\newblock arXiv preprint arXiv:2611.26435, 2026.
+
+\bibitem[Ross(1996)]{ross1996stochastic}
+Ross, S.~M.
+\newblock \emph{Stochastic Processes}.
+\newblock Wiley Series in Probability and Statistics. John Wiley \& Sons, New
+  York, second edition, 1996.
+\newblock ISBN 0-471-12062-6.
+
+\bibitem[Stojkovic et~al.(2025)]{stojkovic2025dynamollm}
+Stojkovic, J. et~al.
+\newblock {DynamoLLM}: Designing {LLM} inference clusters for performance and
+  energy efficiency.
+\newblock In \emph{IEEE International Symposium on High-Performance Computer
+  Architecture (HPCA)}, 2025.
+\newblock arXiv:2408.00741.
+
+\bibitem[{SWE-agent}(2026)]{sweagent2026miniswe}
+{SWE-agent}.
+\newblock mini-{SWE-agent}.
+\newblock GitHub repository, release v2.0.0 (11 February 2026);
+  \url{https://github.com/SWE-agent/mini-swe-agent}, 2026.
+
+\bibitem[Valse \& Jannesari(2026)Valse and Jannesari]{valse2026trap}
+Valse, A. and Jannesari, A.
+\newblock Inside the trap: A renewal law for prefix-cache collapse in {LLM}
+  agent serving.
+\newblock arXiv preprint arXiv:2611.08902, 2026.
+
+\bibitem[Wang et~al.(2026)Wang, Yang, Ye, Xu, Guo, Wei, Wang, Li, Chen, Li,
+  Zhuo, and Chen]{wang2026mars}
+Wang, Y., Yang, T.-y., Ye, H., Xu, Y., Guo, C., Wei, C., Wang, Q., Li, D.,
+  Chen, T., Li, H.~H., Zhuo, D., and Chen, Y.
+\newblock {MARS}: Towards high goodput and low {KV} thrashing in agent serving
+  under {GPU} memory constraints.
+\newblock arXiv preprint arXiv:2604.26963, 2026.
+
+\bibitem[Wang et~al.(2025)]{wang2025burstgpt}
+Wang, Y. et~al.
+\newblock {BurstGPT}: A real-world workload dataset to optimize {LLM} serving
+  systems.
+\newblock In \emph{Proceedings of the ACM SIGKDD Conference on Knowledge
+  Discovery and Data Mining (KDD)}, 2025.
+\newblock arXiv:2401.17644.
+
+\bibitem[Williams(1991)]{williams1991probability}
+Williams, D.
+\newblock \emph{Probability with Martingales}.
+\newblock Cambridge Mathematical Textbooks. Cambridge University Press,
+  Cambridge, 1991.
+\newblock ISBN 978-0-521-40605-5.
+\newblock \doi{10.1017/CBO9780511813658}.
+
+\bibitem[Yang et~al.(2024)Yang, Yang, Zhang, Hui, et~al.]{qwen2024qwen25}
+Yang, A., Yang, B., Zhang, B., Hui, B., et~al.
+\newblock Qwen2.5 technical report.
+\newblock arXiv preprint arXiv:2412.15115, 2024.
+
+\bibitem[Zachary(2007)]{zachary2007note}
+Zachary, S.
+\newblock A note on insensitivity in stochastic networks.
+\newblock \emph{Journal of Applied Probability}, 44\penalty0 (1):\penalty0
+  238--248, 2007.
+\newblock \doi{10.1239/jap/1175267175}.
+
+\bibitem[Zheng et~al.(2024)Zheng, Yin, Xie, Sun, Huang, Yu, Cao, Kozyrakis,
+  Stoica, Gonzalez, Barrett, and Sheng]{zheng2024sglang}
+Zheng, L., Yin, L., Xie, Z., Sun, C., Huang, J., Yu, C.~H., Cao, S., Kozyrakis,
+  C., Stoica, I., Gonzalez, J.~E., Barrett, C., and Sheng, Y.
+\newblock {SGLang}: Efficient execution of structured language model programs.
+\newblock In \emph{Advances in Neural Information Processing Systems 37
+  (NeurIPS 2024)}, pp.\  62557--62583, 2024.
+\newblock \doi{10.52202/079017-2000}.
+
+\end{thebibliography}

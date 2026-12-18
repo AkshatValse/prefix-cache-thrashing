@@ -1,0 +1,66 @@
+# CAPRULE2 cell S arm NONE (no cap) at 1.15 x lambda_ref on the A40. Forked from caprule-reg configs/caprule/caprule_s_none.yaml (icml/cap-rule 8e35d5e4, sha256 0c537051c4a40aa880c78ebe4be91f6ae5627049d9a5e4e0b65e5b6d028909ca) by paper_icml/caprule2_2026-12-10 (PLAN_CAPRULE2.md Sec. 2); changed: this line, research_question, assumptions_note, arrivals.lambda_ref, arrivals.uncached_tokens_ref, gate.n_cap, meta.hardware, meta.notes. The references resolve from the tree's top to configs/caprule2/calibration_t2.json, written once by make_run_list.py at the inputs commit.
+research_question: 'CAPRULE2 (paper_icml/caprule2_2026-12-10/PLAN_CAPRULE2.md): does the cap the model''s
+  rule picks (n*) keep up after the 200-session burst on a 48 GB A40, with the smaller cap n* - 2
+  and cap 20 beside it and no cap as the control? Arms NONE, CAPNS, CAPLO, CAP20.'
+assumptions_note: Cell S on the A40, arm NONE (no cap) at 1.15 x lambda_ref of the A40 calibration (cell
+  C1; n* from cell C2), pool 300,000 tokens, prefix cache on; CAPRULE's cell S config otherwise unchanged
+  (BASE's E2 burst law). Seeds are set by the job (--set run.seed). metrics.drop_suffixes [] keeps the
+  TTFT histogram buckets.
+server:
+  base_url: http://127.0.0.1:8000
+  model: Qwen/Qwen2.5-7B-Instruct
+  request_timeout_s: 7200
+  extra_body:
+    ignore_eos: true
+    repetition_penalty: 1.0
+    top_p: 1.0
+  request_token_ids: false
+workload:
+  prompt_mode: tokens
+  initial_context_tokens: 2000
+  new_prompt_tokens: 550
+  decode_tokens: 100
+  mean_turns: 15
+  max_turns: 60
+  tool_time_mean_s: 5.0
+  tool_time_dist: exp
+  token_id_low: 1000
+  token_id_high: 100000
+  output_feedback: auto
+arrivals:
+  kind: constant
+  rate_mult: 1.15
+  lambda_ref: configs/caprule2/calibration_t2.json:lambda_miss_turns_based
+  uncached_tokens_ref: configs/caprule2/calibration_t2.json:all_miss_uncached_tokens_per_s
+  burst:
+    n: 200
+    t_s: 1200
+    width_s: 60
+  analysis_t_burst_s: 1200
+gate:
+  n_cap: null
+run:
+  duration_s: 8700
+  seed: 0
+  max_inflight: 4000
+  max_errors: 100
+  preflight_wait_s: 120
+metrics:
+  enabled: true
+  interval_s: 5.0
+  drop_suffixes: []
+canary:
+  tokens: 1024
+  resident_min_frac: 0.5
+  max_cached_after_flush: 15
+  idle_wait_s: 120
+  idle_poll_s: 2
+  kv_in_use_max: 0.02
+meta:
+  hardware: set by the job
+  engine_label: sglang-fcfs-r1-caprule
+  arm: burst
+  notes: CAPRULE2 S none
+output:
+  root: results
+  name: agentload_caprule

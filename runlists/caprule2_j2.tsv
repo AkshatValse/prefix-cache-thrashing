@@ -1,0 +1,28 @@
+# CAPRULE2 S (T2) job J2 of 2, layout 4w: cell S at 1.15 x lref on a 48 GB A40, pool 300000 tokens, prefix cache on; arms NONE, CAPNS, CAPLO, CAP20; 8700 s runs, burst of 200 at 1,200 s.
+# job: bash slurm/delta_submit.sh gpuA40x4 12:30:00 MODE=fleet_calib RADIX=1 FLEET_RUNS=runlists/caprule2_j2.tsv FLEET_KV_TOKENS=300000 FLEET_CALIB_SALT=1 OUTPUT_FEEDBACK=server
+# plan (slurm/fleet_tool.py plan_seconds, the helper's allowances): planned 41330 s + TIME_MARGIN_S 300 + helper 60 = 41690 s; limit 12:30:00 = 45000 s; margin 3310 s; worst 25.00 GPU-h (4 GPUs x 12.5000 h x 0.5)
+# generator: paper_icml/caprule2_2026-12-10/make_run_list.py (PLAN_CAPRULE2.md); columns: run config seed arm planned_s engine (six fields, no sets field)
+# seeds: 1725 1726 1727 1728 (waves 5 to 8 of 8); rotation: wave w, engine e_j runs arm A[(j + w - 1) mod 4], A = NONE CAPNS CAPLO CAP20
+# inputs: configs/caprule2/calibration_t2.json sha256 ed6c9ec31b5714f76d5c1ac48b4936c02f56c573742011c95cc02054dd5dd920; case n*; n* 7; lref 0.0371177 sessions/s; CAPNS (cap 7, r_B 1.9334 lref, ceiling 2.4196 lref, predicted HITS KEPT and KEEPS UP, r_B_at_or_above_rate); CAPLO (cap 5, r_B 1.5283 lref, ceiling 1.7283 lref, predicted HITS KEPT and KEEPS UP, r_B_at_or_above_rate)
+# calibration: C1 calibration_C1.json sha256 cd93bf397d74e42bf772da30f1300b7e61b58dbfdeb3a789a82c7a73f32a2a7d jobs 25157206; C2 calibration_C2.json sha256 18fbdaee31c9abdf4b2216552aadc02b0b9f6a652cc5a0a836dd1fb875b8d422 jobs 25157217
+# layout: 4w (L = -224 s <= 800 s; C1 waves 2-3, lane table rows whose rerun_tag is null; PLAN_CAPRULE2.md Sec. 3)
+# wave 1: e0 NONE, e1 CAPNS, e2 CAPLO, e3 CAP20 (seed 1725)
+# wave 2: e0 CAPNS, e1 CAPLO, e2 CAP20, e3 NONE (seed 1726)
+# wave 3: e0 CAPLO, e1 CAP20, e2 NONE, e3 CAPNS (seed 1727)
+# wave 4: e0 CAP20, e1 NONE, e2 CAPNS, e3 CAPLO (seed 1728)
+CR2-NONE-s1725	configs/caprule2/cr2_none.yaml	1725	burst	8700	e0
+CR2-CAPNS-s1725	configs/caprule2/cr2_capns.yaml	1725	capped	8700	e1
+CR2-CAPLO-s1725	configs/caprule2/cr2_caplo.yaml	1725	capped	8700	e2
+CR2-CAP20-s1725	configs/caprule2/cr2_cap20.yaml	1725	capped	8700	e3
+CR2-CAPNS-s1726	configs/caprule2/cr2_capns.yaml	1726	capped	8700	e0
+CR2-CAPLO-s1726	configs/caprule2/cr2_caplo.yaml	1726	capped	8700	e1
+CR2-CAP20-s1726	configs/caprule2/cr2_cap20.yaml	1726	capped	8700	e2
+CR2-NONE-s1726	configs/caprule2/cr2_none.yaml	1726	burst	8700	e3
+CR2-CAPLO-s1727	configs/caprule2/cr2_caplo.yaml	1727	capped	8700	e0
+CR2-CAP20-s1727	configs/caprule2/cr2_cap20.yaml	1727	capped	8700	e1
+CR2-NONE-s1727	configs/caprule2/cr2_none.yaml	1727	burst	8700	e2
+CR2-CAPNS-s1727	configs/caprule2/cr2_capns.yaml	1727	capped	8700	e3
+CR2-CAP20-s1728	configs/caprule2/cr2_cap20.yaml	1728	capped	8700	e0
+CR2-NONE-s1728	configs/caprule2/cr2_none.yaml	1728	burst	8700	e1
+CR2-CAPNS-s1728	configs/caprule2/cr2_capns.yaml	1728	capped	8700	e2
+CR2-CAPLO-s1728	configs/caprule2/cr2_caplo.yaml	1728	capped	8700	e3

@@ -1,0 +1,12 @@
+arm,name,end_state,first_reply_p95_s,on_time_sessions_per_s
+NOBURST,no burst (reference),kept,1.88,0.1198
+SHED,shed at n,kept,1.93,0.1218
+SHEDLAT,shed on latency,kept,8.88,0.1059
+PARK,parking,kept,646.0,0.1011
+HEADROOM,headroom admission,kept,690.0,0.0854
+CAP,session cap,kept,803.0,0.0791
+AIMDS,"AIMD window, scaled",kept,790.0,0.07
+AIMD,AIMD window,kept,803.0,0.0686
+NONE,trapped group,trapped,184.0,0.0135
+TTLS,trapped group,trapped,181.0,0.0137
+TTLH,trapped group,trapped,184.0,0.0135

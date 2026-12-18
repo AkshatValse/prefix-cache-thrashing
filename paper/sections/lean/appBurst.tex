@@ -1,0 +1,420 @@
+\providecommand{\supp}[1]{\ref*{S-#1}}
+\providecommand{\psref}[1]{\ifcsname r@#1\endcsname\ref{#1}\else\ref{#1}\fi}
+
+\subsection{After a burst: the trap with probability at least an explicit bound}\label{BU:sec}
+
+This sub-section bounds a time after a burst. We prove, for the
+calibrated model at \num{GBPOOL300} tokens in keep mode, (a) a pathwise form of the miss certificate with the actual context
+sizes, for every server of Definition~\ref{A:modelK}; and (b) that a burst of $B$ sessions with turn counts of the
+law of $T$ keeps the hypothesis of (a) for ever with probability at least an explicit bound, for every server of total
+rate at most one that is blind to the turn counts and has at most $\kappa_s$ of the requests sent from the start of
+the burst on partly served at a time. On that event the path is trapped from the end of the burst window, or from the
+end of the last tool call in progress at time~$0$ if that is later. The long proofs are in
+App.~\ref{BU:S-sec}. App.~\ref{BU:W-sec} adds, for the servers with $\kappa_s=1$, a second bound for a burst
+spread over a window, larger at the tests' burst (Theorem~\ref{BU:W-thm}). Every statement is about \modelK; none is about an engine.
+
+\paragraph{Setting.} We assume (T1), (T2), (T3), (T5) and (T8) of App.~\ref{TM:sec-set} with the calibrated data of
+App.~\ref{CN:numbers}: $e_k=x_k=\num{GBMODE1}+\num{GBMODG}(k-1)$ tokens for $k\le K=\num{GBMODK}$; $c^m_k=a'+b\,x_k$ with $a'=a-\num{BUAPSHIFT}\,b>0$, so
+$c^m_k$ increases in $k$; $c^h_1=c^m_1$ and $c^h_k=c_{\min}$ for $k\ge2$; $q=\num{BUQ}$; $\bar z=5$\,s; keep mode;
+$\poolM=\num{GBPOOL300}$; $\lambda=r\lmiss$ with $r>0$ ($\lmiss=\lref$ here); we put $c^m_0=0$. Fix $t_b\ge0$ and $w\ge0$,
+and put $t_0=t_b+w$; the $B$ burst sessions, at deterministic times in $[t_b,t_0]$, are the only burst sessions. The
+\emph{tracked} sessions are the burst sessions and the fresh sessions with epoch $>t_b$. Let $t_n$ be the time of the
+$n$-th event, $X_n$ the event state after it (so $X(t)=X_n$ for the largest $n$ with $t_n\le t$), and
+$n_0=\max\{n:t_n\le t_0\}$, so $X(t_0)=X_{n_0}$. For an event state $X_n$, $\Phi(X_n)$ is the sum of $x_{k(q)}$ over
+the outstanding requests $q$ of tracked sessions in $X_n$ ($k(q)$ the turn index): a sum of context sizes, not the
+occupancy of the pool. Put
+\[n_\zeta=\min\{n\ge n_0:\Phi(X_n)\le\poolM-x_1\},\]
+$\zeta=\max(t_{n_\zeta},t_0)$, with $\min\emptyset=\infty$; $\poolM-x_1=\num{BULEVEL}$ tokens. $\mathcal C_0$, $\sigma_0$
+and $T_{\rm trap}$ are those of App.~\ref{A:sec-model} and App.~\ref{TM:sec-set}.
+
+\paragraph{The servers.} Besides (C), (R) and (T7) we use two hypotheses.
+(T9$^+$) \emph{Blindness for the tracked sessions:} (T9), asked also for the fresh sessions that arrive after $t_b$,
+and read as a property of the server's rule on every history (item~\ref{A:modelK-con} defines the rule on every
+history, realized or not). (P$_\kappa$) \emph{At most $\kappa_s$ partly served:} on every path, at every time, at most
+$\kappa_s$ of the requests sent at or after $t_b$, the requests of the initial state not counted, have received
+positive service and are not completed. This bounds the requests partly served, not those served at an instant. Both
+hypotheses depend on the setting ($t_b$, the burst and the initial state). $\mathfrak S(\kappa_s)$ is the class of
+servers that obey (C), (R), (T7), (T9$^+$) and (P$_\kappa$).
+
+\begin{proposition}[Members of the class]\label{BU:prop-class}
+(i) Every server of Definition~\ref{A:modelK} at this pool obeys (P$_\kappa$) with $\kappa_s=\num{SRL300}$; so
+$\mathfrak S(\num{SRL300})$ contains every server that obeys (C), (R), (T7) and (T9$^+$), for instance unit-rate
+processor sharing and unit-rate round robin among the running requests (the rate passes between them by turns; no
+request leaves the running set before it completes, so this is not a preemption in the sense of App.~\ref{PE:sec}),
+both with greedy FCFS admission.
+(ii) The \emph{serial server}, the unit-rate server that gives rate $1$ to the running request admitted first, with
+greedy FCFS admission (or any admission rule that does not read turn counts), is in $\mathfrak S(1)$: it serves the
+admitted requests one at a time, each to completion, in the order of admission.
+(iii) Let $\num{SRL300}$ or more burst sessions arrive at one instant into a system in which no request runs or waits.
+Under unit-rate processor sharing, and under unit-rate round robin with a quantum below $c^m_1$, both with greedy FCFS
+admission, almost surely $\num{SRL300}$ requests sent at that instant are partly served just after it (after
+$\num{SRL300}$ quanta under round robin). So for such a burst neither server is in a class $\mathfrak S(\kappa_s)$ with
+$\kappa_s<\num{SRL300}$.
+\end{proposition}
+\begin{proof}
+(i) By (C) a request is served only while it runs, and it runs until it completes (the endogenous events are
+admissions and completions, item~\ref{A:modelK-con}); so a partly served request runs, and by (Inv) and (H1) at most
+$\lfloor\poolM/e_{\min}\rfloor=\num{SRL300}$ requests run. Processor sharing and round robin obey (C), (R) and (T7);
+their rates and admissions read only the events, the running set, the admission order and the reservations, never a
+turn count, as for (T9) in App.~\ref{TM:sec-set}, so they obey (T9$^+$). (ii) (C), (R), (T7) are immediate. A request
+not of the initial state is served only once every request admitted before it has completed, and then until it
+completes: at most one such request is partly served. In keep mode its rates, admissions, hit decisions and evictions
+read only the events and the reservations $x_k$, never a turn count, on every history. (iii) Almost surely no other
+request is sent at that instant (the fresh epochs and the tool times have densities). With greedy FCFS admission
+$\num{SRL300}$ first turns are admitted at that instant, idle items being evicted on demand
+($\num{SRL300}\cdot\num{GBMODE1}\le\poolM<\num{RTNCHEAD}\cdot\num{GBMODE1}$), and just after it (after $\num{SRL300}$ quanta under round robin)
+all have positive service and none has completed, since each has work $c^m_1$.
+\end{proof}
+
+So (P$_\kappa$) with $\kappa_s=1$ is not the property of serving one request at each instant: round robin with greedy
+FCFS admission and a quantum below $c^m_1$ has that property, and under the burst of (iii) it has $\num{SRL300}$
+requests partly served. A server that keeps at most one request running and obeys (C), (R), (T7) and (T9$^+$) is in
+$\mathfrak S(1)$, since a partly served request runs.
+
+\paragraph{The potential.} For $\theta>0$ let $F_\theta(y)=-\theta^{-1}\log(1-q+q\,e^{-\theta y})$, $y\ge0$. For
+$\theta,\kappa>0$, a vector $\psi=(\psi_1,\dots,\psi_{K+1})$ is \emph{admissible} if $\psi_{K+1}=0$ and, for $k\le K$,
+\begin{equation}\label{BU:eq-adm}
+0<\psi_k\le x_k,\qquad\psi_k\le\kappa\,c^m_k+F_\theta(\psi_{k+1}).
+\end{equation}
+The backward recursion $\psi_k=\min\{x_k,\kappa c^m_k+F_\theta(\psi_{k+1})\}$ gives one; it is the one used for the
+numbers. Put $\bar\chi=\theta^{-1}\log(q+(1-q)e^{\theta\psi_1})$, $\chi_{\rm post}=(\bar\chi-\kappa c_{\min})^+$,
+$\lambda_\theta=\lambda(1-e^{-\theta\psi_1})/\theta$, $\gamma=\lambda_\theta-\kappa$,
+$k_1=\max\{k\in\{0,\dots,\num{BUK1MAX}\}:\psi_i\ge\psi_1\text{ for }2\le i\le k+1\}$ ($k=0$ always qualifies),
+$P_s=\min\{w,\kappa_sc^m_{k_1},\kappa_sa'+b\poolM\}$ and
+\[\Lambda_0=\psi_1B+\lambda_\theta w-\max\Big\{\frac{\bar\chi w}{c_{\min}},\frac{(\bar\chi+\chi_{\rm post})w}{c^m_1}
+\Big\}-\kappa P_s.\]
+For $\vartheta,h>0$ let $\psi_{\max}=\max_k\psi_k$, $\mathbf 1_w=\mathbf 1\{w>0\}$, $d_k=e^{\vartheta\psi_{k+1}}-1$,
+\begin{gather*}
+\rho_*=\max\{\max_{1\le k<K}d_k/c^m_k,\ \mathbf 1_wd_0/c_{\min}\},\\
+\nu_*=\max\{\max_{1\le k<K}d_k/x_k,\ \mathbf 1_wd_0/x_1\},
+\end{gather*}
+$\beta_s=\min\{\kappa_s(e^{\vartheta\psi_{\max}}-1),\poolM\nu_*\}$ and $C_\Xi=\rho_*(\bar z+h)+\beta_s$.
+
+\begin{theorem}[The trap after a burst, with a lower bound on its probability]\label{BU:thm}
+Assume the setting above and any finite deterministic initial state.
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=1pt]
+\item \emph{(Pathwise; every server of Definition~\ref{A:modelK}.)} Every follow-up that ends a tool call
+$c\notin\mathcal C_0$ and is sent at an event of index in $(n_0,n_\zeta]$ misses. Hence on $\{\zeta=\infty\}$: every
+follow-up sent after $t_0$ that does not end a tool call in progress at time $0$ misses; $T_{\rm trap}\le\max(t_0,
+\sigma_0)$; and in every event state $X_n$ with $n\ge n_0$, in particular in $X(t)$ for every $t\ge t_0$, the contexts
+of the outstanding requests of the tracked sessions sum to more than $\poolM-x_1$, so at least $8$ requests are
+outstanding (nothing more is implied about their number).
+\item Assume a server of $\mathfrak S(\kappa_s)$. Let $\theta,\kappa>0$, $\psi$ admissible, $\vartheta,h,y>0$ with
+$\gamma>0$, and $m_0=\Lambda_0-y-(\poolM-x_1)$. Then $P(\zeta<\infty)\le\varepsilon:=e^{-\theta y}+\varepsilon_T+
+\varepsilon_d$, with
+\[\varepsilon_T=\frac{e^{C_\Xi-\vartheta m_0}}{1-e^{-\vartheta\gamma h}},\]
+$\varepsilon_d=(B+\lambda w)\,P(\mathrm{Poisson}(w/\bar z)\ge k_1-1)$ for $w>0$ and $\varepsilon_d=0$ for $w=0$. The
+bound is below one only if $m_0>0$.
+\end{enumerate}
+The bound does not depend on the initial state, on $t_b$, or on where in $[t_b,t_0]$ the burst sessions arrive.
+\end{theorem}
+
+\begin{proof}[Proof of (a)]
+The calibrated sizes obey (H1), (H2), so Lemma~\ref{A:ST-A2b}, which allows any lower bounds $\underline x_q\le x_q$
+known at the send, applies with $\underline x_q=x_q=x_{k(q)}$ in keep mode, for any server. Let the event
+$n\in(n_0,n_\zeta]$ be the send of $Q=(i,k+1)$ that ends $(i,k)\notin\mathcal C_0$. The state just before the send is
+$X_{n-1}$ with $n-1\in[n_0,n_\zeta)$, so $\Phi(X_{n-1})>\poolM-x_1$. Session $i$ is in a tool call in $X_{n-1}$, so
+every outstanding tracked request there belongs to another session, and
+$\sum_{q}\underline x_q+s_i\ge\Phi(X_{n-1})+x_1>\poolM$ ($s_i=x_k\ge x_1$): $Q$ misses. On $\{\zeta=\infty\}$ every
+send at a time $>t_0$ has index $>n_0$, so a follow-up that hits is sent by $t_0$ or ends a tool call of
+$\mathcal C_0$, hence is sent by $\max(t_0,\sigma_0)$. $\Phi(X_n)>\poolM-x_1$ for $n\ge n_0$ by the definition of
+$n_\zeta$; and $7\cdot\num{GBMODEMAX}<\num{BULEVEL}$ gives the $8$ requests.
+\end{proof}
+
+\paragraph{Proof of (b): the steps.} Fix the parameters. We list the steps; the new ones are proved here, the
+others in App.~\ref{BU:S-sec}.
+
+\emph{Coins.} Realize the turn counts of the tracked sessions by coins: $T_j=\min(\{k<K:\xi_{j,k}=1\}\cup\{K\})$ with
+i.i.d.\ Bernoulli$(1-q)$ coins, independent of the other data $\mathcal D$ (the fresh sessions up to $t_b$ keep
+i.i.d.\ turn counts in $\mathcal D$; the law of the model is unchanged). List the tracked completions in event order,
+the $l$-th being $(j_l,k_l)$ at the event $n_l$ and time $\tau_l$; put $\xi_l=\xi_{j_l,k_l}$ if it exists and $k_l<K$,
+and an independent coin $\eta_l$ otherwise; $\mathcal G_l=\sigma(\mathcal D,\xi_1,\dots,\xi_l)$.
+
+\begin{lemma}[Fresh coins for every tracked session]\label{BU:lem-coins}
+Under (T9$^+$), for every $l\ge1$: $n_l$, $\tau_l$, $(j_l,k_l)$ and the first $n_l$ events are
+$\mathcal G_{l-1}$-measurable, and $P(\xi_l=1\mid\mathcal G_{l-1})=1-q$ almost surely.
+\end{lemma}
+\noindent The proof is in App.~\ref{BU:S-coins}.
+
+\emph{Values.} A tracked session is \emph{early} in $X_n$ if it has completed a turn at a time $\le t_0$ and sent
+nothing after $t_0$, and \emph{late} otherwise; its value is $\psi_1$ if early and $\psi_k$ if late, $k$ the turn index
+of its outstanding or next request. $\Psi(X_n)$ sums the values of the tracked sessions present, $\Theta(X_n)$ those in
+a tool call. As $\psi_k\le x_k$ and $\psi_1\le x_1$, $\Phi\ge\Psi-\Theta$ (V1). A completion is early if
+$\tau_l\le t_0$ or its request was sent by $t_0$ and $k_l\ge2$; a \emph{switch} is the first send after $t_0$ of an
+early session. $\Psi$ then changes by $-\psi_1$ at an early completion that ends its session, by
+$(1-\delta_l)\psi_{k_l+1}-\psi_{k_l}$ at a late one ($\delta_l=1$ if the session ends), by $\psi_k-\psi_1$ at a switch
+to turn $k$, by $\psi_1$ at an arrival, and not otherwise (V2) (App.~\ref{BU:S-val}).
+
+\emph{Depth and accounting.} For $w>0$ let $G_d$ be the event that for no burst session and no fresh session with
+epoch in $(t_b,t_0]$ the first $\max(k_1-1,0)$ tool times sum to at most $w$ (an empty sum is $0$); for $w=0$, $G_d$
+is the whole space. Markov's inequality and (T2) give $P(G_d^c)\le\varepsilon_d$. On $G_d$, if $w>0$, early
+completions have $k_l\le k_1<K$ and every switch is to a turn $k\le k_1+1$, so $\psi_k\ge\psi_1$. If $w=0$ there is no
+early completion and no switch at all: each tracked request is sent at or after $t_b=t_0$ and has positive work,
+served at rate at most one ((C), (T7)). With (C), (T7) and (P$_\kappa$), on $G_d$, the early completions and the late
+work satisfy, for $n_0\le n\le n_\zeta$, $\bar\chi N^{\rm e}_n+\kappa S_n\le\Lambda'+\kappa(t_n-t_0)^+$, where
+$N^{\rm e}_n$ counts the early completions and $S_n$ sums $c^m_{k_l}$ over the late ones among the first $n$ events,
+and $\Lambda'=\psi_1B+\lambda_\theta w-\Lambda_0$ (App.~\ref{BU:S-acc}; a late completion is that of a turn~1
+or of a follow-up that misses by (a), so its work is $c^m_{k_l}$).
+
+\emph{The supermartingale.} Let $f_l=e^{\theta\psi_1\xi_l-\theta\bar\chi}$ for an early completion with $k_l<K$,
+$f_l=e^{\theta\psi_{k_l}-\theta(1-\delta_l)\psi_{k_l+1}-\theta\kappa c^m_{k_l}}$ for a late one, $f_l=1$ otherwise. By
+Lemma~\ref{BU:lem-coins} and \eqref{BU:eq-adm}, $E[f_l\mid\mathcal G_{l-1}]\le1$. With
+$\mathsf A_t=e^{-\theta\psi_1N(t_b,t]+\theta\lambda_\theta(t-t_b)}$, a martingale in the arrivals, the product
+$\Upsilon=\mathsf A_\rho\prod_{i\le l}f_i$, taken along the tracked completion epochs with $t_0$ inserted, has
+$P(\sup\Upsilon\ge e^{\theta y})\le e^{-\theta y}$ (App.~\ref{BU:S-ville}: the coin step and the arrival
+step are two expectation inequalities that chain; optional sampling at bounded stopping times needs no usual
+conditions). On $G_Z=\{\sup\Upsilon<e^{\theta y}\}\cap G_d$, at $n=n_0$ and at every tracked completion $n=n_l$ after
+$t_0$ with $n\le n_\zeta$, (V2) and the accounting give
+\begin{equation}\label{BU:eq-low}
+\Psi(X_n)>\Lambda_0+\gamma\,(\max(t_n,t_0)-t_0)-y,
+\end{equation}
+since almost surely no epoch is a completion time (App.~\ref{BU:S-null}), so the tracked arrivals by $t_n$
+number $B+N(t_b,\max(t_n,t_0)]$.
+
+\emph{Sessions in tool calls.} A tracked tool call $c=(j,k)$ starts at the completion of $(j,k)$ (event $n_c$, time
+$L_c$) and ends at $\Gamma_c=L_c+Z_c$; its weight $g_c$ is $\psi_1$ if that completion is early and $\psi_{k+1}$ if
+late, the value of $j$ during $c$. For $t_0\le u\le u'$ let $\Xi(u,u')$ be the sum of $g_c$ over the tracked tool
+calls with $n_c\le n_\zeta$, $L_c\le u'$ and $\Gamma_c\ge u$.
+
+\begin{lemma}[Weighted tool calls]\label{BU:lem-tool}
+Under (C), (R), (T7) and (P$_\kappa$), $E[e^{\vartheta\,\Xi(u,u')}]\le e^{\rho_*(\bar z+u'-u)+\beta_s}$.
+\end{lemma}
+\begin{proof}
+\emph{Step 1 (every locally finite path).} For $s<s'$ the sum of $\varphi_c=e^{\vartheta g_c}-1$ over the tracked
+tool calls with $n_c\le n_\zeta$ and $L_c\in(s,s']$ is at most $\rho_*(s'-s)+\beta_s$. These start at distinct
+tracked completions in $(s,s']$. The completed requests not partly served at $s$ received all their work in $(s,s']$,
+at most $s'-s$ in all by (T7), and $\varphi_c$ is at most $\rho_*$ times the work: an early completion has work
+$\ge c_{\min}$ and $\varphi_c=d_0$ (early completions exist only if $w>0$); a late one of turn $k$ before $n_\zeta$ is
+a turn~1 or a follow-up that misses by (a), of work $c^m_k$, and $\varphi_c=d_k$. The tracked requests partly served
+at $s$ (none is of the initial state) are at most $\kappa_s$ by (P$_\kappa$), each with
+$\varphi_c\le e^{\vartheta\psi_{\max}}-1$; they run at $s$, so their contexts sum to at most $\poolM$ by (Inv), and
+$\varphi_c\le\nu_*x_k$: their sum is at most $\poolM\nu_*$.
+\emph{Steps 2 and 3} are those of the proof of Lemma~\ref{TT:lemT}, with the weights $g_c$: the product
+$D_n=\prod_{m\le n}e^{\vartheta g_mI_m}/(1+\varphi_mp_m)$ has $E[D_n]=1$, because $g_m$ and
+$\mathbf 1\{m\le n_\zeta\}$ are functions of the first $m$ events and, as in ($\alpha$), ($\beta$) there
+(Lemmas~\ref{A:T1-LemG}, \ref{A:FM-LemS}, \ref{A:T1-PathMeas}), $Z_c$ is independent of the rest with law
+$\mathrm{Exp}(\bar z)$; and Step~1 integrated against that law bounds $\sum\varphi_mp_m$ by $\rho_*(\bar z+u'-u)+
+\beta_s$ (App.~\ref{BU:S-tool}).
+\end{proof}
+
+\begin{proof}[Proof of (b)]
+Let $u_i=t_0+ih$, $\Xi_i=\Xi(u_i,u_i+h)$, $m_i=m_0+\gamma ih$ and $G_T=\{\Xi_i\le m_i\ \forall i\}$. By Markov's
+inequality (valid for every real $m_i$) and Lemma~\ref{BU:lem-tool}, $P(G_T^c)\le\sum_ie^{C_\Xi-\vartheta m_0-
+\vartheta\gamma hi}=\varepsilon_T$, so $P((G_Z\cap G_T)^c)\le\varepsilon$. Suppose $\zeta<\infty$ on $G_Z\cap G_T$
+(off a null set) and let $n=n_\zeta$. Either $n=n_0$, or $n>n_0$ and the $n$-th event lowered $\Phi$ at a time $>t_0$,
+which only a tracked completion does; in both cases \eqref{BU:eq-low} holds with $s=\zeta-t_0$ in place of
+$\max(t_n,t_0)-t_0$. Let $i=\lfloor s/h\rfloor$. A tracked session in a tool call
+$c$ in $X_n$ has $n_c\le n$, $L_c\le\zeta\le u_i+h$ and $\Gamma_c\ge\zeta\ge u_i$, and its value is $g_c$; so
+$\Theta(X_n)\le\Xi_i\le m_0+\gamma s$, using $\gamma>0$. By (V1), $\Phi(X_n)\ge\Psi(X_n)-\Theta(X_n)>\Lambda_0-y-m_0=
+\poolM-x_1$, against the definition of $n_\zeta$. If $m_0\le0$, $\varepsilon_T\ge e^{C_\Xi}\ge1$.
+\end{proof}
+
+\paragraph{Numbers.} Table~\ref{BU:tab} gives $1-\varepsilon$ in the calibrated model, optimised over
+$(\theta,\vartheta,h,y)$ on a grid (two sizes, $\num{BUNK142W0R165T99}$ and $\num{BUNK142W60R165T99}$, from a finer search; App.~\ref{BU:S-num}), with
+$\kappa$ just above the least value that gives $\psi_1=x_1$ and $\psi$ built by the recursion at that $\kappa$; every
+printed value was evaluated again at its parameters in \num{BUDIG60}- and \num{BUDIG90}-digit decimal arithmetic from exact fractions, and
+is rounded down (App.~\ref{BU:S-num}). At every entry $k_1\in\{\num{BUK1LO},\num{BUK1MID},\num{BUK1HI}\}$.
+Its rows take two server classes. $\kappa_s=1$: a server that, of the requests sent from $t_b$ on (the requests of the
+initial state not counted), has at most one partly served at any time (for example the serial server of
+Proposition~\ref{BU:prop-class}(ii), which serves the admitted requests one at a time, each to completion, in the order
+of admission). $\kappa_s=\num{SRL300}$: every server of the model that obeys (C), (R), (T7) and (T9$^+$)
+(Proposition~\ref{BU:prop-class}; processor sharing among them).
+
+\begin{table*}[t]\centering\small
+\caption{Theorem~\ref{BU:thm}(b) in the calibrated model (\num{GBPOOL300} tokens, keep mode): lower bounds on
+$P(\zeta=\infty)$, rounded down, for the two server classes $\kappa_s$ defined above and bursts at one instant ($w=0$)
+or within $w=\num{BUW60}$\,s; last columns: the smallest $B$ found with $1-\varepsilon\ge\num{BUTGT90}$ and
+$\ge\num{BUTGT99}$ (sufficient sizes, not thresholds of the theorem or of the model). A dash: no grid point gives
+$\varepsilon<1$.}\label{BU:tab}
+\begin{tabular}{@{}rrr|rrrrrrr|rr@{}}\toprule
+$\kappa_s$&$w$ (s)&$r$&$B=\num{BUB200}$&\num{BUB225}&\num{BUB250}&\num{BUB300}&\num{BUB400}&\num{BUB450}&\num{BUB500}&$\num{BUTGT90}$&$\num{BUTGT99}$\\\midrule
+1&0&\num{BURATE135}&\num{BUPK1W0R135B200}&\num{BUPK1W0R135B225}&\num{BUPK1W0R135B250}&\num{BUPK1W0R135B300}&\num{BUPK1W0R135B400}&\num{BUPK1W0R135B450}&\num{BUPK1W0R135B500}&\num{BUNK1W0R135T90}&\num{BUNK1W0R135T99}\\
+1&0&\num{BURATE165}&\num{BUPK1W0R165B200}&\num{BUPK1W0R165B225}&\num{BUPK1W0R165B250}&\num{BUPK1W0R165B300}&\num{BUPK1W0R165B400}&\num{BUPK1W0R165B450}&\num{BUPK1W0R165B500}&\num{BUNK1W0R165T90}&\num{BUNK1W0R165T99}\\
+1&\num{BUW60}&\num{BURATE135}&\num{BUPK1W60R135B200}&\num{BUPK1W60R135B225}&\num{BUPK1W60R135B250}&\num{BUPK1W60R135B300}&\num{BUPK1W60R135B400}&\num{BUPK1W60R135B450}&\num{BUPK1W60R135B500}&\num{BUNK1W60R135T90}&\num{BUNK1W60R135T99}\\
+1&\num{BUW60}&\num{BURATE165}&\num{BUPK1W60R165B200}&\num{BUPK1W60R165B225}&\num{BUPK1W60R165B250}&\num{BUPK1W60R165B300}&\num{BUPK1W60R165B400}&\num{BUPK1W60R165B450}&\num{BUPK1W60R165B500}&\num{BUNK1W60R165T90}&\num{BUNK1W60R165T99}\\
+\num{SRL300}&0&\num{BURATE135}&--&--&--&--&\num{BUPK142W0R135B400}&\num{BUPK142W0R135B450}&\num{BUPK142W0R135B500}&\num{BUNK142W0R135T90}&\num{BUNK142W0R135T99}\\
+\num{SRL300}&0&\num{BURATE165}&--&--&--&--&\num{BUPK142W0R165B400}&\num{BUPK142W0R165B450}&\num{BUPK142W0R165B500}&\num{BUNK142W0R165T90}&\num{BUNK142W0R165T99}\\
+\num{SRL300}&\num{BUW60}&\num{BURATE135}&--&--&--&--&\num{BUPK142W60R135B400}&\num{BUPK142W60R135B450}&\num{BUPK142W60R135B500}&\num{BUNK142W60R135T90}&\num{BUNK142W60R135T99}\\
+\num{SRL300}&\num{BUW60}&\num{BURATE165}&--&--&--&--&\num{BUPK142W60R165B400}&\num{BUPK142W60R165B450}&\num{BUPK142W60R165B500}&\num{BUNK142W60R165T90}&\num{BUNK142W60R165T99}\\\bottomrule
+\end{tabular}
+\end{table*}
+
+So at $\num{BURATE135}\,\lref$, for a server of $\mathfrak S(1)$ and a burst of $\num{BUB200}$ sessions arriving at
+one instant, $P(\zeta=\infty)\ge\num{BUPK1W0R135B200D3}$ ($\num{BUPK1W0R165B200D3}$ at $\num{BURATE165}\,\lref$); for a
+burst spread anyhow over a minute the bound reaches $\num{BUTGT90}$ at $\num{BUNK1W60R135T90}$ and
+$\num{BUNK1W60R165T90}$ sessions ($\num{BURATE135}$ and $\num{BURATE165}\,\lref$).
+For every blind server of total rate at most one, processor sharing included, it reaches $\num{BUTGT90}$ at
+$\num{BUNK142W0R135T90}$ and $\num{BUNK142W0R165T90}$ sessions arriving together and at $\num{BUNK142W60R135T90}$ and
+$\num{BUNK142W60R165T90}$ within a minute.
+Theorem~\ref{BU:thm} gives little for the tests' burst, \num{TMCASCB} sessions within \num{TMCASCW}: for
+$\mathfrak S(1)$ its bound is $\num{BUPK1W60R135B200D3}$ and $\num{BUPK1W60R165B200D2}$ ($\num{BURATE135}$ and
+$\num{BURATE165}\,\lref$), and for $\mathfrak S(\num{SRL300})$ the search finds no bound below one.
+Theorem~\ref{BU:W-thm} gives larger bounds for the servers of $\mathfrak S(1)$, the largest for those that serve the
+tracked requests in the order of sending (App.~\ref{BU:W-sec}); for $\mathfrak S(\num{SRL300})$, processor sharing
+among it, nothing more is proved, and Conjecture~\ref{TM:persist} stays open.
+
+\begin{remark}[What Theorem~\ref{BU:thm} does not cover]\label{BU:rem-not}
+Part (b) uses (T9$^+$) in Lemma~\ref{BU:lem-coins}; servers whose rules read the turn counts, which (R) allows, are not
+covered (part (a) holds for them), and whether (b) can fail for them is not proved. Servers that preempt
+(App.~\ref{PE:sec}) are not servers of Definition~\ref{A:modelK}; neither part covers them. Not covered either: bursts
+of given turn counts, other tool laws, free mode, other pools, and the form conditional on the state at a random time;
+the theorem does cover the state the model itself reaches at $t_b$, since $t_b$ is arbitrary.
+The proof here values a session by an exponential form of its
+expected remaining work instead of its largest work, sums the actual contexts in the miss certificate instead of
+counting each at the smallest, and bounds arrivals and session ends by one exponential supermartingale.
+\end{remark}
+
+\subsubsection{A burst spread over a window, for the servers of \texorpdfstring{$\mathfrak S(1)$}{S(1)}}\label{BU:W-sec}
+Theorem~\ref{BU:thm} gives little for the tests' burst of \num{TMCASCB} sessions
+within \num{TMCASCW} (Table~\ref{BU:tab}). For the servers of $\mathfrak S(1)$ a second proof prices the window by a
+value function of the time left in it and charges the tool calls that end after it (Theorem~\ref{BU:W-thm}). The proofs
+are in App.~\ref{BU:S-W-sec}. Every statement is about \modelK; none is about an engine.
+
+\paragraph{Setting.} That of App.~\ref{BU:sec}: (T1), (T2), (T3), (T5) and (T8) with the calibrated data, keep mode,
+$\poolM=\num{GBPOOL300}$, $\lambda=r\lmiss$, any finite deterministic initial state, and $B$ burst sessions at
+deterministic times in $[t_b,t_0]$, $t_0=t_b+w$, $w\ge0$, with turn counts i.i.d.\ of the law of $T$ and independent of
+the other data (T8). The tracked sessions, $n_0$, $X_n$, $\Phi$, $n_\zeta$, $\zeta$ and $\mathcal C_0$ are those of
+App.~\ref{BU:sec}; $\prec$ is the order of the sends (App.~\ref{A:sec-model}).
+
+\paragraph{Two classes of servers.} $\mathfrak S(1)$ is the class $\mathfrak S(\kappa_s)$ of App.~\ref{BU:sec} with
+$\kappa_s=1$: the servers that obey (C), (R) and, on every path,
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item[(T7)] the total rate is at most one;
+\item[(P$_\kappa$)] with $\kappa_s=1$: at every time at most one of the requests sent at or after $t_b$ (the requests of
+the initial state not counted) has received positive service and is not completed;
+\item[(T9$^+$)] the rule, on every history, does not change when the turn count $T_j$ of a burst session or of a fresh
+session that arrived after $t_b$ is replaced by any $T'_j$ with $\min(T'_j,c_j+1)=\min(T_j,c_j+1)$, $c_j$ the number of
+turns of $j$ completed so far.
+\end{itemize}
+$\mathfrak S_{\rm ord}(1)$ is the class of the servers of $\mathfrak S(1)$ that also obey
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item[(Ord)] \emph{order of sending:} on every path, at every time, a request of a tracked session receives service at a
+positive rate only if every request of a tracked session sent before it (earlier in $\prec$) has completed.
+\end{itemize}
+A server of $\mathfrak S(1)$ may choose the order of service, may idle, and may use any admission rule of the model that
+does not read turn counts. A server of $\mathfrak S_{\rm ord}(1)$ has no choice of the order among the requests of the
+tracked sessions; (Ord) says nothing about the requests of the other sessions.
+
+\begin{proposition}[A member of $\mathfrak S_{\rm ord}(1)$]\label{BU:W-prop-member}
+An example is the unit-rate server that takes the admitted requests one at a time, each to completion, in the order of
+admission (the serial server of Proposition~\ref{BU:prop-class}(ii), with any admission rule that does not read turn
+counts).
+\end{proposition}
+\begin{proof}
+It is in $\mathfrak S(1)$ by Proposition~\ref{BU:prop-class}(ii). Admission is FCFS without skipping
+(item~\ref{A:modelK-fcfs}), so a request sent earlier is admitted earlier. A request receives service only while it is
+the running request admitted first; then every request admitted before it, so every request sent before it, has
+completed.
+\end{proof}
+These servers are servers of the model; neither is the engines' server nor the server of the paper's calibrated
+simulations, and processor sharing, and round robin with a quantum below $c^m_1$, both with greedy FCFS admission,
+belong to neither class (Proposition~\ref{BU:prop-class}(iii), for a burst at one instant).
+
+\paragraph{The constants.} Fix $\theta,\kappa>0$, an admissible $\psi$ \eqref{BU:eq-adm}, a premium $\mu\ge0$ and a cap
+$\phi>0$; put $\phi_k=\min(\psi_k,\phi)$ for $2\le k\le K$, $\phi_{K+1}=0$, and
+$P_k=\min\{\psi_k,\ \kappa c_{\min}+F_\theta(\phi_{k+1})\}$ for $2\le k\le K$. \emph{Window functions} on $[0,w]$:
+$H_K\equiv0$; for $k=K-1,\dots,1$,
+\begin{multline}\label{BU:W-eq-H}
+e^{-\theta H_k(u)}=1-q+q\Big[e^{-u/\bar z-\theta\phi_{k+1}}\\
++\int_0^u\frac{e^{-z/\bar z}}{\bar z}\,e^{-\theta V_{k+1}(u-z)}\,dz\Big],
+\end{multline}
+and, for $2\le k\le K$ (the infimum over the empty set is $+\infty$),
+\begin{equation}\label{BU:W-eq-V}
+V_k(u)=\min\Big\{P_k,\ \kappa(1+\mu)c_{\min}+\inf_{0\le u'\le u-c_{\min}}H_k(u')\Big\};
+\end{equation}
+the \emph{window value} is
+\begin{equation}\label{BU:W-eq-v1}
+v_1=\min\Big\{\psi_1,\ \kappa(1+\mu)c^m_1+\inf_{0\le u'\le w-c^m_1}H_1(u')\Big\}.
+\end{equation}
+$V_k$ is non-increasing and bounded, so $H_k$ is well defined and continuous, the infima are attained, and
+$0<V_k\le P_k\le\psi_k\le x_k$, $0<v_1\le\psi_1$. Put $\lambda_\theta=\lambda(1-e^{-\theta\psi_1})/\theta$,
+$\lambda_v=\lambda(1-e^{-\theta v_1})/\theta$, $\gamma=\lambda_\theta-\kappa$,
+\begin{gather*}
+\Lambda_W=v_1B+\big(\lambda_v-\kappa(1+\mu)\big)w,\\
+m_W=\Lambda_W-y-(\poolM-x_1).
+\end{gather*}
+\emph{The sojourn bound.} Let $\bar C_w=\lfloor w/c_{\min}\rfloor$, $m_P(0)=0$ and
+$m_P(n)=\min\{x_Kn,\ x_1n+\num{GBMODG}\,\bar C_w\}$ for $n\ge1$. For $w>0$ let $W_1$ be the least of
+\begin{gather*}
+\min_{n\ge0}\big[c_{\min}n+b\,(\poolM-x_1-x_K-m_P(n))^+\big],\\
+\min_{n\ge1}\big[c_{\min}(n-1)+b\,(\poolM-x_1-m_P(n))^+\big],
+\end{gather*}
+and $W_1=b\,(\poolM-x_1-x_K)$ for $w=0$ ($W_1\ge\num{BUWTWONE}$\,s at $w=\num{BUW60}$\,s and $W_1\ge\num{BUWTWONEI}$\,s
+at $w=0$). \emph{Types.} The set $\mathcal T$ of types $\tau=(g_\tau,\sigma_\tau,\omega_\tau)$ holds the late types
+$(\psi_{k+1},x_{k+1}-\psi_{k+1},c^m_k)$, $1\le k<K$, and, if $w>0$, the early types
+$(\phi_{k+1},x_{k+1}-\psi_{k+1},c_{\min})$, $2\le k<K$. For $\vartheta>0$, $d\ge0$, $\tau\in\mathcal T$ let
+$A_{\tau,d}(r)=e^{\vartheta g_\tau}-1$ for $r\le0$ and, for $r>0$,
+\begin{multline}\label{BU:W-eq-A}
+A_{\tau,d}(r)=\Big[(e^{\vartheta g_\tau}-1)e^{-r/\bar z}\\
+-(1-e^{-\vartheta\sigma_\tau})\big(e^{-(r-d)^+/\bar z}-e^{-r/\bar z}\big)\Big]^+,
+\end{multline}
+and, for $h>0$,
+\begin{equation}\label{BU:W-eq-C}
+C^\circ(\vartheta,d)=\int_0^\infty\max_{\tau\in\mathcal T}\frac{A_{\tau,d}(s-h-\omega_\tau)}{\omega_\tau}\,ds .
+\end{equation}
+
+\begin{theorem}[A burst within a window, for the servers of $\mathfrak S(1)$ and $\mathfrak S_{\rm ord}(1)$]\label{BU:W-thm}
+Assume the setting above: the calibrated model, keep mode, $\poolM=\num{GBPOOL300}$, any finite deterministic initial
+state, the $B$ burst sessions at any deterministic times in $[t_b,t_0]$, $t_0=t_b+w$, $w\ge0$, and (T8). Let
+$\theta,\kappa>0$, $\psi$ admissible, $\mu\ge0$, $\phi>0$, $y>0$, $0<h<W_1$ and $\vartheta_i>0$ for $i\ge0$, and assume
+$\gamma>0$.
+\begin{enumerate}[label=(\Alph*),leftmargin=*,itemsep=1pt]
+\item For every server of $\mathfrak S(1)$,
+\[P(\zeta<\infty)\le e^{-\theta y}+\sum_{i\ge0}e^{C^\circ(\vartheta_i,0)-\vartheta_i(m_W+\gamma ih)}.\]
+\item For every server of $\mathfrak S_{\rm ord}(1)$, with $d_i=\min(W_1-h,ih)$,
+\[P(\zeta<\infty)\le e^{-\theta y}+\sum_{i\ge0}e^{C^\circ(\vartheta_i,d_i)-\vartheta_i(m_W+\gamma ih)}.\]
+\end{enumerate}
+On $\{\zeta=\infty\}$ the conclusions of Theorem~\ref{BU:thm}(a) hold: every follow-up sent after $t_0$ that does not end
+a tool call in progress at time~$0$ misses, and in $X(t)$ for every $t\ge t_0$ the contexts of the outstanding requests
+of the tracked sessions sum to more than $\poolM-x_1=\num{BULEVEL}$ tokens. The bounds do not depend on the initial
+state, on $t_b$ or on where in $[t_b,t_0]$ the burst sessions arrive.
+\end{theorem}
+
+\paragraph{Numbers.} Table~\ref{BU:W-tab} gives the bounds at $B=\num{BUB200}$ (App.~\ref{BU:S-W-num}). In
+words, for the first row: in the calibrated model (keep mode, a pool of \num{GBPOOL300} tokens), let \num{BUB200}
+sessions arrive at arbitrary times within one minute, on top of the Poisson arrivals of fresh sessions, their turn
+counts drawn independently from the model's law. Take any server of total rate at most one that, among the requests
+sent from the start of the burst on, has at most one partly served request at any time, serves these requests in the
+order in which they were sent, and whose rule does not read the turn counts of the burst sessions and of the later
+sessions. Then, from any finite initial state and for every placement of the \num{BUB200} arrivals within the minute,
+with probability at least \num{BUWTPO135} at \num{BURATE135} times the reference rate and at least \num{BUWTPO165} at
+\num{BURATE165} times, the contexts of the outstanding requests of these sessions sum to more than \num{BULEVEL} tokens
+at every time after the minute, and every follow-up sent after the minute that does not end a tool call in progress at
+time~$0$ misses. (Theorem~\ref{BU:W-thm}(B) with $w=\num{BUW60}$\,s: such a server of Definition~\ref{A:modelK} is in
+$\mathfrak S_{\rm ord}(1)$, and these sessions are the tracked ones.) If the server may choose the order of service
+(the other conditions unchanged), the same conclusion holds with probability at least \num{BUWTPA135} at
+\num{BURATE135} times the reference rate and at least \num{BUWTPA165} at \num{BURATE165} times (part (A)). For the order
+of sending and a one-minute window, the bound is at least \num{BUWTP202} with \num{BUWTB202} sessions and
+\num{BUWTP205} with \num{BUWTB205} sessions at \num{BURATE135} times the reference rate, and at least \num{BUWTP198}
+with \num{BUWTB198} sessions at \num{BURATE165} times; these are sufficient burst sizes for the bound, not thresholds.
+The bounds were computed in double precision, with every grid bound rounded outward and relative safety factors, and
+recomputed by a second program written without the first one's library (at $B=\num{BUB200}$: for part (A), and for
+part (B) within a minute); they are printed with three decimals, rounded down. Unlike the entries of Table~\ref{BU:tab}, they were not
+evaluated again in decimal arithmetic.
+
+\begin{table}[t]\centering\small
+\caption{Theorem~\ref{BU:W-thm} in the calibrated model (\num{GBPOOL300} tokens, keep mode), $B=\num{BUB200}$: lower
+bounds on $P(\zeta=\infty)$, three decimals, rounded down, for the classes $\mathfrak S_{\rm ord}(1)$ (part (B)) and
+$\mathfrak S(1)$ (part (A)) defined in App.~\ref{BU:W-sec}; servers of the model, not an engine.}\label{BU:W-tab}
+\begin{tabular}{@{}llrr@{}}\toprule
+Class, part&Burst&$\num{BURATE135}\,\lref$&$\num{BURATE165}\,\lref$\\\midrule
+$\mathfrak S_{\rm ord}(1)$, (B)&within \num{BUW60}\,s&\num{BUWTPO135}&\num{BUWTPO165}\\
+$\mathfrak S(1)$, (A)&within \num{BUW60}\,s&\num{BUWTPA135}&\num{BUWTPA165}\\
+$\mathfrak S_{\rm ord}(1)$, (B)&at one instant&\num{BUWTPOI135}&\num{BUWTPOI165}\\
+$\mathfrak S(1)$, (A)&at one instant&\num{BUWTPAI135}&\num{BUWTPAI165}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Random arrival times]\label{BU:W-rem-random}
+The bounds hold for every placement of the arrivals within the minute, hence also for arrival times that are random and
+independent of the other data of the model, such as uniform in the minute; nothing better is proved for the uniform law.
+Precisely: let the burst times be random, with values in $[t_b,t_0]$, independent of the five families of (P5), and
+let the server be in the class for every placement. \emph{Proof.} The path is a
+measurable function of the burst times and of the other data (the proof of Lemma~\ref{A:T1-PathMeas}(a), in which the
+next arrival is a measurable function of the burst times); by independence and Fubini's theorem $P(\zeta<\infty)$ is the
+integral, over the law of the burst times, of the probability with those times fixed, which is at most the bound of
+Theorem~\ref{BU:W-thm}, the same for every placement.
+\end{remark}
+Theorem~\ref{BU:W-thm} uses (T9$^+$), exponential tool times, keep mode and this pool: the exclusions of
+Remark~\ref{BU:rem-not} apply to it too. For a server of
+$\mathfrak S(1)$ that chooses the order of service only part (A) is proved.

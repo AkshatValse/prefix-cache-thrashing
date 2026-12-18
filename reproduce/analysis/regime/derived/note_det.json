@@ -1,0 +1,23 @@
+{
+ "part": "det",
+ "wall_s": 0.5583124160766602,
+ "python": "3.12.10",
+ "machine": "local-workstation",
+ "configs": {
+  "300000": "configs/r6_predict.yaml",
+  "955757": "configs/r8_native_predict.yaml"
+ },
+ "batching": "mixed",
+ "rows": [
+  {
+   "pool": 300000,
+   "same_seed_identical": true,
+   "other_seed_differs": true
+  },
+  {
+   "pool": 955757,
+   "same_seed_identical": true,
+   "other_seed_differs": true
+  }
+ ]
+}

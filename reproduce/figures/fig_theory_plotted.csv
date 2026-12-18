@@ -1,0 +1,29 @@
+kind,lane,x,y,drained,k,runs,groups
+marker,deep,0.15,,True,6,6,deep cut to 0.15
+marker,deep,0.3,,True,6,6,deep cut to 0.30
+marker,long,0.8,,True,6,6,bracket 0.80 at 300k
+marker,long,1.15,,False,0,3,bracket 1.15 at 300k
+marker,own,0.8,,True,3,3,bracket 0.80 own pool
+marker,own,1.15,,False,0,3,bracket 1.15 own pool
+marker,short,0.85,,False,0,3,cut test 0.85
+marker,short,1.15,,False,0,3,cut test 1.15
+not tested,deep,0.8,,,,,
+not tested,deep,0.85,,,,,
+not tested,deep,1.15,,,,,
+not tested,long,0.15,,,,,
+not tested,long,0.3,,,,,
+not tested,long,0.85,,,,,
+not tested,short,0.15,,,,,
+not tested,short,0.3,,,,,
+not tested,short,0.8,,,,,
+not tested,own,0.15,,,,,
+not tested,own,0.3,,,,,
+not tested,own,0.85,,,,,
+curve all follow-ups miss,,1.9,1.9,,,,
+curve all follow-ups hit,,3.6,1.103672,,,,
+server,,3.6,1,,,,
+all-miss capacity,,1.0,1,,,,
+all-hit capacity,,3.26184,1,,,,
+shaded from,,1.0,,,,,
+band from (12-hour runs: every run drained),,0.8,,,,,
+band to (12-hour runs: no run drained),,1.15,,,,,

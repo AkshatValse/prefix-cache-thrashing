@@ -1,0 +1,89 @@
+research_question: >-
+  X3 (exploratory, not registered): does ONE emulated weight-update cache invalidation, with NO burst, tip an engine that is in the
+  good state at a load it carries into the persistent all-miss trap? Open Poisson arrivals at 2.0 x lambda_ref of the registered
+  H200 NVL 600k cell (window (1, 2.5) x lambda_ref; its NOBURST arms stayed good and its BURST arms trapped at this rate), the
+  standard workload, no burst; at t = 1200 s new sends stop, requests in flight drain, the engine idles 20 s (a weight-sync pause),
+  and every live session's next prompt is remapped to fresh token ids of the same length (its whole context misses, as after a
+  weight update that invalidates the prefix cache). Periodic variant: --set workload.context_reset.until_s=8100 (a reset every
+  600 s from 1200 s, as in asynchronous RL with frequent policy updates).
+
+assumptions_note: >-
+  Identical to configs/agentload_e2_burst.yaml (the E2 protocol: 8700 s runs, window [5700, 8700) s) except: arrivals.burst null
+  (the NOBURST plan of the same seed), the H200 600k cell's calibration (prereg/inputs/2026-10-31-h200-p600k/calibration.json,
+  lambda_ref 0.19388 /s) and workload.context_reset. Run with KV_TOKENS=600000 and EXPLORE_HW_REF="NVIDIA H200 NVL, 143771 MiB",
+  seeds 0-2, so each run shares its arrival plan with the registered H200 p600k NOBURST and BURST runs of that seed (common random
+  numbers). The reset is EMULATED on the client: no cache flush is sent, so stale KV stays in the pool until evicted.
+  EXPLORATORY: no pre-registration; results are labelled explore-<cell>.
+
+server:
+  base_url: http://127.0.0.1:8000
+  model: Qwen/Qwen2.5-7B-Instruct
+  request_timeout_s: 7200
+  # repetition_penalty/top_p pinned so a model generation_config (from memory Qwen2.5-Instruct sets repetition_penalty 1.05) cannot make one engine
+  # run penalty kernels the other does not; temperature 0 is greedy, so top_k is irrelevant (not sent).
+  # UNVERIFIED that both engines accept these fields on /v1/completions: the Stage-0 probe shows HTTP status.
+  extra_body: {ignore_eos: true, repetition_penalty: 1.0, top_p: 1.0}
+  request_token_ids: false
+
+workload:
+  prompt_mode: tokens
+  initial_context_tokens: 2000
+  new_prompt_tokens: 550
+  decode_tokens: 100
+  mean_turns: 15
+  max_turns: 60
+  tool_time_mean_s: 5.0
+  tool_time_dist: exp
+  token_id_low: 1000
+  token_id_high: 100000
+  context_reset:                        # one emulated weight update at 1200 s (until_s 1300); periodic: until_s 8100
+    first_s: 1200
+    period_s: 600
+    pause_s: 20
+    until_s: 1300
+    in_flight: drain
+  output_feedback: auto                 # real-engine jobs pin server|synthetic via the job script (OUTPUT_FEEDBACK, required
+                                        # unless MODE=smoke); never compare cells with different sources (analysis guard)
+
+arrivals:
+  kind: constant
+  rate_mult: 2.0                         # 2.0 x the H200 p600k lambda_ref (a registered E2 rate of that cell)
+  lambda_ref: "prereg/inputs/2026-10-31-h200-p600k/calibration.json:lambda_miss_turns_based"
+  uncached_tokens_ref: "prereg/inputs/2026-10-31-h200-p600k/calibration.json:all_miss_uncached_tokens_per_s"   # H200 p600k E0a;
+                                         # E0a's all-miss uncached prefill tokens/s, the reference of trap criterion (a). Analysis only.
+  burst: null                                  # X3: no burst (the NOBURST plan)
+  analysis_t_burst_s: 1200                    # t_b the post-burst window is anchored to, recorded in EVERY arm (must equal burst.t_s)
+
+gate:
+  n_cap: null                            # CAPPED arm only: int, or "<dir>/mu_curve.json:n_cap" (Stage-C argmax mu(n)); the job script
+                                         # sets it from N_CAP / CAP_FILE. Client-side FIFO gate between session arrival and first request.
+
+run:
+  duration_s: 8700
+  seed: 0
+  max_inflight: 4000
+  max_errors: 100
+  preflight_wait_s: 120
+
+metrics:
+  enabled: true
+  interval_s: 5.0
+
+canary:                                  # start-state check around every cache flush (python -m agentload canary; also uses
+                                         # this file's server/metrics sections). Metric names are CANDIDATES (unverified).
+  tokens: 1024
+  resident_min_frac: 0.5                 # prime: 2nd identical canary request must report cached_tokens >= 0.5 * tokens
+  max_cached_after_flush: 15             # check: after the flush the canary may hit < 1 vLLM block (16 tokens)
+  idle_wait_s: 120
+  idle_poll_s: 2
+  kv_in_use_max: 0.02
+
+meta:
+  hardware: "NVIDIA A100 80GB (set by the job script)"
+  engine_label: "unset"                  # e.g. sglang-fcfs-r1 (policy, waiting-prefix-refresh flag)
+  arm: ""                                # burst | noburst | capped (set by the job script; paired arms share seed, rate and plan)
+  notes: "EXPLORATORY X3 open-stream flush"
+
+output:
+  root: results
+  name: icml_explore_x3_open_flush

@@ -1,0 +1,7 @@
+kind,x,y
+curve all follow-ups miss,1.9,1.9
+curve all follow-ups hit,3.6,1.103672
+server,3.6,1
+all-miss capacity,1.0,1
+all-hit capacity,3.26184,1
+shaded from,1.0,

@@ -1,0 +1,49 @@
+\providecommand{\supp}[1]{S.??}
+\providecommand{\psref}[1]{\ifcsname r@#1\endcsname\ref{#1}\else\ref{#1}\fi}
+
+\subsection{The all-hit network and its stationary law}
+This setting is used in App.~\ref{app:time}.
+
+\paragraph{Setting.}\label{PR:sec-set}
+\begin{itemize}[leftmargin=*, itemsep=1pt]
+\item[(S1)] \ModelK{} of Definition~\ref{A:modelK} with Poisson($\lambda$) fresh arrivals and no burst sessions; all
+tool times, initial residuals included, i.i.d.\ $\mathrm{Exp}(\bar z)$; keep or free mode.
+\item[(S2)] Sizes and works by turn index: $e_{j,k}=e_k$, $x_{j,k}=x_k$, $c^m_{j,k}=c^m_k$, $c^h_{j,k}=c^h_k$, and
+$e_{k+1}-e_k\le g$. Write $c_1=c^m_1$ $(=c^h_1)$, $c_k=c^h_k$ for $k\ge2$, $c_{\min}=\min_kc_k$.
+\item[(S3)] The server is unit-rate processor sharing: each of $n$ running requests is served at rate $1/n$. Admission
+is greedy FCFS: the head is admitted at the first instant at which $\sum_{\rm running}e+e_{\rm head}\le\poolM$. No cap.
+\item[(S4)] $\rhoh:=\lambda\sum_{k\le K}G_kc_k<1$ (all-hit work arrives at less than one unit per second).
+\end{itemize}
+$G_k=P(T\ge k)$, $\nu_k=\lambda G_{k+1}\bar z$ ($1\le k<K$), $\nu=\sum_k\nu_k$, $p_k=\lambda G_kc_k/\rhoh$.
+$\tau_{\rm miss}$ is the admission time of the first follow-up that misses ($+\infty$ if none); it comes no earlier
+than the $\tau_1$ of Sec.~\ref{SH:sec} (Lemma~\ref{SH:lem-id}).
+
+\emph{Continuation coins.} No rule of the model uses a session's turn count $T$ before the completion of its turn $k$
+except through $\mathbf 1\{T\ge k\}$ (in free mode the insertion at that completion uses only whether $k=T$). As $T$ is
+independent of all other data (P5), the law of the path is unchanged if each session, at the completion of turn $k$,
+continues with probability $G_{k+1}/G_k$ by an independent coin (induction over events); we use this version.
+
+\emph{The all-hit network $Y$.} $Y$ is the same system with $\poolM=+\infty$ on the same driving data: every
+request is admitted at its send, nothing is evicted, every follow-up hits and pays $c^h_k$, and the outstanding requests
+share the unit rate. With continuation coins, $Y$ is an open network of one unit-rate processor-sharing station (class
+$k$: a request of turn $k$, work $c_k$) and one infinite-server station (tool class $k$: a session in a tool call after
+turn $k$, time $\mathrm{Exp}(\bar z)$); after class $k$ a customer goes to tool class $k$ with probability $G_{k+1}/G_k$
+and leaves otherwise; after tool class $k$ it returns as class $k+1$. Its state (the classes and residual works at the
+server, the tool-class counts) is a Markov process.
+
+\emph{The product form (proved in App.~\ref{PF:sec}).}\label{PR:fact} Let $\pi$ be the law under which (a) the
+number $J$ at the server has $\pi(J=j)=(1-\rhoh)\rhoh^j$, and given $J=j$ the $j$ customers carry i.i.d.\ (class,
+residual) pairs, class $k$ with probability $p_k$ and residual $\mathrm{Uniform}(0,c_k)$ given class $k$; (b)
+independently, the tool-class counts $I_k$ are independent Poisson($\nu_k$), and the residual tool times are i.i.d.\
+$\mathrm{Exp}(\bar z)$. Then $Y$ started from $\pi$ is stationary. This needs $\rhoh<1$, which makes $\pi$ a probability
+law. It is Corollary~\ref{PF:cor-A1}, proved in App.~\ref{PF:sec} (the classical form: \citet{zachary2007note}).
+Write $\pi(\varnothing)=\pi(J=0,I\equiv0)=(1-\rhoh)
+e^{-\nu}$.
+
+\emph{The stationary hit state.} $Y$ starts from $\pi$. $X$, the system with pool \poolM, starts from the
+state with the same sessions: the server customers running with their residual works and reservations $e_k$, the
+sessions in tool calls with their items $x_k$ resident (recency order by label), no other idle item, and the same
+residual tool times. On the event $F$ that this fits, $A^0_0+\sum_kI_kx_k\le\poolM$ with $A^0_0=\sum_{q\le J}e_{k_q}$, the
+two agree except for the pool; on $F^c$ give $X$ any initial state and count it as a failure. This start is cleaner than
+any state the process reaches by itself in keep mode, which always holds items of ended sessions.
+

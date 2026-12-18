@@ -1,0 +1,2 @@
+configuration,pool_tokens,threshold_times_all_miss_rate,source
+standard,300000,1.004,paper_icml/v4/paper/sections/sec4.tex: '($1.004\lref$ on the standard configuration)'

@@ -1,0 +1,28 @@
+{
+ "group": null,
+ "n_arrivals": 184542,
+ "span_s": 431890.99800014496,
+ "window_s": 10.0,
+ "n_windows": 43190,
+ "origin_raw_seconds": 1780444800.0,
+ "inputs": [
+  "date.2026-06-03.tar.gz",
+  "date.2026-06-04.tar.gz",
+  "date.2026-06-05.tar.gz",
+  "date.2026-06-06.tar.gz",
+  "date.2026-06-07.tar.gz"
+ ],
+ "params": {
+  "time_col": "turns[].llm_calls[].timestamp",
+  "group_col": null,
+  "time_unit": "iso",
+  "reduce_min": true,
+  "filter": null
+ },
+ "clip": [
+  "2026-06-03T00:00:00",
+  "2026-06-08T00:00:00"
+ ],
+ "n_dropped_outside_clip": 469,
+ "origin_utc": "2026-06-03T00:00:00+00:00"
+}

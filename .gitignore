@@ -1,0 +1,22 @@
+# Python / Bytecode / Virtualenvs
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Generated outputs & logs
+results/
+logs/*
+!logs/.gitkeep
+paper/build/
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.toc
+*.pkl

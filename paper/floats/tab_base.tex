@@ -1,0 +1,22 @@
+\begin{table*}[t]
+\caption{Admission and KV-cache controller benchmark at $\num{BSTRATE}\,\lref$ under a 200-session surge (\num{BSTNSEED} seeds, default A100, arrivals in \num{BSTWIN}; deadline \num{BSTB}). First-reply p95 includes gate wait; ``Waited'' gives gated share (median wait); ``yes'' = \num{BSTPREVK} high-hit, ``no'' = \num{BSTFAILK} collapsed ($1.35\,\lref$ and ratios in Table~\ref{appI:tab-base}, App.~\ref{app:policies}).}\label{tab:base}
+\centering\small
+\setlength{\tabcolsep}{2.2pt}\renewcommand{\arraystretch}{0.98}
+\begin{tabular}{@{}lrrrr>{\centering\arraybackslash}p{1.2cm}>{\raggedright\arraybackslash}p{4.8cm}@{}}
+\toprule
+Policy & Rejected & Waited & On time & First reply, p95 & High-hit & Mechanism and parameterization\\
+\midrule
+No burst (reference) & \num{BSTNOBURSTREF} & \num{BSTNOBURSTWAIT} (\num{BSTNOBURSTWMED}) & \num{BSTNOBURSTGOOD} & \num{BSTNOBURSTFR95} & yes & matched baseline without the burst\\
+Shed at $n$ & \num{BSTSHEDREF} & \num{BSTSHEDWAIT} (\num{BSTSHEDWMED}) & \num{BSTSHEDGOOD} & \num{BSTSHEDFR95} & yes & rejects arrivals at $n=\num{BSTCAPN}$ active\\
+Shed on latency & \num{BSTSHEDLATREF} & \num{BSTSHEDLATWAIT} (\num{BSTSHEDLATWMED}) & \num{BSTSHEDLATGOOD} & \num{BSTSHEDLATFR95} & yes & rejects above $2\times$ unbursted p95 latency\\
+Parking & \num{BSTPARKREF} & \num{BSTPARKWAIT} (\num{BSTPARKWMED}) & \num{BSTPARKGOOD} & \num{BSTPARKFR95} & yes & pauses sessions under token load~\citep{huang2026bursts}\\
+Headroom admission & \num{BSTHEADROOMREF} & \num{BSTHEADROOMWAIT} (\num{BSTHEADROOMWMED}) & \num{BSTHEADROOMGOOD} & \num{BSTHEADROOMFR95} & yes & gates on hit-rate and pool margins\\
+Session cap & \num{BSTCAPREF} & \num{BSTCAPWAIT} (\num{BSTCAPWMED}) & \num{BSTCAPGOOD} & \num{BSTCAPFR95} & yes & queues arrivals at $n=\num{BSTCAPN}$ active (Sec.~\ref{sec:setting})\\
+AIMD window, scaled & \num{BSTAIMDSREF} & \num{BSTAIMDSWAIT} (\num{BSTAIMDSWMED}) & \num{BSTAIMDSGOOD} & \num{BSTAIMDSFR95} & yes & AIMD window with workload-scaled marks\\
+AIMD window & \num{BSTAIMDREF} & \num{BSTAIMDWAIT} (\num{BSTAIMDWMED}) & \num{BSTAIMDGOOD} & \num{BSTAIMDFR95} & yes & pauses above CONCUR's window~\citep{chen2026concur}\\
+TTL pin, session cache & \num{BSTTTLSREF} & \num{BSTTTLSWAIT} (\num{BSTTTLSWMED}) & \num{BSTTTLSGOOD} & \num{BSTTTLSFR95} & no & soft TTL pin at 0.95 tool-time quantile~\citep{li2025continuum}\\
+No control & \num{BSTNONEREF} & \num{BSTNONEWAIT} (\num{BSTNONEWMED}) & \num{BSTNONEGOOD} & \num{BSTNONEFR95} & no & unmodified FCFS serving engine\\
+TTL pin, lock & \num{BSTTTLHREF} & \num{BSTTTLHWAIT} (\num{BSTTTLHWMED}) & \num{BSTTTLHGOOD} & \num{BSTTTLHFR95} & no & hard eviction lock over same quantile\\
+\bottomrule
+\end{tabular}
+\end{table*}

@@ -1,0 +1,1838 @@
+\providecommand{\supp}[1]{S.??}
+\ifcsname conjecture\endcsname\else\theoremstyle{plain}\newtheorem{conjecture}[theorem]{Conjecture}\fi
+\ifcsname example\endcsname\else\theoremstyle{definition}\newtheorem{example}[theorem]{Example}\fi
+\theoremstyle{plain}
+
+\section{Lossless remedies in the model}\label{app:lossless}
+
+This appendix proves the statements of Sec.~\ref{sec:cap}. A remedy is \emph{lossless} if it refuses no session; in
+the model it may delay the send of any turn, the first (a gate) or a later one (parking at a turn boundary), while
+admission inside the engine stays first come, first served and eviction stays LRU. We prove that a follow-up can hit
+only if the cache items of the requests outstanding in the engine leave room for its own (Lemma~\ref{appN:lem-cert});
+that a remedy under which this fails at every send is trapped, and unstable above \lmiss{}
+(Theorem~\ref{appN:thm-trap}); that a lossless remedy that keeps up above \lmiss{} must save at hits a share of the
+work that hits can save, fixed by the arrival rate, \lmiss{} and the all-hit work (Theorem~\ref{appN:thm-work}, Corollary~\ref{appN:cor-forms}); and that
+no count cap computed from the pool, \lmiss, the costs, the turn law and the sizes is stable for every workload
+(Proposition~\ref{appN:prop-blind}). App.~\ref{appS:sec}, which comes before these results, gives a cap that reads
+the mean tool time: a rule computes
+it from the pool, the size schedule, the turn law, the mean tool time and the per-turn costs, and a sharper certificate
+proves its rates (Theorems~\ref{appS:thm-any} and~\ref{appS:thm-ps}). App.~\ref{GB:sec} carries parts (i) and (ii) of
+the latter, on the event that infinitely many follow-ups are sent, to every count-bounded record gate
+(Definition~\ref{GB:def}), shedding at $n$ included, which refuses. App.~\ref{FT:sec} extends the model to $R\ge2$
+parallel replicas behind a router or pooled gate. Every
+statement is about the model; none is about an engine.
+
+\subsection{Setting and notation}\label{appN:setting}
+
+We use \modelK{} (Definition~\ref{A:modelK}) and the gated class $\mathfrak X_n$ (Definition~\ref{C:G1-Def11}), with
+their notation. A session $j$ has $T_j\le K$ turns. Request $(j,k)$ has reservation $e_{j,k}$ and item $x_{j,k}$. It is
+sent at $S_{j,k}$, admitted at $A_{j,k}$ and completed at $L_{j,k}$; $Z_{j,k}$ is the tool time after turn $k$. Turn
+$k$ has work $c^h_k$ on a hit and $c^m_k$ on a miss, with $0<c^h_k\le c^m_k$ and $c^h_1=c^m_1$ (rule (C)). Put
+$\Delta_k=c^m_k-c^h_k$ for $k\ge2$, $G_k=P(T\ge k)$, and
+\begin{gather*}
+W_m=\sum_kG_kc^m_k=1/\lmiss,\qquad W_h=c^m_1+\sum_{k\ge2}G_kc^h_k,\\
+W_m-W_h=\sum_{k\ge2}G_k\Delta_k,\qquad \Wmax=\sum_{k\le K}c^m_k,\\
+\Delta_{\max}=\max_{k\ge2}\Delta_k,\qquad D=E[T-1]\,\bar z .
+\end{gather*}
+In the calibrated model $\lmiss=\lref$ (Sec.~\ref{sec:model}). Rates are normalized so that the server's total rate
+obeys $\sigma\le1$ (Lemma~\ref{A:UI-Lem0p}; the upper half of (W$_\mu$)). For a fresh session $j$ put
+\begin{gather*}
+W^m_j=\sum_{k\le T_j}c^m_k,\qquad W^h_j=c^m_1+\sum_{2\le k\le T_j}c^h_k,\\
+P_j=W^m_j-W^h_j=\sum_{2\le k\le T_j}\Delta_k .
+\end{gather*}
+These are i.i.d.\ with means $W_m$, $W_h$ and $W_m-W_h$, and $W^m_j\le\Wmax$. For $\lambda>0$ define the
+\emph{required saved share}
+\begin{equation}\label{appN:eq-hstar}
+h^*(\lambda)=\frac{W_m-1/\lambda}{W_m-W_h}=\frac{1-\lmiss/\lambda}{1-W_h/W_m}.
+\end{equation}
+
+\begin{definition}[Lossless send controls]\label{appN:def-L}
+A process belongs to the class $\mathfrak L$ if it satisfies the following hypotheses.
+\begin{enumerate}[label=(L\arabic*),ref=(L\arabic*),leftmargin=*,itemsep=1pt]
+\item\label{appN:L1} \emph{Data.} Items~\ref{A:modelK-arr} to~\ref{A:modelK-sizes} of Definition~\ref{A:modelK} hold:
+Poisson($\lambda$) fresh arrivals; $B<\infty$ bursts; a finite initial state obeying (IS) (its idle items carry a
+recency order all before time~0, and its waiting and running requests precede in $\prec$ every later send); i.i.d.\
+fresh turn counts $T\le K$, independent of the epochs; sizes obeying (H1) and (H2); tool times $Z_{j,k}$ that are finite
+almost surely; and (P5). Fresh labels are numbered in order of arrival, and $N(t)$ counts the Poisson epochs in $(0,t]$.
+\item\label{appN:L2} \emph{Engine.} Items~\ref{A:modelK-item} to~\ref{A:modelK-lru} of Definition~\ref{A:modelK} hold
+for the requests that are sent. Each session has one whole-context item; the mode is keep or free; a follow-up hits iff
+its own item is resident at its admission; (Inv) holds at every event state. Admission is FCFS without skipping, in the
+order $\prec$ of the sends; a further admission constraint may delay the head, and no other request is admitted while
+it waits. Eviction is LRU on demand with no refresh. An item enters the pool only at the completion of its request; it
+leaves only by such an eviction or at its own session's next admission.
+\item\label{appN:L3} \emph{Control, no refusal.} The sends obey $S_{j,1}\ge$ (arrival of $j$) and
+$S_{j,k+1}\ge L_{j,k}+Z_{j,k}$ for $k<T_j$. The delay $S_{j,1}-$arrival is the \emph{gate wait}; the delay
+$S_{j,k+1}-L_{j,k}-Z_{j,k}$ is \emph{parking}. A session has at most one outstanding (sent, not completed) request,
+and before its first send it has neither a request nor an item. No session is refused: every arriving session stays
+present until its final turn completes (it may wait for ever).
+\item\label{appN:L4} \emph{Work.} Rule (C) with costs set by the turn index, as above. The total service rate obeys
+$\sigma(t)\le1$ at every $t$. A request completes exactly when the service it has received reaches its work.
+\item\label{appN:L5} \emph{Paths.} Almost surely the path has finitely many events in bounded time. Sends, admissions,
+hit decisions and completions are random variables, and so is, for each request label $(j,k)$, the indicator that
+$(j,k)$ is sent and that its send is good (defined below). The request labels form a countable set (the finitely many
+initial sessions and the fresh and burst labels).
+\end{enumerate}
+\end{definition}
+
+The definition puts no condition on \emph{how} the sends are chosen. They may read the history, an engine gauge, the
+token counts, or nothing. Members of $\mathfrak L$ include: \modelK{} itself (no control: $S_{j,1}$ is the arrival and
+$S_{j,k+1}=L_{j,k}+Z_{j,k}$), with or without an admission constraint inside the engine; the gated class $\mathfrak X_n$
+(the gate delays turn~1); and, as models, rules that park turns at tool
+boundaries. Two kinds of rule are \emph{not} in $\mathfrak L$: rules that refuse sessions, which violate \ref{appN:L3},
+and rules that change eviction inside the engine (time-to-live pins), which violate \ref{appN:L2}.
+
+\paragraph{Outstanding mass and good sends.} Good and bad sends are defined for follow-ups sent at an event of the path
+(at a time $\ge0$); a follow-up waiting or running in the initial state has no send event and is neither. For a
+follow-up $r=(i,k+1)$ sent at $S$, let $S^-$ be the event state just before its send, $s_i=x_{i,k}$ its own size, and
+$\mathrm{Out}(S^-)$ the set of requests of sessions other than $i$ outstanding in $S^-$; $\mathrm{Out}_{\rm nf}(S^-)$ is
+the subset of non-final requests. The send of $r$ is \emph{good} if
+\begin{equation}\label{appN:eq-good}
+\begin{gathered}
+\textstyle\sum_{q\in\mathrm{Out}(S^-)}x_q+s_i\le\poolM\quad\text{(keep mode)},\\
+\textstyle\sum_{q\in\mathrm{Out}_{\rm nf}(S^-)}x_q+s_i\le\poolM\quad\text{(free mode)},
+\end{gathered}
+\end{equation}
+and \emph{bad} otherwise. The left side less $s_i$ is the \emph{outstanding context mass} at the send. Put
+$L_M=\lfloor(\poolM-x_{\min})/x_{\min}\rfloor$.
+
+\paragraph{Keeping up.} $Q(t)$ is the number of fresh sessions that arrived in $(0,t]$ and whose final turn has not
+completed by $t$ (the fresh sessions in the system).
+\begin{enumerate}[label=(St),leftmargin=*]
+\item\label{appN:St} There is an event $\Omega_{\rm St}$ with $P(\Omega_{\rm St})>0$ on which there are times
+$t_i\to\infty$ with $Q(t_i)/t_i\to0$.
+\end{enumerate}
+A remedy \emph{keeps up} at $\lambda$ if (St) holds. (St) is weak: it is rate stability along a subsequence of times,
+on an event of positive probability. It holds when the admission queue of $\mathfrak X_n$ is empty at arbitrarily large
+times with positive probability, which is the weak sense of Theorem~\ref{C:T3S}: at such times $Q(t_i)\le n$. It also
+holds when the system is empty at arbitrarily large times with positive probability, and under rate stability
+$Q(t)/t\to0$. Every negative statement below therefore rules out every one of these notions.
+
+\subsection{Two results on the gated model}\label{appN:gated}
+
+The proofs below use two results; they are short, and we print them here with their proofs.
+\begin{proposition}[The cap ceiling]\label{appN:prop-ceiling}
+In the gated model with cap $n$, in either mode, with any pool and any server with $\sigma\le1$ (the upper half of
+normalized (W$_\mu$)), under (P) with Poisson($\lambda$) fresh arrivals, i.i.d.\ turn counts and i.i.d.\ tool times of
+any law with mean $\bar z<\infty$, (P5), a finite initial state and finitely many bursts: if $\lambda>n/(D+W_h)$, then
+almost surely the admission queue grows linearly, $\liminf_tQ(t)/t\ge\lambda-n/(D+W_h)>0$; in particular its length
+tends to $+\infty$. Here $D=E[T-1]\bar z$ is a session's mean total tool time and $W_h$ its all-hit work. So the
+conclusion of Theorem~\ref{C:T3S} fails there, and no theorem of that form can give a rate above $n/(D+W_h)$. The
+proposition does not use Proposition~\ref{C:G1-Prop}, the pool rule, the hit rule, the memoryless property or (I).
+\end{proposition}
+
+Proposition~\ref{appN:prop-ceiling} is not new: it is the
+classical asymptotic throughput bound of a closed interactive system, throughput at most $N/(Z+D)$ for $N$ users with
+think time $Z$ and total service demand $D$ \citep{denning1978operational}; here $N=n$, the think time is a session's
+total tool time ($D$ above) and the service demand is at least $W_h$.
+
+\begin{proof}
+Let $A(t)$ be the number of fresh sessions admitted through the gate by $t$. The gate is FCFS by arrival and fresh labels
+are numbered by arrival, so the fresh sessions admitted by $t$ are the labels $1,\dots,A(t)$ (Lemma~\ref{C:G1-Lem12}(c)).
+For a fresh $j$ put
+\begin{equation}\label{appN:eq-yj}
+Y_j=c^m_1+\sum_{k=2}^{T_j}c^h_k+\sum_{k=1}^{T_j-1}Z_{j,k}.
+\end{equation}
+A session admitted at $\alpha_j$ that ends at $\epsilon_j$ is active on $[\alpha_j,\epsilon_j)$, and this interval
+contains the disjoint intervals $[S_{j,k},L_{j,k})$ (turn $k$ outstanding; of length at least its work, which is $\ge
+c^h_k$ and $=c^m_1$ for $k=1$, because service is at rate $\le\sigma\le1$) and $[L_{j,k},S_{j,k+1})$ (of length
+$Z_{j,k}$). So $\epsilon_j-\alpha_j\ge Y_j$. At most $n$ sessions are active at any time, so the active intervals of all
+sessions, intersected with $[0,t]$, have total length $\le nt$. The sessions $j\le A(t)$ that have not ended by $t$ are
+active at $t$, at most $n$ of them. Hence
+\begin{equation}\label{appN:eq-s5}
+\sum_{j\le A(t)}Y_j\ \le\ nt+n\max_{j\le A(t)}Y_j.
+\end{equation}
+The $Y_j$ are i.i.d.\ ((P), (P5)) with $EY_j=W_h+D<\infty$. On $\{A(t)\to\infty\}$ the strong law gives
+$A(t)^{-1}\sum_{j\le A(t)}Y_j\to W_h+D$, and $\max_{j\le m}Y_j/m\to0$ almost surely (since
+$\sum_mP(Y_1>\varepsilon m)<\infty$, Borel--Cantelli gives $Y_m/m\to0$). So $\limsup_tA(t)/t\le n/(W_h+D)$ almost
+surely; on the complement $A(t)/t\to0$. The fresh sessions that arrived by $t$ and are not admitted are in the queue:
+$Q(t)\ge N(t)-A(t)$, and $N(t)/t\to\lambda>n/(W_h+D)$. So $\liminf_tQ(t)/t\ge\lambda-n/(W_h+D)>0$ almost surely.
+\end{proof}
+
+\paragraph{Setting (CN).} The gated model $\mathfrak X_n$, keep or free mode, any pool $\poolM\ge\Emax$, with: the
+server (PS), unit-rate processor sharing over the running requests, where the head is admitted at the first instant at
+which $\sum_{\rm running}e+e_{\rm head}\le\poolM$ (it obeys (W), so $\mu=1$, and (I)), together with the gate rule (G);
+sizes and costs that depend on the turn index only ($e_{j,k}=e_k$, $x_{j,k}=x_k$, $c^m_{j,k}=c^m_k$,
+$c^h_{j,k}=c^h_k$), with (H1), (H2); Poisson($\lambda$) fresh arrivals, i.i.d.\ turn counts $T\le K$ with
+$G_2=P(T\ge2)>0$, exponential tool times $Z\sim\mathrm{Exp}(\bar z)$ for all sessions (initial residuals included),
+(P5); a finite initial state; finitely many bursts; the model's hit rule (App.~\ref{CN:sec}).
+
+\begin{lemma}[No miss in free mode when $n$ full contexts fit]\label{appN:lem-free}
+In $\mathfrak X_n$, free mode, any server obeying Definition~\ref{A:modelK}, (H1), (H2), with the model's hit rule, if
+$n\Emax\le\poolM$, then on every path: (a) every follow-up whose previous turn completes at an event of the path (not in
+the initial state) hits; (b) every request is admissible at its send: $\sum_{\rm running}e+e_q\le\poolM$ for every
+request $q$ sent while the others run. Under (PS) every request is therefore admitted at its send.
+\end{lemma}
+\begin{proof}
+(a) Let $r=(i,k+1)$, its previous turn completing at the event $L$, admitted at $A$. Suppose $i$'s item is evicted at the
+admission of a request $q$ at an event $u\in(L,A)$. As in the proof of Lemma~\ref{A:ST-A1}(a) (which holds in
+$\mathfrak X_n$, Proposition~\ref{C:G1-Prop}(c)), every idle item with recency before $L$ is gone when $i$'s item is
+chosen, and the eviction is needed, so
+\[
+\textstyle\sum_{p\in\mathrm{Run}(u)}e_p+e_q+\sum_{\mathrm{Idle}_L(u)}x+s_i>\poolM,
+\]
+with $\mathrm{Idle}_L(u)$ the idle items inserted after $L$. Every term belongs to a session active at $u$: a running
+request's session and $q$'s session have an outstanding request; $i$ is in a tool call; and in free mode an item is
+inserted only at a non-final completion, so the owner of an idle item inserted after $L$ is active until its next
+admission, which removes the item, and that admission has not occurred while the item is idle. Each session contributes
+at most one term (as in the proof of Lemma~\ref{A:ST-A1}(a)), and $i$'s item is distinct from the others. At most $n$
+sessions are active (Lemma~\ref{C:G1-Lem12}(a)), and each term is at most $\Emax$ by (H1), (H2). So the left side is at
+most $n\Emax\le\poolM$, a contradiction. (b) The running requests belong to distinct active sessions other than $q$'s,
+at most $n-1$, so $\sum_{\rm running}e+e_q\le n\Emax\le\poolM$; under (PS) the head is admitted at the first instant at
+which this holds, which is its send, and no request waits.
+\end{proof}
+
+\subsection{A cap computed by a rule}\label{appS:sec}
+
+This subsection proves a sharper certificate for the engine's own admission rule, the count cap of the gated class
+$\mathfrak X_n$ (at most $n$ sessions under way, the others wait outside in arrival order, none is refused), and turns it
+into a rule that computes a cap for a pool. Theorem~\ref{C:T3S} charges a full context $\Emax$ to every session that
+can get ahead of a follow-up in the recency order. Here a session that enters during the follow-up's tool call is
+charged its own size, which starts at $\bar e_1$ and grows by $g$ per follow-up (Lemma~\ref{appS:lem-room}); the number
+of follow-ups that the others send during one tool call is at most geometric with ratio $(n-1)/n$, because all tool
+calls are exponential with one mean; and under processor sharing the number of sessions that end early during the tool
+call is dominated by a negative binomial (Proposition~\ref{appS:prop-window}). In the calibrated model, keep mode, with
+exponential tool times of one mean, a gate told when a session ends and sizes on the line $\bar e_1+g(k-1)$: under
+unit-rate processor sharing the caps \num{CSNSTAR300}, \num{CSNSTAR600} and \num{CSNSTAR956} chosen by the rule return
+to empty (with a bounded mean return time; no stationary law is proved) at every arrival rate below
+\num{CSRB300}, \num{CSRB600} and \num{CSRB956} times \lref{} at 300{,}000, 600{,}000 and 955{,}757 tokens, against
+\num{T3SA300}, \num{T3SA600} and \num{T3SA956} from Theorem~\ref{C:T3S}; at every arrival rate at least
+\num{CSHITB300}, \num{CSHITB600} and \num{CSHITB956} of the follow-ups hit in the long run, and the trap has probability
+zero. For every unit-rate server, when the sizes and costs of a fresh session are functions of its turn count, the caps
+\num{CSNA300}, \num{CSNA600} and \num{CSNA956} are stable in the weak sense below \num{CSRA300}, \num{CSRA600} and
+\num{CSRA956} times \lref{} (Theorems~\ref{appS:thm-any} and~\ref{appS:thm-ps}, Corollary~\ref{appS:cor-cells}). The
+rule reads the pool, the size schedule, the turn law, the mean tool time and the per-turn costs; \lref{} enters only as
+the unit $W_m=1/\lmiss$. Proposition~\ref{appS:prop-limits} states what no cap can do. Every statement is about the
+model; none is about an engine.
+
+\subsubsection{Setting, hypotheses and notation}\label{appS:setting}
+
+We use \modelK{} (Definition~\ref{A:modelK}) and the gated class $\mathfrak X_n$ (Definition~\ref{C:G1-Def11}) with
+the notation of App.~\ref{appC1:t3s} and of Lemma~\ref{C:G1-Lem31}. For a follow-up $q=(i,k+1)$, $L_q$ is the completion
+of $(i,k)$ and $S_q$ the send of $q$; on $(L_q,S_q)$ session $i$ is in a tool call. $\mathrm{Act}(t)$ is the set of active
+sessions at $t$; $\mathrm{Adm}(L,S)$ and $\mathrm{End}(L,S)$ are the sets of sessions that pass the gate, respectively
+end, in $(L,S)$. $J_q$ is the set of sessions $j\ne i$ with a request sent before $S_q$ and not completed before $L_q$,
+$q^*_j$ is the latest request of $j$ sent before $S_q$, and $D^+_q=\sum_{j\in J_q}e_{q^*_j}$, as in
+Lemma~\ref{A:ST-A1}. Events at one instant are taken in the order in which the model processes them, and ``in
+$(L_q,S_q)$'' means after the completion of $(i,k)$ and before the send of $(i,k+1)$ in that order. Three printed facts
+are used: the hit rule, if $D^+_q+x_{i,k}\le\poolM$ then $q$ hits (Lemma~\ref{A:ST-A1}(a), valid in $\mathfrak X_n$ by
+Proposition~\ref{C:G1-Prop}(c)); the count, $J_q\subseteq(\mathrm{Act}(L_q)\setminus\{i\})\cup\mathrm{Adm}(L_q,S_q)$ and
+$|\mathrm{Act}(L_q)|+|\mathrm{Adm}(L_q,S_q)|-|\mathrm{End}(L_q,S_q)|=|\mathrm{Act}(S_q^-)|\le n$
+(Lemma~\ref{C:G1-Lem31}(ii), (iv)); and the gate, Lemma~\ref{C:G1-Lem12} (at most $n$ sessions are active; while the
+queue is not empty, $n$ are; sessions pass the gate in arrival order, a queued one only at a final completion; a bounded
+interval holds finitely many events).
+
+\paragraph{Notation.} $G_k$, $c_{\min}$, $\Wmax$, $W_h$, $W_m=1/\lmiss$, $\Delta_k$, $D=E[T-1]\bar z$, $\beta_n$,
+$\Omega_Q$, $\mathrm{Busy}(t)$, $\mathrm{Idle}_{\rm cap}(t)$ and $N(t)$ are those of App.~\ref{appC1:t3s};
+$\mathcal T$ is the trapped event of Theorem~\ref{thm:threshold-full} (from some time on no follow-up is admitted with a
+hit), and \emph{weak stability} means $P(\Omega_Q)=0$. New here:
+\begin{gather*}
+h_\kappa=P(T=\kappa\mid T\ge\kappa),\qquad \bar h=\max_{\kappa<K}h_\kappa,\\
+n_\poolM=\lfloor\poolM/\Emax\rfloor,
+\end{gather*}
+and the \emph{room} of a follow-up $(\cdot,k+1)$ under the cap $n$,
+\[
+\rho_k(n)=\poolM-(n-1)\Emax-\bar x_k\qquad(1\le k\le K-1):
+\]
+what is left of the pool when each of the other $n-1$ sessions is charged a full context and the tagged session its
+own item. For $n\le n_\poolM$ every room is at least $\Emax-\bar x_k\ge0$.
+
+\paragraph{Hypotheses.} Each statement names the ones it uses.
+\begin{enumerate}[label=(CP\arabic*),leftmargin=*,itemsep=1pt]
+\item\label{appS:H1} (Model.) \ModelK{} with (H1), (H2), $2\le K<\infty$, $\poolM\ge\Emax$; a member of $\mathfrak X_n$
+with (G), (I) and the model's hit rule.
+\item\label{appS:H2} (Entrants grow linearly.) There are constants $0<\bar e_1\le\Emax$, $g>0$ and $\bar x_k\le\Emax$
+such that every fresh session $j$ has $e_{j,\kappa}\le\bar e_1+g(\kappa-1)$ for $\kappa\le T_j$ and $x_{j,k}\le\bar
+x_k$ (the second part is ($\bar X$) of Theorem~\ref{C:T3S}).
+\item\label{appS:H3} (Any server.) The hypotheses of Theorem~\ref{C:T3S}: \ref{appS:H1}; ($\bar X$); a server of
+(W$_\mu$), normalized (total rate at most 1, at least $\mu$ while a request runs); Poisson($\lambda$) fresh arrivals;
+i.i.d.\ turn counts $T\le K$ with $G_2=P(T\ge2)>0$; i.i.d.\ $\mathrm{Exp}(\bar z)$ tool times, initial residuals
+included; (P5); a finite deterministic initial state with $N_0$ sessions; finitely many burst sessions. $(\mathcal
+F_t)$ is the filtration of Lemma~\ref{D:T1-LemR}.
+\item[(TM)] (Marks.) The size vector $(e_{j,\kappa},x_{j,\kappa})_\kappa$ and the costs $(c^m_{j,\kappa},
+c^h_{j,\kappa})_\kappa$ of a fresh session $j$ are fixed measurable functions of its turn count $T_j$ (for instance sizes
+and costs set by the turn index, as in the calibrated model). (TM) is used only in Lemma~\ref{appS:lem-det}.
+\item\label{appS:H5} (Processor sharing.) Setting (CN) of App.~\ref{appN:gated} (unit-rate processor sharing with
+greedy FCFS pool admission, sizes and costs by turn index, exponential tool times of one mean for all sessions, initial
+residuals included, $G_2>0$, finitely many bursts, the last at $t_B$), keep or free mode, and in addition
+$e_\kappa\le\bar e_1+g(\kappa-1)$ for $\kappa\le K$ with $0<\bar e_1\le\Emax$, $g>0$; $\bar x_k=x_k$. Initial and burst
+sessions are \emph{given-count} sessions, fresh ones \emph{random-count} sessions.
+\item\label{appS:H6} $\bar h<1$.
+\end{enumerate}
+The gate must be told when a session ends (Remark~\ref{C:G1-Rem-tie}); a gate that learns of an end by a time-out is
+not covered.
+
+\paragraph{The calibrated model} (App.~\ref{appC1:proxy}) has $T=\min(\mathrm{Geometric}(1/15),60)$, so $K=60$ and
+$h_\kappa=\bar h=1/15$ for $\kappa<60$; $e_k=x_k=2100+650(k-1)$ tokens, so $\bar e_1=2100$, $g=650$,
+$\Emax=40{,}450$; $Z\sim\mathrm{Exp}(5\,\mathrm s)$; costs $a+bu$ by turn index; a unit-rate server. It satisfies
+\ref{appS:H5}, \ref{appS:H6} and (TM). Every number of this subsection is a number of this model, not an engine
+measurement.
+
+\subsubsection{The room of a follow-up}\label{appS:room}
+
+For a follow-up $q=(i,k+1)$ let $N_q$ be the number of follow-ups sent in $(L_q,S_q)$ by sessions other than $i$ (the
+number of their tool calls that end in the window), $N^{\rm ent}_q$ the number of those sent by sessions of
+$\mathrm{Adm}(L_q,S_q)$, $Y_q$ the number of sessions whose final turn completes in $(L_q,S_q)$ with an index below $K$
+(\emph{early ends}), $E^{\rm old}_q$ the number of sessions of $\mathrm{Act}(L_q)\setminus\{i\}$ whose turn $K$
+completes in $(L_q,S_q)$, and $E^{\rm new}_q$ the number of sessions of $\mathrm{Adm}(L_q,S_q)$ whose turn $K$
+completes in $(L_q,S_q)$.
+
+\begin{lemma}[Room: the entrant certificate]\label{appS:lem-room}
+Assume \ref{appS:H1}. Let $q=(i,k+1)$ be a follow-up with $x_{i,k}\le\bar x_k$ such that every session $j$ of
+$\mathrm{Adm}(L_q,S_q)$ has $e_{j,\kappa}\le\bar e_1+g(\kappa-1)$ for all $\kappa\le T_j$, with $0<\bar e_1\le\Emax$.
+Then
+\begin{equation}\label{appS:eq-room}
+D^+_q\ \le\ (n-1)\Emax+\bar e_1\,|\mathrm{End}(L_q,S_q)|+g\,N^{\rm ent}_q .
+\end{equation}
+Hence $q$ hits whenever $\bar e_1\,|\mathrm{End}(L_q,S_q)|+g\,N^{\rm ent}_q\le\rho_k(n)$. This holds in keep and in free
+mode and for every server.
+\end{lemma}
+\begin{proof}
+Write $L,S$ for $L_q,S_q$. By the count, $J_q\subseteq(\mathrm{Act}(L)\setminus\{i\})\cup\mathrm{Adm}(L,S)$. A session
+$j\in J_q\cap\mathrm{Act}(L)$ has $e_{q^*_j}\le\Emax$ by (H1). A session $j\in\mathrm{Adm}(L,S)$ sends turn~1 when it
+passes the gate, in $(L,S)$, and then $\nu_j\ge0$ follow-ups before $S$; so $q^*_j=(j,1+\nu_j)$,
+$e_{q^*_j}\le\bar e_1+g\nu_j$, and $\sum_{j\in\mathrm{Adm}(L,S)}\nu_j=N^{\rm ent}_q$. Therefore
+$D^+_q\le(|\mathrm{Act}(L)|-1)\Emax+\bar e_1|\mathrm{Adm}(L,S)|+gN^{\rm ent}_q$ ($i\in\mathrm{Act}(L)$ by
+Lemma~\ref{C:G1-Lem31}(i)). By the count, $|\mathrm{Adm}(L,S)|=|\mathrm{Act}(S^-)|-|\mathrm{Act}(L)|+|\mathrm{End}(L,S)|
+\le(n-|\mathrm{Act}(L)|)+|\mathrm{End}(L,S)|$, and since $\bar e_1\le\Emax$ and $|\mathrm{Act}(L)|\ge1$,
+$(|\mathrm{Act}(L)|-1)\Emax+\bar e_1(n-|\mathrm{Act}(L)|)\le(n-1)\Emax$. This is~\eqref{appS:eq-room}. If the stated
+condition holds, then $D^+_q+x_{i,k}\le(n-1)\Emax+\rho_k(n)+\bar x_k=\poolM$, and the hit rule gives the hit.
+\end{proof}
+
+In words: a session that leaves during the tool call was already charged a full context as one of the $n-1$ others;
+the session that takes its place costs only its own small context, $\bar e_1$ plus $g$ per follow-up it sends before
+$S$. Corollary~\ref{C:G1-Cor32}, on which Theorem~\ref{C:T3S} rests, charges $\Emax$ for the newcomer too.
+
+\begin{lemma}[Counts in a window]\label{appS:lem-counts}
+Assume \ref{appS:H1} and $T_j\le K$ for every session. For every follow-up $q=(i,k+1)$:
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=1pt]
+\item $N^{\rm ent}_q\le N_q$;
+\item $|\mathrm{End}(L_q,S_q)|=Y_q+E^{\rm old}_q+E^{\rm new}_q$, with $E^{\rm old}_q\le n-1$ and
+$E^{\rm new}_q\le\lfloor N^{\rm ent}_q/(K-1)\rfloor$;
+\item for an instant $t$ of the window let $N(t)$ and $F(t)$ be the numbers of tool-call ends, respectively of
+non-final completions, of sessions other than $i$ in $(L_q,t]$. Then $d(t):=n-1+N(t)-F(t)\ge0$, and $d\ge1$ just before
+every completion of a request of a session other than $i$ in the window.
+\end{enumerate}
+Consequently, with $\Phi(a,y)=\bar e_1\big(\lfloor a/(K-1)\rfloor+y\big)+g\,a$,
+\begin{equation}\label{appS:eq-cost}
+\bar e_1\,|\mathrm{End}(L_q,S_q)|+g\,N^{\rm ent}_q\ \le\ \bar e_1\,E^{\rm old}_q+\Phi(N_q,Y_q).
+\end{equation}
+\end{lemma}
+\begin{proof}
+(a) is clear. (b) A session that ends in the window is not $i$ and is in $\mathrm{Act}(L_q)\setminus\{i\}$ or in
+$\mathrm{Adm}(L_q,S_q)$; its final turn has an index below $K$ (it is counted in $Y_q$) or equal to $K$. At most $n-1$
+sessions are in $\mathrm{Act}(L_q)\setminus\{i\}$. A session of $\mathrm{Adm}(L_q,S_q)$ whose turn $K$ completes in the
+window has sent its $K-1$ follow-ups in the window, so $(K-1)E^{\rm new}_q\le N^{\rm ent}_q$. (c) Let $m(t)$ be the
+number of sessions other than $i$ that are in a tool call at $t$. A non-final completion of such a session raises $m$ by
+one, the end of one of their tool calls lowers it by one, and nothing else changes it (a session ends at a completion,
+not in a tool call; a session that passes the gate sends turn~1). So $F(t)-N(t)=m(t)-m(L_q)$ and
+$d(t)=n-1-m(t)+m(L_q)$. At most $n-1$ sessions other than $i$ are active, so $m(t)\le n-1$ and $d(t)\ge0$; just before a
+completion of a request of $j\ne i$, $j$ is active and not in a tool call, so $m\le n-2$ and $d\ge1$.
+\eqref{appS:eq-cost} follows from (a) and (b).
+\end{proof}
+
+\subsubsection{The saturated system}\label{appS:sat}
+
+The proofs below rest on three results on the cap as a closed network; we print them here
+with their proofs. They hold under setting (CN) of App.~\ref{appN:gated}.
+
+\begin{lemma}[Turn counts revealed at the gate\qstatus{CNLEM}{; }{}]\label{appS:lem-rep}
+Under (CN), let $(\mathcal F'_t)$ be generated like the filtration of Lemma~\ref{D:T1-LemR} (the path up to $t$ and the
+data revealed by $t$), except that the turn count of a random-count session is revealed at its gate admission and not
+at its arrival. Let $\tau$ be an $(\mathcal F'_t)$-stopping time, and $a(\tau)$ the number of fresh sessions
+gate-admitted by $\tau$, so that these are the labels $1,\dots,a(\tau)$ (Lemma~\ref{C:G1-Lem12}(c)). On
+$\{\tau<\infty\}$, conditionally on $\mathcal F'_\tau$: (i) $T_{a(\tau)+1},T_{a(\tau)+2},\dots$ are i.i.d.\ with the law
+of $T$; (ii) for every $\mathcal F'_\tau$-measurable finite list of tool calls not ended at $\tau$ (in progress or not
+yet started), the residuals at $\tau$ are i.i.d.\ $\mathrm{Exp}(\bar z)$; (iii) the arrival epochs after $\tau$,
+shifted by $\tau$, form a Poisson($\lambda$) process; and the three families are independent. The same holds when the
+initial admission queue consists of random-count sessions, whose turn counts are i.i.d.\ with the law of $T$,
+independent of the other data and revealed at their gate admission; they then come first in the list of (i).
+\end{lemma}
+\begin{proof}
+\emph{Step 0 (the path does not read turn counts of sessions not yet admitted).} For an integer $a\ge0$ let $X^{[a]}$
+be built by the construction of Definition~\ref{C:G1-Def11}(e) from the same data and $U$, with $T_{a+1},T_{a+2},\dots$
+replaced by 1. We show by induction over events, as in the proof of Lemma~\ref{C:G1-PathMeas} (a routine induction, printed in App.~\ref{C:S-not}), that on $\{a(t)\le a\}$
+the events of $X$ and $X^{[a]}$ at times $\le t$ are the same objects with the same records, apart from the turn counts
+of fresh sessions not admitted, which $(\mathcal F'_t)$ does not reveal. Suppose the first $\nu$ events agree, the
+$\nu$-th at a time $\le t$. A turn count enters the construction only through whether a completion of its session is
+final, which decides the end of the session (hence the active set read by rule (G)), whether a tool call starts and,
+in free mode, whether the item is inserted. Rule (G) reads the active set and the queue; the server (PS) reads the
+running and waiting requests, their remaining works (which depend on the turn index and the hit decision only) and
+their reservations (turn index only); the admission test, the hit decision and the evictions read the reservations and
+the pool, whose items have sizes that depend on the turn index only. A completion is a completion of an active session,
+and after the $\nu$-th event the active fresh sessions are among the labels $1,\dots,a$ on $\{a(t)\le a\}$. So the
+candidates, the next arrival and the ends of the tool calls in progress are the same, and the $(\nu+1)$-th events are
+the same object with the same record; if it is at a time $>t$, neither process has a further event at a time $\le t$.
+Hence, on $\{a(t)\le a\}$, the $\mathcal F'$-observable path of $X$ up to $t$ is that of $X^{[a]}$, a measurable
+function of the data other than $T_{a+1},T_{a+2},\dots$, and $\{a(t)=a\}=\{a^{[a]}(t)=a\}$ is measurable with respect to
+those data. The same holds for the process $Y'$ of the proof of Lemma~\ref{A:LF-Lem6} (some tool times set to
+$+\infty$), which is built by the same construction.
+
+\emph{Step 1 (deterministic time and indices).} We read the proof of Lemma~\ref{A:LF-Lem6}(a) (Steps~1 to 4), which
+holds for $X$ (Proposition~\ref{C:G1-Prop}(d) and the proof of Lemma~\ref{D:T1-LemR}, Step~1, also for initial tool
+calls), with $P_Z=\mathrm{Exp}(\bar z)$ and $g_i=\mathbf 1_{(u_i,\infty)}$, and with two changes. Fix $\ell\ge a\ge0$ and
+work on $\{N(t)=\ell,\,a(t)=a\}$. The $\sigma$-algebra $\mathcal K_\ell$ of its Step~2 is replaced by $\mathcal
+K_{\ell,a}$, generated by the generators of $\mathcal K_\ell$ other than $T_{a+1},\dots,T_\ell$; and the $\sigma$-algebra
+$\mathfrak G_3$ is replaced by the one generated by the epochs after $t$ and the sequence $(T_{a+1},T_{a+2},\dots)$. On
+$O$ the path of $X$ up to $t$ is that of $Y'$ (Step~1 there), so by Step~0 applied to $Y'$ every generator of
+$\mathcal F'_t$ equals on $O\cap\{N(t)=\ell,a(t)=a\}$ a $\mathcal K_{\ell,a}$-measurable random element, the event
+$\{N(t)=\ell,a(t)=a\}\cap O$ is of this form, and the $(\varepsilon_i,\theta_i)$ are $\mathcal K_{\ell,a}$-measurable
+there; Step~3 there then gives, for $A\in\mathcal F'_t$, a $\mathcal B\in\mathcal K_{\ell,a}$ that agrees with $A$ on
+that event up to a null set. The three groups, $\mathcal K_{\ell,a}$, the tool times $(Z_{c_i})$ and the new
+$\mathfrak G_3$, are independent by (P5) and the independent increments of the Poisson process (they use disjoint
+coordinates). The computation of Step~4 there then gives, for bounded measurable $f$ of the shifted epochs and $h$ of
+the sequence,
+\begin{multline*}
+E\Big[\mathbf 1_{A\cap\{N(t)=\ell,a(t)=a\}}\prod_i\mathbf 1\{\Gamma_{c_i}>t,R_{c_i}(t)>u_i\}f\,h\Big]\\
+=e^{-\sum_iu_i/\bar z}\,E[f]\,E[h(T_1,T_2,\dots)]\\
+\times P\big(A\cap\{N(t)=\ell,a(t)=a\}\cap O\big),
+\end{multline*}
+with $E[f]$ under a Poisson($\lambda$) process. Summing over $\ell$ and $a$ gives (i) to (iii) at a deterministic time
+with deterministic indices.
+
+\emph{Steps 2 and 3.} As in the proof of Lemma~\ref{D:T1-LemR}, with $(\mathcal F'_t)$ in place of $(\mathcal
+F^Y_t)$: Step~2 decomposes over the countably many values of the indices; Step~3 approximates $\tau$ by
+$\tau_m=2^{-m}\lceil2^m\tau\rceil\downarrow\tau$. By local finiteness (Lemma~\ref{C:G1-Lem12}(e)) no event lies in
+$(\tau,\tau_m]$ for $m$ large, so $a(\tau_m)=a(\tau)$ and $h(T_{a(\tau_m)+1},\dots)=h(T_{a(\tau)+1},\dots)$ for $m$
+large, and the limit is taken as there (first $f$, $h$ continuous in finitely many coordinates, then a monotone-class
+argument). For random-count initial sessions the proof is the same, with their turn counts listed before
+$T_1,T_2,\dots$; for each value of their counts the process is a member of $\mathfrak X_n$, and the counts are
+independent of the other data.
+\end{proof}
+
+\paragraph{The saturated system $\Sigma_n$.} Fix a state $y$ of the gated model with at most $n$ active sessions and no
+queued session (a finite deterministic initial state, Definition~\ref{C:G1-Def11}(b), with exponential tool residuals).
+For $m\ge1$ let $\Sigma^{(m)}_n(y)$ be the gated model with cap $n$, no arrivals and no bursts, started from $y$ with an
+initial admission queue of $m$ random-count sessions (Lemma~\ref{appS:lem-rep}). In $[0,t]$ at most $n+t/c_{\min}$
+requests complete (at most $n$ are outstanding at time 0, and every other one receives its whole work, at least
+$c_{\min}$, in $[0,t]$ at rate at most 1), and every gate admission after the initial run follows a final completion
+(Lemma~\ref{C:G1-Lem12}(d); there are no arrivals); so at most $2n+t/c_{\min}$ gate admissions occur in $[0,t]$. Hence
+for $m>2n+t/c_{\min}$ the queue of $\Sigma^{(m)}_n(y)$ is not empty on $[0,t]$, and for $m'>m$ the processes
+$\Sigma^{(m)}_n(y)$ and $\Sigma^{(m')}_n(y)$ have the same events at times $\le t$ (the induction of Step~0 of
+Lemma~\ref{appS:lem-rep}: rule (G) reads of the queue only whether it is empty and its head). So there is one process
+$\Sigma_n(y)$ on $[0,\infty)$ that equals $\Sigma^{(m)}_n(y)$ on $[0,t]$ whenever $m>2n+t/c_{\min}$: the gated model
+whose admission queue is an infinite i.i.d.\ supply of random-count sessions. It is locally finite, $n$ sessions are
+active in $X(u)$ at every $u>0$ (Lemma~\ref{C:G1-Lem12}(b)), and a final completion is followed at once by the gate
+admission of the next session, which sends turn~1. For $s\le t$ the $\sigma$-algebras $\mathcal F'_s$ of $\Sigma_n(y)$
+and of $\Sigma^{(m)}_n(y)$, $m>2n+t/c_{\min}$, are the same. $E_\Sigma(t)$ counts the sessions of $\Sigma_n$ whose final
+turn completes in $(0,t]$, $A(t)$ the gate admissions in $(0,t]$ after the initial run (so $A(t)=E_\Sigma(t)$), and
+$T'_j$ the turn count of the $j$-th admitted session; the $T'_j$ are i.i.d.\ with the law of $T$
+(Lemma~\ref{C:G1-Lem12}(c)).
+
+\begin{enumerate}[label=($\Sigma$\arabic*),leftmargin=*,itemsep=1pt]
+\item\label{appS:T1} \emph{Pathwise statements.} Lemma~\ref{C:G1-Lem12}(a) to (d), Lemma~\ref{C:G1-Lem31},
+Corollary~\ref{C:G1-Cor32}, Lemmas~\ref{C:T3-LemS1}, \ref{C:T3-LemS2} and~\ref{C:T3-LemS3},
+Proposition~\ref{C:G1-Prop}(e), Lemma~\ref{appN:lem-free} and Lemmas~\ref{appS:lem-room} and~\ref{appS:lem-counts} hold
+on every path of every member of $\mathfrak X_n$ that obeys their hypotheses ((PS) obeys (I) and the model's hit rule);
+each is a statement about the events at times $\le t$, for every $t$, so it holds for $\Sigma_n(y)$. In
+Lemma~\ref{C:T3-LemS2}, $\mathcal R(t)$ and $\mathrm{Miss}(t)$ are taken over the follow-ups of admitted sessions and
+$E(t)=E_\Sigma(t)$.
+\item\label{appS:T2} \emph{Conditional statements.} Let $\tau$ be an $(\mathcal F'_t)$-stopping time of $\Sigma_n(y)$.
+For an integer $t$, $\tau\wedge t$ is an $(\mathcal F'_t)$-stopping time of $\Sigma^{(m)}_n(y)$, $m>2n+t/c_{\min}$, and
+on $\{\tau<t\}$, $\mathcal F'_\tau=\mathcal F'_{\tau\wedge t}$. Lemma~\ref{appS:lem-rep} for $\Sigma^{(m)}_n(y)$, and
+$t\to\infty$ over the integers, give: on $\{\tau<\infty\}$, given $\mathcal F'_\tau$, the turn counts of the sessions
+not admitted by $\tau$ are i.i.d.\ with the law of $T$, the residuals of every $\mathcal F'_\tau$-measurable finite list
+of tool calls not ended at $\tau$ are i.i.d.\ $\mathrm{Exp}(\bar z)$, and the two families are independent. In
+particular the memoryless-residual lemma (Proposition~\ref{C:G1-Prop}(d)) holds for $\Sigma_n(y)$ with $(\mathcal
+F'_t)$.
+\item\label{appS:T3} \emph{The idle bound in $\Sigma_n$.} Almost surely $\limsup_t\mathrm{Idle}_{\rm cap}(t)/t$ is at
+most $\big(\limsup_tA(t)/t\big)\,D/(n\beta_n)$. \emph{Proof.} The first two parts of the proof of
+Lemma~\ref{C:T3-LemS4} (the lengths of the idle intervals and the window counts with their strong laws) use of the
+process only Lemma~\ref{C:T3-LemS3} \ref{appS:T1}, the memoryless-residual lemma at the stopping times $u_i$ and $v_i$
+\ref{appS:T2} and that $u_i$, $v_i$, $\theta_i$ are stopping times; they hold for $\Sigma_n(y)$ as written.
+\emph{Counting.} Let $\kappa(t)$ be the number of cap-idle intervals with $u_i\le t$. For $i\le\kappa(t)-1$ the windows
+$[v_i,u_{i+1})$ are disjoint and lie in $[0,t)$, so by Lemma~\ref{C:T3-LemS3}(c)
+$\sum_{i=1}^{\kappa(t)-1}m^*_i\le\mathrm{FU}(t)\le nK+\sum_{j\le A(t)+n}(T'_j-1)$ (the sessions active at time 0 send at
+most $K$ follow-ups each; the $j$-th admitted session at most $T'_j-1$; the initial run admits at most $n$). If
+$A(t)\to\infty$, the strong law for the i.i.d.\ $T'_j$ gives $\sum_{j\le A(t)+n}(T'_j-1)=A(t)(E[T-1]+o(1))$; with
+$A(t)\le2n+t/c_{\min}$, on $\{\kappa(t)\to\infty\}$, $(\kappa(t)-1)(\beta_n+o(1))\le nK+A(t)(E[T-1]+o(1))$, so
+$\limsup_t\kappa(t)/t\le(\limsup_tA(t)/t)E[T-1]/\beta_n$, and $\mathrm{Idle}_{\rm cap}(t)\le\kappa(t)(\bar z/n+o(1))$
+gives the claim. If $A(t)$ stays bounded, $\mathrm{FU}(t)$ is bounded, so is $\kappa(t)$, and $\mathrm{Idle}_{\rm
+cap}(t)$ is bounded almost surely, as at the end of that proof.
+\item\label{appS:T4} \emph{Work.} Under (PS) the service in $[0,t]$ is $\mathrm{Busy}(t)$. As in Step~1 of the proof of
+Theorem~\ref{C:T3S}, for every $w\ge0$, $\mathrm{Busy}(t)\le V^m_0+\sum_{j\le A(t)+n}\big(c^m_1+\sum_{2\le k\le
+T'_j}c^h_k\big)+\sum_{q\in\mathrm{Miss}(t)}\Delta_q$, and with Lemma~\ref{C:T3-LemS2} \ref{appS:T1} this is at most
+$V^m_0+w(n-1)E_\Sigma(t)+\sum_{j\le A(t)+n}\hat W_j$, where $V^m_0\le n\Wmax$ is the miss-valued remaining work of the
+sessions active at time~0 and $\hat W_j$ is the function of $T'_j$ of that proof.
+\end{enumerate}
+A \emph{cap-idle instant} of $\Sigma_n$ is an instant at which all $n$ active sessions are in tool calls (no request is
+outstanding); the cap-idle instants form the intervals $[u_i,v_i)$ of Lemma~\ref{C:T3-LemS3}(a). The \emph{discrete
+state} at a cap-idle instant $u$, $\mathbf d(u)$, is the list of the $n$ active sessions with their turn index and turn
+count, together with the pool (its idle items, each with its size, whether its owner is active and which slot, and its
+recency rank). In $\Sigma_n$ nothing but the residuals changes during a cap-idle interval (there are no arrivals), so
+$\mathbf d(u)=\mathbf d(u_i)$ for $u\in[u_i,v_i)$. With sizes by turn index the discrete states form a finite set
+$\mathcal S_{n,\poolM}$: turn indices and counts are at most $K$, sizes take finitely many values, and at most
+$\poolM/x_{\min}$ items are idle.
+
+\begin{lemma}[The saturated throughput]\label{appS:lem-sat}
+Under (CN), in either mode, for $\Sigma_n=\Sigma_n(y)$ from any $y$:
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=1pt]
+\item (A uniform return.) Let $\ell=2nc^m_{\max}$, with $c^m_{\max}=\max_kc^m_k$, and $q=G_2^{\,n}e^{-3n\ell/\bar z}$.
+For every $(\mathcal F'_t)$-stopping time $s$, on $\{s<\infty\}$, $P(\text{some instant of }[s,s+\ell]\text{ is
+cap-idle}\mid\mathcal F'_s)\ge q$. Hence $\tau(s)$, the first cap-idle instant $\ge s$, is a stopping time with
+$P(\tau(s)-s>j\ell\mid\mathcal F'_s)\le(1-q)^j$, $j\ge0$, and $E[\tau(s)-s\mid\mathcal F'_s]\le\ell/q$.
+\item (Classes.) Let $\tau$ be an $(\mathcal F'_t)$-stopping time at which $\Sigma_n$ is cap-idle (for instance an
+entrance $u_i$, or $\tau(s)$). Given $\mathcal F'_\tau$, the path after $\tau$ is a fixed measurable function of
+$\mathbf d(\tau)$ and of data independent of $\mathcal F'_\tau$ with a fixed law; so its conditional law is a kernel of
+$\mathbf d(\tau)$. The discrete states at the successive entrances $u_1,u_2,\dots$ form a Markov chain on
+$\mathcal S_{n,\poolM}$ with finitely many closed classes $\mathcal C_1,\dots,\mathcal C_r$ ($r\ge1$).
+\item (Throughput.) For every class $\mathcal C_c$ there is $X_c>0$ such that, from every $y$, almost surely
+$E_\Sigma(t)/t\to X_c$, where $c$ is the (random) class that the chain enters; and $E[E_\Sigma(t)]/t\to E[X_c]$. Put
+$X_-(n,\poolM)=\min_cX_c$ and $X_+(n,\poolM)=\max_cX_c$, the \emph{saturated throughputs}.
+\item (Bounds.) For every $c$ and every $w\ge0$, with $\lambda_S(n,w)$ of Theorem~\ref{C:T3S} at $\mu=1$,
+\[
+\lambda_S(n,w)\ \le\ X_c\ \le\ \min\Big(\frac{n}{D+W_h},\ \frac1{W_h}\Big);
+\]
+in free mode with $n\Emax\le\poolM$ also $X_c\ge\lambda_F(n):=\big(W_h+D/(n\beta_n)\big)^{-1}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Fix the state at $s$. If it is cap-idle there is nothing to prove. Otherwise at most $n$ requests are outstanding
+at $s$, each with remaining work at most $c^m_{\max}$. Let $A_s$ be the event on which: the tool calls in progress at
+$s$ (at most $n$) have residuals $>\ell$; the first $2n$ tool calls that start after $s$ last more than $\ell$; and the
+first $n$ sessions admitted after $s$ have $T\ge2$. On $A_s$, by induction over the events in $(s,s+\ell]$: no tool call
+ends in the window, so the only requests sent are the turns~1 of sessions admitted at final completions; such a turn~1
+is not final, so the final completions in the window are among the at most $n$ requests outstanding at $s$; hence at
+most $n$ sessions are admitted, at most $2n$ requests complete and at most $2n$ tool calls start, all covered by $A_s$.
+The work to be done in the window is at most $nc^m_{\max}+nc^m_1\le\ell$. While a request is outstanding the server
+works at rate 1: if some request runs, (PS) serves at total rate 1, and if none runs while one waits, (I) admits the
+head at once. So all of it is done by $s+\ell$, and just after the last completion in the window all $n$ sessions are in
+tool calls: a cap-idle instant in $[s,s+\ell]$. By \ref{appS:T2} at $s$, the residuals at $s$ are i.i.d.\
+$\mathrm{Exp}(\bar z)$ and the turn counts of the sessions not yet admitted are i.i.d.\ with the law of $T$,
+independently, given $\mathcal F'_s$; a tool call that starts later lasts more than $\ell$ with probability
+$e^{-\ell/\bar z}$, independently of the past at its start (\ref{appS:T2} at the completion that starts it). So
+$P(A_s\mid\mathcal F'_s)\ge e^{-3n\ell/\bar z}G_2^{\,n}=q$. $\tau(s)$ is the hitting time by a right-continuous,
+piecewise-constant, adapted process with locally finitely many jumps of a set of states, hence a stopping time (the
+proof of Proposition~\ref{C:G1-Prop}, ``Also used''). Apply the bound at $s,s+\ell,s+2\ell,\dots$ (stopping times) and
+multiply the conditional probabilities.
+
+(b) At $\tau$ no request is outstanding, so no residual work is in the state; the $n$ tool calls in progress are an
+$\mathcal F'_\tau$-measurable list, and by \ref{appS:T2} their residuals, the turn counts of the sessions admitted later
+and the tool times of the tool calls that start later are independent of $\mathcal F'_\tau$, with fixed laws. The path
+after $\tau$ is built by the construction from $\mathbf d(\tau)$ and these data (rule (G), the server (PS), the hit rule
+and LRU read nothing else). Hence the kernel. Each $u_{i+1}$ is a functional of the path after $u_i$, which gives the
+Markov property of $(\mathbf d(u_i))_i$. A finite chain has at least one closed class and enters one almost surely.
+
+(c) Let the chain enter $\mathcal C_c$ and fix $s^*\in\mathcal C_c$, which it visits infinitely often almost surely (a
+finite closed class is recurrent). By (b), the successive visits to $s^*$ cut the path into i.i.d.\ cycles. A cycle has
+finitely many entrances in mean (positive recurrence of a finite irreducible class), and the time from one entrance
+$u_i$ to the next is $\ell_i$ (mean $\bar z/n$ given $\mathcal F'_{u_i}$, the proof of Lemma~\ref{C:T3-LemS4} via
+\ref{appS:T2}) plus $u_{i+1}-v_i=c_{\min}+\big(\tau(v_i+c_{\min})-(v_i+c_{\min})\big)$ (no instant of
+$[v_i,v_i+c_{\min})$ is cap-idle, Lemma~\ref{C:T3-LemS3}(b)), of conditional mean at most $c_{\min}+\ell/q$ by (a) at the
+stopping time $v_i+c_{\min}$; so a cycle has finite mean length (optional stopping at the number of entrances in the
+cycle). The requests completed in a window of length $b$ number at most $n+b/c_{\min}$, so the completions per cycle
+have finite mean. The renewal-reward theorem \citep[see][Ch.~3]{ross1996stochastic} gives $E_\Sigma(t)/t\to X_c$, the
+ratio of the two means, almost surely; the time to the first visit to $s^*$ is finite almost surely and does not change
+the limit; and $X_c\ge\lambda_S(n,0)>0$ by (d), whose proof uses of $X_c$ only that it is this limit. Since
+$E_\Sigma(t)\le n+t/c_{\min}$, bounded convergence gives the limit of the mean.
+
+(d) \emph{Lower bound.} On the event that the chain enters $\mathcal C_c$, $A(t)/t=E_\Sigma(t)/t\to X_c$. By
+\ref{appS:T4} and the strong law for the i.i.d.\ $\hat W_j$, $\limsup_t\mathrm{Busy}(t)/t\le X_cW'_n(w)$ almost surely
+on that event; by \ref{appS:T3}, $\limsup_t\mathrm{Idle}_{\rm cap}(t)/t\le X_cD/(n\beta_n)$. In $\Sigma_n$, $n$ sessions
+are active at every $u>0$, so outside the countable set of Proposition~\ref{C:G1-Prop}(e) \ref{appS:T1} every instant
+has a running request or is cap-idle, as in Step~2 of the proof of Theorem~\ref{C:T3S}:
+$t\le\mathrm{Busy}(t)+\mathrm{Idle}_{\rm cap}(t)$. Dividing by $t$: $1\le X_c(W'_n(w)+D/(n\beta_n))$. In free mode with
+$n\Emax\le\poolM$, every follow-up of an admitted session has its previous turn completing at an event and hits
+(Lemma~\ref{appN:lem-free}(a), \ref{appS:T1}), so $\mathrm{Miss}(t)=\emptyset$, the miss term of \ref{appS:T4} is absent
+($w=0$ and $\hat W_j$ replaced by $c^m_1+\sum_{2\le k\le T'_j}c^h_k$, of mean $W_h$), and the same lines give
+$1\le X_c(W_h+D/(n\beta_n))$. \emph{Upper bounds.} The proof of Proposition~\ref{appN:prop-ceiling} in $\Sigma_n$: each
+admitted session $j$ that has ended is active on an interval of length at least $Y_j$ of~\eqref{appN:eq-yj} (with
+$T'_j$), at most $n$ sessions are active at a time, and at most $n$ admitted sessions have not ended by $t$; so
+$\sum_{j\le A(t)}Y_j\le nt+n\max_{j\le A(t)}Y_j$, and the strong law gives $X_c\le n/(D+W_h)$. And the service in
+$[0,t]$ is at most $t$, while each admitted session that has ended received at least $c^m_1+\sum_{2\le k\le
+T'_j}c^h_k$; so $X_cW_h\le1$.
+\end{proof}
+
+\begin{theorem}[Stability of the gated model is bracketed by the closed system]\label{appS:thm-sat}
+Under (CN), in either mode, at every pool $\poolM\ge\Emax$ and for every cap $n\ge1$, let $t_*$ be the first time
+$\ge t_B$ at which every given-count session has passed the gate. Then $t_*<\infty$ almost surely, with
+$E[t_*-t_B\mid\mathcal F'_{t_B}]\le(n+Q(t_B))(\Wmax+K\bar z)$, and:
+\begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=1pt]
+\item If $\lambda<X_-(n,\poolM)$, then almost surely the admission queue is empty at arbitrarily large times, and the
+system returns to empty in this sense: there is a constant $C$ such that, for every $(\mathcal F'_t)$-stopping time
+$t\ge t_*$ (for instance $t_0\vee t_*$ for a deterministic $t_0$), the time from $t$ to the next instant at which no
+session is present has conditional mean at most $C\,(1+Q(t))$ given $\mathcal F'_t$.
+\item If $\lambda>X_+(n,\poolM)$, then almost surely $Q(t)\to\infty$, and $\liminf_tQ(t)/t\ge\lambda-X_+(n,\poolM)>0$.
+\end{enumerate}
+$\lambda$ between $X_-$ and $X_+$ (when they differ) and the boundary are not covered. $C$ is given in the proof; it is
+not usable at engine scale. No stationary law is proved.
+\end{theorem}
+\begin{proof}
+\emph{The time $t_*$.} Let $\sigma'$ be the first time $\ge t_B$ at which every session queued at $t_B$ has passed the
+gate; $t_*\le\sigma'$, since all given-count sessions have arrived by $t_B$. Before $\sigma'$ the queue is not empty, so
+$n$ sessions are active (Lemma~\ref{C:G1-Lem12}(b)), and by FIFO they are sessions present at $t_B$. Outside the
+countable set of Proposition~\ref{C:G1-Prop}(e), an instant of $[t_B,\sigma')$ either has a request outstanding, and
+then the server works at rate 1 on the work of sessions present at $t_B$, or lies in a tool call of each of the $n$
+active sessions. So $\sigma'-t_B$ is at most the remaining miss-valued work (at most $\Wmax$ each) plus the remaining
+tool time of the $n+Q(t_B)$ sessions present at $t_B$. Given $\mathcal F'_{t_B}$ a session's remaining tool time is the
+residual of its current tool call and at most $K-1$ later tool calls, each of mean $\bar z$
+(Lemma~\ref{appS:lem-rep}(ii)).
+
+\emph{The coupling.} For an $(\mathcal F'_t)$-stopping time $t_1\ge t_*$, let $\Sigma^{(t_1)}$ be the saturated system
+started at $t_1$ from $X(t_1)$ (its queue removed), whose supply is the sessions queued at $t_1$ in order and then the
+fresh labels $N(t_1)+1,N(t_1)+2,\dots$, with their own tool times. Since $t_1\ge t_*$, this supply is the random-count
+sessions $a(t_1)+1,a(t_1)+2,\dots$ in order, and by Lemma~\ref{appS:lem-rep} at $t_1$, given $\mathcal F'_{t_1}$,
+$\Sigma^{(t_1)}$ is $\Sigma_n(X(t_1))$ in law, and it is independent of the shifted arrival epochs after $t_1$, which it
+does not read. On the event that the queue of $X$ is not empty on $[t_1,t_2]$, the paths of $X$ and $\Sigma^{(t_1)}$ on
+$[t_1,t_2]$ agree: by induction over events, both have the same state, the same candidate and the same tool-call ends;
+an arrival changes only the queue of $X$ (the cap is full); and at a final completion (G) admits the same head in both
+(Lemma~\ref{C:G1-Lem12}(b), (d)). Every gate admission in $(t_1,t_2]$ then follows a final completion, one for one, so
+\begin{equation}\label{appS:eq-Q}
+Q(t)=Q(t_1)+N(t)-N(t_1)-E^{(t_1)}_\Sigma(t-t_1)
+\end{equation}
+for $t_1\le t\le t_2$. Let $\Omega_Q(t_1)$ be the event that the queue of $X$ is not empty at every $u\ge t_1$; on
+it~\eqref{appS:eq-Q} holds for all $t\ge t_1$.
+
+(i) \emph{The weak sense.} Let $t_1$ be rational; on $\{t_*\le t_1\}$ the stopping time $t_1\vee t_*$ equals $t_1$, and
+by Lemma~\ref{appS:lem-sat}(c) for $\Sigma^{(t_1\vee t_*)}$, almost surely $E^{(t_1)}_\Sigma(s)/s\to X_c\ge X_-$ there;
+with $N(t)/t\to\lambda<X_-$, \eqref{appS:eq-Q} gives $Q(t)\to-\infty$ on $\Omega_Q(t_1)\cap\{t_*\le t_1\}$, which is
+impossible, so this event is null. If the queue is non-empty at every large time, it is so from some rational $t_1$ on,
+and $t_*<\infty$ almost surely; so the queue is empty at arbitrarily large times almost surely.
+
+\emph{The drift.} Let $\varepsilon=(X_--\lambda)/3$. For $s\in\mathcal S_{n,\poolM}$ let $g_s(r)$ be the mean number of
+final completions in $(0,r]$ of $\Sigma_n$ started at a cap-idle instant with discrete state $s$ (a function of $s$ by
+Lemma~\ref{appS:lem-sat}(b)). By Lemma~\ref{appS:lem-sat}(c), $g_s(r)/r\to E_s[X_c]\ge X_-$; the set is finite, so there
+is $t_\varepsilon$ with $g_s(r)\ge(X_--\varepsilon)r-X_-t_\varepsilon$ for all $r\ge0$ and all $s$. From any state $y$ of
+$\Sigma_n$, let $\tau=\tau(0)$ of Lemma~\ref{appS:lem-sat}(a); the completions in $(0,\Delta]$ are at least those after
+$\tau$, and by Lemma~\ref{appS:lem-sat}(b) at $\tau$ and (a),
+\begin{multline*}
+E_y[E_\Sigma(\Delta)]\ \ge\ E_y\big[(X_--\varepsilon)(\Delta-\tau)-X_-t_\varepsilon\big]\\
+\ge\ (X_--\varepsilon)(\Delta-\ell/q)-X_-t_\varepsilon\qquad(\Delta>0)
+\end{multline*}
+(when $\tau>\Delta$ the middle integrand is negative and the left side is $\ge0$). Fix $\Delta$ with
+$(\lambda-X_-+\varepsilon)\Delta+(X_--\varepsilon)\ell/q+X_-t_\varepsilon\le-1$ and put
+$q_0=n+1+\lceil\Delta/c_{\min}\rceil$. In $(t,t+\Delta]$ at most $n+\Delta/c_{\min}$ requests complete, so at most that
+many gate admissions occur when $n$ sessions are active at $t$. Hence, for an $(\mathcal F'_t)$-stopping time $t\ge t_*$,
+if $Q(t)\ge q_0$ the queue stays non-empty on $[t,t+\Delta]$, \eqref{appS:eq-Q} holds there with $t_1=t$, and by the
+coupling
+\begin{align*}
+E[Q(t+\Delta)\mid\mathcal F'_t]&=Q(t)+\lambda\Delta-E_{X(t)}[E_\Sigma(\Delta)]\\
+&\le Q(t)-1 .
+\end{align*}
+Always $E[Q(t+\Delta)\mid\mathcal F'_t]\le Q(t)+\lambda\Delta$. So, with $M_t$ the first $m\ge0$ with
+$Q(t+m\Delta)<q_0$, $Q(t+(m\wedge M_t)\Delta)+m\wedge M_t$ is a non-negative supermartingale with respect to
+$(\mathcal F'_{t+m\Delta})_m$ (the bound above at the stopping times $t+m\Delta$), and optional stopping and monotone
+convergence give $E[M_t\mid\mathcal F'_t]\le Q(t)$.
+
+\emph{Emptying.} Put $h=(q_0+n)(\Wmax+K)$ and $p=e^{-\lambda h}(1-e^{-1/\bar z})^{(q_0+n)K}$. At a stopping time
+$s'\ge t_*$ with $Q(s')<q_0$, at most $q_0+n-1$ sessions are present. Let $\mathrm{Suc}$ be the event that no session
+arrives in $(s',s'+h]$ and every tool call of these sessions that is in progress at $s'$ or starts later (at most
+$(q_0+n)K$) lasts, from $s'$ or from its start, at most 1; by Lemma~\ref{appS:lem-rep},
+$P(\mathrm{Suc}\mid\mathcal F'_{s'})\ge p$. On $\mathrm{Suc}$ the system is empty by $s'+h$: before it is empty, every
+instant (outside a countable set) either has a request outstanding, and the server works at rate 1 on the work of the
+present sessions (at most $(q_0+n)\Wmax$ in all), or has no request outstanding, and then every active session is in a
+tool call (if the queue is not empty, $n$ are active) and the instant lies in a tool call of a present session (at most
+$(q_0+n)K$ in all). Alternate: phase $k$ is a drift phase (from its start $\sigma_k$ until the first $\sigma_k+m\Delta$
+with $Q<q_0$; $\sigma_1=t$) followed by an attempt of length $h$ from its end $s'_k$; phase $k+1$ occurs if attempt $k$
+fails. Phase $k$ occurs with probability at most $(1-p)^{k-1}$ given $\mathcal F'_t$. The drift part of phase 1 has
+conditional mean at most $\Delta Q(t)$. For $k\ge2$, $Q(\sigma_k)\le Q(s'_{k-1})+(\text{arrivals in the attempt})$, so
+$E[Q(\sigma_k)\mathbf 1\{\text{phase }k\}\mid\mathcal F'_t]\le(q_0+\lambda h)(1-p)^{k-2}$, and the drift part of phase
+$k$ contributes at most $\Delta(q_0+\lambda h)(1-p)^{k-2}$ to the mean (optional stopping at $\sigma_k$); the attempt of
+phase $k$ contributes at most $h(1-p)^{k-1}$. Summing over $k$, the time from $t$ to the first instant with no session
+present (at most the end of the first successful attempt) has conditional mean at most
+$\Delta Q(t)+\big(h+\Delta(q_0+\lambda h)\big)/p\le C(1+Q(t))$, with $C=\max\big(\Delta,\ (h+\Delta(q_0+\lambda
+h))/p\big)$.
+
+(ii) \emph{Linear growth.} Fix $\varepsilon_0\in(0,c_{\min})$ and let $k=2n+K_0+1$, with $K_0$ chosen below. Let
+$\zeta_1$ be the first time $\ge t_*$ at which the queue is empty, and $\zeta_{m+1}$ the first time
+$\ge\zeta_m+\varepsilon_0$ at which it is empty: stopping times, all finite on the event $\Omega_Q^c$ that the queue is
+empty at arbitrarily large times (recall $t_*<\infty$ almost surely). Given $\mathcal F'_{\zeta_m}$ on
+$\{\zeta_m<\infty\}$: with probability $\pi_k=P(\mathrm{Poisson}(\lambda\varepsilon_0)\ge k)$, at least $k$ sessions
+arrive in $(\zeta_m,\zeta_m+\varepsilon_0]$ (Lemma~\ref{appS:lem-rep}(iii)). In that window at most $n$ requests
+complete (only those outstanding at $\zeta_m$: any other needs work $c_{\min}>\varepsilon_0$), so at most $2n$ gate
+admissions occur, and $Q(t_1)\ge K_0+1$ at $t_1=\zeta_m+\varepsilon_0$. From then on, as long as the queue is not empty,
+\eqref{appS:eq-Q} holds, so the queue is never empty again if $\inf_{s\ge0}(N'(s)-E'_\Sigma(s))>-K_0-1$, where $N'$
+counts the arrivals after $t_1$ and $E'_\Sigma$ the completions of $\Sigma^{(t_1)}$. Let $\tau=\tau(t_1)$ for
+$\Sigma^{(t_1)}$ (Lemma~\ref{appS:lem-sat}(a)). Before $\tau$ at most $n+(\tau-t_1)/c_{\min}$ completions occur, and
+$\tau-t_1\le\ell G$ with $P(G>j\mid\mathcal F'_{t_1})\le(1-q)^j$; after $\tau$, given $\mathcal F'_\tau$, the completions
+are those of $\Sigma_n$ from a cap-idle instant with discrete state $\mathbf d(\tau)$, one of finitely many, and the
+arrivals after $\tau$ are an independent Poisson process (Lemma~\ref{appS:lem-rep}); since arrivals only help,
+$\inf_s(N'(s)-E'_\Sigma(s))\ge-n-\ell G/c_{\min}+\min(0,I'')$, with $I''$ the infimum of the same difference for the
+arrivals and completions after $\tau$. For each discrete state, $I''>-\infty$ almost surely, since the completions grow
+at rate $X_c\le X_+<\lambda$ (Lemma~\ref{appS:lem-sat}(c)). Choose $K_0$ so that the infimum exceeds $-K_0-1$ with
+conditional probability at least $1/2$, uniformly in the state at $t_1$. Then $P(\zeta_{m+1}<\infty\mid\mathcal
+F'_{\zeta_m})\le1-\pi_k/2$ on $\{\zeta_m<\infty\}$, so $P(\Omega_Q^c)=0$. On $\Omega_Q$, \eqref{appS:eq-Q} holds from
+some rational $t_1\ge t_*$ on, and $Q(t)/t\to\lambda-X_c\ge\lambda-X_+$.
+\end{proof}
+
+\subsubsection{The blind history and no look-ahead}\label{appS:blind}
+
+Assume \ref{appS:H5}. An \emph{event} is an arrival (a Poisson epoch, or a burst at its given time), the end of a tool
+call, or the completion of a request; at an event the rules of the model ((G), (PS) with its pool admission, the hit
+rule, LRU) produce at the same instant the gate admissions, sends, pool admissions with their hit decisions and evictions
+that follow from it. Several events can have one time (under (PS) two requests with equal remaining work and the same
+rate complete together, for instance the first turns at time 0 of $\Sigma_n(y)$); they are separate events, taken in the
+model's fixed order at equal times, by kind and label (item~\ref{A:modelK-con}), which is a function of the blind state,
+and the second of two simultaneous completions is the candidate with delay $c_\nu=0$. The \emph{blind record} of an
+event is its time, its kind, the session concerned and, for a completion, the turn index and whether it is final.
+$\mathfrak B_\nu$ is the $\sigma$-field of the first $\nu$ blind records; $t_\nu$ is the time of event $\nu$ ($t_0=0$).
+The turn count of a random-count session is in $\mathfrak B_\nu$ only through these flags, and a tool time only through
+an end already seen. The \emph{blind state} after event $\nu$ is the state of the model without the turn counts of the
+random-count sessions: the queue in order, the active sessions with their turn index and whether their request waits,
+runs (with its remaining work) or they are in a tool call, and the pool. By Step~0 of the proof of
+Lemma~\ref{appS:lem-rep}, the blind state after event $\nu$ is a function of the initial state and of the first $\nu$
+blind records. In particular so is the \emph{candidate}: the next completion under (PS), or the next burst if it comes
+first, and its delay $c_\nu\in[0,\infty]$ ($\infty$ if there is none), which is the next event unless a tool call ends or
+a session arrives before it.
+
+\begin{lemma}[Blind history]\label{appS:lem-blind}
+Assume \ref{appS:H5}. For every $\nu\ge0$, conditionally on $\mathfrak B_\nu$:
+\begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=1pt]
+\item the residuals at $t_\nu$ of the tool calls in progress after event $\nu$ are i.i.d.\ $\mathrm{Exp}(\bar z)$;
+\item the tool times of the tool calls that start after event $\nu$ are i.i.d.\ $\mathrm{Exp}(\bar z)$;
+\item the Poisson epochs after $t_\nu$, shifted by $-t_\nu$, form a Poisson($\lambda$) process;
+\item the turn counts of the random-count sessions that have not ended are independent, and the turn count of one that
+has completed $\kappa$ turns ($\kappa=0$ if it has not arrived or has not completed turn~1) has the law of $T$ given
+$T>\kappa$;
+\end{enumerate}
+and the four families are independent of one another. Consequently, given $\mathfrak B_\nu$:
+\begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=1pt,start=5]
+\item each tool call in progress has the same conditional probability of being the one whose end is the next event;
+\item if the candidate is the completion of turn $\kappa<K$ of a random-count session, then, given $\mathfrak B_\nu$ and
+given that the next event is this completion, the completion is final with probability $h_\kappa$.
+\end{enumerate}
+The same holds at a stopping index $\hat\nu$ (that is, $\{\hat\nu=\nu\}\in\mathfrak B_\nu$ for all $\nu$), and for the
+saturated system $\Sigma_n(y)$, in which there is no family (iii).
+\end{lemma}
+\begin{proof}
+\emph{An elementary fact.} Let $X_1,\dots,X_m$ be independent exponential variables with rates $r_1,\dots,r_m$, let
+$c\in[0,\infty]$ be a constant and $\sigma=\min(c,X_1,\dots,X_m)$. For $u_l\ge0$,
+$P(\sigma=c,\ X_l-c>u_l\ \forall l)=\prod_le^{-r_l(c+u_l)}=P(\sigma=c)\prod_le^{-r_lu_l}$, and for each $l^*$ and $s<c$,
+$P(X_{l^*}\in ds,\ X_l-s>u_l\ \forall l\ne l^*)=\big(r_{l^*}e^{-r_{l^*}s}\prod_{l\ne l^*}e^{-r_ls}\,ds\big)\prod_{l\ne
+l^*}e^{-r_lu_l}$. So, given which of $c,X_1,\dots,X_m$ attains the minimum and given $\sigma$, the excesses over $\sigma$
+of the other variables are independent exponential variables with their own rates; and variables with equal rates are
+equally likely to attain the minimum.
+
+\emph{Clocks.} Write the Poisson process by its gaps, i.i.d.\ exponential with rate $\lambda$; (iii) then says that the
+residual of the gap in progress is exponential with rate $\lambda$ and that the later gaps are i.i.d.\ with that law,
+all independent. Call \emph{clocks in progress} after event $\nu$ the tool calls in progress and the gap in progress.
+
+\emph{Induction.} For $\nu=0$ the statement is hypothesis \ref{appS:H5}: $\mathfrak B_0$ is trivial, the initial
+residuals are i.i.d.\ $\mathrm{Exp}(\bar z)$, the tool times, the gaps and the turn counts of the fresh sessions are
+independent with their laws. Assume it for $\nu$. Given $\mathfrak B_\nu$ the delay to event $\nu+1$ is
+$\sigma=\min(c_\nu,X)$, where $X$ are the residuals of the clocks in progress, independent exponentials by (i) and
+(iii), and $c_\nu$ and the list of clocks are $\mathfrak B_\nu$-measurable. Record $\nu+1$ is a function of the blind
+state, of $\sigma$, of which clock or candidate attains the minimum and, when the event is the completion of a turn
+$\kappa<K$ of a random-count session $j$, of $\mathbf 1\{T_j=\kappa\}$. By the elementary fact applied conditionally on
+$\mathfrak B_\nu$, given $\sigma$ and the minimizer the residuals of the other clocks in progress are again independent
+exponentials with their rates; they stay independent of the families (ii) and (iv) and of the later gaps, which are
+independent of $X$ given $\mathfrak B_\nu$. Now update. If the gap ended, a new gap starts; it is the first of the later
+gaps, a fresh exponential variable; the session that arrives is a random-count session with $\kappa=0$, already in
+family (iv). If a tool call ended, no new variable is read. If the candidate is a burst, its sessions are given-count
+sessions and nothing random is read. If the candidate is a completion of turn $\kappa$ of session $j$: when $j$ is a
+given-count session or $\kappa=K$, whether it is final is a function of the blind state; otherwise it is final if and
+only if $T_j=\kappa$, and by (iv) for $\nu$, $T_j$ has the law of $T$ given $T\ge\kappa$ and is independent of $X$ and of
+the other families, so given $\mathfrak B_\nu$, $\sigma$ and the minimizer the completion is final with probability
+$h_\kappa$ (this is (vi)); given that it is not final, $T_j$ has the law of $T$ given $T>\kappa$, still independent of
+the rest, and a tool call of $j$ starts, whose tool time is the first unused one of family (ii) (the tool times are
+indexed by request; which one is used is read from the blind state), a fresh $\mathrm{Exp}(\bar z)$ variable that joins
+the clocks in progress; given that it is final, $j$ leaves family (iv). In each case the conditional law given
+$\mathfrak B_{\nu+1}=\mathfrak B_\nu\vee\sigma(\text{record }\nu+1)$ is the one stated for $\nu+1$. (v) follows from (i),
+(iii) and the elementary fact.
+
+\emph{Stopping index; $\Sigma_n(y)$.} For $A\in\mathfrak B_{\hat\nu}$, $A\cap\{\hat\nu=\nu\}\in\mathfrak B_\nu$; apply the
+statement for each $\nu$. After $\nu$ events at most $n+\nu$ sessions have passed the gate, so the first $\nu$ events of
+$\Sigma_n(y)$ are those of $\Sigma^{(m)}_n(y)$ for $m>n+\nu$, a member of the class with no arrivals and an initial queue
+of $m$ random-count sessions; the induction applies to it with no gap.
+\end{proof}
+
+\paragraph{No look-ahead for any server.} The construction of \modelK{} (item~\ref{A:modelK-con}) reads: after the
+$m$-th event the server fixes, as a measurable function of $(\mathcal E_m,U)$ defined on every history, a candidate
+endogenous event (an admission with its hit decision and evictions, or a completion); the $(m+1)$-th event is the
+earliest of the candidate, the next arrival (fresh or burst) and the next end of a tool call in progress; objects at
+equal times are ordered by a fixed strict total order (by kind and label). $\mathcal E_m$ holds the first $m$ events and
+the data revealed at them: at an arrival the turn count and the size vector of the session, at the send of a turn the
+tool time that has just ended. Every server of (W$_\mu$) is a server of this construction (its rates are
+non-anticipating).
+
+\begin{lemma}[No look-ahead]\label{appS:lem-det}
+Assume \ref{appS:H3} and (TM). Let $\tau$ be an $(\mathcal F_t)$-stopping time, $I_\tau$ the list of the tool calls in
+progress at $\tau$, and $R_{\min}(\tau)\in(0,\infty]$ the least of their residuals ($\infty$ if the list is empty).
+There are an $\mathcal F_\tau$-measurable random element $Z_\tau$ and a measurable map $\Psi$ such that
+$C_\tau:=\Psi(Z_\tau,\Pi_\tau)\in(0,\infty]$ ($\Pi_\tau$ as in Lemma~\ref{D:T1-LemR}, marked by turn counts) has, on
+$\{\tau<\infty\}$:
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=1pt]
+\item if $C_\tau<R_{\min}(\tau)$, the first instant after $\tau$ at which a tool call starts is $\tau+C_\tau$, and no
+tool call of $I_\tau$ ends in $(\tau,\tau+C_\tau]$;
+\item if $C_\tau\ge R_{\min}(\tau)$, no tool call starts in $(\tau,\tau+R_{\min}(\tau))$;
+\item conditionally on $\mathcal F_\tau$, on $\{\tau<\infty\}$, the residuals of the tool calls of $I_\tau$ are i.i.d.\
+$\mathrm{Exp}(\bar z)$ and independent of $(Z_\tau,\Pi_\tau)$, hence of $C_\tau$; almost surely no two of them are equal,
+none equals $C_\tau$, and none equals $T-\tau$ for any time $T$ of an appended event below.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Let $m_\tau$ be the number of events at times $\le\tau$ (finite almost surely, Lemma~\ref{A:LL-FactLF}); then
+$Z_\tau:=(m_\tau,\mathcal E_{m_\tau},U,\tau)$ is $\mathcal F_\tau$-measurable (the generators of $\mathcal F_\tau$ include
+$U$, the turn counts and size vectors of the sessions arrived by $\tau$, and the path up to $\tau$).
+
+\emph{The frozen continuation.} Define histories $\hat{\mathcal E}_m$, $m\ge m_\tau$, by $\hat{\mathcal
+E}_{m_\tau}=\mathcal E_{m_\tau}$ and: given $\hat{\mathcal E}_m$, evaluate the server's candidate on $(\hat{\mathcal
+E}_m,U)$ (it is defined on every history), take the next arrival after the last time of $\hat{\mathcal E}_m$ from
+$\tau+\Pi_\tau$ and the deterministic burst schedule, with the data that the model reveals at an arrival (by (TM) the
+size vector and costs are functions of the mark $T$), take \emph{no} tool-call end, choose the earliest with the model's
+order at equal times, and append it. This defines a sequence $\hat e_{m_\tau+1},\hat e_{m_\tau+2},\dots$ of appended
+events, one for each $m$; their times are non-decreasing and may accumulate at a finite time. Let $\tau+C_\tau$ be the
+time of the first appended event that is a non-final completion (the start of a tool call), and $C_\tau=\infty$ if no
+appended event is one; in particular $C_\tau=\infty$ when the appended times accumulate before any start. Every step is
+a measurable map of $(Z_\tau,\Pi_\tau)$; this defines $\Psi$, and every appended time is a measurable function of
+$(Z_\tau,\Pi_\tau)$. All appended events are after $\tau$ (events at times $\le\tau$ are in $\mathcal E_{m_\tau}$), so
+$C_\tau>0$.
+
+\emph{Coupling.} Let $e_m$ be the actual events. If $e_{m_\tau+1},\dots,e_m$ coincide with the appended events
+$\hat e_{m_\tau+1},\dots,\hat e_m$, then the actual candidate after $e_m$ is the frozen one (same history, same $U$),
+the actual next arrival is the frozen one (the arrivals after $\tau$ are $\tau+\Pi_\tau$ and the bursts), so $e_{m+1}$ is
+either the end of a tool call or $\hat e_{m+1}$. Before the first actual start after $\tau$, the tool calls in progress
+are those of $I_\tau$, which end at times $\ge\tau+R_{\min}(\tau)$. If the appended times accumulate at a time below
+$\tau+R_{\min}(\tau)$, then by this induction the actual events coincide with all of them (none is a start, none is
+an end), and the actual path has infinitely many events in a bounded interval; this is a null set
+(Lemma~\ref{A:LL-FactLF}). If they accumulate at a time $\ge\tau+R_{\min}(\tau)$ before any start, then $C_\tau=\infty$
+and case (b) below applies unchanged.
+
+(a) Let $C_\tau<R_{\min}(\tau)$ and let $\hat e_{m^*}$ be the appended start at $\tau+C_\tau$; the appended events up to
+$m^*$ are finitely many, at times $\le\tau+C_\tau<\tau+R_{\min}(\tau)$. By induction on $m\le m^*$, $e_m=\hat e_m$: no
+tool call has started after $\tau$ before $e_m$ (the earlier $\hat e$ are not starts) and the tool calls of $I_\tau$ end
+after the time of $\hat e_m$ (strictly, by the no-tie statement of (c), up to a null set). So the first actual start
+after $\tau$ is at $\tau+C_\tau$, and no tool call of $I_\tau$ ends in $(\tau,\tau+C_\tau]$.
+
+(b) Let $C_\tau\ge R_{\min}(\tau)$ and suppose an actual start at a time $s<\tau+R_{\min}(\tau)$; take the first, the
+event $e_{m'}$. The actual events $e_{m_\tau+1},\dots,e_{m'}$ are at times $\le s<\tau+R_{\min}(\tau)$, so none is the end
+of a tool call, and by the coupling they are $\hat e_{m_\tau+1},\dots,\hat e_{m'}$. Then $\hat e_{m'}$ is an appended
+start at time $s<\tau+C_\tau$, against the definition of $C_\tau$.
+
+(c) Lemma~\ref{D:T1-LemR} (read for a member of $\mathfrak X_n$ by Proposition~\ref{C:G1-Prop}(d)) with the list
+$I_\tau$ gives, for $A\in\mathcal F_\tau$, $u_l\ge0$ and bounded measurable $f$,
+$E[\mathbf 1_{A\cap\{\tau<\infty\}}\prod_l\mathbf 1\{R_l(\tau)>u_l\}f(\Pi_\tau)]=e^{-\sum_lu_l/\bar z}E[\mathbf
+1_{A\cap\{\tau<\infty\}}f(\Pi_\tau)]$ (both sides of~\eqref{D:T1-eqR} equal $e^{-\sum_lu_l/\bar z}E[f(\Pi)]
+P(A\cap\{\tau<\infty\})$, the events $O_l(\tau)$ holding for the tool calls of $I_\tau$; take $u=0$ for the right side).
+Applied to $A\cap\{Z_\tau\in B\}\in\mathcal F_\tau$, it holds for $h(Z_\tau,\Pi_\tau)=\mathbf 1_B(Z_\tau)f(\Pi_\tau)$, and
+by the monotone class theorem for every bounded measurable $h(Z_\tau,\Pi_\tau)$. So, given $\mathcal F_\tau$, the
+residuals are i.i.d.\ $\mathrm{Exp}(\bar z)$ and independent of $(Z_\tau,\Pi_\tau)$, hence of $C_\tau$ and of the
+countably many appended times. The residuals have a continuous law, so almost surely no two of them are equal and none
+equals $C_\tau$ or any appended time less $\tau$ (a countable union of null events).
+\end{proof}
+
+\subsubsection{The window bound}\label{appS:window}
+
+Let $q_n=(n-1)/n$. Let $\tilde N$ have the geometric law $P(\tilde N=a)=q_n^{\,a}/n$, $a\ge0$, and let
+$\xi_1,\xi_2,\dots$ be i.i.d.\ coins, independent of $\tilde N$, with $P(\xi=1)=\bar h$. For an integer $r\ge0$ let
+$\mathrm{NB}(r)$ be the number of ones before the $r$-th zero of the coin sequence ($\mathrm{NB}(0)=0$), and put
+$\tilde Y=\mathrm{NB}(n-1+\tilde N)$. For a real $c$ define
+\begin{gather*}
+\tau_n(c)=P\big(\Phi(\tilde N,\tilde Y)>c\big),\\
+\pi_n(c)=P\big(g\tilde N>c\big)=\begin{cases}q_n^{\,\lfloor c/g\rfloor+1},&c\ge0,\\ 1,&c<0.\end{cases}
+\end{gather*}
+For $c\ge0$, $\tau_n(c)=\sum_{a=0}^{\lfloor c/g\rfloor}\frac{q_n^{\,a}}n\,P\big(\mathrm{NB}(n-1+a)>\lfloor(c-ga)/\bar
+e_1\rfloor-\lfloor a/(K-1)\rfloor\big)+q_n^{\,\lfloor c/g\rfloor+1}$, a finite sum of negative binomial tails
+($P(\mathrm{NB}(r)=y)=\binom{y+r-1}{y}\bar h^y(1-\bar h)^r$); $\tau_n(c)=1$ for $c<0$; $\tau_n$ is nonincreasing;
+$\pi_n\le\tau_n$; $\tau_n(c)<1$ for $c\ge0$; $\tau_1(c)=\pi_1(c)=0$ for $c\ge0$. Both functions depend on $n$, $K$,
+$\bar h$, $\bar e_1$ and $g$ only: not on the costs, not on $\bar z$.
+
+\begin{proposition}[Window bound]\label{appS:prop-window}
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=1pt]
+\item (Any server.) Assume \ref{appS:H3} and (TM). Let $L$ be an $(\mathcal F_t)$-stopping time and $i$ an $\mathcal
+F_L$-measurable session such that, on $\{L<\infty\}$, a tool call of $i$ starts at $L$ (for instance $L$ the start of
+the tool call after turn $k$ of a fixed session, or of the $a$-th tool call started from a slot,
+Sec.~\ref{appS:slots}); let $N$ be the number of tool calls of other sessions that end before it does. Then on
+$\{L<\infty\}$, $P(N\ge a\mid\mathcal F_L)\le q_n^{\,a}$ for every integer $a\ge0$; so $P(gN>c\mid\mathcal
+F_L)\le\pi_n(c)$ for every real $c$.
+\item (Processor sharing.) Assume \ref{appS:H5}, \ref{appS:H6}. Let $\nu_g$ be the first event index at which every
+burst has occurred and every given-count session has ended (a stopping index for $(\mathfrak B_\nu)$: both facts are read
+from the records). Let $\hat\nu$ be a stopping index for $(\mathfrak B_\nu)$ such that, on $\{\hat\nu<\infty\}$, event
+$\hat\nu$ is the completion of a non-final turn $k$ of a session $i$, so that it opens the window of the follow-up
+$q=(i,k+1)$. Then for every integer $\theta\ge0$ and every real $c$, on $\{\nu_g\le\hat\nu<\infty\}$ (an event of
+$\mathfrak B_{\hat\nu}$),
+\[
+P\big(\bar e_1\theta+\Phi(N_q,Y_q)>c\ \big|\ \mathfrak B_{\hat\nu}\big)\ \le\ \tau_n(c-\bar e_1\theta),
+\]
+with $\theta$ and $c$ allowed to be $\mathfrak B_{\hat\nu}$-measurable. The same holds in $\Sigma_n(y)$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(b) Put $c'=c-\bar e_1\theta$; if $c'<0$ there is nothing to prove. For integers $a,y,d\ge0$ let
+$U(a,y,d)=P\big(\Phi(a+\tilde N,\ y+\mathrm{NB}(d+\tilde N))>c'\big)$.
+\emph{(U1)} $U$ is nondecreasing in $a$, in $y$ and in $d$, and $U(a,y,d)=1$ if $\Phi(a,y)>c'$: $\Phi$ is nondecreasing
+in both arguments and $r\mapsto\mathrm{NB}(r)$ is nondecreasing on every coin sequence.
+\emph{(U2)} For $d\ge1$ and $0\le h\le\bar h$: $h\,U(a,y+1,d)+(1-h)\,U(a,y,d-1)\le U(a,y,d)$. Indeed, as
+$d+\tilde N\ge1$, $\mathrm{NB}(d+\tilde N)=1+\mathrm{NB}'(d+\tilde N)$ if $\xi_1=1$ and $=\mathrm{NB}'(d-1+\tilde N)$ if
+$\xi_1=0$, where $\mathrm{NB}'$ is built on $(\xi_2,\xi_3,\dots)$, which together with $\tilde N$ has the law of the
+original pair and is independent of $\xi_1$; so $U(a,y,d)=\bar h\,U(a,y+1,d)+(1-\bar h)\,U(a,y,d-1)$, and by (U1)
+$U(a,y+1,d)\ge U(a,y,d-1)$, so lowering the weight of the first term from $\bar h$ to $h$ does not raise the sum.
+\emph{(U3)} For $0\le m\le n-1$: $\frac1{m+1}\mathbf 1\{\Phi(a,y)>c'\}+\frac m{m+1}U(a+1,y,d+1)\le U(a,y,d)$. Indeed
+$P(\tilde N=0)=1/n$ and, given $\tilde N\ge1$, $\tilde N-1$ has the law of $\tilde N$ and is independent of the coins,
+so $U(a,y,d)=\frac1nP(\Phi(a,y+\mathrm{NB}(d))>c')+q_nU(a+1,y,d+1)\ge\frac1n\mathbf 1\{\Phi(a,y)>c'\}+q_nU(a+1,y,d+1)$;
+by (U1), $U(a+1,y,d+1)\ge\mathbf 1\{\Phi(a,y)>c'\}$, and $m/(m+1)\le q_n$, so moving weight from the larger term to the
+smaller one gives the claim.
+
+\emph{The chain.} Work on $\{\nu_g\le\hat\nu<\infty\}$, write $\nu_0=\hat\nu$ and $\nu_1$ for the index of the event at
+which the tool call of $i$ ends (the send of $q$), finite by Lemma~\ref{C:G1-Lem12}(e). For $\nu_0\le\nu<\nu_1$ let
+$(N_\nu,Y_\nu,d_\nu)$ be the values after event $\nu$ of the counts of Lemma~\ref{appS:lem-counts} ($N$ and $d$ of its
+part (c), and the number of early ends so far), so that $(N_{\nu_0},Y_{\nu_0},d_{\nu_0})=(0,0,n-1)$, and put
+$V_\nu=U(N_\nu,Y_\nu,d_\nu)$ for $\nu_0\le\nu<\nu_1$ and $V_\nu=\mathbf 1\{\Phi(N_q,Y_q)>c'\}$ for $\nu\ge\nu_1$. $V_\nu$
+is $\mathfrak B_\nu$-measurable with values in $[0,1]$. We show $E[V_{\nu+1}\mid\mathfrak B_\nu]\le V_\nu$ on
+$\{\nu_0\le\nu\}$. On $\{\nu\ge\nu_1\}$ it is an equality. On $\{\nu_0\le\nu<\nu_1\}\in\mathfrak B_\nu$ session $i$ is
+in a tool call, as are $m\le n-1$ other sessions, and by Lemma~\ref{appS:lem-blind} the next event is, given
+$\mathfrak B_\nu$: (1) the end of one of the $m+1$ tool calls in progress, each with the same probability; if it is that
+of $i$, then $\nu+1=\nu_1$ and $V_{\nu+1}=\mathbf 1\{\Phi(N_\nu,Y_\nu)>c'\}$; otherwise $(N,Y,d)$ becomes
+$(N_\nu+1,Y_\nu,d_\nu+1)$; (2) an arrival, which leaves $(N,Y,d)$ unchanged; or (3) the candidate, which after $\nu_g$
+is the completion of a turn $\kappa$ of a random-count session other than $i$; then $d_\nu\ge1$
+(Lemma~\ref{appS:lem-counts}(c)); if $\kappa=K$ the completion is final and is counted in $E^{\rm old}_q$ or
+$E^{\rm new}_q$, and $(N,Y,d)$ is unchanged; if $\kappa<K$ it is final with conditional probability $h_\kappa\le\bar h$
+(Lemma~\ref{appS:lem-blind}(vi)), in which case $(N,Y,d)$ becomes $(N_\nu,Y_\nu+1,d_\nu)$, and otherwise it becomes
+$(N_\nu,Y_\nu,d_\nu-1)$. By (U3) in case (1), trivially in case (2) and by (U2) in case (3), the conditional mean of
+$V_{\nu+1}$ given $\mathfrak B_\nu$ and the case is at most $U(N_\nu,Y_\nu,d_\nu)=V_\nu$. So $(V_{\nu_0+b})_{b\ge0}$ is a
+bounded supermartingale for $(\mathfrak B_{\nu_0+b})_b$ ($\nu_0$ is a stopping index), it is constant from
+$b=\nu_1-\nu_0$ on, and by bounded convergence $P(\Phi(N_q,Y_q)>c'\mid\mathfrak B_{\nu_0})=\lim_bE[V_{\nu_0+b}\mid
+\mathfrak B_{\nu_0}]\le V_{\nu_0}=U(0,0,n-1)=\tau_n(c')$. In $\Sigma_n(y)$ the proof is the same without case (2).
+
+(a) Let $f(a')=\min(1,q_n^{\,a-a'})=P(a'+\tilde N\ge a)$; as in (U3), $\frac1{m+1}\mathbf 1\{a'\ge
+a\}+\frac m{m+1}f(a'+1)\le f(a')$ for $0\le m\le n-1$. Let $S$ be the end of the tool call of $i$, $\tau_0=L$ and, while
+$\tau_b<S$, let $\tau_{b+1}$ be the first instant after $\tau_b$ at which a tool call in progress at $\tau_b$ ends or a
+tool call of another session starts. These are $(\mathcal F_t)$-stopping times, $S$ is one of them
+(Lemma~\ref{C:G1-Lem12}(e)), and every end of a tool call of another session before $S$ is one of them (a tool call that
+starts after $\tau_b$ starts at $\tau_{b+1}$ at the earliest). At $\tau_b<S$ let $m_b\le n-1$ be the number of other
+sessions in a tool call. By Lemma~\ref{appS:lem-det} at $\tau=\tau_b$ (so $I_{\tau_b}$ is the list of these $m_b+1$
+tool calls), given $\mathcal F_{\tau_b}$ their residuals are i.i.d.\ $\mathrm{Exp}(\bar z)$ and independent of
+$C_{\tau_b}$, almost surely pairwise distinct and distinct from $C_{\tau_b}$; and
+$\tau_{b+1}=\tau_b+\min(C_{\tau_b},R_{\min}(\tau_b))$ is the end of the tool call with the least residual if that
+residual is below $C_{\tau_b}$ (part (b) of the lemma: no tool call starts before it), and the start of a new tool call,
+with no end of a tool call of $I_{\tau_b}$ at or before it, otherwise (part (a)). Given $\mathcal F_{\tau_b}$ and
+$C_{\tau_b}$, the index of the least of $m_b+1$ i.i.d.\ exponential variables is uniform and independent of their
+minimum, so each of the $m_b+1$ tool calls has the same conditional probability of ending at $\tau_{b+1}$, at most
+$1/(m_b+1)$. With $N_b$ the number of ends of tool calls of other sessions in $(L,\tau_b]$, the sequence equal to
+$f(N_b)$ while $\tau_b<S$ and to $\mathbf 1\{N\ge a\}$ from $S$ on is therefore a bounded supermartingale along
+$(\mathcal F_{\tau_b})_b$, and $P(N\ge a\mid\mathcal F_L)\le f(0)=q_n^{\,a}$. Finally $\{gN>c\}=\{N\ge\lfloor
+c/g\rfloor+1\}$ for $c\ge0$.
+\end{proof}
+
+\subsubsection{A strong law over slots}\label{appS:slots}
+
+Give every active session a \emph{slot} in $\{1,\dots,n\}$: the least free one when it passes the gate, kept until it
+ends. For a slot $\ell$ and $a\ge1$ let $L^{\ell,a}$ be the start of the $a$-th tool call started from slot $\ell$
+($L^{\ell,a}=\infty$ if there is none) and $q(\ell,a)$ the follow-up it precedes, so that $L_{q(\ell,a)}=L^{\ell,a}$.
+$L^{\ell,a}$ is a stopping time for $(\mathcal F_t)$ and, in event indices, a stopping index for $(\mathfrak B_\nu)$
+under \ref{appS:H5}: slot assignments, gate passages and tool-call starts are read from the path, respectively from the
+blind records. Every tool call ends almost surely (exponential tool times), so $q(\ell,a)$ is sent at
+$S_{q(\ell,a)}<\infty$ when $L^{\ell,a}<\infty$.
+
+\begin{lemma}[Strong law over slots]\label{appS:lem-slots}
+Assume \ref{appS:H1}. Let $(\mathcal H_\cdot)$ be $(\mathcal F_t)$, or the blind history $(\mathfrak B_\nu)$ under
+\ref{appS:H5}. For each slot $\ell$ and $a\ge1$, on $\{L^{\ell,a}<\infty\}$ let $\zeta^{\ell,a}\in[0,1]$ be measurable
+with respect to the history at $S_{q(\ell,a)}$ and $w^{\ell,a}\in[0,\bar w]$, $p^{\ell,a}$ measurable with respect to the
+history at $L^{\ell,a}$, with $E[\zeta^{\ell,a}\mid\mathcal H_{L^{\ell,a}}]\le p^{\ell,a}$; write $\zeta_q,w_q,p_q$ for
+$q=q(\ell,a)$. Then almost surely, on the event that infinitely many follow-ups are sent, with $R_m$ the set of the first
+$m$ follow-ups in the order of their sends,
+\[
+\limsup_{m\to\infty}\ \frac1m\sum_{q\in R_m}w_q\,(\zeta_q-p_q)\ \le\ 0 .
+\]
+\end{lemma}
+\begin{proof}
+Fix a slot $\ell$. The windows of its follow-ups are ordered: $S_{q(\ell,a)}$ is not after $L_{q(\ell,a+1)}$, because
+the next follow-up of the slot is the next one of the same session, whose window starts at the completion of the request
+sent at $S_{q(\ell,a)}$, or the first one of a later session of the slot, which passed the gate after the former session
+ended. Put $X_a=\mathbf 1\{L^{\ell,a}<\infty\}\,w_q(\zeta_q-E[\zeta_q\mid\mathcal H_{L^{\ell,a}}])$ for $q=q(\ell,a)$
+(so $X_a=0$ if the slot starts fewer than $a$ tool calls). With $\mathcal G_a$ the history at the stopping time
+$S^{\ell,a}:=S_{q(\ell,a)}$ ($=\infty$ when $L^{\ell,a}=\infty$), $X_a$ is $\mathcal G_a$-measurable
+($\{L^{\ell,a}<\infty\}$ and $w_q$ are in the history at $L^{\ell,a}\le S^{\ell,a}$), $|X_a|\le\bar w$, and
+$E[X_a\mid\mathcal H_{L^{\ell,a}}]=0$ since $\{L^{\ell,a}<\infty\}\in\mathcal H_{L^{\ell,a}}$; as $S^{\ell,a-1}\le
+L^{\ell,a}$, $\mathcal G_{a-1}\subseteq\mathcal H_{L^{\ell,a}}$ and $E[X_a\mid\mathcal G_{a-1}]=0$. So $\sum_aX_a/a$ is
+a martingale bounded in $L^2$; it converges almost surely, and Kronecker's lemma gives $\frac1A\sum_{a\le A}X_a\to0$
+almost surely \citep[see][Ch.~12]{williams1991probability}. Let $A_\ell(m)$ be the number of follow-ups of slot $\ell$
+in $R_m$. Then $\sum_{q\in R_m}w_q(\zeta_q-p_q)\le\sum_\ell\sum_{a\le A_\ell(m)}X_a$; for each $\ell$ the inner sum is
+bounded if $A_\ell(m)$ stays bounded and is $o(A_\ell(m))=o(m)$ otherwise.
+\end{proof}
+
+\subsubsection{Any unit-rate server: weak stability}\label{appS:any}
+
+\begin{theorem}[Count cap, any server]\label{appS:thm-any}
+Assume \ref{appS:H2}, \ref{appS:H3}, (TM). For integers $\theta_k\ge0$, $1\le k\le K-1$, put
+$c_k=\rho_k(n)-\bar e_1\theta_k$, $\mathcal K=\{k:c_k\ge0\}$,
+\begin{multline*}
+m^A_n(\theta)=(n-1)\max_{k\in\mathcal K}\frac{\Delta_{k+1}}{\theta_k+1}\\
++\sum_{k\in\mathcal K}G_{k+1}\Delta_{k+1}\,\pi_n(c_k)+\sum_{k\notin\mathcal K}G_{k+1}\Delta_{k+1},
+\end{multline*}
+\[
+\lambda_A(n,\theta)=\Big(\frac{W_h+m^A_n(\theta)}{\mu}+\frac{D}{n\beta_n}\Big)^{-1}
+\]
+(the maximum is $0$ if $\mathcal K$ is empty).
+\begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=1pt]
+\item If $\lambda<\lambda_A(n,\theta)$ for some $\theta$, the gated model is stable in the weak sense: $P(\Omega_Q)=0$.
+\item At every $\lambda>0$, almost surely on the event $E_\infty$ that infinitely many fresh sessions end, the share of
+misses among the first $m$ follow-ups sent has upper limit at most
+\begin{multline*}
+\varepsilon^A_n(t)=\frac1{E[T-1]}\Big(\frac{n-1}{t+1}\\
++\sum_{k=1}^{K-1}G_{k+1}\,\pi_n\big(\rho_k(n)-\bar e_1t\big)\Big)
+\end{multline*}
+for every integer $t\ge0$; if $\varepsilon^A_n(t)<1$ for some $t$, then $P(\mathcal T\cap E_\infty)=0$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Call a follow-up \emph{regular} if its session is fresh and every session that passes the gate in its window is fresh.
+The others are finitely many: the initial and burst sessions send finitely many follow-ups, and the instant at which one
+of them passes the gate lies in the windows of at most $n-1$ follow-ups. Let $q=(i,k+1)$ be regular. By
+Lemma~\ref{appS:lem-room} with \ref{appS:H2}, and $N^{\rm ent}_q\le N_q$, if $q$ misses then
+$\bar e_1|\mathrm{End}(L_q,S_q)|+gN_q>\rho_k(n)$; so for $k\in\mathcal K$ either $|\mathrm{End}(L_q,S_q)|\ge\theta_k+1$
+or $gN_q>c_k$.
+
+\emph{Miss work.} Let $\mathcal R(t)$ be the set of follow-ups sent by $t$ and $\mathrm{Miss}(t)$ those of them that
+miss. With $\mathcal R_{\rm in}(t)=\{q\in\mathcal R(t):k_q\in\mathcal K\}$ and $\mathcal R_{\rm out}(t)=\mathcal
+R(t)\setminus\mathcal R_{\rm in}(t)$,
+\begin{multline*}
+\sum_{q\in\mathrm{Miss}(t)}\Delta_q\ \le\ C_0+\sum_{q\in\mathcal R_{\rm out}(t)}\Delta_q\\
++\sum_{q\in\mathcal R_{\rm in}(t)}\frac{\Delta_q}{\theta_{k_q}+1}\,|\mathrm{End}(L_q,S_q)|\\
++\sum_{q\in\mathcal R_{\rm in}(t)}\Delta_q\,\mathbf 1\{gN_q>c_{k_q}\},
+\end{multline*}
+with $C_0$ the miss work of the follow-ups that are not regular, $q=(i_q,k_q+1)$ and $\Delta_q=\Delta_{k_q+1}$. The
+pairs (follow-up $q$, session end $\epsilon$ in the window of $q$) number at most $(n-1)E(t)$, with $E(t)$ the number of
+sessions ended by $t$: for a given end, the follow-ups whose window holds it belong to distinct sessions that are in a
+tool call at that instant, other than the one that ends (the count of the proof of Lemma~\ref{C:T3-LemS2}). So the third
+term is at most $(n-1)\max_{k\in\mathcal K}\frac{\Delta_{k+1}}{\theta_k+1}\,E(t)$. For the fourth term,
+Proposition~\ref{appS:prop-window}(a) at the stopping times $L=L^{\ell,a}$ (with $k_q$, hence $c_{k_q}$, read at $L$)
+gives $E[\mathbf 1\{gN_q>c_{k_q}\}\mid\mathcal F_{L^{\ell,a}}]\le\pi_n(c_{k_q})$ for $q=q(\ell,a)$, and
+Lemma~\ref{appS:lem-slots} with $(\mathcal F_t)$ gives that it is at most $\sum_{q\in\mathcal R(t),k_q\in\mathcal
+K}\Delta_q\pi_n(c_{k_q})+o(|\mathcal R(t)|)$. The follow-ups of index $k+1$ sent by $t$ number at most
+$N_0+B+\#\{j\le N(t):T_j\ge k+1\}$ ($B$ the number of burst sessions), which is $\lambda G_{k+1}t+o(t)$ almost surely by
+the strong law for the marked Poisson process; $|\mathcal R(t)|=O(t)$ and $E(t)\le N_0+B+N(t)=\lambda t+o(t)$. Hence
+almost surely $\sum_{q\in\mathrm{Miss}(t)}\Delta_q\le\lambda\,m^A_n(\theta)\,t+o(t)$.
+
+\emph{(i).} The three steps of the proof of Theorem~\ref{C:T3S} apply with this bound in place of
+Lemma~\ref{C:T3-LemS2}. Step~1 (the work bound~\eqref{appC1:workbound}): $\mu\,\mathrm{Busy}(t)$ is at most the service
+in $[0,t]$, which is at most a constant plus $\sum_{j\le N(t)}(c^m_1+\sum_{k=2}^{T_j}c^h_k)+\sum_{q\in\mathrm{Miss}(t)}
+\Delta_q=\lambda(W_h+m^A_n(\theta))t+o(t)$. Step~2: on $\Omega_Q$, $t-t_1-\mathrm{Idle}_{\rm cap}(t)\le\mathrm{Busy}(t)$.
+Step~3 (Lemma~\ref{C:T3-LemS4}): $\limsup_t\mathrm{Idle}_{\rm cap}(t)/t\le\lambda D/(n\beta_n)$ almost surely. So almost
+surely on $\Omega_Q$, $1\le\lambda\big((W_h+m^A_n(\theta))/\mu+D/(n\beta_n)\big)=\lambda/\lambda_A(n,\theta)$, which is
+false when $\lambda<\lambda_A(n,\theta)$.
+
+\emph{(ii).} With one threshold $t$ for all $k$ (a follow-up with $\rho_k(n)<\bar e_1t$ is counted as a miss, and
+$\pi_n=1$ there), the misses among the first $m$ follow-ups number at most $C+\frac{n-1}{t+1}E_m+\sum_{q\in
+R_m}\pi_n(\rho_{k_q}(n)-\bar e_1t)+o(m)$, with $E_m$ the number of sessions ended before the $m$-th send, by the same pair
+count and Lemma~\ref{appS:lem-slots} with weights 1. Let $A$ be the number of fresh sessions that have passed the gate
+before the $m$-th send; by the gate lemma they are the fresh labels $1,\dots,A$, at most $n$ of them have not ended,
+and on $E_\infty$, $A\to\infty$ as $m\to\infty$. So $m\ge\sum_{j\le A}(T_j-1)-n(K-1)$, $E_m\le A+C$, and the follow-ups
+of index $k+1$ in $R_m$ number at most $\#\{j\le A:T_j\ge k+1\}+C$. The strong law for the i.i.d.\ $T_j$ gives the
+bound. If it is below 1, infinitely many sent follow-ups do not miss. On $E_\infty$ every sent follow-up is admitted:
+admission is FCFS without skipping, so a request that is never admitted blocks every later admission, and then only the
+finitely many sessions with a request admitted before it could end. So infinitely many follow-ups are admitted with a
+hit, and no event $\mathcal T_{t_0}$ occurs on $E_\infty$.
+\end{proof}
+
+
+\subsubsection{Processor sharing: hits, no trap and return to empty}\label{appS:ps}
+
+\begin{theorem}[Count cap under processor sharing]\label{appS:thm-ps}
+Assume \ref{appS:H5}, \ref{appS:H6}, a cap $n\ge1$ and a pool $\poolM\ge\Emax$, keep or free mode. For
+$\theta=(\theta_1,\dots,\theta_{K-1})\in\{0,\dots,n-1\}^{K-1}$ let
+$w_K(\theta)=\max\{\Delta_{k+1}/(\theta_k+1):\theta_k<n-1\}$ and $u_K(\theta)=\max\{1/(\theta_k+1):\theta_k<n-1\}$ (both
+$0$ if no $\theta_k$ is below $n-1$), and
+\begin{gather*}
+\bar m_n(\theta)=(n-1)\,G_K\,w_K(\theta)\\
+\qquad+\sum_{k=1}^{K-1}G_{k+1}\Delta_{k+1}\,\tau_n\big(\rho_k(n)-\bar e_1\theta_k\big),\\
+\varepsilon_n(\theta)=\frac1{E[T-1]}\Big((n-1)\,G_K\,u_K(\theta)\\
+\qquad+\sum_{k=1}^{K-1}G_{k+1}\,\tau_n\big(\rho_k(n)-\bar e_1\theta_k\big)\Big),\\
+\lambda_B(n)=\Big(W_h+\min_\theta\bar m_n(\theta)+\frac D{n\beta_n}\Big)^{-1}.
+\end{gather*}
+\begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=1pt]
+\item (Hits, at every arrival rate.) For every $\lambda>0$ and every $\theta$, almost surely the share of misses among
+the first $m$ follow-ups sent has upper limit at most $\varepsilon_n(\theta)$. The same holds in $\Sigma_n(y)$.
+\item (No trap, at every arrival rate.) If $\varepsilon_n(\theta)<1$ for some $\theta$, then $P(\mathcal T)=0$ for every
+$\lambda>0$. This is so as soon as $\rho_1(n)\ge\bar e_1(n-1)$.
+\item (Saturated throughput.) $X_-(n,\poolM)\ge\lambda_B(n)$, with $X_-$ of Lemma~\ref{appS:lem-sat}.
+\item (Return to empty.) If $\lambda<\lambda_B(n)$, then almost surely the admission queue is empty at arbitrarily
+large times, and there is a constant $C$ such that for every $(\mathcal F'_t)$-stopping time $t\ge t_*$ the time from
+$t$ to the next instant at which no session is present has conditional mean at most $C(1+Q(t))$ given $\mathcal F'_t$
+(Theorem~\ref{appS:thm-sat}(i)). This is the sense in which the paper says ``positive recurrent''; no Harris
+recurrence, no stationary law and no tightness is claimed, and $C$ is not explicit.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\emph{Every session ends.} Under (PS) a running request is served at rate at least $1/n$, and the head of the pool queue
+is admitted at the latest when no request runs ($e\le\Emax\le\poolM$); so every request completes in finite time, every
+tool call ends in finite time almost surely, and every session that has passed the gate ends in finite time. So
+$\nu_g<\infty$ almost surely, in the open system every arriving session passes the gate and ends, and the follow-ups
+whose window starts before $\nu_g$ are finitely many. In particular every sent follow-up is admitted.
+
+\emph{The miss indicator.} For every follow-up $q=(i,k+1)$ put $\zeta_q=\mathbf 1\{\nu(L_q)\ge\nu_g\}\mathbf 1\{\bar
+e_1\theta_k+\Phi(N_q,Y_q)>\rho_k(n)\}$, with $\nu(L_q)$ the index of the event $L_q$; the follow-ups with
+$\nu(L_q)<\nu_g$ are finitely many and are counted as misses in the constant $C$ below. Let $\nu(L_q)\ge\nu_g$. If
+$E^{\rm old}_q\le\theta_k$ and $\zeta_q=0$, then by~\eqref{appS:eq-cost} $\bar e_1|\mathrm{End}(L_q,S_q)|+gN^{\rm
+ent}_q\le\bar e_1\theta_k+\Phi(N_q,Y_q)\le\rho_k(n)$ and $q$ hits (Lemma~\ref{appS:lem-room}; under \ref{appS:H5} its
+size hypothesis holds for every session). So if $q$ misses, then $E^{\rm old}_q\ge\theta_k+1$ or $\zeta_q=1$; as
+$E^{\rm old}_q\le n-1$, the first case needs $\theta_k<n-1$, and then $\mathbf 1\{E^{\rm old}_q\ge\theta_k+1\}\le
+E^{\rm old}_q/(\theta_k+1)$. The pairs ($q$, completion of a turn $K$ in the window of $q$) number at most $n-1$ per
+completion of a turn $K$, as in the proof of Theorem~\ref{appS:thm-any}. By Proposition~\ref{appS:prop-window}(b) at the
+stopping indices $\hat\nu=\nu(L^{\ell,a})$ of Sec.~\ref{appS:slots} (with $k$, hence $\theta_k$ and $\rho_k(n)$, read in
+$\mathfrak B_{\hat\nu}$), and since $\zeta_q=0$ on $\{\hat\nu<\nu_g\}\in\mathfrak B_{\hat\nu}$,
+$E[\zeta_q\mid\mathfrak B_{\hat\nu}]\le\tau_n(\rho_k(n)-\bar e_1\theta_k)$ for every $q=q(\ell,a)$, which is the
+hypothesis of Lemma~\ref{appS:lem-slots}.
+
+\emph{(i).} Let $A$ be the number of random-count sessions that have passed the gate before the $m$-th send; they are the
+first $A$ in arrival order (Lemma~\ref{C:G1-Lem12}(c)), with i.i.d.\ turn counts $T_1,\dots,T_A$, at most $n$ of them
+have not ended, and $A\to\infty$. The misses among the first $m$ follow-ups number at most
+\begin{multline*}
+C+(n-1)\,u_K(\theta)\,\#\{j\le A:T_j=K\}\\
++\sum_{k}\tau_n\big(\rho_k(n)-\bar e_1\theta_k\big)\,\#\{j\le A:T_j\ge k+1\}+o(m)
+\end{multline*}
+by the pair count and Lemma~\ref{appS:lem-slots} with the blind history and weights 1, while
+$m\ge\sum_{j\le A}(T_j-1)-n(K-1)$. The strong law for the $T_j$ gives (i) ($P(T=K)=G_K$). In $\Sigma_n(y)$ the same lines
+hold with the supply $T'_j$.
+
+\emph{(ii).} If the upper limit of the miss share is below 1, infinitely many follow-ups hit (every sent follow-up is
+admitted) and no $\mathcal T_{t_0}$ occurs. With $\theta_k=n-1$ for all $k$, $\varepsilon_n(\theta)<1$ if and only if
+$\tau_n(\rho_k(n)-\bar e_1(n-1))<1$ for some $k$ with $G_{k+1}>0$, that is $\rho_k(n)\ge\bar e_1(n-1)$; $k=1$ has
+$G_2>0$.
+
+\emph{(iii).} $X_-(n,\poolM)$ is the least of the $X_c$ over the closed classes $\mathcal C_c$ of
+Lemma~\ref{appS:lem-sat}(b), and $X_c$ does not depend on the starting state $y$ (Lemma~\ref{appS:lem-sat}(c)). Fix a
+class $\mathcal C_c$ and a discrete state $s\in\mathcal C_c$, and start $\Sigma_n(y)$ from a cap-idle state $y$ with
+$\mathbf d(y)=s$ (its $n$ active sessions are in tool calls with exponential residuals; they are given-count sessions,
+which $\nu_g$ handles). The chain of Lemma~\ref{appS:lem-sat}(b) starts in $\mathcal C_c$ and stays there, so almost
+surely $A(t)/t=E_\Sigma(t)/t\to X_c$. Under (PS) the service in $[0,t]$ is $\mathrm{Busy}(t)$, and as in Step~1 of the
+proof of Theorem~\ref{C:T3S} (the first line of~\ref{appS:T4}, before Lemma~\ref{C:T3-LemS2} is applied)
+\begin{multline*}
+\mathrm{Busy}(t)\le V^m_0+\sum_{j\le A(t)+n}\Big(c^m_1+\sum_{2\le k\le T'_j}c^h_k\Big)\\
++\sum_{q\in\mathrm{Miss}(t)}\Delta_q,
+\end{multline*}
+with $V^m_0\le n\Wmax$. By the miss indicator, the pair count and Lemma~\ref{appS:lem-slots} (weights $\Delta_q$), almost
+surely
+\begin{multline*}
+\sum_{q\in\mathrm{Miss}(t)}\Delta_q\le C\\
++(n-1)\,w_K(\theta)\,\#\{j\le A(t)+n:T'_j=K\}\\
++\sum_k\Delta_{k+1}\tau_n\big(\rho_k(n)-\bar e_1\theta_k\big)\\
+\times\#\{j\le A(t)+n:T'_j\ge k+1\}+o(t),
+\end{multline*}
+using that at most $nK+\sum_{j\le A(t)+n}(T'_j-1)=O(t)$ follow-ups are sent by $t$ ($A(t)\le2n+t/c_{\min}$). The strong
+law for the i.i.d.\ $T'_j$ gives $\limsup_t\mathrm{Busy}(t)/t\le X_c\,(W_h+\bar m_n(\theta))$. By~\ref{appS:T3},
+$\limsup_t\mathrm{Idle}_{\rm cap}(t)/t\le X_cD/(n\beta_n)$, and $t\le\mathrm{Busy}(t)+\mathrm{Idle}_{\rm cap}(t)$ in
+$\Sigma_n$ (proof of Lemma~\ref{appS:lem-sat}(d)). Dividing by $t$: $1\le X_c\,(W_h+\bar m_n(\theta)+D/(n\beta_n))$ for
+every $\theta$. As $c$ was arbitrary, this holds for every class, and $X_-\ge\lambda_B(n)$.
+
+\emph{(iv).} (iii) and Theorem~\ref{appS:thm-sat}(i).
+\end{proof}
+
+\begin{lemma}[The mean number waiting outside is bounded]\label{appS:lem-queue}
+Assume \ref{appS:H5} and $\lambda<X_-(n,\poolM)$ (in particular $\lambda<\lambda_B(n)$). Let $\Delta$ and
+$q_0=n+1+\lceil\Delta/c_{\min}\rceil$ be the constants of the paragraph ``The drift'' of the proof of
+Theorem~\ref{appS:thm-sat}, and put $c_0=n+\Delta/c_{\min}$,
+$B_1=c_0^2+\lambda\Delta+(\lambda\Delta)^2+2q_0(1+\lambda\Delta)$. Then for every $(\mathcal F'_t)$-stopping time
+$t\ge t_*$ and every integer $m\ge1$,
+\[
+\frac1{m\Delta}\,E\Big[\int_t^{t+m\Delta}Q(s)\,ds\ \Big|\ \mathcal F'_t\Big]\ \le\ \frac{B_1}2+\lambda\Delta+\frac{Q(t)^2}{2m}.
+\]
+So the time average of the mean number of sessions waiting outside is bounded, and so is the waiting time per arriving
+session in this sense: the conditional mean, given $\mathcal F'_t$, of the waiting time accumulated in $(t,t+T]$,
+divided by the mean number $\lambda T$ of arrivals, is at most $(B_1/2+\lambda\Delta)/\lambda+o(1)$ as $T\to\infty$
+(real $T$).
+\end{lemma}
+\begin{proof}
+From the drift paragraph, for every $(\mathcal F'_t)$-stopping time $s\ge t_*$: (D1) if $Q(s)\ge q_0$ then
+$E[Q(s+\Delta)\mid\mathcal F'_s]\le Q(s)-1$; (D2) $E[Q(s+\Delta)\mid\mathcal F'_s]\le Q(s)+\lambda\Delta$; (D3) at most
+$c_0$ requests complete in $(s,s+\Delta]$. After $t_B$ the queue grows only at Poisson epochs, and it loses a session
+only at a final completion (Lemma~\ref{C:G1-Lem12}); so $\xi:=Q(s+\Delta)-Q(s)$ satisfies $-c_0\le\xi\le P$, where
+$P=N(s+\Delta)-N(s)$ is, given $\mathcal F'_s$, a Poisson($\lambda\Delta$) variable (Lemma~\ref{appS:lem-rep}). Hence
+$\xi^2\le c_0^2+P^2$ and $E[\xi^2\mid\mathcal F'_s]\le c_0^2+\lambda\Delta+(\lambda\Delta)^2$. With $Q_j=Q(t+j\Delta)$
+and $\mathcal F'_j=\mathcal F'_{t+j\Delta}$, $E[Q_{j+1}^2\mid\mathcal F'_j]=Q_j^2+2Q_jE[\xi\mid\mathcal
+F'_j]+E[\xi^2\mid\mathcal F'_j]$. If $Q_j\ge q_0$, (D1) gives at most $Q_j^2-2Q_j+c_0^2+\lambda\Delta+(\lambda\Delta)^2$;
+if $Q_j<q_0$, (D2) gives at most $Q_j^2+2q_0\lambda\Delta+c_0^2+\lambda\Delta+(\lambda\Delta)^2\le Q_j^2-2Q_j+B_1$ (as
+$2q_0-2Q_j\ge0$). So always $E[Q_{j+1}^2\mid\mathcal F'_j]\le Q_j^2-2Q_j+B_1$; all conditional means given $\mathcal F'_t$
+are finite because $Q_j\le Q(t)+N(t+j\Delta)-N(t)$. Summing over $j<m$ and taking conditional means given $\mathcal F'_t$:
+$2\sum_{j<m}E[Q_j\mid\mathcal F'_t]\le Q(t)^2+mB_1$. On $[t+j\Delta,t+(j+1)\Delta]$, $Q(s)\le
+Q_j+N(t+(j+1)\Delta)-N(t+j\Delta)$, so $E[\int_{t+j\Delta}^{t+(j+1)\Delta}Q(s)\,ds\mid\mathcal F'_t]\le\Delta\,(E[Q_j\mid
+\mathcal F'_t]+\lambda\Delta)$. Add over $j<m$. The integral of $Q$ over $(t,t+T]$ is the waiting time accumulated in that
+interval. For real $T>\Delta$ let $m=\lceil T/\Delta\rceil$; as $Q\ge0$, the integral over $(t,t+T]$ is at most the one
+over $(t,t+m\Delta]$, so its conditional mean divided by $\lambda T\ge\lambda(m-1)\Delta$ is at most
+$\frac{m}{m-1}\big(\frac{B_1/2+\lambda\Delta}{\lambda}+\frac{Q(t)^2}{2\lambda m}\big)$, which is
+$(B_1/2+\lambda\Delta)/\lambda+o(1)$ as $T\to\infty$ ($m\ge2$).
+\end{proof}
+\input{sections/lean/appGateBound}%
+
+\subsubsection{The rule, the calibrated pools, and what a cap cannot do}\label{appS:rule}
+
+\paragraph{The rule.} Inputs: the pool $\poolM$; the size schedule ($\Emax$, $\bar e_1$, $g$, $\bar x_k$); the law of the
+turn count ($G_k$, hence $K$ and $\bar h$); the mean tool time $\bar z$; the costs $c^m_k$, $c^h_k$ (in the calibrated
+model they are fixed by the two measured rates \lref{} and $\mu_{\max}$ and the token counts). Let $\hat
+n_\poolM=1+\lfloor(\poolM-\min_k\bar x_k)/\Emax\rfloor$, the largest cap for which some follow-up has room (in the
+calibrated model $\min_k\bar x_k=\bar x_1$, and $\hat n_\poolM=\num{CSNHAT150}$, \num{CSNHAT300}, \num{CSNHAT600} and
+\num{CSNHAT956} at the four pools). For $n=1,\dots,\hat n_\poolM$ compute $\beta_n$ (a finite recursion, $m^*\le n$),
+$\tau_n$ at the arguments $\rho_k(n)-\bar e_1\theta$ (finite sums), and $\min_\theta\bar m_n(\theta)$: since $\tau_n$ is
+nonincreasing, for a level $w$ of the pathwise term the best $\theta_k$ is the least $\theta$ with
+$\Delta_{k+1}/(\theta+1)\le w$, or $n-1$ if that is not below $n-1$, and $w$ runs over the finite set
+$\{0\}\cup\{\Delta_{k+1}/(t+1):k\le K-1,\ t\le n-2\}$; so the minimum over $\theta$ is found exactly. Put
+\begin{gather*}
+n^*(\poolM)=\arg\max_{1\le n\le\hat n_\poolM}\lambda_B(n),\\
+r(n)=\frac{\lambda_B(n)}{\lmiss}=\frac{W_m}{W_h+\min_\theta\bar m_n(\theta)+D/(n\beta_n)}.
+\end{gather*}
+For $n>\hat n_\poolM$ no follow-up has room and $\lambda_B(n)=(W_m+D/(n\beta_n))^{-1}<\lmiss$; so when $r(n^*(\poolM))>1$,
+$n^*(\poolM)$ maximizes $\lambda_B$ over all caps. The hit bound $1-\varepsilon_n$ and the no-trap statement read only
+$\poolM$, the size schedule, the turn law and $n$; the rate reads also $\bar z$ and the costs, and the all-miss rate
+enters as the unit $W_m=1/\lmiss$. The rule cannot be computed from \lmiss{} alone: the all-hit work $W_h$ and the miss
+penalties $\Delta_k$ enter the rate.
+
+\begin{corollary}[The calibrated pools]\label{appS:cor-cells}
+In the calibrated model (keep mode; rates in units of \lref; certified rates and hit shares rounded down, ceilings up),
+Table~\ref{appS:tab-cells} holds. So (a) the trap has probability zero at every arrival rate, (b) at every arrival rate
+at least the stated share of the follow-ups hit, (c) at every arrival rate below $r(n^*)\lref$ the queue returns to empty
+in the sense of Theorem~\ref{appS:thm-ps}(iv), with a bounded time-averaged mean number waiting outside
+(Lemma~\ref{appS:lem-queue}), and (d) $r(n^*)>1$ at 300{,}000, 600{,}000 and 955{,}757 tokens. At 150{,}000 tokens (a)
+to (c) hold with $r(n^*)<1$. For every unit-rate server of (W$_\mu$) with $\mu=1$, under (TM), the rates of the rows
+``any server'' hold in the weak sense at the caps named there (not at $n^*$), with the hit shares of
+Theorem~\ref{appS:thm-any}(ii) on $E_\infty$. The free-mode row is the proved free-mode rate at the largest cap whose full
+contexts fit ($n_\poolM$; Corollary~\ref{CN:cor-free}), where no follow-up misses; in keep mode, the mode of the engines,
+the rates $r(n^*)$ at 300{,}000, 600{,}000 and 955{,}757 tokens are below it by at most \num{CSGAP300}, \num{CSGAP600}
+and \num{CSGAP956} percent. At the caps of Theorem~\ref{C:T3S}'s table and of the engine tests,
+Table~\ref{appS:tab-caps} holds.
+\end{corollary}
+
+\begin{table}[h]
+\caption{The rule in the calibrated model (keep mode, exponential tool times; rates in units of \lref; model numbers,
+not engine measurements).
+PS: Theorem~\ref{appS:thm-ps}, unit-rate processor sharing, return to empty. Any server: Theorem~\ref{appS:thm-any},
+every unit-rate server, weak sense, (TM). Certified rates and hit shares rounded down, ceilings up.}\label{appS:tab-cells}
+\centering\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+pool $\poolM$ & 150{,}000 & 300{,}000 & 600{,}000 & 955{,}757\\
+\midrule
+$n_\poolM$ & \num{CSNM150} & \num{CSNM300} & \num{CSNM600} & \num{CSNM956}\\
+$n^*$ (the rule) & \num{CSNSTAR150} & \num{CSNSTAR300} & \num{CSNSTAR600} & \num{CSNSTAR956}\\
+PS rate $r(n^*)$ & \num{CSRB150} & \num{CSRB300} & \num{CSRB600} & \num{CSRB956}\\
+PS hits $\ge$ & \num{CSHITB150} & \num{CSHITB300} & \num{CSHITB600} & \num{CSHITB956}\\
+any-server cap & \num{CSNA150} & \num{CSNA300} & \num{CSNA600} & \num{CSNA956}\\
+any-server rate & \num{CSRA150} & \num{CSRA300} & \num{CSRA600} & \num{CSRA956}\\
+any-server hits $\ge$ & \num{CSHITA150} & \num{CSHITA300} & \num{CSHITA600} & \num{CSHITA956}\\
+Thm.~\ref{C:T3S} (cap) & \num{T3SA150} (\num{CSC8N150}) & \num{T3SA300} (\num{CSC8N300}) & \num{T3SA600} (\num{T3SAN600}) & \num{T3SA956} (\num{T3SAN956})\\
+free, $\lambda_F(n_\poolM)$ & \num{CNLF150} & \num{CNLF300} & \num{CNLF600} & \num{CNLF956}\\
+ceiling at $n^*$ & \num{CSCEIL150} & \num{CSCEIL300} & \num{CSCEIL600} & \num{CSCEIL956}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\caption{The certificates at the caps of Theorem~\ref{C:T3S}'s table (Table~\ref{appC1:tab}) and of the
+engine tests (calibrated model, keep mode, exponential tool times of mean 5\,s; rates in units of \lref; model numbers). Ceiling: $\min(n/(D+W_h),1/W_h)$. Certified rates
+rounded down, ceilings up.}\label{appS:tab-caps}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+cap, pool & Thm.~\ref{C:T3S} & any server & PS & ceiling\\
+\midrule
+\num{T3SAN956}, 955{,}757 & \num{T3SA956} & \num{CSRA12} & \num{CSRB12} & \num{CSCEIL12}\\
+\num{T3SAN600}, 600{,}000 & \num{T3SA600} & \num{CSRA9} & \num{CSRB9} & \num{CSCEIL9}\\
+\num{CSC8N300}, 300{,}000 & \num{T3SA300} & \num{CSRA300} & \num{CSRB300} & \num{CSCEIL300}\\
+\num{CSC8N150}, 150{,}000 & \num{T3SA150} & \num{CSRA150} & \num{CSRB150} & \num{CSCEIL150}\\
+\num{CAPSTD}, 300{,}000 & \num{CNNOFIT20} & \num{CNNOFIT20} & \num{CNNOFIT20} & \num{CNWHINV}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Corollary~\ref{appS:cor-cells}]
+Theorems~\ref{appS:thm-any} and~\ref{appS:thm-ps} and Lemma~\ref{appS:lem-queue}, evaluated by a script in double
+precision (no interval arithmetic; the margins are far above rounding error) and recomputed by an independent script
+from the definitions; every printed digit agrees. The free-mode row is $\lambda_F(n_\poolM)=(W_h+D/(n_\poolM\beta_{n_\poolM}))^{-1}$
+of Corollary~\ref{CN:cor-free}, and the ceiling is Lemma~\ref{appS:lem-sat}(d). At the cap \num{CAPSTD} at 300{,}000
+tokens every room is negative, and all three certificates give $1/(\lref(W_m+D/(n\beta_n)))$.
+\end{proof}
+
+\begin{proposition}[What no cap with room can do]\label{appS:prop-limits}
+Assume \ref{appS:H5}. For every cap $n$ and every $\lambda>\min(n/(D+W_h),1/W_h)$, almost surely $Q(t)\to\infty$. In the
+calibrated model:
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=1pt]
+\item at $\lambda=\lref$ every cap $n\le\num{CSNFAILREF}$, and at $\lambda=1.65\,\lref$ every cap $n\le\num{CSNFAIL165}$,
+has $Q(t)\to\infty$ almost surely ($(D+W_h)\lref=\num{S5DH}$, $1.65\,(D+W_h)\lref=\num{CNS5D165VAL}$);
+\item at 150{,}000 tokens every cap for which some follow-up has room ($n\le\num{CSNHAT150}$) has
+$X_+(n,\poolM)\le\num{CSCEIL150}\,\lref$; for $n\ge5$ every room is negative ($4\Emax>\poolM-\bar x_1$; a
+fortiori $5\Emax=\num{CSFIVEEMAX}>150{,}000$), Lemma~\ref{appS:lem-room} certifies no hit, and the rates of
+Theorems~\ref{appS:thm-any} and~\ref{appS:thm-ps} at such $n$ are $(W_m+D/(n\beta_n))^{-1}<\lref$ (\num{CSNOROOM6}\,\lref{}
+at $n=\num{CSNNEEDREF}$);
+\item at 300{,}000 tokens every cap for which some follow-up has room ($n\le\num{CSNHAT300}$) has
+$X_+(n,\poolM)\le\num{CSCEILHAT300}\,\lref<1.65\,\lref$; at the tested cap $n=\num{CAPSTD}$ every room is negative and the
+rate of Theorems~\ref{C:T3S}, \ref{appS:thm-any} and~\ref{appS:thm-ps} is \num{CNNOFIT20}\,\lref.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Lemma~\ref{appS:lem-sat}(d) gives $X_+(n,\poolM)\le\min(n/(D+W_h),1/W_h)$ and Theorem~\ref{appS:thm-sat}(ii) the growth
+of the queue above $X_+$ (for every server with $\sigma\le1$, Proposition~\ref{appN:prop-ceiling} gives the same
+ceiling $n/(D+W_h)$). The rest is arithmetic: $n/(D+W_h)$ in units of \lref{} is $n/\num{S5DH}$ up to rounding, and
+$\rho_k(n)<0$ for all $k$ when $(n-1)\Emax>\poolM-\bar x_1$.
+\end{proof}
+
+\subsubsection{Mid-overload pausing-cap recovery and auto-release}\label{appS:rescue}
+
+We now show that engaging a between-turn pausing gate mid-run from any overloaded state transfers
+Theorem~\ref{appS:thm-ps}'s hit certificate and queue-drain guarantee, and auto-releases in finite expected time below
+$\lambda_B(n)$. Fix a deterministic engagement time $t_{\mathrm{on}}\ge t_B$ (after all deterministic bursts) and a cap
+$n\ge1$. Under rule ($\mathrm{G}_{\mathrm{pause}}$), the system runs uncapped \modelK{} on $[0,t_{\mathrm{on}}]$ (both
+the FIFO arrival queue $\mathcal Q$ and the FIFO resume deque $\mathcal P$ are empty through all events at times
+$\le t_{\mathrm{on}}$). From $t_{\mathrm{on}}$ onward, while the cap $n$ is engaged, a session is \emph{active}
+($\mathrm{Act}$) while admitted and neither ended nor paused ($N_{\mathrm{act}}:=|\mathrm{Act}|$):
+(1)~an arrival after $t_{\mathrm{on}}$ passes the gate immediately (entering $\mathrm{Act}$ and sending turn~1) if
+$N_{\mathrm{act}}<n$ and $\mathcal P\cup\mathcal Q=\emptyset$, and joins the tail of $\mathcal Q$ otherwise;
+(2)~at the end of a tool call after $t_{\mathrm{on}}$ of an active session $j$, if $N_{\mathrm{act}}>n$ then $j$ pauses
+(leaving $\mathrm{Act}$ without sending its next turn and joining the tail of $\mathcal P$), whereas if
+$N_{\mathrm{act}}\le n$ then $j$ remains in $\mathrm{Act}$ and sends its next turn immediately;
+(3)~at a final completion after $t_{\mathrm{on}}$ of an active session $j$, $j$ leaves $\mathrm{Act}$; if the
+pre-completion active count was $>n$ no replacement is promoted (attrition), whereas if it was $\le n$ and
+$\mathcal P\cup\mathcal Q\ne\emptyset$ then the head of $\mathcal P$ (if $\mathcal P\ne\emptyset$, resuming by sending
+its pending turn) or else the head of $\mathcal Q$ (sending turn~1) enters $\mathrm{Act}$ at once.
+Under \emph{permanent engagement} ($\tau_{\mathrm{rel}}=\infty$) the cap stays engaged for all $t>t_{\mathrm{on}}$.
+Under \emph{auto-release} with hold duration $\tau_{\mathrm{hold}}>0$, minimum engagement
+$\tau_{\min}\ge\tau_{\mathrm{hold}}$, and check period $\Delta_{\mathrm{chk}}>0$ (matching the engine rescue gate), the
+cap is removed at the first check tick $t_m=t_{\mathrm{on}}+m\Delta_{\mathrm{chk}}\ge t_{\mathrm{on}}+\tau_{\min}$
+($m\in\mathbb Z_{\ge1}$) at which $|\mathcal P(u)|+|\mathcal Q(u)|=0$ for all $u\in[t_m-\tau_{\mathrm{hold}},t_m]$,
+denoted $\tau_{\mathrm{rel}}$ ($\infty$ if none). Put $c^m_{\max}:=\max_{1\le k\le K}c^m_k$ and $H_m:=\sum_{j=1}^m 1/j$
+($H_0:=0$).
+
+\begin{proposition}[Mid-overload pausing-cap recovery and auto-release]\label{appS:prop-rescue}
+Take the model and driving data of \ref{appS:H5} (under rule ($\mathrm{G}_{\mathrm{pause}}$) in place of (G)) and
+\ref{appS:H6} with $\poolM\ge\Emax$, fix deterministic $t_{\mathrm{on}}\ge t_B$ and cap $n\ge1$, and read
+$N_0:=|\mathrm{Act}(t_{\mathrm{on}})|$ and the engine outstanding request count $R_0\le N_0$ in $X(t_{\mathrm{on}})$
+(after all events at times $\le t_{\mathrm{on}}$). Let $\tau_{\le n}:=\inf\{t\ge t_{\mathrm{on}}:N_{\mathrm{act}}(t)\le n\}$
+and, under permanent engagement, $\tau_{\mathrm{resume}}:=\inf\{t\ge\tau_{\le n}:|\mathcal P(t)|=0\}$.
+\begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=1pt]
+\item \emph{(Finite attrition and resume drain.)} At every $\lambda>0$, under permanent engagement, no session pauses
+after $\tau_{\le n}$, $\mathcal P(t)=\emptyset$ for all $t\ge\tau_{\mathrm{resume}}$, and almost surely
+$\tau_{\le n}\le\tau_{\mathrm{resume}}<\infty$, with
+\begin{align*}
+E[\tau_{\le n}-t_{\mathrm{on}}\mid\mathcal F_{t_{\mathrm{on}}}]
+ &\le R_0\,c^m_{\max}+\bar z\,H_{N_0},\\
+E[\tau_{\mathrm{resume}}-t_{\mathrm{on}}\mid\mathcal F_{t_{\mathrm{on}}}]
+ &\le \mathbf 1\{N_0>n\}\,N_0\\
+ &\quad\times\big(\Wmax+(K-1)\bar z\big).
+\end{align*}
+\item \emph{(Guaranteed hit floor and zero trap probability.)} At every $\lambda>0$, under permanent engagement, almost
+surely the upper limit of the miss share among sent follow-ups is at most $\varepsilon_n(\theta)$ for every
+$\theta\in\{0,\dots,n-1\}^{K-1}$, and if $\varepsilon_n(\theta)<1$ for some $\theta$ (in particular at $n^*(\poolM)$ at
+each pool of Table~\ref{appS:tab-cells}), then $P(\mathcal T)=0$.
+\item \emph{(Backlog drain and auto-release below $\lambda_B(n)$.)} If $\lambda<\lambda_B(n)$, then under auto-release
+with any $\tau_{\min}\ge\tau_{\mathrm{hold}}>0$ and $\Delta_{\mathrm{chk}}>0$, almost surely $\tau_{\mathrm{rel}}<\infty$
+and there exist finite constants $C_1,C_2$ depending only on the model parameters, $n$, $\lambda$, $\tau_{\min}$,
+$\tau_{\mathrm{hold}}$, and $\Delta_{\mathrm{chk}}$ (not on $X(t_{\mathrm{on}})$) such that
+$E[\tau_{\mathrm{rel}}-t_{\mathrm{on}}\mid\mathcal F_{t_{\mathrm{on}}}]\le C_1+C_2\,N_0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Step 0 (Shift to $t_{\mathrm{on}}$).} On $[0,t_{\mathrm{on}}]$ the process is uncapped \modelK{}, all bursts have
+arrived by $t_B\le t_{\mathrm{on}}$, and almost surely $X(t_{\mathrm{on}})$ is finite with finitely many follow-ups sent
+in $[0,t_{\mathrm{on}}]$. On that full-probability event, conditionally on $\mathcal F_{t_{\mathrm{on}}}$,
+$X(t_{\mathrm{on}})$ is a deterministic greedy-reduced initial state of \modelK{} (Definition~\ref{A:modelK}
+item~\ref{A:modelK-init}: running requests owe $>0$ work and any waiting head fails the pool test) with $N_0$ active
+sessions (whose turn counts, together with those of any ended sessions holding idle items in the pool, are fixed in
+$\mathcal F_{t_{\mathrm{on}}}$), $R_0$ outstanding requests, and $\mathcal P(t_{\mathrm{on}})=\mathcal Q(t_{\mathrm{on}})=\emptyset$.
+Applying Lemma~\ref{D:T1-LemR} at deterministic $t_{\mathrm{on}}$ to every finite prefix of the
+$\mathcal F_{t_{\mathrm{on}}}$-measurable unended tool-call indices---the $N_0-R_0$ tool calls in progress at
+$t_{\mathrm{on}}$, the unstarted tool calls of those $N_0$ active sessions, and the tool calls
+$(N(t_{\mathrm{on}})+\ell,k)$ ($\ell\ge1$, $1\le k\le K$) of post-$t_{\mathrm{on}}$ arrivals---together with
+Lemma~\ref{A:ST-A0p}(i) for the shifted marked Poisson($\lambda$) stream $\Pi_{t_{\mathrm{on}}}$ on
+$(t_{\mathrm{on}},\infty)$, shows that given $\mathcal F_{t_{\mathrm{on}}}$ all four families are jointly independent with
+the exact laws of \ref{appS:H5} ($B=0$ bursts). Shifting time by $-t_{\mathrm{on}}$ (which leaves part~(ii)'s long-run
+miss share invariant since $[0,t_{\mathrm{on}}]$ has finitely many follow-ups a.s.), it suffices to prove (i)--(iii) for
+$t_{\mathrm{on}}=0$ from an arbitrary finite deterministic greedy-reduced initial state $X_0$ of \modelK{}
+(item~\ref{A:modelK-init}) driven under ($\mathrm{G}_{\mathrm{pause}}$) by the data of \ref{appS:H5}, \ref{appS:H6} with
+$B=0$, $N_0$ initial given-count active sessions, $R_0$ initial outstanding requests, and $\mathcal P_0=\mathcal Q_0=\emptyset$.
+
+\emph{Step 1 (Local finiteness and blind history under permanent engagement).} Let $X^\infty$ be the permanently engaged
+process ($\tau_{\mathrm{rel}}=\infty$). In the event-record convention of Sec.~\ref{appS:blind} (gate, pause/resume, send,
+and pool-admission updates executed instantaneously inside each event $e_\nu$), each session contributes at most $1$
+arrival, $K$ completions, and $K-1$ tool-call ends, so at most $2K$ events $e_\nu$ per session (at most $4K$ primitive
+transitions including gate, pause/resume, and pool admissions; cf.\ Lemma~\ref{C:G1-Lem12}(e)); almost surely finitely
+many events occur in bounded time. Order events $(e_\nu)_{\nu\ge1}$ at times $0\le t_1\le t_2\le\dots$ as in
+Sec.~\ref{appS:blind} (simultaneous completions under (PS) taken one by one in the model's fixed tie-break order; $X_\nu$
+is the event state after $e_\nu$). Because ($\mathrm{G}_{\mathrm{pause}}$) reads only $N_{\mathrm{act}}$, FIFO
+$\mathcal P$ and $\mathcal Q$, and completion finality (while paused sessions in $\mathcal P$ hold neither an engine
+request nor an active tool clock), the blind state after event $\nu$ is a deterministic function of $X_0$ and the first
+$\nu$ blind records $\mathfrak B_\nu$. Hence the induction of Lemma~\ref{appS:lem-blind} holds verbatim for
+$(\mathfrak B_\nu)$ in $X^\infty$, and therefore at every $(\mathfrak B_\nu)$-stopping index.
+
+\emph{Step 2 (Proof of (i): attrition and resume drain).} Define the $(\mathfrak B_\nu)$-stopping indices
+$\nu_{\le n}:=\min\{\nu\ge0:N_{\mathrm{act}}(X_\nu)\le n\}$ and
+$\nu_{\mathrm{resume}}:=\min\{\nu\ge\nu_{\le n}:|\mathcal P(X_\nu)|=0\}$ ($t_0:=0$, $t_\infty:=\infty$).
+By induction on $\nu\ge\nu_{\le n}$, ($\mathrm{G}_{\mathrm{pause}}$) keeps $N_{\mathrm{act}}(X_\nu)\le n$ (an arrival
+enters $\mathrm{Act}$ only when $N_{\mathrm{act}}<n$, and a final completion promotes at most one session), so no
+tool-call end after $\nu_{\le n}$ pauses a session and $|\mathcal P(X_\nu)|$ is non-increasing for $\nu\ge\nu_{\le n}$,
+staying $0$ for all $\nu\ge\nu_{\mathrm{resume}}$. Because $X^\infty(t)$ is right-continuous (equal to the state after the
+last event at timestamp $\le t$) and those two predicates persist across any further simultaneous events sharing timestamp
+$t_{\nu_{\le n}}$ or $t_{\nu_{\mathrm{resume}}}$, we have $\tau_{\le n}=t_{\nu_{\le n}}$,
+$\tau_{\mathrm{resume}}=t_{\nu_{\mathrm{resume}}}$, no session pauses after $\tau_{\le n}$, and
+$\mathcal P(t)=\emptyset$ for all $t\ge\tau_{\mathrm{resume}}$.
+
+If $N_0\le n$, then $\nu_{\le n}=\nu_{\mathrm{resume}}=0$ and $\tau_{\le n}=\tau_{\mathrm{resume}}=0$. Suppose $N_0>n$.
+For every $0\le\nu<\nu_{\le n}$, $N_{\mathrm{act}}(X_\nu)>n$, so at event $\nu+1$ zero arrivals pass the gate, zero
+sessions resume from $\mathcal P$, and every tool-call end pauses into $\mathcal P$; thus zero requests are sent at events
+$1,\dots,\nu_{\le n}$. For each initial active session $j\in\{1,\dots,N_0\}$, let $Z^\circ_j$ be its initial tool-call
+residual if $j$ is in a tool call in $X_0$, and otherwise its unused post-request tool-time variable $Z_{j,k_j}$ for its
+initial outstanding request $(j,k_j)$ (Definition~\ref{A:modelK} item~\ref{A:modelK-tool}); these indices are
+deterministic and pairwise distinct, so $Z^\circ_1,\dots,Z^\circ_{N_0}$ are i.i.d.\ $\mathrm{Exp}(\bar z)$. On
+$\{\tau_{\le n}>R_0c^m_{\max}\}$, (PS) with greedy FCFS admission ($\poolM\ge\Emax$) works at total rate $1$ on initial
+requests (total remaining work $\le R_0c^m_{\max}$) until all $R_0$ initial requests complete at events $<\nu_{\le n}$ by
+time $R_0c^m_{\max}$, after which every initial session not already ended or paused is in its tool call $Z^\circ_j$ and
+leaves $\mathrm{Act}$ by $R_0c^m_{\max}+Z^\circ_j$ if still before $\nu_{\le n}$. Since $N_{\mathrm{act}}$ reaches $n\ge1$
+before all $N_0$ initial sessions can leave $\mathrm{Act}$,
+$\tau_{\le n}\le R_0c^m_{\max}+\max_{1\le j\le N_0}Z^\circ_j$ holds everywhere, giving
+$E[\tau_{\le n}]\le R_0c^m_{\max}+\bar z H_{N_0}$.
+
+Moreover, when $N_0>n$, each event changes $N_{\mathrm{act}}$ by at most $1$, so $N_{\mathrm{act}}(X_{\nu_{\le n}})=n$; for
+every $\nu_{\le n}\le\nu<\nu_{\mathrm{resume}}$, $|\mathcal P(X_\nu)|\ge1$, so every final completion promotes from
+$\mathcal P$ (keeping $N_{\mathrm{act}}=n$, including at $\nu_{\mathrm{resume}}$) and no fresh arrival from $\mathcal Q$
+is admitted at any event $\nu\le\nu_{\mathrm{resume}}$. Consequently, through event $\nu_{\mathrm{resume}}$ (hence on
+$[0,\tau_{\mathrm{resume}})$), only the $N_0$ initial sessions ever run or enter tool calls, and
+$N_{\mathrm{act}}(u)\ge n\ge1$ for all $u\in[0,\tau_{\mathrm{resume}})$. Every non-event instant
+$u\in(0,\tau_{\mathrm{resume}})$ either has an outstanding request, where (PS) works at total rate $1$ on requests of the
+$N_0$ initial sessions (total work $\le N_0\Wmax$), or has none, where all active sessions are in tool calls and $u$ lies
+in one of the at most $K-1$ tool calls (initial residual included) of one of the $N_0$ initial sessions. Thus
+$\tau_{\mathrm{resume}}\le N_0\Wmax+\sum_{j=1}^{N_0}Z^{\mathrm{tot}}_j$ pathwise with $E[Z^{\mathrm{tot}}_j]\le(K-1)\bar z$,
+proving (i).
+
+\emph{Step 3 (Exact reduction to $\mathfrak X_n$ at $\nu_{\mathrm{resume}}$ and proof of (ii)).} In both cases ($N_0\le n$,
+where $\nu_{\mathrm{resume}}=0$, and $N_0>n$), zero fresh sessions have been admitted at events $\le\nu_{\mathrm{resume}}$,
+$|\mathcal P(X_{\nu_{\mathrm{resume}}})|=0$, and $N_{\mathrm{act}}(X_{\nu_{\mathrm{resume}}})\le n$, with all active
+sessions in $X_{\nu_{\mathrm{resume}}}$ belonging to the $N_0$ initial given-count sessions. Put
+$Q_0:=|\mathcal Q(X_{\nu_{\mathrm{resume}}})|$. By Lemma~\ref{appS:lem-blind}(i),(iii) at the stopping index
+$\nu_{\mathrm{resume}}$, almost surely no arrival or tool-call end occurs at timestamp $\tau_{\mathrm{resume}}$ after event
+$\nu_{\mathrm{resume}}$; hence $Q_0=N(\tau_{\mathrm{resume}})$ a.s.\ (holding all fresh arrivals of
+$(0,\tau_{\mathrm{resume}}]$ in FIFO order), and any remaining events at timestamp $\tau_{\mathrm{resume}}$ of index
+$>\nu_{\mathrm{resume}}$ are completions of zero-remaining-work running requests in $X_{\nu_{\mathrm{resume}}}$ together
+with the (G)-promotions and pool admissions they trigger (for all $\nu\ge\nu_{\mathrm{resume}}$,
+$\mathcal P(X_\nu)=\emptyset$ so ($\mathrm{G}_{\mathrm{pause}}$) coincides with static rule (G) of $\mathfrak X_n$). By
+Lemma~\ref{appS:lem-blind} at $\nu_{\mathrm{resume}}$, conditionally on $\mathfrak B_{\nu_{\mathrm{resume}}}$, the
+in-progress tool-call residuals in $X_{\nu_{\mathrm{resume}}}$, all unused future tool times, the shifted post-$\tau_{\mathrm{resume}}$
+Poisson($\lambda$) arrival process, and the i.i.d.\ turn counts (of law $T$, $\kappa=0$) of all $Q_0$ queued and future
+fresh sessions are jointly independent with the laws of \ref{appS:H5}. Thus, conditionally on
+$\mathfrak B_{\nu_{\mathrm{resume}}}$, $\tilde X(u):=X^\infty(\tau_{\mathrm{resume}}+u)$ ($u\ge0$) is the right-continuous
+process of a member of $\mathfrak X_n$ under \ref{appS:H5}, \ref{appS:H6} started at $u=0$ from initial event state
+$\tilde X_0:=X_{\nu_{\mathrm{resume}}}$ ($B=0$ bursts, $t_*=0$ since every active session in $\tilde X_0$ is given-count,
+zero-remaining-work initial running requests permitted by Definition~\ref{A:modelK} item~\ref{A:modelK-init}, and initial
+gate queue $|\mathcal Q(\tilde X_0)|=Q_0$ random-count sessions as in Lemma~\ref{appS:lem-rep}). Since at most $N_0(K-1)$
+follow-ups were sent at events $\le\nu_{\mathrm{resume}}$, applying Theorem~\ref{appS:thm-ps}(i),(ii) conditionally on
+$\mathfrak B_{\nu_{\mathrm{resume}}}$ gives (ii).
+
+\emph{Step 4 (Proof of (iii): auto-release).} Assume $\lambda<\lambda_B(n)$ ($\le X_-(n,\poolM)$ by
+Theorem~\ref{appS:thm-ps}(iii)) and couple the auto-releasing process $X^{\mathrm{rel}}$ with $X^\infty$ on the same
+driving data; they agree on $[0,\tau_{\mathrm{rel}}]$. Work in $\tilde X(u)=X^\infty(\tau_{\mathrm{resume}}+u)$
+conditionally on $\mathfrak B_{\nu_{\mathrm{resume}}}$, write $\tilde Q(u):=|\mathcal Q(\tilde X(u))|$ for $\tilde X$'s
+gate queue length, let $(\tilde{\mathcal F}'_u)_{u\ge0}$ be Lemma~\ref{appS:lem-rep}'s filtration for $\tilde X$, and let
+$C$ be Theorem~\ref{appS:thm-sat}(i)'s constant (depending only on the model parameters, $n$, and $\lambda$, independent
+of $\tilde X_0$). Put $u_0:=(\tau_{\min}-\tau_{\mathrm{resume}})_+$ ($\mathfrak B_{\nu_{\mathrm{resume}}}$-measurable) and
+$w:=\tau_{\mathrm{hold}}+\Delta_{\mathrm{chk}}$. Define $(\tilde{\mathcal F}'_u)$-stopping times inductively:
+$\tilde\sigma_1:=\inf\{u\ge u_0:\tilde X(u)\text{ has no session present}\}$; for $k\ge1$, let $E_k$ be the event that zero
+arrivals of $\tilde X$ occur in $(\tilde\sigma_k,\tilde\sigma_k+w]$, put $\tilde s_k:=\tilde\sigma_k+w$, and define
+$\tilde\sigma_{k+1}:=\inf\{u\ge\tilde s_k:\tilde X(u)\text{ has no session present}\}$. On $E_k$, $\tilde X$ is completely
+empty throughout $[\tilde\sigma_k,\tilde\sigma_k+w]$, so $X^\infty$ has $|\mathcal P|+|\mathcal Q|=0$ on
+$[\tau_{\mathrm{resume}}+\tilde\sigma_k,\tau_{\mathrm{resume}}+\tilde\sigma_k+w]$. Because
+$\tau_{\mathrm{resume}}+\tilde\sigma_k\ge\tau_{\min}$ and
+$[\tau_{\mathrm{resume}}+\tilde\sigma_k+\tau_{\mathrm{hold}},\tau_{\mathrm{resume}}+\tilde\sigma_k+w]$ has length
+$\Delta_{\mathrm{chk}}$, it contains at least one check tick $t_m\ge\tau_{\min}+\tau_{\mathrm{hold}}>\tau_{\min}$ whose
+preceding $\tau_{\mathrm{hold}}$-window lies inside $[\tau_{\mathrm{resume}}+\tilde\sigma_k,\tau_{\mathrm{resume}}+\tilde\sigma_k+w]$;
+hence $\tau_{\mathrm{rel}}\le\tau_{\mathrm{resume}}+\tilde\sigma_k+w$ on $E_k$.
+
+Let $F_k:=\bigcap_{j=1}^{k-1}E_j^c$ ($F_1:=\Omega$), so $F_k\in\tilde{\mathcal F}'_{\tilde s_{k-1}}\subseteq
+\tilde{\mathcal F}'_{\tilde\sigma_k}$ ($k\ge2$). By Theorem~\ref{appS:thm-sat}(i) ($t_*=0$) at $u_0$,
+$\tilde\sigma_1<\infty$ a.s.\ and
+$E[\tilde\sigma_1-u_0\mid\mathfrak B_{\nu_{\mathrm{resume}}}]\le C(1+E[\tilde Q(u_0)\mid\mathfrak B_{\nu_{\mathrm{resume}}}])$,
+where $\tilde Q(u_0)\le Q_0+(\text{arrivals in }(\tau_{\mathrm{resume}},\tau_{\mathrm{resume}}+u_0])$, so
+$E[\tilde Q(u_0)\mid\mathfrak B_{\nu_{\mathrm{resume}}}]\le Q_0+\lambda\tau_{\min}$. By Lemma~\ref{appS:lem-rep}(iii) at
+$\tilde\sigma_k$, $P(E_k\mid\tilde{\mathcal F}'_{\tilde\sigma_k})=e^{-\lambda w}=:\alpha\in(0,1)$ a.s.\ on
+$\{\tilde\sigma_k<\infty\}$, so inductively $\tilde\sigma_k<\infty$ a.s.\ and
+$P(F_k\mid\mathfrak B_{\nu_{\mathrm{resume}}})=(1-\alpha)^{k-1}$. Since $\tilde X$ is empty at $\tilde\sigma_k$,
+$\tilde Q(\tilde s_k)$ is at most the arrivals in $(\tilde\sigma_k,\tilde\sigma_k+w]$ (conditional mean $\lambda w$ given
+$\tilde{\mathcal F}'_{\tilde\sigma_k}$); using $\mathbf 1_{F_{k+1}}\le\mathbf 1_{F_k}$ and Theorem~\ref{appS:thm-sat}(i)
+at $\tilde s_k$,
+\begin{align*}
+&E\big[(\tilde\sigma_{k+1}-\tilde s_k)\mathbf 1_{F_{k+1}}\mid\mathfrak B_{\nu_{\mathrm{resume}}}\big]\\
+ &\quad\le C\,E\big[(1+\tilde Q(\tilde s_k))\mathbf 1_{F_{k+1}}\mid\mathfrak B_{\nu_{\mathrm{resume}}}\big]\\
+ &\quad\le C\big((1-\alpha)^k+\lambda w(1-\alpha)^{k-1}\big).
+\end{align*}
+Then $\tau_{\mathrm{rel}}\le\tau_{\mathrm{resume}}+u_0+(\tilde\sigma_1-u_0)+\sum_{k\ge1}w\mathbf 1_{F_k}+
+\sum_{k\ge1}(\tilde\sigma_{k+1}-\tilde s_k)\mathbf 1_{F_{k+1}}$ a.s., so
+\begin{align*}
+&E[\tau_{\mathrm{rel}}\mid\mathfrak B_{\nu_{\mathrm{resume}}}]\\
+ &\quad\le \tau_{\mathrm{resume}}+\tau_{\min}+C(1+Q_0+\lambda\tau_{\min})\\
+ &\qquad+\frac{w+C(1-\alpha+\lambda w)}{\alpha}.
+\end{align*}
+In the natural right-continuous filtration $(\mathcal F^{X^\infty}_t)_{t\ge0}$ of $X^\infty$, $\tau_{\mathrm{resume}}$ is
+a stopping time and $N(t)-\lambda t$ is a martingale (non-anticipation of future arrivals), so optional sampling at
+$\tau_{\mathrm{resume}}\wedge m$ and monotone convergence yield
+$E[Q_0]=E[N(\tau_{\mathrm{resume}})]=\lambda E[\tau_{\mathrm{resume}}]$. Taking total expectations and applying (i)'s
+bound on $E[\tau_{\mathrm{resume}}]$ gives $E[\tau_{\mathrm{rel}}]\le C_1+C_2N_0$.
+\end{proof}
+
+\begin{remark}[Scope after auto-release]\label{appS:rem-rescue}
+Proposition~\ref{appS:prop-rescue} proves recovery and auto-release for one engagement of ($\mathrm{G}_{\mathrm{pause}}$)
+at a cap $n$ satisfying $\lambda<\lambda_B(n)$ (such as $n^*(\poolM)$ below $r(n^*)\lref$). At $\tau_{\mathrm{rel}}$ the
+system returns to uncapped \modelK{} from a low-occupancy state ($N_{\mathrm{act}}(\tau_{\mathrm{rel}})\le n$,
+$\mathcal P=\mathcal Q=\emptyset$); over an infinite horizon at $\lambda>\lmiss$ ($\mustar=1$ in \ref{appS:H5}), uncapped
+\modelK{} eventually re-enters the trap almost surely (Theorem~\ref{thm:threshold-full}(ii)), so repeated surges or
+infinite horizons require re-engaging ($\mathrm{G}_{\mathrm{pause}}$) on demand. Zero-trap and above-\lref{} auto-release
+guarantees do not cover caps above $\hat n_\poolM$ (such as cap \num{CAPSTD} at 300{,}000 tokens, where
+$\varepsilon_{\num{CAPSTD}}\ge1$ and $\lambda_B(\num{CAPSTD})=\num{CNNOFIT20}\,\lref<\lref$), and token-budget
+parking/headroom gates remain outside Proposition~\ref{appS:prop-rescue}.
+\end{remark}
+
+\subsection{The miss certificate holds for every lossless remedy}\label{appN:cert}
+
+\begin{lemma}[Miss certificate in $\mathfrak L$]\label{appN:lem-cert}
+Assume \ref{appN:L1}--\ref{appN:L3}. On every path, every follow-up sent at an event of the path whose send is bad
+misses. Equivalently, a follow-up sent at an event of the path that hits had a good send.
+\end{lemma}
+
+\begin{proof}
+Let $r=(i,k+1)$, sent at an event $S\ge0$, hit. Two cases for $i$'s item. Either turn $k$ of $i$ completed at an event
+$L\le S$ of the path, and its item $s_i$ was inserted at $L$ (turn $k$ is not final, so this happens in both modes);
+or $i$ was in a tool call in the initial state and its item is an initial idle item, which by (IS) has a recency
+before time~0; put $L=0$ in that case. In both cases, every item inserted at an event after the insertion of $s_i$
+(in the second case: at any event of the path) is more recent than $s_i$. Let $A$ be the admission of $r$. Since $r$
+hits, $i$'s item is resident in the event state just before $A$. It is idle on the event interval $(L,A)$, because $i$
+has no outstanding request between $L$ and its send, and $r$ waits from its send to $A$.
+
+Take $q\in\mathrm{Out}(S^-)$, a request of a session $j\ne i$. In free mode take $q\in\mathrm{Out}_{\rm nf}(S^-)$. Then
+$q$ was sent before $r$, or it is a waiting or running request of the initial state, which precedes every later send by
+(IS); so $q\prec r$. Admission is FCFS without skipping, so $r$ is admitted only as the head, and every request $\prec r$
+is admitted before $A$. Hence $q$ is admitted before $A$. Just before $A$ one of two cases holds.
+\begin{itemize}[leftmargin=*,itemsep=0pt]
+\item $q$ still runs. It then holds its reservation $e_q\ge x_q$ by (H2).
+\item $q$ completed at an event $u$ before $A$. Since $q$ is outstanding in $S^-$, $u$ comes after the send of $r$,
+hence after the insertion of $s_i$. In keep mode, and in free mode because $q$ is non-final, $q$'s item is inserted at
+$u$, so it is more recent than $i$'s item. It is not evicted before $A$. Under LRU an eviction removes idle items in
+increasing recency, so evicting $q$'s item at some admission before $A$ would first evict $i$'s older idle item, which
+is resident just before $A$. It is not removed by $j$'s next admission either. $j$ sends its next request only after
+$u$, hence after $r$'s send, so that request is $\succ r$ and is admitted after $A$.
+\end{itemize}
+So just before $A$, the pool holds for every such $q$ either the reservation $e_q$ or the item $x_q$, an object of size
+at least $x_q$. These objects belong to distinct sessions $j\ne i$, one per session: each session has at most one
+outstanding request (\ref{appN:L3}), at most one idle item, and no idle item while a request of it runs (its own item is
+removed at its admission, item~\ref{A:modelK-item} of Definition~\ref{A:modelK}). So they are distinct objects of the
+pool, and distinct from $i$'s item. (Inv) holds in that event state, so $\sum_qx_q+s_i\le\poolM$. The contrapositive is
+the claim.
+\end{proof}
+
+\begin{remark}[In words]\label{appN:rem-cert}
+A follow-up can hit only if, at its send, the cache items of the requests of other sessions outstanding in the engine
+(keep mode; in free mode, of the non-final ones), counting each request's item $x_q$ and not its reservation, leave room
+in the pool for its own. Lemma~\ref{appN:lem-cert} extends the miss certificate of Lemma~\ref{A:ST-A2b}, the case of
+\modelK, to arbitrary send delays, with the sizes $x_q$ in place of a lower bound; its proof repeats the argument of
+Lemma~\ref{A:ST-A1}(b). It uses only the engine rules \ref{appN:L2}, the order of the sends and one outstanding request
+per session. It never uses how the send times arise, so it holds for every gate and every parking rule. It does not hold
+if eviction is changed (pins), or if requests are admitted out of send order.
+\end{remark}
+
+\subsection{What forces the trap, and what does not}\label{appN:trap}
+
+\begin{theorem}[Outstanding mass above the pool traps every lossless remedy]\label{appN:thm-trap}
+Assume \ref{appN:L1}--\ref{appN:L5}. Let $t_0\ge0$ be a random variable with values in $[0,\infty)$ (a deterministic
+time is allowed). Let $\mathcal E_{t_0}$ be the set of paths on which every follow-up sent at a time $>t_0$ has a bad
+send. It is an event: it is the countable intersection over request labels $(j,k)$, $k\ge2$, of the events
+$\{(j,k)\text{ not sent}\}\cup\{S_{j,k}\le t_0\}\cup\{(j,k)\text{ sent with a bad send}\}$, each measurable by
+\ref{appN:L5}. A sufficient condition is that, at every such send, $|\mathrm{Out}(S^-)|\ge L_M+1$ (free mode:
+$|\mathrm{Out}_{\rm nf}(S^-)|\ge L_M+1$). Another sufficient condition is that the outstanding context mass there
+exceeds $\poolM-x_{\min}$. Then:
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=1pt]
+\item on $\mathcal E_{t_0}$ the path is trapped from $t_0$, that is $\mathcal E_{t_0}\subseteq\mathcal T_{t_0}$;
+\item if $\lambda>\lmiss$, then almost surely on $\mathcal E_{t_0}$
+\[
+\liminf_{t\to\infty}\frac{Q(t)}{t}\ \ge\ \frac{\lambda W_m-1}{\Wmax}\ >\ 0 .
+\]
+So (St) fails on $\mathcal E_{t_0}$ up to a null set: $P(\Omega_{\rm St}\cap\mathcal E_{t_0})=0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{The two sufficient conditions.} If $|\mathrm{Out}(S^-)|\ge L_M+1$, then
+$\sum_{\mathrm{Out}}x_q\ge(L_M+1)x_{\min}>\poolM-x_{\min}\ge\poolM-s_i$, since $L_M+1>(\poolM-x_{\min})/x_{\min}$ and
+$s_i\ge x_{\min}$ by (H2). If the outstanding mass exceeds $\poolM-x_{\min}$, the same last step applies.
+
+(a) Each follow-up sent after $t_0$ misses by Lemma~\ref{appN:lem-cert}. This includes a follow-up that is never
+admitted, which is not a hit by definition.
+
+(b) Let $J(t)$ be the set of fresh sessions that arrive in $(t_0,t]$ and have ended by $t$. A session that arrives
+after $t_0$ sends all its follow-ups after $t_0$, since $S_{j,k}\ge$ its arrival. On $\mathcal E_{t_0}$ all of them
+miss, so its work is $W^m_j$. A completed request has received exactly its work (\ref{appN:L4}), and the total service
+in $[0,t]$ is at most $t$. Hence $\sum_{j\in J(t)}W^m_j\le t$. Fresh sessions that arrived in $(t_0,t]$ and are not in
+$J(t)$ are counted in $Q(t)$, and $W^m_j\le\Wmax$. So
+\[
+\sum_{j=N(t_0)+1}^{N(t)}W^m_j\ \le\ t+\Wmax\,Q(t).
+\]
+The $W^m_j$ are i.i.d.\ with mean $W_m$ (they depend on $T_j$ only), and $N(t)/t\to\lambda$ almost surely. By the
+strong law, the left side divided by $t$ tends to $\lambda W_m$ almost surely; the finitely many terms with
+$j\le N(t_0)$ do not matter, because $N(t_0)<\infty$. Dividing by $t$ gives the bound on the event, up to a null set.
+Since $\lambda W_m>1$, $Q(t)\to\infty$ linearly, so $Q(t_i)/t_i\to0$ fails along every sequence.
+\end{proof}
+
+Theorem~\ref{appN:thm-trap}(a) is pathwise. It needs no hypothesis on the server or the tool times, and it holds for
+every gate and parking rule. Part (b) needs only $\sigma\le1$ and $\lambda>\lmiss$. The quantity that must stay small is
+the context mass of the requests \emph{outstanding in the engine} (sent and not completed). Proposition~\ref{A:UI-St2} proves that, without
+control and under its hypotheses, the path is trapped ($\mathcal T$ occurs) almost surely above $\muinf\lmiss$. Whether
+the stronger event $\bigcup_m\mathcal E_m$ of bad sends also has probability one there is not claimed: the proof of
+Proposition~\ref{A:UI-St2} goes through a sub-event of $\mathcal T$, and we have not checked that it lies in
+$\bigcup_m\mathcal E_m$.
+
+\subsection{What every lossless remedy that keeps up must do}\label{appN:work}
+
+\begin{theorem}[Keeping up above the all-miss rate needs good sends]\label{appN:thm-work}
+Assume \ref{appN:L1}--\ref{appN:L5} and (St) at the rate $\lambda$. For $t\ge0$ let $E(t)$ be the set of fresh sessions
+$j\le N(t)$ that have ended by $t$, $\mathrm{Hit}(t)$ the set of follow-ups of sessions in $E(t)$ that hit, and
+$\mathrm{Good}(t)$ the set of follow-ups $(j,k)$ of fresh sessions $j\le N(t)$ that are sent by $t$ with a good send.
+Then $\mathrm{Hit}(t)\subseteq\mathrm{Good}(t)$ for every $t$, and almost surely on $\Omega_{\rm St}$, along the times
+$t_i$ of (St),
+\begin{multline}\label{appN:eq-work}
+\liminf_{i\to\infty}\ \frac1{N(t_i)}\sum_{(j,k)\in\mathrm{Good}(t_i)}\Delta_k\\
+\ge\ \liminf_{i\to\infty}\ \frac1{N(t_i)}\sum_{(j,k)\in\mathrm{Hit}(t_i)}\Delta_k\ \ge\ W_m-\frac1\lambda .
+\end{multline}
+\end{theorem}
+
+\begin{proof}
+Fix $t$. There are $N(t)-Q(t)$ sessions in $E(t)$. An ended session received exactly its work
+$W_j=W^m_j-\sum_{(j,k)\ \rm hit}\Delta_k$, because a hit at turn $k$ costs $c^h_k=c^m_k-\Delta_k$ and a miss costs
+$c^m_k$. The service in $[0,t]$ is at most $t$, so
+\[
+\sum_{j\in E(t)}\Big(W^m_j-\sum_{(j,k)\ \rm hit}\Delta_k\Big)\le t.
+\]
+Every follow-up of a fresh session in $E(t)$ was sent at an event of the path (fresh sessions arrive after time~0) and by
+$t$, and by Lemma~\ref{appN:lem-cert} every hit had a good send. So $\mathrm{Hit}(t)\subseteq\mathrm{Good}(t)$, and
+$\Delta_k\ge0$. Hence
+\begin{multline*}
+\sum_{(j,k)\in\mathrm{Good}(t)}\Delta_k\ \ge\ \sum_{(j,k)\in\mathrm{Hit}(t)}\Delta_k\ \ge\ \sum_{j\in E(t)}W^m_j-t\\
+\ge\ \sum_{j\le N(t)}W^m_j-\Wmax\,Q(t)-t .
+\end{multline*}
+Divide by $N(t_i)$, which is finite and positive for large $i$ almost surely. Almost surely, $N(t_i)\to\infty$, the
+strong law gives $N(t_i)^{-1}\sum_{j\le N(t_i)}W^m_j\to W_m$, and $t_i/N(t_i)\to1/\lambda$. On $\Omega_{\rm St}$,
+$Q(t_i)/N(t_i)=(Q(t_i)/t_i)(t_i/N(t_i))\to0$. This gives \eqref{appN:eq-work}.
+\end{proof}
+
+\begin{corollary}[The forms used in the paper]\label{appN:cor-forms}
+Under the hypotheses of Theorem~\ref{appN:thm-work}, and for (a), (b) also $W_h<W_m$ (which gives $\Delta_{\max}>0$,
+since $W_m-W_h=\sum_{k\ge2}G_k\Delta_k$), almost surely on $\Omega_{\rm St}$ (the sums in (a), (b) may also be taken over
+$\mathrm{Hit}(t_i)$):
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=1pt]
+\item \emph{(Saved share.)} With $\mathrm{Pot}(t)=\sum_{j\le N(t)}P_j$, the work that hits could save for all fresh
+sessions,
+\[\liminf_i\ \mathrm{Pot}(t_i)^{-1}\textstyle\sum_{\mathrm{Good}(t_i)}\Delta_k\ \ge\ h^*(\lambda)\quad\text{of
+\eqref{appN:eq-hstar}.}\]
+\item \emph{(Good sends per session.)}
+\[\liminf_i|\mathrm{Good}(t_i)|/N(t_i)\ \ge\ (W_m-1/\lambda)/\Delta_{\max}.\]
+\item \emph{(A count bound at those sends.)} At every good send, at most $L_M$ requests of other sessions are
+outstanding (free mode: non-final ones), and their context mass is at most $\poolM-x_{\min}$.
+\item \emph{(The all-hit ceiling.)} $\lambda\le1/W_h$.
+\item \emph{(With Theorem~\ref{appN:thm-trap}.)} For $\lambda>\lmiss$ and every finite $t_0$,
+$P(\Omega_{\rm St}\cap\mathcal E_{t_0})=0$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a) By the strong law $\mathrm{Pot}(t_i)/N(t_i)\to W_m-W_h>0$; divide \eqref{appN:eq-work} by it. (b)
+$\sum_{\mathrm{Good}}\Delta_k\le\Delta_{\max}|\mathrm{Good}|$ and $\Delta_{\max}>0$. (c) This is \eqref{appN:eq-good}
+with $x_q\ge x_{\min}$ and $s_i\ge x_{\min}$: $|\mathrm{Out}|x_{\min}\le\poolM-x_{\min}$ gives $|\mathrm{Out}|\le L_M$.
+(d) $\sum_{\mathrm{Good}(t)}\Delta_k\le\mathrm{Pot}(t)$, since every good follow-up is a follow-up of some $j\le N(t)$,
+at most one per turn index. So $W_m-1/\lambda\le\liminf_i\mathrm{Pot}(t_i)/N(t_i)=W_m-W_h$ by \eqref{appN:eq-work} and
+the strong law (this needs no assumption $W_h<W_m$). (e) This is Theorem~\ref{appN:thm-trap}(b) with deterministic
+$t_0$.
+\end{proof}
+
+\paragraph{Reading.} A lossless remedy that keeps up at $\lambda>\lmiss$ must save, at hits, a share $h^*(\lambda)$ of
+the work that hits could save: in the calibrated model at $1.65\,\lref$, $h^*\ge\num{CNHSTAR165}$, and at least
+\num{CNGOOD165} good sends per session. Each of these hits had a send at which the engine's outstanding context mass was
+at most $\poolM-s_i$. This is a work balance combined with the hit rule's necessary condition. It does \emph{not}
+characterize caps: the uncontrolled engine in its hit state also sends well at nearly every send, so
+Theorem~\ref{appN:thm-work} does not say that a remedy must contain a cap.
+
+A gated count cap $n$ makes \emph{every} send of a follow-up $(i,k+1)$ good once $(n-1)\Emax+\bar x_k\le\poolM$, by a
+direct count: every outstanding request of another session belongs to one of at most $n-1$ other active sessions
+(Lemma~\ref{C:G1-Lem12}(a)), and $x_q\le\Emax$ by (H1), (H2). A good send is not a hit: in keep mode a session's item can
+still be evicted during its tool call by the kept items of sessions that end. In the calibrated sizes this condition
+holds at $k=59$ only for $n\le\num{CNEVERYGOOD300}$ at 300{,}000 tokens, $n\le\num{CNEVERYGOOD600}$ at 600{,}000 and
+$n\le\num{CNEVERYGOOD956}$ at 955{,}757 tokens.
+\ At 300{,}000 tokens, $1.65\,\lref$ and $\bar z=5$\,s, Proposition~\ref{appN:prop-ceiling} requires
+$n\ge\num{CNS5D165}$. So in the model of that configuration no count cap both makes every send good and passes the
+ceiling, and the direct count does not show that the engine test's cap of \num{CAPSTD} makes every send good. Whether PARK
+does is a modelling question not settled here. The theorem is necessary only. It shows no remedy
+stable, and it does not say that the mass must be bounded at all times. Whether a time-uniform bound on the \emph{outstanding} mass is necessary
+is open (App.~\ref{appN:np}).
+
+\subsection{What a cap must be told}\label{appN:told}
+
+\begin{proposition}[No cap computed from the pool, the all-miss rate, the costs and the turn law is stable for every
+workload]\label{appN:prop-blind}
+Fix a pool $\poolM>0$, costs $0<c^h_k\le c^m_k$ by turn index with $c^h_1=c^m_1$ and $W_h<W_m$, and a turn law $T\le K$
+with $G_2>0$. These fix $\lmiss=1/W_m$ and $W_h$. Let $F$ be any map from such inputs $(\poolM,c,\mathcal L(T))$ to caps,
+and put $n_0=F(\poolM,c,\mathcal L(T))$. A fixed cap that reads nothing is the case of a constant $F$.
+\begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=1pt]
+\item Let $\bar z>\bar z(n_0):=(n_0/\lmiss-W_h)/E[T-1]$. In the gated model with cap $n_0$, in either mode, with any
+pool, any sizes, any server with $\sigma\le1$, and i.i.d.\ tool times of any law with mean $\bar z$ (Poisson arrivals,
+(P5), finite initial state, finitely many bursts), the admission queue grows linearly almost surely at every
+$\lambda\ge\lmiss$.
+\item For every $\bar z\in(0,\infty)$ there are sizes, with the given pool $\poolM$, and a cap $n'$ such that, with
+exponential tool times of mean $\bar z$ and a server of (W$_\mu$) with $\mu=1$ satisfying (I) and the gate rule (G),
+Theorem~\ref{C:T3S} gives stability in the weak sense of cap $n'$ at every
+\[
+\lambda<\lambda_1:=\big(W_m-\tfrac13(W_m-W_h)\big)^{-1},
+\]
+and $\lambda_1>\lmiss$.
+Under (PS) it is positive recurrent there (Corollary~\ref{CN:cor-T2}).
+\end{enumerate}
+So for every rule $F$ there is a workload, with the same pool, costs and turn law and hence the same $\lmiss$, in which
+$F$'s cap is unstable at every rate $\ge\lmiss$ while another cap is stable on $(\lmiss,\lambda_1)$ (take
+$\bar z>\bar z(n_0)$ and the sizes of (b); (a) holds for any sizes). The workload of (b) has small sizes with the costs
+held fixed. Since (a) holds for any sizes, no map $F$ of $(\poolM,c,\mathcal L(T))$ and the sizes gives a count cap that
+is stable above $\lmiss$ for every $\bar z$ (for fixed sizes, take $\bar z>\bar z(n_0)$ in (a)): such a cap must depend
+on $\bar z$ (through $D$). This is all that is proved; it does not say which further information suffices.
+\end{proposition}
+
+\begin{proof}
+(a) $\bar z>\bar z(n_0)$ is $D+W_h>n_0W_m$, that is $n_0/(D+W_h)<\lmiss\le\lambda$. Proposition~\ref{appN:prop-ceiling}
+(its hypotheses are the ones listed) gives $\liminf_tQ(t)/t\ge\lambda-n_0/(D+W_h)>0$ almost surely. $\lmiss$ does not
+depend on $\bar z$ or on the sizes.
+
+(b) Put $\eta=(W_m-W_h)/3>0$, $D=E[T-1]\bar z$, $n'=\max(1,\lceil D/\eta\rceil)$,
+$g=\lceil\Delta_{\max}(n'-1)/\eta\rceil$, and constant sizes $e_k=x_k=s:=\poolM/(n'+g)$ for all $k$. Then (H1) and (H2)
+hold, $\Emax=s\le\poolM$, and ($\bar X$) holds with $\bar x_k=s$. In the notation of Theorem~\ref{C:T3S}
+(\eqref{appC1:gamma}, \eqref{appC1:Wprime}): $\gamma_k=\lfloor(\poolM-s)/s\rfloor-(n'-1)=(n'+g-1)-(n'-1)=g\ge0$ for every
+$k$. So $f_k=\Delta_{k+1}/(g+1)\le\Delta_{\max}/(g+1)=:w$, and $K_w=\{k:f_k>w\}=\emptyset$. Hence
+$W'_{n'}(w)=W_h+w(n'-1)$. If $n'=1$ this is $W_h$. Otherwise $g+1>\Delta_{\max}(n'-1)/\eta$ gives $w(n'-1)<\eta$. Since
+$m^*\ge1$, $\beta_{n'}\ge1$ and $D/(n'\beta_{n'})\le D/n'\le\eta$. So, at $\mu=1$,
+\[
+\begin{split}
+\lambda_S(n',w)&=\Big(W'_{n'}(w)+\frac D{n'\beta_{n'}}\Big)^{-1}\ \ge\ \frac1{W_h+2\eta}\\
+&=\frac1{W_m-\eta}=\lambda_1>\frac1{W_m}=\lmiss .
+\end{split}
+\]
+Theorem~\ref{C:T3S} holds under its hypotheses ((H1), (H2), $K<\infty$, $\poolM\ge\Emax$, ($\bar X$), (W$_\mu$), (I),
+(G), Poisson arrivals, i.i.d.\ $T$, exponential tool times, (P5), finite initial state, finitely many bursts, the model's
+hit rule). All of these hold here, so the queue is empty at arbitrarily large times almost surely for every
+$\lambda<\lambda_S(n',w)$, in particular for $\lambda<\lambda_1$. Corollary~\ref{CN:cor-T2} gives positive recurrence
+under (PS).
+\end{proof}
+
+In the calibrated costs, $\lambda_1=\num{CNLAMBDA1}\,\lref$. The construction of (b) decouples the sizes from the costs,
+which the model allows; in an engine, costs grow with tokens.
+
+
+\begin{example}[The calibrated model]\label{appN:ex-cal}
+Use the calibrated model of App.~\ref{appC1:proxy} ($E[T-1]$, $W_h$, $W_m$ as printed there).
+\begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=1pt]
+\item The cap \num{T3SAN956}, which App.~\ref{appS:sec} certifies at 955{,}757 tokens when $\bar z=5$\,s up to
+\num{CSRB12}\,\lref{} under processor sharing and up to \num{CSRA12}\,\lref{} for every unit-rate server in the weak sense
+(Table~\ref{appS:tab-caps}; Theorem~\ref{C:T3S} alone gives \num{T3SA956}\,\lref), is unstable at every rate $\ge\lref$, at
+every pool and for every tool law, in any workload whose mean tool time exceeds \num{CNZBAR12}\,s
+(Proposition~\ref{appN:prop-blind}(a)). This does not contradict those theorems, which are for $\bar z=5$\,s. The thresholds are \num{CNZBAR9}\,s for the cap \num{T3SAN600} (600{,}000 tokens), \num{CNZBAR20}\,s
+for the cap 20 and \num{CNZBAR64}\,s for the cap 64.
+\item With the calibrated sizes at 955{,}757 tokens and $\bar z\in\{12,14,16,20,30\}$\,s, Theorem~\ref{C:T3S} gives no
+cap $n\ge1$ a rate above \lref. Proof: a cap certifies at least one hit iff $n\le\lfloor(\poolM-\bar x_1)/\Emax\rfloor+1$
+(App.~\ref{appC1:t3s}); for these caps the best rate, maximized over $w\ge0$, is \num{CNBEST956Z12}\,\lref{} at
+$\bar z=12$\,s, with $n=\num{CNBEST956Z12N}$ (over $n\le60$).%
+\ The maximum over $w\ge0$ is attained in $\{0\}\cup\{f_k\}$: $\lambda_S(n,w)$ depends on $w$ only through $W'_n(w)$,
+which between consecutive values of the $f_k$ is linear and increasing in $w$ ($K_w$ is constant there) and drops at
+each $f_k$, where $k$ leaves $K_w$; so its infimum over $w\ge0$ is attained at $w=0$ or at some $f_k$. For a cap that
+certifies no hit every $\gamma_k<0$, so $f_k=+\infty$ and $K_w=\{1,\dots,K-1\}$ for every $w\ge0$,
+$W'_n(w)\ge W_h+\sum_{k\ge2}G_k\Delta_k=W_m$, and $\lambda_S(n,w)<1/W_m=\lref$ (these rates tend to \lref{} from below:
+\num{CNN200Z12}\,\lref{} at $n=200$). So in the calibrated sizes the example shows only that the old cap fails; it does
+not show that another cap succeeds there.
+\item With sizes scaled by $1/4$ (equivalently, a pool of four times 955{,}757 tokens with the calibrated sizes) and
+$\bar z=\num{CNQZBAR}$\,s ($1.5$ times the threshold of the cap \num{T3SAN956}), the cap \num{T3SAN956} fails at every
+rate $\ge\lref$, while Theorem~\ref{C:T3S} covers the cap \num{CNQCAP} up to \num{CNQRATE}\,\lref.
+\item At $1.65\,\lref$ and $\bar z=5$\,s, every cap $n<\num{CNS5D165}$ is unstable at every pool, since
+$1.65\,(D+W_h)\lref=\num{CNS5D165VAL}$ (Proposition~\ref{appN:prop-ceiling}). This includes the cap
+\num{CSNSTAR300} that the rule of App.~\ref{appS:sec} chooses at 300{,}000 tokens, whose best certificate is
+\num{CSRB300}\,\lref{} under processor sharing (\num{CSRA300}\,\lref{} for every unit-rate server; Theorem~\ref{C:T3S}
+alone gives \num{T3SA300}\,\lref): certified above \lref, and still unstable at $1.65\,\lref$.
+\end{enumerate}
+\end{example}
+
+\begin{conjecture}[Open-loop release]\label{appN:conj-release}
+A control in $\mathfrak L$ whose sends read only the arrival epochs and its own randomness (no completion, no session
+end, no gauge) is trapped almost surely above $\muinf\lmiss$, as \modelK{} is (Proposition~\ref{A:UI-St2}). Not proved:
+the proof of Proposition~\ref{A:UI-St2} uses Poisson sends of turn~1, and a released stream is not Poisson in general.
+\end{conjecture}
+
+
+\subsection{What is not proved}\label{appN:np}\label{appS:np}
+
+\begin{enumerate}[label=G\arabic*.,leftmargin=*,itemsep=1pt]
+\item \emph{Uniqueness} of the cap among lossless remedies does not hold in the test (PARK, HEADROOM and the AIMD windows
+also prevented the trap, at \num{BS135RATE} and $\num{BSTRATE}\,\lref$). Switched on at \num{RESC2TON} inside the trap at
+$\num{RESC2RATE}\,\lref$, parking also brought the hits back (recovered at \num{RESC2PARKK} seed values) and headroom
+admission brought them back in part but did not meet the recovery rule (\num{RESC2HEADROOMOWNGOOD} recovered,
+the remaining seven intermediate between trapped and recovered); App.~\ref{app:rescue2} gives the scope, the rules
+and the limits not tested. No theorem printed here says the cap is better than any other rule on any
+measure; in particular, which of the cap and shedding at $n$ finishes more sessions is not stated. No theorem says that a lossless remedy must contain a cap or any bound on the sessions under way:
+Theorem~\ref{appN:thm-work} is a necessary condition met also by the uncontrolled engine in its hit state.
+\item \emph{The bad-send event without control.} That $\bigcup_m\mathcal E_m$ has probability one in \modelK{} above
+$\muinf\lmiss$ (stronger than the trap of Proposition~\ref{A:UI-St2}) is not proved.
+\item \emph{PARK in $\mathfrak L$ and its good sends.} Whether PARK's parking precedes the send, and whether its token
+budget keeps the sends good, are modelling readings, not proved. \emph{Sufficiency for PARK, HEADROOM, AIMD.} No
+stability theorem, and Theorem~\ref{GB:thm} gives none of them the cap's miss bound: HEADROOM bounds no count, and PARK and the AIMD windows pause admitted sessions and are not record gates. They
+are in $\mathfrak L$ only as model readings (an observation).
+\item \emph{A time-uniform form of Theorem~\ref{appN:thm-work}.} Is a bound on the outstanding context mass at
+\emph{all} large times necessary for (St) above \lref? Open. Theorem~\ref{appN:thm-work} constrains only the good sends.
+Whether a stable
+control with unbounded active mass exists above \lref{} is also open.
+\item \emph{Conjecture~\ref{appN:conj-release}} (open-loop release is trapped) is not proved.
+\item \emph{Impossibility for every blind rule.} Proposition~\ref{appN:prop-blind} covers count caps, whatever they are
+computed from. A rule that reads nothing but scales with the pool (for example a token budget) is not covered.
+\item \emph{Calibrated sizes.} With the calibrated sizes at 955{,}757 tokens, the half ``another cap succeeds'' of
+Proposition~\ref{appN:prop-blind} is not shown for $\bar z\ge12$\,s (Example~\ref{appN:ex-cal}(ii); item S10 below). The construction
+shrinks the sizes with the costs held fixed, which is a model freedom. In an engine, costs scale with tokens.
+\item \emph{Engine statements.} Everything is in the model with $\sigma\le1$ and the unit convention $\lmiss=\lref$, an
+identification that was not tested. The identification of the model's
+$X_\pm(n,\poolM)$ with the engine's measured closed-loop curve is not proved.
+\item \emph{A pool-time bound for every remedy} (with exponential tools, a hit needs its item resident through its tool
+call; this would bound the stable rate by about $\lref(1+b\poolM/\bar z)$, $b$ the prefill cost per token). It was
+sketched, not proved, and it is not binding at 300{,}000 tokens.
+\end{enumerate}
+
+\emph{About the rule of App.~\ref{appS:sec} and its certificate.}
+
+\begin{enumerate}[label=S\arabic*.,leftmargin=*,itemsep=1pt]
+\item \emph{A cap stable at \lref{} at 150{,}000 tokens.} No cap is certified above \lref{} there by this certificate; the best certified
+rate is \num{CSRB150}\,\lref{} ($n=\num{CSNSTAR150}$). A cap stable at \lref{} needs $n\ge\num{CSNNEEDREF}$
+(Proposition~\ref{appS:prop-limits}(a)), and then $(n-1)\Emax>\poolM$: a proof must use the actual sizes of the other
+sessions under way at the start of the tool call, that is, a bound on the joint law of their turn indices at the
+completion epochs of the saturated system. These are coupled through the server, and no product bound over slots is
+proved.
+\item \emph{The tested cell: cap \num{CAPSTD} at 300{,}000 tokens at $1.65\,\lref$.} Outside the certificate for the same
+reason ($n>\hat n_\poolM=\num{CSNHAT300}$; certified \num{CNNOFIT20}\,\lref). It passes the necessary conditions: a rate of
+$1.65\,\lref$ needs $n\ge\num{CNS5D165}$, and its ceiling is \num{CNWHINV}\,\lref. Caps above $\hat n_\poolM$ get no
+certificate from this method.
+\item \emph{The mean wait.} Lemma~\ref{appS:lem-queue} bounds a time average of means. No stationary law, no almost sure
+limit of the average wait and no tightness is proved, and the constants are not usable at engine scale.
+\item \emph{Between $\lambda_B(n)$ and $X_+(n,\poolM)$} nothing is proved; $X_-$ and $X_+$ are not separated.
+\item \emph{Tool times that are not exponential, or with different means.} Proposition~\ref{appS:prop-window} uses the
+lack of memory and the symmetry of the race; no statement is made otherwise.
+\item \emph{Servers.} Theorem~\ref{appS:thm-ps} is for processor sharing (the blind history needs a server whose next
+event is a function of the blind state and which reads no turn count). Theorem~\ref{appS:thm-any} covers every server
+of (W$_\mu$) in the weak sense only, and only under (TM); with random size vectors that are not a function of the turn
+count it is not proved. Parts (i) and (ii) of Theorem~\ref{appS:thm-ps} hold, with the same constant and on the event
+that infinitely many follow-ups are sent, for every count-bounded record gate (Theorem~\ref{GB:thm}); for such gates
+Theorem~\ref{appS:thm-any} is not proved (App.~\ref{GB:sec}, ``Not claimed'').
+\item \emph{The remedy claim} (App.~\ref{appN:np}, G1). Outside App.~\ref{GB:sec}, App.~\ref{appS:sec} proves
+rates for count caps only; there Theorem~\ref{GB:thm} carries parts (i) and (ii) of Theorem~\ref{appS:thm-ps} to every
+count-bounded record gate, whether the excess waits or is refused, on the same event.
+\item \emph{A gate that is not told when a session ends} (a time-out gate) is not covered.
+\item \emph{Sizes that are not bounded by a line} $\bar e_1+g(\kappa-1)$: \ref{appS:H2} is needed; with $\bar e_1=\Emax$
+the certificate is that of Theorem~\ref{C:T3S}.
+\item \emph{Mean tool times other than 5\,s.} The numbers are for $\bar z=5$\,s; at $\bar z\ge12$\,s this certificate
+was not evaluated (Theorem~\ref{C:T3S} certifies no cap above \lref{} there, Example~\ref{appN:ex-cal}(ii)).
+\item \emph{Tightness.} The bounds are not tight: a discrete-event simulation of the calibrated model found no miss at the caps $n\le n_\poolM$; not a proof. The slack is in the full context charged to each session under way and in the count of all follow-ups of
+the others where only those of entrants matter.
+\item \emph{Engines.} Nothing here is an engine statement: the engine's sizes, turn law, tool times and server are not
+those of the calibrated model.
+\end{enumerate}
+
+\subsection{Numbers}\label{appN:numbers}
+
+Every value below is a value of the calibrated model with a unit-rate server (App.~\ref{appC1:proxy}), computed by a
+script from the definitions and recomputed independently; none is an engine measurement. Lower bounds are rounded down
+and thresholds of instability up.
+\begin{center}\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{0.52\linewidth}p{0.42\linewidth}@{}}
+\toprule
+quantity & value \\
+\midrule
+$W_h/W_m$ & \num{CNWHWM} \\
+$h^*$ for $\lambda/\lref$ from 1.15 to 2.5 & \num{CNHSTAR} \\
+$h^*$ at $1.65\,\lref$ & \num{CNHSTAR165} \\
+good sends per session at $1.65\,\lref$ (Cor.~\ref{appN:cor-forms}(b)) & $\ge$ \num{CNGOOD165} \\
+$L_M$ at 300{,}000 tokens & \num{CNLM300} \\
+$\bar z(n)$ of Prop.~\ref{appN:prop-blind}(a), caps 9, 12, 20, 64 (s) & \num{CNZBAR9}, \num{CNZBAR12}, \num{CNZBAR20}, \num{CNZBAR64} \\
+caps unstable at every pool at $1.65\,\lref$, $\bar z=5$\,s & $n<\num{CNS5D165}$ \\
+count cap with every send good ($k=59$) & $n\le\num{CNEVERYGOOD300}$, \num{CNEVERYGOOD600}, \num{CNEVERYGOOD956} \\
+$\lambda_1$ of Prop.~\ref{appN:prop-blind}(b), calibrated costs & \num{CNLAMBDA1}\,\lref \\
+\bottomrule
+\end{tabular}
+\end{center}

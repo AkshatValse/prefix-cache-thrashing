@@ -1,0 +1,88 @@
+{
+ "CAPLO": {
+  "basis": "r_B_at_or_above_rate",
+  "cap": 5,
+  "ceiling": 1.7282854646868946,
+  "grows_forced_by_ceiling": false,
+  "prediction": "HITS KEPT and KEEPS UP",
+  "r_B": 1.5282807251359014
+ },
+ "CAPNS": {
+  "basis": "r_B_at_or_above_rate",
+  "cap": 7,
+  "ceiling": 2.4195996505616524,
+  "grows_forced_by_ceiling": false,
+  "prediction": "HITS KEPT and KEEPS UP",
+  "r_B": 1.9333962267996783
+ },
+ "D": 68.80527524976715,
+ "L_s": -224,
+ "W_h": 9.13710453049256,
+ "all_miss_uncached_tokens_per_s": 5668.100432434573,
+ "c1_file": "calibration_C1.json",
+ "c1_jobs": [
+  "25157206"
+ ],
+ "c1_sha256": "cd93bf397d74e42bf772da30f1300b7e61b58dbfdeb3a789a82c7a73f32a2a7d",
+ "c2_file": "calibration_C2.json",
+ "c2_jobs": [
+  "25157217"
+ ],
+ "c2_sha256": "18fbdaee31c9abdf4b2216552aadc02b0b9f6a652cc5a0a836dd1fb875b8d422",
+ "case": "n*",
+ "case_note": "n* = 7 from C2",
+ "ceil_20": 2.9485638827438665,
+ "generator": "paper_icml/caprule2_2026-12-10/make_run_list.py",
+ "lambda_miss_turns_based": 0.037117683574687824,
+ "layout": "4w",
+ "layout_why": "L = -224 s <= 800 s",
+ "lists": [
+  {
+   "file": "runlists/caprule2_j1.tsv",
+   "job": "J1",
+   "limit": "12:30:00",
+   "seeds": [
+    1721,
+    1722,
+    1723,
+    1724
+   ]
+  },
+  {
+   "file": "runlists/caprule2_j2.tsv",
+   "job": "J2",
+   "limit": "12:30:00",
+   "seeds": [
+    1725,
+    1726,
+    1727,
+    1728
+   ]
+  }
+ ],
+ "max_waves_per_job": 4,
+ "mu_max": 0.10944386119943976,
+ "mu_n_cap": 24,
+ "n_cap_20": 20,
+ "n_cap_lo": 5,
+ "n_cap_ns": 7,
+ "n_star": 7,
+ "nstar_file": "paper_icml/dcal_2026-12-09/score/caprule_nstar.py",
+ "nstar_sha256": "7854bffe31784474184eb8a85cb4a0b2fc06547aa798715539540c2ec1dc3701",
+ "plan": "paper_icml/caprule2_2026-12-10/PLAN_CAPRULE2.md",
+ "pool_tokens": 300000,
+ "pred_source": "CAPRULE's rule by r_B(n) (LEAD_RULINGS_W2, Item 7 made exact) from C1's lref and calibration_C2.json's mu_max at 300000 tokens (paper_icml/dcal_2026-12-09/score/caprule_nstar.py, sha256 7854bffe)",
+ "r_B": 1.9333962267996783,
+ "rate_mult": 1.15,
+ "seeds": [
+  1721,
+  1722,
+  1723,
+  1724,
+  1725,
+  1726,
+  1727,
+  1728
+ ],
+ "test": "CAPRULE2"
+}

@@ -1,0 +1,12 @@
+# HICACHE job HC2 (2 waves: wave 1 = HiCache 32 GiB burst-200 seeds 1510-1513; wave 2 = HiCache 32 GiB + static cap 24 on burst-200 seeds 1510-1513).
+# Paired with T1S-B1-s1510..1513 and HC3 GPU-CAP24-s1510..1513 on 48 GB A40, 300,000 GPU tokens + 32 GiB Host-DRAM L2 (~600k host tokens), 1.65 x C1 lref, 8700 s runs.
+# job: bash slurm/delta_submit.sh gpuA40x4 06:30:00 MODE=fleet_calib RADIX=1 HICACHE_GB=32 FLEET_RUNS=runlists/hicache_hc2_b200_cap24.tsv FLEET_KV_TOKENS=300000 FLEET_CALIB_SALT=1 OUTPUT_FEEDBACK=server
+# dcal: calibration_C1.json sha256 cd93bf397d74e42bf772da30f1300b7e61b58dbfdeb3a789a82c7a73f32a2a7d; lref 0.037117683574687824; TOK 5668.100432434573; C2 n_cap=24
+HC-B200-s1510	configs/agentload_e2_burst.yaml	1510	burst	8700	e0	arrivals.rate_mult=1.65 arrivals.lambda_ref=0.037117683574687824 arrivals.uncached_tokens_ref=5668.100432434573 arrivals.burst.n=200 arrivals.burst.width_s=60
+HC-B200-s1511	configs/agentload_e2_burst.yaml	1511	burst	8700	e1	arrivals.rate_mult=1.65 arrivals.lambda_ref=0.037117683574687824 arrivals.uncached_tokens_ref=5668.100432434573 arrivals.burst.n=200 arrivals.burst.width_s=60
+HC-B200-s1512	configs/agentload_e2_burst.yaml	1512	burst	8700	e2	arrivals.rate_mult=1.65 arrivals.lambda_ref=0.037117683574687824 arrivals.uncached_tokens_ref=5668.100432434573 arrivals.burst.n=200 arrivals.burst.width_s=60
+HC-B200-s1513	configs/agentload_e2_burst.yaml	1513	burst	8700	e3	arrivals.rate_mult=1.65 arrivals.lambda_ref=0.037117683574687824 arrivals.uncached_tokens_ref=5668.100432434573 arrivals.burst.n=200 arrivals.burst.width_s=60
+HC-CAP24-s1513	configs/agentload_e2_burst.yaml	1513	capped	8700	e0	arrivals.rate_mult=1.65 arrivals.lambda_ref=0.037117683574687824 arrivals.uncached_tokens_ref=5668.100432434573 arrivals.burst.n=200 arrivals.burst.width_s=60 gate.n_cap=24
+HC-CAP24-s1510	configs/agentload_e2_burst.yaml	1510	capped	8700	e1	arrivals.rate_mult=1.65 arrivals.lambda_ref=0.037117683574687824 arrivals.uncached_tokens_ref=5668.100432434573 arrivals.burst.n=200 arrivals.burst.width_s=60 gate.n_cap=24
+HC-CAP24-s1511	configs/agentload_e2_burst.yaml	1511	capped	8700	e2	arrivals.rate_mult=1.65 arrivals.lambda_ref=0.037117683574687824 arrivals.uncached_tokens_ref=5668.100432434573 arrivals.burst.n=200 arrivals.burst.width_s=60 gate.n_cap=24
+HC-CAP24-s1512	configs/agentload_e2_burst.yaml	1512	capped	8700	e3	arrivals.rate_mult=1.65 arrivals.lambda_ref=0.037117683574687824 arrivals.uncached_tokens_ref=5668.100432434573 arrivals.burst.n=200 arrivals.burst.width_s=60 gate.n_cap=24

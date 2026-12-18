@@ -1,0 +1,529 @@
+{
+ "bodies": {
+  "server_ids": {
+   "body_keys": [
+    "ignore_eos",
+    "max_tokens",
+    "model",
+    "prompt",
+    "repetition_penalty",
+    "return_token_ids",
+    "stream",
+    "temperature",
+    "top_p"
+   ],
+   "files": [
+    "events.log",
+    "meta.json",
+    "plan.csv",
+    "requests.csv",
+    "sessions.csv"
+   ],
+   "headers": {
+    "plan.csv": "sid,origin,idx,arrival_s,n_turns,tool_time_total_s",
+    "requests.csv": "req_id,sid,origin,turn,n_turns,t_planned,t_send,t_headers,t_complete,latency_s,sched_delay_s,status,http_status,error,prompt_tokens_client,prompt_tokens,completion_tokens,cached_tokens,cached_source,output_ids_source,prompt_hash,raw_usage_json,error_kind,t_ready,pause_s",
+    "sessions.csv": "sid,origin,idx,arrival_s,n_turns,t_first_send,t_end,turns_completed,status,t_admit,gate_wait_s,gate_censored,n_pauses,pause_s_total,pause_censored"
+   },
+   "meta_keys": [
+    "analysis_t_burst_s",
+    "argv",
+    "arm",
+    "config_effective_file",
+    "content_salt",
+    "drained_at_s",
+    "duration_s_configured",
+    "end_time",
+    "end_when_drained",
+    "engine_label",
+    "expected_turns_per_session",
+    "experiment",
+    "force_close_connections",
+    "gate_n_cap_configured",
+    "gate_n_cap_resolved",
+    "git",
+    "hardware",
+    "hostname",
+    "lambda_ref_resolved",
+    "n_sessions_planned",
+    "notes",
+    "outcome",
+    "output_feedback_configured",
+    "prereg_file",
+    "prereg_sha256",
+    "prompt_mode",
+    "ramp_knots",
+    "request_token_ids",
+    "resolved_rate_sessions_per_s",
+    "rlimit_nofile",
+    "seeds",
+    "server_models",
+    "slurm_env",
+    "start_state_detail",
+    "start_state_verified",
+    "start_time",
+    "status",
+    "t0_monotonic_s",
+    "t0_unix",
+    "t0_utc",
+    "time_convention",
+    "uncached_tokens_ref_resolved",
+    "versions",
+    "wall_s"
+   ],
+   "n_bodies": 31,
+   "outcome_keys": [
+    "abort_reason",
+    "drained_at_s",
+    "errors_by_kind",
+    "gate",
+    "max_inflight_seen",
+    "metrics_scrape_failures",
+    "metrics_scrapes",
+    "metrics_skipped_ticks",
+    "output_ids_source_counts",
+    "prompt_tokens_mismatch",
+    "prompt_tokens_missing_in_response",
+    "requests_cancelled",
+    "requests_error",
+    "requests_ok",
+    "requests_total",
+    "sessions_cancelled",
+    "sessions_completed",
+    "sessions_failed",
+    "sessions_never_admitted",
+    "sessions_planned",
+    "sessions_started",
+    "t_abort_s",
+    "t_end_incl_cancel_s",
+    "t_end_s"
+   ],
+   "sha_plan_csv": "2a3aa99f5d9c4fcf74c53bef019e728332eac7702d95f6db47c23af4ba2018e9",
+   "sha_sorted_bodies": "9b5ee8a8ed99f09bc59764d8ad18c1e659165ee0268e09526a01dfe9138a60e1"
+  },
+  "synthetic": {
+   "body_keys": [
+    "ignore_eos",
+    "max_tokens",
+    "model",
+    "prompt",
+    "repetition_penalty",
+    "stream",
+    "temperature",
+    "top_p"
+   ],
+   "files": [
+    "events.log",
+    "meta.json",
+    "plan.csv",
+    "requests.csv",
+    "sessions.csv"
+   ],
+   "headers": {
+    "plan.csv": "sid,origin,idx,arrival_s,n_turns,tool_time_total_s",
+    "requests.csv": "req_id,sid,origin,turn,n_turns,t_planned,t_send,t_headers,t_complete,latency_s,sched_delay_s,status,http_status,error,prompt_tokens_client,prompt_tokens,completion_tokens,cached_tokens,cached_source,output_ids_source,prompt_hash,raw_usage_json,error_kind,t_ready,pause_s",
+    "sessions.csv": "sid,origin,idx,arrival_s,n_turns,t_first_send,t_end,turns_completed,status,t_admit,gate_wait_s,gate_censored,n_pauses,pause_s_total,pause_censored"
+   },
+   "meta_keys": [
+    "analysis_t_burst_s",
+    "argv",
+    "arm",
+    "config_effective_file",
+    "content_salt",
+    "drained_at_s",
+    "duration_s_configured",
+    "end_time",
+    "end_when_drained",
+    "engine_label",
+    "expected_turns_per_session",
+    "experiment",
+    "force_close_connections",
+    "gate_n_cap_configured",
+    "gate_n_cap_resolved",
+    "git",
+    "hardware",
+    "hostname",
+    "lambda_ref_resolved",
+    "n_sessions_planned",
+    "notes",
+    "outcome",
+    "output_feedback_configured",
+    "prereg_file",
+    "prereg_sha256",
+    "prompt_mode",
+    "ramp_knots",
+    "request_token_ids",
+    "resolved_rate_sessions_per_s",
+    "rlimit_nofile",
+    "seeds",
+    "server_models",
+    "slurm_env",
+    "start_state_detail",
+    "start_state_verified",
+    "start_time",
+    "status",
+    "t0_monotonic_s",
+    "t0_unix",
+    "t0_utc",
+    "time_convention",
+    "uncached_tokens_ref_resolved",
+    "versions",
+    "wall_s"
+   ],
+   "n_bodies": 31,
+   "outcome_keys": [
+    "abort_reason",
+    "drained_at_s",
+    "errors_by_kind",
+    "gate",
+    "max_inflight_seen",
+    "metrics_scrape_failures",
+    "metrics_scrapes",
+    "metrics_skipped_ticks",
+    "output_ids_source_counts",
+    "prompt_tokens_mismatch",
+    "prompt_tokens_missing_in_response",
+    "requests_cancelled",
+    "requests_error",
+    "requests_ok",
+    "requests_total",
+    "sessions_cancelled",
+    "sessions_completed",
+    "sessions_failed",
+    "sessions_never_admitted",
+    "sessions_planned",
+    "sessions_started",
+    "t_abort_s",
+    "t_end_incl_cancel_s",
+    "t_end_s"
+   ],
+   "sha_plan_csv": "2a3aa99f5d9c4fcf74c53bef019e728332eac7702d95f6db47c23af4ba2018e9",
+   "sha_sorted_bodies": "922a046cb318f445526c3df0d05c473c5f8e854fe6251eda0e1775ed999dd4b5"
+  }
+ },
+ "cli_plan": {
+  "configs/agentload_e2_burst.yaml": {
+   "sha_stdout": "77414f4672a150355ad1e3249387c3b51e583fd7a6e97ffe8e0400f8f6ea90ec",
+   "stdout": {
+    "all_miss_prompt_tokens_total": 138150800,
+    "expected_turns_per_session": 14.761055049953429,
+    "kind": "constant",
+    "max_prompt_tokens": 40350,
+    "mean_turns_per_session": 14.957207207207206,
+    "n_burst_sessions": 200,
+    "n_sessions": 888,
+    "n_turns_total": 13282,
+    "resolved_rate": 0.07500000000000001,
+    "seed": 301
+   }
+  }
+ },
+ "content": {
+  "sha": "9650e15d6e14d8507564a0df60a8c98bc4334a7fa286448a19b9a12613b11a5b"
+ },
+ "gates": {
+  "rescue": {
+   "files": [
+    "events.log",
+    "gate_events.csv",
+    "meta.json",
+    "plan.csv",
+    "requests.csv",
+    "sessions.csv"
+   ],
+   "headers": {
+    "gate_events.csv": "t_s,event,sid,cap,active,waiting,paused,pause_s",
+    "plan.csv": "sid,origin,idx,arrival_s,n_turns,tool_time_total_s",
+    "requests.csv": "req_id,sid,origin,turn,n_turns,t_planned,t_send,t_headers,t_complete,latency_s,sched_delay_s,status,http_status,error,prompt_tokens_client,prompt_tokens,completion_tokens,cached_tokens,cached_source,output_ids_source,prompt_hash,raw_usage_json,error_kind,t_ready,pause_s",
+    "sessions.csv": "sid,origin,idx,arrival_s,n_turns,t_first_send,t_end,turns_completed,status,t_admit,gate_wait_s,gate_censored,n_pauses,pause_s_total,pause_censored"
+   },
+   "meta_keys": [
+    "analysis_t_burst_s",
+    "argv",
+    "arm",
+    "config_effective_file",
+    "content_salt",
+    "drained_at_s",
+    "duration_s_configured",
+    "end_time",
+    "end_when_drained",
+    "engine_label",
+    "expected_turns_per_session",
+    "experiment",
+    "force_close_connections",
+    "gate",
+    "gate_mode",
+    "gate_n_cap_configured",
+    "gate_n_cap_resolved",
+    "git",
+    "hardware",
+    "hostname",
+    "lambda_ref_resolved",
+    "n_sessions_planned",
+    "notes",
+    "outcome",
+    "output_feedback_configured",
+    "prereg_file",
+    "prereg_sha256",
+    "prompt_mode",
+    "ramp_knots",
+    "request_token_ids",
+    "resolved_rate_sessions_per_s",
+    "rlimit_nofile",
+    "seeds",
+    "server_models",
+    "slurm_env",
+    "start_state_detail",
+    "start_state_verified",
+    "start_time",
+    "status",
+    "t0_monotonic_s",
+    "t0_unix",
+    "t0_utc",
+    "time_convention",
+    "uncached_tokens_ref_resolved",
+    "versions",
+    "wall_s"
+   ],
+   "n_bodies": 31,
+   "outcome_keys": [
+    "abort_reason",
+    "drained_at_s",
+    "errors_by_kind",
+    "gate",
+    "max_inflight_seen",
+    "metrics_scrape_failures",
+    "metrics_scrapes",
+    "metrics_skipped_ticks",
+    "output_ids_source_counts",
+    "prompt_tokens_mismatch",
+    "prompt_tokens_missing_in_response",
+    "requests_cancelled",
+    "requests_error",
+    "requests_ok",
+    "requests_total",
+    "sessions_cancelled",
+    "sessions_completed",
+    "sessions_failed",
+    "sessions_never_admitted",
+    "sessions_planned",
+    "sessions_started",
+    "t_abort_s",
+    "t_end_incl_cancel_s",
+    "t_end_s"
+   ]
+  },
+  "static_cap": {
+   "files": [
+    "events.log",
+    "meta.json",
+    "plan.csv",
+    "requests.csv",
+    "sessions.csv"
+   ],
+   "headers": {
+    "plan.csv": "sid,origin,idx,arrival_s,n_turns,tool_time_total_s",
+    "requests.csv": "req_id,sid,origin,turn,n_turns,t_planned,t_send,t_headers,t_complete,latency_s,sched_delay_s,status,http_status,error,prompt_tokens_client,prompt_tokens,completion_tokens,cached_tokens,cached_source,output_ids_source,prompt_hash,raw_usage_json,error_kind,t_ready,pause_s",
+    "sessions.csv": "sid,origin,idx,arrival_s,n_turns,t_first_send,t_end,turns_completed,status,t_admit,gate_wait_s,gate_censored,n_pauses,pause_s_total,pause_censored"
+   },
+   "meta_keys": [
+    "analysis_t_burst_s",
+    "argv",
+    "arm",
+    "config_effective_file",
+    "content_salt",
+    "drained_at_s",
+    "duration_s_configured",
+    "end_time",
+    "end_when_drained",
+    "engine_label",
+    "expected_turns_per_session",
+    "experiment",
+    "force_close_connections",
+    "gate_n_cap_configured",
+    "gate_n_cap_resolved",
+    "git",
+    "hardware",
+    "hostname",
+    "lambda_ref_resolved",
+    "n_sessions_planned",
+    "notes",
+    "outcome",
+    "output_feedback_configured",
+    "prereg_file",
+    "prereg_sha256",
+    "prompt_mode",
+    "ramp_knots",
+    "request_token_ids",
+    "resolved_rate_sessions_per_s",
+    "rlimit_nofile",
+    "seeds",
+    "server_models",
+    "slurm_env",
+    "start_state_detail",
+    "start_state_verified",
+    "start_time",
+    "status",
+    "t0_monotonic_s",
+    "t0_unix",
+    "t0_utc",
+    "time_convention",
+    "uncached_tokens_ref_resolved",
+    "versions",
+    "wall_s"
+   ],
+   "n_bodies": 31,
+   "outcome_keys": [
+    "abort_reason",
+    "drained_at_s",
+    "errors_by_kind",
+    "gate",
+    "max_inflight_seen",
+    "metrics_scrape_failures",
+    "metrics_scrapes",
+    "metrics_skipped_ticks",
+    "output_ids_source_counts",
+    "prompt_tokens_mismatch",
+    "prompt_tokens_missing_in_response",
+    "requests_cancelled",
+    "requests_error",
+    "requests_ok",
+    "requests_total",
+    "sessions_cancelled",
+    "sessions_completed",
+    "sessions_failed",
+    "sessions_never_admitted",
+    "sessions_planned",
+    "sessions_started",
+    "t_abort_s",
+    "t_end_incl_cancel_s",
+    "t_end_s"
+   ]
+  }
+ },
+ "plans": {
+  "batch_s0": {
+   "n": 25,
+   "sha_fields": "dfd6d6b71477a885205eeb8d7a44a1925e2973e15f7006a411560f0d5c2d3ae4",
+   "sha_plan_csv": "cb5c334ea8f745ff143d6eb15fa70dfa657675811731ed92592c53caa982d875"
+  },
+  "batch_s1": {
+   "n": 25,
+   "sha_fields": "9c15384742734f0db4df98e8585765093a1f929d8e7acd7289b3f6b21ffa937e",
+   "sha_plan_csv": "ec241cbe0e98cf98bc6370f43fe60c325f041ae423591083a8b312188198b2bd"
+  },
+  "batch_s301": {
+   "n": 25,
+   "sha_fields": "0bc32bc439036f6b045158a145c48faddfc66b79b62b02719471b4658e8e034d",
+   "sha_plan_csv": "49110537c943ad90c2b7779d5926e250ec8c7b28dc5b45288116c471aea55ad1"
+  },
+  "batch_s42": {
+   "n": 25,
+   "sha_fields": "2102ca1fd7813d9ab2d422a9d8933418f39574b8aae2aa10bc46b36cf6506620",
+   "sha_plan_csv": "f31248d2c82d62232481a116f4ee5d2a18a5bcb70a1f52227b9352e6ab0ae87c"
+  },
+  "closed_s3": {
+   "n": 50,
+   "sha_fields": "ecf7b66799b3b14e9912f51790ca9db882c50c57f62642cfae0349d7e1f29d99"
+  },
+  "constant_burst_s0": {
+   "n": 1106,
+   "sha_fields": "885bb980fac5cc15d3ce728969d76c007328e0113434de0945fb0de7e42a0131",
+   "sha_plan_csv": "ba636f363faa0136d1f128fe8313183520541ac1cb18ea8c1fe50972384c4941"
+  },
+  "constant_burst_s1": {
+   "n": 1059,
+   "sha_fields": "eed312e7d1d4e9609e46d13476c7c88df74ddff7a72012747161497ddac8cce0",
+   "sha_plan_csv": "17bb6f8e7f3878662c3aede1aa92e08ebcaeab7a6ca4ec6b4eb447174daf1dda"
+  },
+  "constant_burst_s301": {
+   "n": 1083,
+   "sha_fields": "dd303e34d14a08d4cc138a64ac5b92b663581562b3d4b59e2138ad680c1cdb87",
+   "sha_plan_csv": "282e90527c63f6fd1867425b1ba3b3a7aab1681c7fa4b2520ea5d6a8534ddbe4"
+  },
+  "constant_burst_s42": {
+   "n": 1093,
+   "sha_fields": "9e70b145b341e5c8373d190ab43f8ee65ec4ffda891db2af2f8b4be384add45b",
+   "sha_plan_csv": "83774fbb7a49988d5e3b17cb643b8c972bc3d10d250af0601a17c6c246e44aab"
+  },
+  "constant_s0": {
+   "n": 1066,
+   "sha_fields": "f77f003453d046a8c33f5da8f661237361a57d46961ba4e4e21ca12b1360080e",
+   "sha_plan_csv": "895c5021a3181047cb6c948e26266c79e21f6cbb6ddbfeb276596a9fb8deb180"
+  },
+  "constant_s1": {
+   "n": 1019,
+   "sha_fields": "99af4fa200dd63ed96f20aa1de64d22489b10bcb59e2bbc8ec822b5827b6ef6c",
+   "sha_plan_csv": "55d92ecc1d70438351b6d14b60817cecbb50d0d51f5f1dafb74e2e9c1ad5b79d"
+  },
+  "constant_s301": {
+   "n": 1043,
+   "sha_fields": "dea312049d026c13a602a6803ea7443c7c0c185de82c9df657df2c3bd791017d",
+   "sha_plan_csv": "52daba297b1f69053303c9e2a3a2d8639f515d1475eddf94e158a8b126e96748"
+  },
+  "constant_s42": {
+   "n": 1053,
+   "sha_fields": "cc876489d81e368edc76e79731b2b169d2a9dbac04d8e10cc2a958b9ed080890",
+   "sha_plan_csv": "f42fd3ddaa2b5b44b8da44330efca4e62b1e7d78ea4fd0c1a087454d0354eda3"
+  },
+  "context_reset_s0": {
+   "n": 1106,
+   "sha_fields": "885bb980fac5cc15d3ce728969d76c007328e0113434de0945fb0de7e42a0131",
+   "sha_plan_csv": "ba636f363faa0136d1f128fe8313183520541ac1cb18ea8c1fe50972384c4941"
+  },
+  "context_reset_s1": {
+   "n": 1059,
+   "sha_fields": "eed312e7d1d4e9609e46d13476c7c88df74ddff7a72012747161497ddac8cce0",
+   "sha_plan_csv": "17bb6f8e7f3878662c3aede1aa92e08ebcaeab7a6ca4ec6b4eb447174daf1dda"
+  },
+  "context_reset_s301": {
+   "n": 1083,
+   "sha_fields": "dd303e34d14a08d4cc138a64ac5b92b663581562b3d4b59e2138ad680c1cdb87",
+   "sha_plan_csv": "282e90527c63f6fd1867425b1ba3b3a7aab1681c7fa4b2520ea5d6a8534ddbe4"
+  },
+  "context_reset_s42": {
+   "n": 1093,
+   "sha_fields": "9e70b145b341e5c8373d190ab43f8ee65ec4ffda891db2af2f8b4be384add45b",
+   "sha_plan_csv": "83774fbb7a49988d5e3b17cb643b8c972bc3d10d250af0601a17c6c246e44aab"
+  },
+  "ramp_burst_s0": {
+   "n": 798,
+   "sha_fields": "da539c232d741526bb3fa59854dbddda047dbc60cf79ea622406deaaff3490f1",
+   "sha_plan_csv": "c265b7a900a5a8b91d3352b89036ebc8b607430926112b7e54a4e4c9d597c8c3"
+  },
+  "ramp_burst_s1": {
+   "n": 727,
+   "sha_fields": "2748d18790782f6660c763e84226124dcd02c2aa7025e104891c898168a160f8",
+   "sha_plan_csv": "9de09add0aff2cc399e77b9ccd7f82626d62185e76a6de8eb3f0f8c8cb692b54"
+  },
+  "ramp_burst_s301": {
+   "n": 785,
+   "sha_fields": "0172f1775bcaabae254d23f8e71be4c528e1db3ac33676b37d3b407ce2d68e07",
+   "sha_plan_csv": "d9775867097676ee90b88085cc4fdd85d6ae8ab8cfec499159e3516d80966644"
+  },
+  "ramp_burst_s42": {
+   "n": 775,
+   "sha_fields": "ee9c79c0fafaa159fbbdf5cc0740683f14ad83f449d304f4560138a03d116778",
+   "sha_plan_csv": "b9b60f9258db6755bc6cdbb7aec89f131a5393afed86eb75a4b5a7d455d588bd"
+  },
+  "treatment_s0": {
+   "n": 1106,
+   "sha_fields": "cfa9236ce45c448396ec0a026339384a823be1df836515f83cc09bfc0a4f3523",
+   "sha_plan_csv": "1e81edae4c2bdafb208b8c5a48be718be432451dbff949da60e4c1e483b59959"
+  },
+  "treatment_s1": {
+   "n": 1059,
+   "sha_fields": "0db3e69aceb27a4b75478eb787693e3a13a01e493bae4a81bd113ebc30baddf8",
+   "sha_plan_csv": "ebbbc76576f73a0d605cbb662fc98db11df1e088df939156b12d5b42f4f8ade0"
+  },
+  "treatment_s301": {
+   "n": 1083,
+   "sha_fields": "f0bfa0c09e0a28ef22240de045f70161bb03d0ce67a2ab813fce52e56fc722dd",
+   "sha_plan_csv": "0a247f0901b0e799d8138748111f5aec9e525779e295deca5dd8fe828e7cc0ae"
+  },
+  "treatment_s42": {
+   "n": 1093,
+   "sha_fields": "2e6b0a2b6a5ae258dd2546936a4155a8af1c1884fedf07a846da5d12519ecc71",
+   "sha_plan_csv": "65e41ea56c1131a975dcb0d299bad83849aa537034b14a659490fe01ef14042d"
+  }
+ }
+}

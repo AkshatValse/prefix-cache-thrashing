@@ -1,0 +1,849 @@
+\subsection{Lower side I: work, Little's inequality and the bounded-population clause}\label{A:sub-A5}
+
+Sub-sections~\ref{A:sub-A5} and~\ref{A:sub-A6} prove the lower side of the threshold. The result they build is
+Theorem~\ref{A:LF-Thm1} below: clauses (a) to (e) of the lower side for every tool-time law with finite mean, for one
+level $b$ of outstanding requests and two rate constants $\mu_1\le\mu_b$. This sub-section proves its clauses (a) and (b), and the lemma
+on good instants that the rest of the proof uses. Sub-section~\ref{A:sub-A6} proves clauses (c) to (e).
+Sub-section~\ref{A:sub-A7} derives from it Theorem~1$'$\,(i) and clauses (i)(a) to (e) of
+Theorem~\ref{thm:threshold}. Every quantity is in the original units of the costs; no rate is normalized.
+
+\emph{How the lower side is proved.} Clause (a) is a balance of the work at miss cost: while at least $b$ requests are
+outstanding, miss-valued work is served at rate at least $\mu_b$, and the miss-valued work that arrives grows like
+$\rhoK t$ (Theorem~\ref{A:LL-Thm1}). Clause (b) adds Little's inequality: the time average of the number of sessions in
+tool calls is at most $\lambda D$ (Theorem~\ref{A:LL-Thm2}). For (c) and (d), the instants with at most $N_g$ sessions
+present and no tool call older than $A_g$ in progress have lower density at least $\varphi$
+(Lemma~\ref{A:LF-Lem5}); from such an instant the system empties within time $s_g$ with conditional probability at
+least $\delta_E$ (Lemma~\ref{A:LF-Lem10}), and from an empty state a follow-up hits with a conditional probability
+bounded below (Lemma~\ref{A:LF-Lem11}). Lemmas~\ref{A:LF-Lem6} and~\ref{A:LF-Lem7} give these bounds at stopping
+times, and the martingale strong law (Lemma~\ref{A:TS-LemM}) turns them into the long-run bounds $\cemp$ and $\chit$.
+Clause (e) follows from (a) to (d) for each fixed initial state.
+
+\paragraph{Hypotheses used here.}
+(K$_{\rm fm}$), (K), (C), (I), (R$_{\rm loc}$), (Sat$^m$-1) and (Hi) are those of App.~\ref{A:sub-A1}. In this
+sub-section and the next, (Sat$^m$-b) is read for a given integer $b\ge1$ and a given constant $\mu_b>0$: $\sigmam(t)\ge
+\mu_b$ at every $t$ at which some request runs and $\outreq(t)\ge b$.
+This reading drops the condition $\mu_b\ge\mu_1$ of App.~\ref{A:sub-A1}; where both bounds are needed, that condition
+is part of (Sat$^m$) below. We write \textbf{(Sat$^m$)} for (Sat$^m$-1) and
+(Sat$^m$-b) together, with $b\ge1$ and $0<\mu_1\le\mu_b$; \textbf{($\rho$)} for $\lambda<\mu_b\lmiss$, that is
+$\rhoK<\mu_b$; and \textbf{(G$_2$)} for $G_2=P(T\ge2)>0$. Two other hypotheses on the tool times are used for the
+first two theorems.
+\begin{itemize}
+\item \textbf{(K$_{\rm any}$)}, any tool times: (K$_{\rm fm}$) with its tool-time clause (item~\ref{A:modelK-tool}) replaced by: the $Z_c$, $c\in\mathcal C$, are
+  $[0,\infty)$-valued random variables, with no condition on their law, and the tool-time family is removed from (P5) (no
+  independence of the tool times from anything is assumed). It is used for Theorem~\ref{A:LL-Thm1} only.
+\item \textbf{(TT-L)}, fresh data i.i.d.: the fresh turn counts $(T_l)_{l\ge1}$ are i.i.d.; the fresh tool times $(Z_{l,k})_{l\ge1,\,k\le
+  K}$ are i.i.d.\ with mean $\bar z<\infty$; these two families are independent; every other tool time (of the burst and
+  initial sessions, initial residuals included) is finite almost surely. (K$_{\rm fm}$) implies (TT-L), and so does (K)
+  (proof of Theorem~\ref{A:LL-Thm2}, last paragraph).
+\end{itemize}
+
+\paragraph{Notation.}
+$X(u)$ is the state after all events at times $\le u$, and ``at $u$'' means in $X(u)$; $n(u)$, $n_{\rm tool}(u)$ and
+$\outreq(u)=n(u)-n_{\rm tool}(u)$ count the present sessions, those in a tool call, and those with a request outstanding.
+$\mathcal C$ is the set of tool-call indices, $\mathcal C_0$ the finite set of tool calls in progress at time~0, and
+$L_c$, $\Gamma_c$ the start and the end of $c$, with $\Gamma_c-L_c=Z_c$ (App.~\ref{A:sub-A4}, Lemma~\ref{A:LL-FactTC}).
+$n(0)$ is the number of sessions of the initial state; bursts at time~0 are among the $B$ burst sessions. Each bound
+below that uses $n(0)$ also holds if $n(0)$ is read in $X(0)$, since $n(0)+B$ covers the bursts at time~0 in either
+reading. $N(t)$ is the number of Poisson epochs in $(0,t]$, and fresh sessions carry the labels $1,2,\dots$ in arrival
+order. $\tilde V^m(a)$ is the miss-valued remaining work of the sessions present at $a$: a running request $q$ with owed
+work $\omega_q(a)$ is valued at $c^m_{k(q)}\omega_q(a)/w_q$, and every waiting or unsent turn $k$ at $c^m_k$.
+$A^m(a,a']$ is the miss-valued work $\sum_{k\le T_j}c^m_k$ of the sessions arriving in $(a,a']$. $I_0$ is the number
+of idle items at time~0. We put $D=E[T-1]\,\bar z$, the mean total tool time of a session; $\lambda D$ is the mean
+number of sessions in tool calls that Little's law gives when every session completes. For integers $b\ge1$ and $N\ge0$,
+$L_N(t)=|\{u\in[0,t]:\outreq(u)<b,\ n(u)>N\}|$. $\mathrm{Hits}(t)$ is the number of follow-ups admitted in $[0,t]$
+that hit; $\mathrm{Fol}_s(t)$ the number of follow-ups sent by $t$, a follow-up waiting or running in the initial state
+counted as sent; $\mathrm{Fol}_a(t)$ the number of follow-ups admitted in $[0,t]$.
+
+For the lemmas on emptying we also need: $\sigma_0=\max\{\Gamma_c:c\in\mathcal C_0\}$ ($\sigma_0=0$ if $\mathcal C_0=
+\emptyset$), the end of the last tool call in progress at time~0, a stopping time that is finite almost surely;
+$t_*=\max(t_B,\sigma_0)$; $\bar G_>(y)=P(Z>y)$ for $y\ge0$, which is non-increasing, right-continuous and tends to 0;
+$r_A=\min\{r\ge A:\bar G_>(r)\le\frac12\bar G_>(A)\}$ for $A\ge0$ (the minimum exists by Lemma~\ref{A:LF-Lem8}); and,
+for an integer $N\ge0$ and a real $A\ge0$, the set of \emph{good instants}
+\begin{equation}\label{A:LF-eqGood}
+\begin{aligned}
+\mathrm{Good}_{N,A}=\big\{u\ge t_*:{}&n(u)\le N,\text{ and }u-L_c\le A\text{ for}\\
+&\text{every tool call $c$ in progress at }u\big\}.
+\end{aligned}
+\end{equation}
+For $u\ge t_*\ge\sigma_0$ every initial tool call has ended ($\Gamma_c\le\sigma_0\le u$), so the tool calls in progress
+at $u$ are not in $\mathcal C_0$ and their ages $u-L_c$ are defined.
+
+The constants $\varphi$, $N_g$, $A_g$, $r_g$, $s_g$, $s'_g$, $\delta_E$, $\delta_H$, $\cemp$ and $\chit$ are those
+of~\eqref{A:LF-const} at $(b,\mu_1,\mu_b)$, and $m_L$, $N_L$ are its $m_b$, $N_b$.
+
+\begin{theorem}[The lower side for every tool-time law with finite mean\twin{A:LF-Thm1}]\label{A:LF-Thm1}
+\qstatus{LOWERFM}{(}{.) }Assume (K$_{\rm fm}$), (I), (C), (R$_{\rm loc}$), (Sat$^m$) and ($\rho$). Then, from the given
+initial state, for every server obeying (I), (R$_{\rm loc}$) and (Sat$^m$), almost surely:
+\begin{itemize}
+\item[(a)] $\displaystyle\limsup_{t\to\infty}\frac1t\big|\{u\le t:\outreq(u)\ge b\}\big|\le\frac{\rhoK}{\mu_b}$;
+\item[(b)] $\displaystyle\liminf_{t\to\infty}\frac1t\big|\{u\le t:n(u)\le N_L\}\big|\ge\varphi$;
+\item[(c)] $\displaystyle\liminf_{t\to\infty}\frac1t\big|\{u\le t:n(u)=0\}\big|\ge\cemp>0$; in particular the system is
+  empty at arbitrarily large times, no busy period is infinite, and the set of instants at which no request is
+  outstanding is unbounded and has infinite measure;
+\item[(d)] if (G$_2$) holds: $\displaystyle\liminf_{t\to\infty}\frac{\mathrm{Hits}(t)}t\ge\chit>0$, and
+  $\displaystyle\liminf_t\frac{\mathrm{Hits}(t)}{\mathrm{Fol}_a(t)}\ge\liminf_t\frac{\mathrm{Hits}(t)}{\mathrm{Fol}_s(t)}
+  \ge\frac{\chit}{\lambda E[T-1]}>0$; in particular, infinitely many follow-ups hit;
+\item[(e)] the same holds when the initial state (with the burst sizes and turn counts, and the initial residuals) is
+  random, almost surely finite, and independent of the other driving data (as a random element of a standard Borel
+  space; the burst times stay deterministic).
+\end{itemize}
+The constants depend only on $b$, $\mu_1$, $\mu_b$, $\lambda$, $K$, the law of $T$, the miss costs and the tool-time law
+$P_Z$. $N_L$ and $N_g$ depend on $P_Z$ only through $\bar z$; $A_g$ and $r_g$ depend on its tail. The constants do not
+depend on $\poolM$, the hit costs, any upper rate bound, the sizes, the retention mode, the bursts or the initial state
+(initial residuals included).
+They are explicit and positive, but have no quantitative content at engine scale.
+\end{theorem}
+
+Clauses (a) and (b) are Theorem~\ref{A:LL-Thm1}(b) and Theorem~\ref{A:LL-Thm3}(b) below (Lemma~\ref{A:LF-Lem5}).
+Clauses (c) to (e) are proved in App.~\ref{A:sub-A6}.
+
+\paragraph{Work, and the time with at least $b$ requests outstanding.}
+
+\begin{theorem}[Clause (a) for any tool times\twin{A:LL-Thm1}]\label{A:LL-Thm1}
+\qstatus{LITTLE}{(}{.) }Assume (K$_{\rm any}$), (I), (C), (R$_{\rm loc}$), and (Sat$^m$-b) for an integer $b\ge1$ and a
+constant $\mu_b>0$.
+\begin{itemize}
+\item[(a)] On every locally finite path, for every $t\ge0$,
+  \begin{equation}\label{A:LL-eqThm1a}
+  \begin{gathered}
+  \mu_b\,\big|\{u\in[0,t]:\outreq(u)\ge b\}\big|\le\tilde V^m(0)+A^m(0,t],\\
+  \tilde V^m(0)\le(n(0)+B)\Wmax<\infty .
+  \end{gathered}
+  \end{equation}
+\item[(b)] Almost surely, $\displaystyle\limsup_{t\to\infty}\frac1t\big|\{u\in[0,t]:\outreq(u)\ge b\}\big|\le
+  \frac{\rhoK}{\mu_b}$.
+\end{itemize}
+No condition on $\lambda>0$ is used; (b) says nothing when $\rhoK\ge\mu_b$. In particular clause (a) of
+Theorem~\ref{A:LF-Thm1} holds under (K$_{\rm any}$), hence under (K$_{\rm fm}$), with (I), (C), (R$_{\rm loc}$) and
+(Sat$^m$).
+\end{theorem}
+
+\begin{proof}
+Fix a locally finite path (probability one, by Lemma~\ref{A:LL-FactLF}) and $t\ge0$. The map $u\mapsto X(u)$ is
+right-continuous and piecewise constant with finitely many jumps on $[0,t]$, so the sets below are finite unions of
+intervals.
+
+\emph{Step 1 (split).} Write $\{u\in[0,t]:\outreq(u)\ge b\}=A_1\cup A_2$, where $A_1$ is the part where some request
+runs and $A_2$ the part where none runs.
+
+\emph{Step 2 ($A_2$ has measure 0).} At $u\in A_2$, $\outreq(u)\ge b\ge1$ and no request runs, so some request waits
+and none runs. There is no such instant: with none running the reservations are 0, every idle item can be
+evicted, and the head has $e\le\Emax\le\poolM$ by (H1), so the head fits (FCFS admission, App.~\ref{A:sub-A1}); by (I)
+it is admitted at the time of the last event at or before $u$, so in $X(u)$ it runs. So $A_2$ is empty and $|A_2|=0$. This step
+uses (I), (H1), the admission rule and local finiteness. No tool time enters.
+
+\emph{Step 3 (the miss-valued accounting).} Let $q$ be a request that runs at some instant of $[0,t]$. It belongs to a
+session present at 0 or arriving in $(0,t]$. By (C), $q$ receives service only while it runs, at the rate $\sigma_q$
+that the rule fixes, and it completes when its received service reaches $w_q$. Its miss-valued service in $[0,t]$ is
+$\frac{c^m_{k(q)}}{w_q}\int_{[0,t]}\sigma_q(u)\mathbf 1\{q\text{ runs at }u\}\,du$.
+\begin{itemize}
+\item If $q$ runs in $X(0)$ with owed work $\omega_q(0)$, this is at most $c^m_{k(q)}\omega_q(0)/w_q$, which is $q$'s
+  term in $\tilde V^m(0)$.
+\item Otherwise $q$ is admitted at a time in $(0,t]$, and this is at most $c^m_{k(q)}$. Then $q$ is a waiting or unsent
+  turn of a session present in $X(0)$, counted at $c^m_{k(q)}$ in $\tilde V^m(0)$, or a turn of a session arriving in
+  $(0,t]$, counted at $c^m_{k(q)}$ in $A^m(0,t]$.
+\end{itemize}
+Distinct requests are distinct terms, and finitely many requests run in $[0,t]$ (Lemma~\ref{A:LL-FactLF}). Summing,
+\begin{equation}\label{A:LL-eq31}
+\int_0^t\sigmam(u)\,du\ \le\ \tilde V^m(0)+A^m(0,t].
+\end{equation}
+Each session present in $X(0)$ contributes at most $\sum_{k\le T_j}c^m_k\le\Wmax$ to $\tilde V^m(0)$: its current turn
+at most $c^m_k$ (a running request owes at most its work, so $c^m_k\omega/w\le c^m_k$), and each later turn $c^m_k$. At
+most $n(0)+B$ sessions are present in $X(0)$, so $\tilde V^m(0)\le(n(0)+B)\Wmax<\infty$. The integrals exist because
+the rates are measurable and locally integrable on every history (R$_{\rm loc}$), which also makes the construction well
+defined. This step uses (C), (R$_{\rm loc}$) and the finite initial state. No tool time enters: the tool times decide
+when turns are sent, not how much work they carry. The same accounting on an interval $[a,a']$, $0\le a\le a'$, gives
+\begin{equation}\label{A:LL-eqWorkInt}
+\int_a^{a'}\sigmam(u)\,du\ \le\ \tilde V^m(a)+A^m(a,a'],
+\end{equation}
+and each session present at $a$ contributes at most $\Wmax$ to $\tilde V^m(a)$: over its whole run a request receives
+miss-valued service $c^m_k$, and after $a$ at most $c^m_k\omega_q(a)/w_q$.
+
+\emph{Step 4 ($A_1$).} By (Sat$^m$-b), $\sigmam(u)\ge\mu_b$ at every $u\in A_1$. Since $\sigmam\ge0$,
+$\mu_b|A_1|\le\int_{A_1}\sigmam\le\int_0^t\sigmam\le\tilde V^m(0)+A^m(0,t]$ by \eqref{A:LL-eq31}. With Step 2 this
+proves (a).
+
+\emph{Step 5 (the strong law).} $A^m(0,t]=B_m(t)+\sum_{l\le N(t)}W_l$, where $B_m(t)\le B\Wmax$ is the miss-valued
+work of the burst sessions arriving in $(0,t]$ and $W_l=\sum_{k\le T_l}c^m_k$. The $W_l$ are i.i.d.\ (the $T_l$ are),
+with mean $\sum_kG_kc^m_k=1/\lmiss$. Let $\Omega_W$ be the event on which Lemma~\ref{A:LL-FactLF} holds,
+$N(t)/t\to\lambda$, and $\frac1n\sum_{l\le n}W_l\to1/\lmiss$. Then $P(\Omega_W)=1$, by the strong law for the Poisson
+process and for $(W_l)$. On $\Omega_W$, $N(t)\to\infty$ and $\frac1t\sum_{l\le N(t)}W_l=\frac{N(t)}t\cdot\frac1{N(t)}
+\sum_{l\le N(t)}W_l\to\lambda/\lmiss=\rhoK$, so $A^m(0,t]/t\to\rhoK$. Dividing (a) by $\mu_bt$ gives (b) on
+$\Omega_W$. This step uses the Poisson epochs, the i.i.d.\ turn counts and $B<\infty$. No tool time enters.
+\end{proof}
+
+\paragraph{Little's inequality for the sessions in tool calls.}
+
+\begin{theorem}[Little's inequality for the sessions in tool calls\twin{A:LL-Thm2}]\label{A:LL-Thm2}
+\qstatus{LITTLE}{(}{.) }Assume:
+\begin{itemize}
+\item the arrival part of (K$_{\rm fm}$): Poisson($\lambda$) fresh arrivals labelled in arrival order, $B<\infty$ burst sessions at
+  deterministic times, a finite initial state, and turn counts bounded by $K$, the fresh ones i.i.d.;
+\item the tool-call mechanism of \modelK{}: if $k<T_j$, turn $k+1$ of $j$ is sent $Z_{j,k}$ after turn $k$ completes, and
+  an initial session in a tool call sends at its residual;
+\item (TT-L).
+\end{itemize}
+Let $X$ be built by the candidate-event construction (App.~\ref{A:sub-A2}) with any server whose rates obey
+(R$_{\rm loc}$). No rate bound, no (I) and no hit rule are used. There is an event $\Omega_L$ of probability one on which:
+\begin{itemize}
+\item[(a)] for every $t\ge0$, $\displaystyle\int_0^tn_{\rm tool}(u)\,du\ \le\ S_0+\sum_{l=1}^{N(t)}Y_l$, where
+  $Y_l=\sum_{k=1}^{T_l-1}Z_{l,k}$, and $S_0<\infty$, defined in \eqref{A:LL-eq33}, is the sum over the initial and burst
+  sessions $j$ of their tool times $Z_{j,k}$, $1\le k\le T_j-1$, with the initial residuals included;
+\item[(b)] $\displaystyle\limsup_{t\to\infty}\frac1t\int_0^tn_{\rm tool}(u)\,du\ \le\ \lambda D$;
+\item[(c)] for every real $m>0$, $\displaystyle\limsup_{t\to\infty}\frac1t\big|\{u\in[0,t]:n_{\rm tool}(u)\ge m\}\big|
+  \ \le\ \frac{\lambda D}m$;
+\item[(d)] for all integers $b\ge1$ and $N\ge b-1$, with $m=N+2-b\ge1$, $\displaystyle\limsup_{t\to\infty}
+  \frac{L_N(t)}t\le\frac{\lambda D}m$.
+\end{itemize}
+(K$_{\rm fm}$) and (K) imply (TT-L). When $T=1$ almost surely, $\lambda D=0$.
+\end{theorem}
+
+\begin{proof}
+Fix a path on which Lemma~\ref{A:LL-FactLF} holds, and $t\ge0$.
+
+\emph{Step 1 (pathwise).} By Lemma~\ref{A:LL-FactTC}, for $u\in[0,t]$, $n_{\rm tool}(u)=\sum_c\mathbf 1\{L_c\le
+u<\Gamma_c\}$. On $[0,t]$ only the finitely many $c$ with $L_c\le t$ contribute, so we may integrate term by term:
+\begin{equation}\label{A:LL-eq32}
+\begin{aligned}
+\int_0^tn_{\rm tool}(u)\,du&=\sum_{c:\,L_c\le t}\big|[L_c,\Gamma_c)\cap[0,t]\big|\\
+&\le\sum_{c:\,L_c\le t}(\Gamma_c-L_c)=\sum_{c:\,L_c\le t}Z_c .
+\end{aligned}
+\end{equation}
+The last equality is Lemma~\ref{A:LL-FactTC} ($\Gamma_c-L_c=Z_c$).
+
+\emph{Step 2 (which tool calls start by $t$).} Let $L_c\le t$. If $c\in\mathcal C_0$, it is an initial tool call.
+Otherwise $c=(j,k)$, $k<T_j$, and turn $k$ of $j$ completes at the time $L_c\le t$. Then $j$ is present at $L_c$, so $j$
+is an initial session, a burst session, or a fresh session that arrived by $t$. A fresh session that arrived by $t$ has
+a label $l\le N(t)$ (labels in arrival order), and then $c=(l,k)$ with $1\le k\le T_l-1$. So every $c$ with $L_c\le t$
+lies in
+\[
+\begin{aligned}
+\mathcal C_t:=\mathcal C_0&\cup\{(j,k):j\text{ initial or burst},\ 1\le k\le T_j-1\}\\
+&\cup\{(l,k):1\le l\le N(t),\ 1\le k\le T_l-1\}.
+\end{aligned}
+\]
+Every $Z_c$ is $\ge0$, so \eqref{A:LL-eq32} gives
+\begin{equation}\label{A:LL-eq33}
+\begin{gathered}
+\int_0^tn_{\rm tool}(u)\,du\ \le\ S_0+\sum_{l=1}^{N(t)}Y_l,\\
+S_0:=\sum_{c\in\mathcal C_0}Z_c+\sum_{j\text{ initial or burst}}\ \sum_{\substack{1\le k\le T_j-1\\(j,k)\notin\mathcal
+C_0}}Z_{j,k}.
+\end{gathered}
+\end{equation}
+$S_0$ does not depend on $t$. It is a sum of at most $(n(0)+B)K$ terms, each finite almost surely by (TT-L); so
+$S_0<\infty$ almost surely. (Some of these tool calls never start; counting them only enlarges the bound.) This is (a).
+
+\emph{Step 3 (the strong law).} For fresh labels $l\ge1$ the vectors $(T_l,Z_{l,1},\dots,Z_{l,K})$ are i.i.d.: the
+$T_l$ are i.i.d., the $Z_{l,k}$ are i.i.d., and the two families are independent (TT-L). So the
+$Y_l=\sum_{k=1}^K\mathbf 1\{k<T_l\}Z_{l,k}$ are i.i.d.\ and non-negative. By the independence of $T_l$ and $Z_{l,k}$,
+\[
+\begin{aligned}
+E[Y_l]&=\sum_{k=1}^KP(T>k)\,E[Z]=\bar z\sum_{k\ge1}P(T\ge k+1)\\
+&=\bar z\,(E[T]-1)=D\le(K-1)\bar z<\infty .
+\end{aligned}
+\]
+Let $\Omega_L$ be the event on which Lemma~\ref{A:LL-FactLF} holds, $S_0<\infty$, $N(t)/t\to\lambda$, and
+$\frac1n\sum_{l\le n}Y_l\to D$. Then $P(\Omega_L)=1$, by the strong law for the Poisson process and for $(Y_l)$. On
+$\Omega_L$, $N(t)\to\infty$ and $\frac1t\sum_{l\le N(t)}Y_l=\frac{N(t)}t\cdot\frac1{N(t)}\sum_{l\le N(t)}Y_l\to\lambda
+D$. With \eqref{A:LL-eq33} and $S_0/t\to0$ this gives (b). No independence between the epochs and the $Y_l$ is used: the
+two limits are combined on one path.
+
+\emph{Step 4 (Markov's inequality on the path).} For every real $m>0$ and every $u$, $m\,\mathbf 1\{n_{\rm tool}(u)\ge
+m\}\le n_{\rm tool}(u)$. Integrating over $[0,t]$, $m\,|\{u\in[0,t]:n_{\rm tool}(u)\ge m\}|\le\int_0^tn_{\rm tool}$.
+Divide by $mt$ and use (b). This is (c), on $\Omega_L$, for all $m>0$ at once.
+
+\emph{Step 5 (the set $L_N$).} Let $b\ge1$ and $N\ge b-1$ be integers and $m=N+2-b\ge1$. If $\outreq(u)<b$ and
+$n(u)>N$, then $\outreq(u)\le b-1$ and $n(u)\ge N+1$, so $n_{\rm tool}(u)=n(u)-\outreq(u)\ge N+2-b=m$. Hence
+$L_N(t)\le|\{u\in[0,t]:n_{\rm tool}(u)\ge m\}|$, and (c) gives (d).
+
+\emph{The hypotheses.} (K$_{\rm fm}$) gives (TT-L): item~\ref{A:modelK-turns} of (K$_{\rm fm}$) makes the fresh turn
+counts i.i.d.; the tool-time clause of
+(K$_{\rm fm}$) makes the fresh tool times i.i.d.\ with law $P_Z$ and mean $\bar z$, the other non-initial tool times of
+law $P_Z$ and hence finite almost surely, and the initial residuals finite almost surely; (P5) makes the turn-count family
+independent of the tool-time family. (K) is the case $P_Z=\mathrm{Exp}(\bar z)$.
+\end{proof}
+
+No property of the server is used beyond (R$_{\rm loc}$), which makes the construction defined: no rate bound, no (I),
+no admission rule beyond the model's, no hit rule. The bound is a property of the arrivals and the tool calls alone. The
+only facts about the process are Lemmas~\ref{A:LL-FactLF} and~\ref{A:LL-FactTC}; no stopping time and no property of the
+exponential law is used.
+
+\paragraph{The bounded-population clause.}
+
+\begin{theorem}[Clause (b) for every tool-time law with finite mean\twin{A:LL-Thm3}]\label{A:LL-Thm3}
+\qstatus{LITTLE}{(}{.) }Assume (K$_{\rm fm}$), (I), (C), (R$_{\rm loc}$), and (Sat$^m$-b) for an integer $b\ge1$ and a
+constant $\mu_b>0$. Put $D=E[T-1]\bar z$.
+\begin{itemize}
+\item[(a)] Almost surely, for every integer $m\ge1$,
+  \[
+  \begin{aligned}
+  &\liminf_{t\to\infty}\frac1t\big|\{u\in[0,t]:n(u)\le b+m-2\}\big|\\
+  &\qquad\ge\ 1-\frac{\rhoK}{\mu_b}-\frac{\lambda D}m .
+  \end{aligned}
+  \]
+\item[(b)] If $\lambda<\mu_b\lmiss$, let $m_L$ and $N_L=b-2+m_L$ be as in the constants above. Then $N_L$ is an integer,
+  $N_L\ge b-1\ge0$, and almost surely
+  \[
+  \liminf_{t\to\infty}\frac1t\big|\{u\le t:n(u)\le N_L\}\big|\ge\varphi=\tfrac12\Big(1-\frac{\rhoK}{\mu_b}\Big).
+  \]
+\item[(c)] $N_L$ depends only on $b$, $\mu_b$, $\lambda$, $E[T]$, $\bar z$ and $\rhoK$: so on the law of $T$ and the miss
+  costs only through $E[T]$ and $\rhoK$, and on the tool-time law only through its mean. It depends neither on
+  $\poolM$, nor on the hit costs, $\mu_1$, $\muhi$, the sizes, the retention mode, the bursts or the initial state. Under
+  (K), with $N_*=b-2+\lceil2\lambda(1+4E[T])\bar z/(1-\rhoK/\mu_b)\rceil$, $N_L\le N_*$.
+\end{itemize}
+In particular clause (b) of Theorem~\ref{A:LF-Thm1} holds. Part (a) holds for every $\lambda>0$ and says nothing when its
+right side is $\le0$. (Sat$^m$-1) is not used.
+\end{theorem}
+
+\begin{proof}
+\emph{(a).} (K$_{\rm fm}$) implies (K$_{\rm any}$) and (TT-L), so Theorems~\ref{A:LL-Thm1} and~\ref{A:LL-Thm2} apply,
+and $P(\Omega_W\cap\Omega_L)=1$. Fix a path in $\Omega_W\cap\Omega_L$, $t\ge0$ and an integer $m\ge1$. Since
+$n=\outreq+n_{\rm tool}$, at every $u\in[0,t]$ with $n(u)>b+m-2$ we have $\outreq(u)\ge b$ or $n_{\rm tool}(u)\ge m$;
+otherwise $n(u)\le(b-1)+(m-1)$. So
+\[
+\begin{aligned}
+&\big|\{u\le t:n(u)\le b+m-2\}\big|\\
+&\quad\ge t-\big|\{u\le t:\outreq(u)\ge b\}\big|\\
+&\qquad-\big|\{u\le t:n_{\rm tool}(u)\ge m\}\big| .
+\end{aligned}
+\]
+Divide by $t$ and take the $\liminf$. By Theorem~\ref{A:LL-Thm1}(b) and Theorem~\ref{A:LL-Thm2}(c), the $\liminf$ is at
+least $1-\rhoK/\mu_b-\lambda D/m$.
+
+\emph{(b).} Now $\rhoK<\mu_b$, so $1-\rhoK/\mu_b>0$ and $m_L$ is a well-defined integer $\ge1$; $N_L=b-2+m_L\ge b-1\ge
+0$. If $\lambda D>0$: $m_L\ge2\lambda D/(1-\rhoK/\mu_b)$, so $\lambda D/m_L\le(1-\rhoK/\mu_b)/2$. If $\lambda D=0$:
+$\lambda D/m_L=0$. In both cases $1-\rhoK/\mu_b-\lambda D/m_L\ge\frac12(1-\rhoK/\mu_b)=\varphi$. Apply (a) with
+$m=m_L$; then $b+m_L-2=N_L$.
+
+\emph{(c).} The dependence is read off the formula. Under (K), $\bar z>0$ and $\lambda>0$, so
+$x_*:=2\lambda(1+4E[T])\bar z/(1-\rhoK/\mu_b)>0$ and $\lceil x_*\rceil\ge1$. Also $x_L:=2\lambda D/(1-\rhoK/\mu_b)\le
+x_*$, since $E[T]-1<1+4E[T]$. Hence $m_L=\max(1,\lceil x_L\rceil)\le\lceil x_*\rceil$ and $N_L\le b-2+\lceil x_*\rceil
+=N_*$.
+\end{proof}
+
+
+\paragraph{Good instants.}
+
+\begin{lemma}[The time with an old tool call in progress\twin{A:LF-Lem4}]\label{A:LF-Lem4}
+\qstatus{LOWERFMLEM}{(}{.) }Assume (K$_{\rm fm}$) and any server of the construction. (Only these parts are used: the arrival
+part of (K$_{\rm fm}$); the independence of the fresh turn counts from the fresh tool times; that the fresh tool times $Z_{l,k}$
+are i.i.d.\ with law $P_Z$, $\bar z<\infty$, over all fresh labels $l$ and turns $k$; and that every tool time is finite
+almost surely.) For a fresh label $l$ and $A\ge0$ let $Y^A_l=\sum_{1\le k<T_l}(Z_{l,k}-A)^+$, let $\mathcal C^{ib}$ be
+the finite set of indices $(j,k)$, $1\le k<T_j$, of the initial and burst sessions, and let
+\[
+\begin{aligned}
+O_A(t)=\{u\in[\sigma_0,t]:{}&\text{some tool call in progress}\\
+&\text{at $u$ has age}>A\}.
+\end{aligned}
+\]
+\begin{itemize}
+\item[(b)] On every locally finite path, for all $t\ge0$ and $A\ge0$: $\displaystyle|O_A(t)|\le\sum_{c\in\mathcal C^{ib}
+  \setminus\mathcal C_0}(Z_c-A)^++\sum_{l\le N(t)}Y^A_l$.
+\item[(c)] For every $A\ge0$, almost surely $\displaystyle\limsup_{t\to\infty}|O_A(t)|/t\le\lambda E[T-1]\,
+  E[(Z-A)^+]$.
+\end{itemize}
+\end{lemma}
+The lemma's part (a) and the first two claims of its part (c), the bound on $\int_0^tn_{\rm tool}$ and on the time with
+at least $m$ sessions in tool calls, are Theorem~\ref{A:LL-Thm2}(a) to (c) and are not repeated; the letters (b), (c)
+are kept so that the lemma is cited by its parts.
+
+\begin{proof}
+(b) Let $u\in O_A(t)$. Since $u\ge\sigma_0$, no initial tool call is in progress at $u$, so the tool call $c$ in
+progress at $u$ with age $>A$ is not in $\mathcal C_0$, and $L_c+A<u<\Gamma_c=L_c+Z_c$ with $L_c\le u\le t$. Hence
+$O_A(t)$ is contained in the union of the intervals $(L_c+A,L_c+Z_c)$ over $c\in\mathcal C^{ib}\setminus\mathcal C_0$
+and over $c=(l,k)$ with $l\le N(t)$, $k<T_l$ (a tool call $(l,k)$ starts only if $k<T_l$, and a fresh session with a
+tool call started by $t$ arrived by $t$). The interval of $c$ has length $(Z_c-A)^+$. On a locally finite path $O_A(t)$
+is a finite union of intervals, so it is measurable, and (b) follows.
+
+(c) The vectors $(T_l,Z_{l,1},\dots,Z_{l,K-1})$, $l\ge1$, are i.i.d.: the $T_l$ are i.i.d., the vectors
+$(Z_{l,k})_{k<K}$ are i.i.d.\ across fresh labels by the tool-time clause of (K$_{\rm fm}$), and the turn-count and
+tool-time families are independent by (P5). So $(Y^A_l)$ is an i.i.d.\ sequence, with mean
+$E[Y^A_1]=\sum_{k=1}^{K-1}P(T>k)\,E[(Z-A)^+]=E[T-1]\,E[(Z-A)^+]$, by the independence of $T_1$ and $Z_{1,k}$; it is
+finite. By the strong law, $\frac1n\sum_{l\le n}Y^A_l\to E[Y^A_1]$ almost surely. Also $N(t)/t\to\lambda$ and
+$N(t)\to\infty$ almost surely. Hence $\frac1t\sum_{l\le N(t)}Y^A_l=\frac{N(t)}t\cdot\frac1{N(t)}\sum_{l\le N(t)}Y^A_l
+\to\lambda E[T-1]E[(Z-A)^+]$ almost surely (the sum is 0 when $N(t)=0$). The first sum in (b) is finite almost surely,
+since $\mathcal C^{ib}$ is finite and every tool time is finite almost surely, and it does not depend on $t$. Dividing
+(b) by $t$ gives (c).
+\end{proof}
+
+\begin{lemma}[Good instants have lower density at least $\varphi$\twin{A:LF-Lem5}]\label{A:LF-Lem5}
+\qstatus{LOWERFMLEM}{(}{.) }Assume (K$_{\rm fm}$), (I), (C), (R$_{\rm loc}$), (Sat$^m$) and ($\rho$). Then almost surely
+clauses (a) and (b) of Theorem~\ref{A:LF-Thm1} hold, and
+\[
+\liminf_{t\to\infty}\frac1t\big|\mathrm{Good}_{N_g,A_g}\cap[0,t]\big|\ge\varphi .
+\]
+\end{lemma}
+
+\begin{proof}
+\emph{Clauses (a) and (b).} (Sat$^m$) contains (Sat$^m$-b), so clause (a) is Theorem~\ref{A:LL-Thm1}(b), and clause (b)
+is Theorem~\ref{A:LL-Thm3}(b), whose $m_L$ and $N_L$ are those of the constants above.
+
+\emph{Good instants.} Write $\mathrm{Good}=\mathrm{Good}_{N_g,A_g}$. An instant $u\in[0,t]$ is not in Good only if
+$u<t_*$, or $n(u)>N_g$, or $u\ge t_*$ and some tool call in progress at $u$ has age $>A_g$. If $\outreq(u)\le b-1$ and
+$n_{\rm tool}(u)\le m_g-1$, then $n(u)\le b+m_g-2=N_g$; so $n(u)>N_g$ implies $\outreq(u)\ge b$ or $n_{\rm tool}(u)\ge
+m_g$. And $u\ge t_*\ge\sigma_0$ with an old tool call in progress means $u\in O_{A_g}(t)$. So
+\[
+\begin{aligned}
+[0,t]\setminus\mathrm{Good}\subseteq{}&[0,t_*)\cup\{u\le t:\outreq(u)\ge b\}\\
+&\cup\{u\le t:n_{\rm tool}(u)\ge m_g\}\cup O_{A_g}(t).
+\end{aligned}
+\]
+Almost surely $t_*<\infty$ (it is the maximum of $t_B$ and $\sigma_0$). By clause (a), Theorem~\ref{A:LL-Thm2}(c) with
+$m=m_g$, and Lemma~\ref{A:LF-Lem4}(c) with $A=A_g$, the upper density of the right side is at most
+\[
+\begin{aligned}
+&\frac{\rhoK}{\mu_b}+\frac{\lambda D}{m_g}+\lambda E[T-1]E[(Z-A_g)^+]\\
+&\qquad\le\frac{\rhoK}{\mu_b}+\frac14\Big(1-\frac{\rhoK}{\mu_b}\Big)+\frac14\Big(1-\frac{\rhoK}{\mu_b}\Big),
+\end{aligned}
+\]
+by the choices of $m_g$ and $A_g$. The upper density of a finite union is at
+most the sum of the upper densities. So the lower density of Good is at least $1-\rhoK/\mu_b-\frac12(1-\rhoK/\mu_b)
+=\varphi$.
+\end{proof}
+
+
+\subsection{Lower side II: emptying, hits and a random initial state}\label{A:sub-A6}
+
+This sub-section proves clauses (c) to (e) of Theorem~\ref{A:LF-Thm1}. Attempts to empty the system are made only at
+good instants, at which every tool call in progress is younger than a fixed age. At such an instant each pending tool
+call ends soon with conditional probability at least $\frac12$, whatever the tool-time law (Lemma~\ref{A:LF-Lem8}), and
+the conditional law at a stopping time is reached from deterministic times through Lemmas~\ref{A:LF-Lem6}
+and~\ref{A:LF-Lem7} of App.~\ref{A:sub-A4}. No step uses a uniform bound on residual tool times; heavy tails are allowed.
+
+\paragraph{Event times and pending tool calls.}
+Let $\vartheta_0=0$ and $\vartheta_{j+1}=\inf\{u>\vartheta_j:\text{some event occurs at time }u\}$. Almost surely
+infinitely many events occur (every Poisson arrival is an event and $N(t)\to\infty$), and finitely many in bounded time
+(Lemma~\ref{A:LL-FactLF}; it rests on the count of requests, not on the rates). So every $\vartheta_j$ is finite, the
+infimum is attained, $\vartheta_j\uparrow\infty$, and no event occurs in $(\vartheta_j,\vartheta_{j+1})$:
+$X(u)=X(\vartheta_j)$ for $u\in[\vartheta_j,\vartheta_{j+1})$. Each $\vartheta_j$ is an $(\mathcal F_t)$-stopping time:
+$\{\vartheta_j\le t\}$ is the event that at least $j$ distinct times in $(0,t]$ carry an event, which is read from the
+path up to $t$. $X(\vartheta_j)$ is $\mathcal F_{\vartheta_j}$-measurable ($u\mapsto X(u)$ is right-continuous and
+adapted, hence progressive). Every finite $L_c$ is 0 or the time of a completion, and every finite $\Gamma_c$ is the time
+of a send; both are event times. A tool call $c$ is \emph{in progress} at $t$ on $\{L_c\le t<\Gamma_c\}$, \emph{not
+started} on $\{L_c>t\}$ (this includes $L_c=\infty$) and \emph{ended} on $\{\Gamma_c\le t\}$; its residual $R_c(t)$ is
+$\Gamma_c-t$ in the first case and $Z_c$ in the second (App.~\ref{A:sub-A1} and~\ref{A:sub-A4}). For $u\ge0$, the list of \emph{pending tool
+calls} $\mathcal C^{\rm p}_u$ is the list, in the order (label, $k$), of the indices $(j,k)$ with $j$ present at $u$,
+$1\le k<T_j$ and $\Gamma_{(j,k)}>u$. It has at most $n(u)(K-1)$ entries. For an initial session it also lists the
+indices of its turns before time 0, for which $L_c=\Gamma_c=+\infty$; they are never in progress and only lower the
+bounds below.
+
+\begin{lemma}[A residual bound at bounded ages\twin{A:LF-Lem8}]\label{A:LF-Lem8}
+\qstatus{LOWERFMLEM}{(}{.) }Let $A\ge0$. The set $\{r\ge A:\bar G_>(r)\le\frac12\bar G_>(A)\}$ is a closed half-line
+$[r_A,\infty)$ with $A\le r_A<\infty$, and:
+\begin{itemize}
+\item[(a)] $P(Z\le r_A)\ge\frac12$;
+\item[(b)] $\nu_\theta([0,r_A])\ge\frac12$ for every $\theta\in[0,A]$, where $\nu_\theta$ is the law of $Z-\theta$ given
+  $Z>\theta$ ($\nu_\theta=\delta_0$ when $\bar G_>(\theta)=0$; App.~\ref{A:sub-A4}).
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+The set is non-empty: if $\bar G_>(A)=0$ it contains $A$; if $\bar G_>(A)>0$ it contains every large $r$, since $\bar
+G_>(r)\to0$. It is a half-line because $\bar G_>$ is non-increasing, and it contains its infimum because $\bar G_>$ is
+right-continuous.
+
+(a) $P(Z\le r_A)=1-\bar G_>(r_A)\ge1-\frac12\bar G_>(A)\ge\frac12$.
+
+(b) Let $\theta\in[0,A]$. If $\bar G_>(\theta)=0$, then $\nu_\theta=\delta_0$ and $\nu_\theta([0,r_A])=1$. Otherwise
+$\nu_\theta([0,r_A])=P(\theta<Z\le\theta+r_A)/\bar G_>(\theta)=1-\bar G_>(\theta+r_A)/\bar G_>(\theta)$. If
+$\bar G_>(A)>0$: $\bar G_>(\theta+r_A)\le\bar G_>(r_A)\le\frac12\bar G_>(A)\le\frac12\bar G_>(\theta)$, as $\bar G_>$
+is non-increasing and $\theta\le A$. If $\bar G_>(A)=0$: $\theta+r_A\ge r_A\ge A$, so $\bar G_>(\theta+r_A)=0$. In both
+cases $\nu_\theta([0,r_A])\ge\frac12$.
+\end{proof}
+
+\begin{lemma}[Good instants: structure and hitting times\twin{A:LF-Lem9}]\label{A:LF-Lem9}
+\qstatus{LOWERFMLEM}{(}{.) }Assume (K$_{\rm fm}$) and a server of the class $\mathfrak X_0$ (App.~\ref{A:sub-A2}). Fix an
+integer $N\ge0$ and $A\ge0$, and write $\mathrm{Good}=\mathrm{Good}_{N,A}$. Consider a path on which events are locally
+finite and infinitely many, so that the event times $\vartheta_j$ increase to $\infty$ and $X(u)=X(\vartheta_j)$ for
+$u\in[\vartheta_j,\vartheta_{j+1})$.
+\begin{itemize}
+\item[(a)] For every $j\ge0$, $\mathrm{Good}\cap[\vartheta_j,\vartheta_{j+1})$ is empty or an interval that contains
+  $\vartheta_j$.
+\item[(b)] Let $v\in[0,\infty)$ with $\mathrm{Good}\cap[v,\infty)\ne\emptyset$, and put
+  $h_{\rm Good}(v)=\inf(\mathrm{Good}\cap[v,\infty))$. Then $h_{\rm Good}(v)\in\mathrm{Good}$. If $v\in\mathrm{Good}$,
+  then $h_{\rm Good}(v)=v$; otherwise $h_{\rm Good}(v)$ is the least $\vartheta_j>v$ that lies in Good.
+\item[(c)] For every stopping time $v$, the event $\{v<\infty,\ v\in\mathrm{Good}\}$ lies in $\mathcal F_v$, and
+  $h_{\rm Good}(v)$ is a stopping time (with $h_{\rm Good}(v)=\infty$ when $v=\infty$ or
+  $\mathrm{Good}\cap[v,\infty)=\emptyset$).
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+(a) First, $t_*$ is one of the $\vartheta_i$: $\sigma_0$ is 0 or the time of the send that ends an initial tool call,
+and $t_B$ is 0 or the time of a burst arrival. Fix $j$ and $u\in[\vartheta_j,\vartheta_{j+1})$.
+(i) $u\ge t_*$ if and only if $\vartheta_j\ge t_*$, as no $\vartheta_i$ lies in $(\vartheta_j,u]$.
+(ii) $n(u)=n(\vartheta_j)$.
+(iii) The tool calls in progress at $u$ are those in progress at $\vartheta_j$; call this set $C_j$. Indeed every $L_c$
+and $\Gamma_c$ is 0, $+\infty$ or an event time, so $L_c\le u$ if and only if $L_c\le\vartheta_j$, and $\Gamma_c>u$ if
+and only if $\Gamma_c>\vartheta_j$.
+Let $\underline L_j=\min\{L_c:c\in C_j\}$ ($+\infty$ if $C_j=\emptyset$). The age condition at $u$ reads $u\le A+
+\underline L_j$. So $\mathrm{Good}\cap[\vartheta_j,\vartheta_{j+1})=[\vartheta_j,\vartheta_{j+1})\cap[\vartheta_j,A+
+\underline L_j]$ when $\vartheta_j\ge t_*$ and $n(\vartheta_j)\le N$, and it is empty otherwise. In the first case it is
+empty or contains $\vartheta_j$.
+
+(b) If $v\in\mathrm{Good}$, then $h_{\rm Good}(v)=v$. Otherwise let $i$ be the index with $v\in[\vartheta_i,
+\vartheta_{i+1})$. By (a), $\mathrm{Good}\cap[v,\vartheta_{i+1})=\emptyset$: an element $u$ of it would give
+$[\vartheta_i,u]\subseteq\mathrm{Good}$, so $v\in\mathrm{Good}$. Hence $\mathrm{Good}\cap[v,\infty)=\bigcup_{j>i}
+\mathrm{Good}\cap[\vartheta_j,\vartheta_{j+1})$. Each non-empty piece contains its $\vartheta_j$, by (a). So the set of
+$j>i$ with $\vartheta_j\in\mathrm{Good}$ is non-empty. Its least element $j_0$ exists, $\vartheta_{j_0}\in\mathrm{Good}$,
+and every element of $\mathrm{Good}\cap[v,\infty)$ is at least $\vartheta_{j_0}$. So $h_{\rm Good}(v)=\vartheta_{j_0}$.
+Every $\vartheta_j>v$ has $j>i$.
+
+(c) Let $\Xi_j=\{\vartheta_j\ge t_*,\ n(\vartheta_j)\le N\}$. It lies in $\mathcal F_{\vartheta_j}$: $\vartheta_j$ is a
+stopping time and $X(\vartheta_j)$ is $\mathcal F_{\vartheta_j}$-measurable; $\sigma_0$ is a stopping time, so
+$\{\sigma_0\le\vartheta_j\}\in\mathcal F_{\vartheta_j}$; $t_B$ is deterministic. Also $\underline L_j$ is
+$\mathcal F_{\vartheta_j}$-measurable: it is read from the path up to $\vartheta_j$, since the start of a tool call in
+progress at $\vartheta_j$ is the time of a completion at or before $\vartheta_j$. By the proof of (a),
+\[
+\begin{aligned}
+&\{v<\infty,\ v\in\mathrm{Good}\}\\
+&\quad=\bigcup_{j\ge0}\Big(\{\vartheta_j\le v<\vartheta_{j+1}\}\cap\Xi_j\cap\{v\le A+\underline L_j\}\Big).
+\end{aligned}
+\]
+For stopping times $\sigma$ and $v$ the following are standard \citep[see][Ch.~1]{karatzas1991brownian}: for $B\in\mathcal F_\sigma$,
+$B\cap\{\sigma\le v\}\in\mathcal F_v$; $\{v<\sigma\}\in\mathcal F_v$; and, for $\xi$ $\mathcal F_\sigma$-measurable with
+values in $[0,\infty]$ and every rational $q$, $\{\xi>q\}\cap\{\sigma\le v\}\in\mathcal F_v$ (the first fact with
+$B=\{\xi>q\}$). $\{v\le A+\underline L_j\}$ is the intersection over rational $q$ of $\big(\{q\ge v-A\}\cup\{\underline
+L_j>q\}\big)$, and $\{q\ge v-A\}=\{v\le q+A\}$ lies in $\mathcal F_v$; hence, with the third fact at $\sigma=\vartheta_j$,
+$\xi=\underline L_j$, $\{\vartheta_j\le v\}\cap\{v\le A+\underline L_j\}$ lies in $\mathcal F_v$. With $\sigma=
+\vartheta_j$ and $\vartheta_{j+1}$, each set in the union lies in $\mathcal F_v$. So $\{v<\infty,\ v\in\mathrm{Good}\}
+\in\mathcal F_v$, and in particular $\{\vartheta_j\in\mathrm{Good}\}\in\mathcal F_{\vartheta_j}$. By (b),
+\[
+\begin{aligned}
+\{h_{\rm Good}(v)\le t\}={}&\big(\{v\le t\}\cap\{v\in\mathrm{Good}\}\big)\\
+&\cup\bigcup_{j\ge1}\big(\{v<\vartheta_j\}\cap\{\vartheta_j\in\mathrm{Good}\}\\
+&\qquad\qquad\cap\{\vartheta_j\le t\}\big),
+\end{aligned}
+\]
+and each set on the right lies in $\mathcal F_t$. So $h_{\rm Good}(v)$ is a stopping time. Paths that are not locally
+finite or have finitely many events form a null set, and every subset of it is in every $\mathcal F_t$ by the completion
+of the filtration.
+\end{proof}
+
+\begin{lemma}[Emptying from a good instant\twin{A:LF-Lem10}]\label{A:LF-Lem10}
+\qstatus{LOWERFMLEM}{(}{.) }Assume (K$_{\rm fm}$), (I), (C), (R$_{\rm loc}$) and (Sat$^m$-1). Fix an integer $N\ge0$ and
+$A\ge0$, and put
+\begin{gather*}
+r=r_{A+1},\qquad s=\frac{N\Wmax}{\mu_1}+N(K-1)(r+1)+1,\\
+\delta_E(N,A)=2^{-N(K-1)}e^{-\lambda s}.
+\end{gather*}
+Let $\tau$ be a stopping time, $\mathcal G_\tau=\{\tau<\infty,\ \tau\in\mathrm{Good}_{N,A}\}$ (in $\mathcal F_\tau$ by
+Lemma~\ref{A:LF-Lem9}(c)), and $\varepsilon_\tau=\inf\{u\ge\tau:n(u)=0\}$ (a stopping time; the infimum is attained
+when finite, by right-continuity). Then
+\[
+P\big(\varepsilon_\tau\le\tau+s\mid\mathcal F_\tau\big)\ge\delta_E(N,A)\qquad\text{almost surely on }\mathcal G_\tau .
+\]
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1 (deterministic times).} Fix $d\ge0$. Put $\mathcal G'_d=\{d\in\mathrm{Good}_{N,A+1}\}$, which lies in
+$\mathcal F_d$ by Lemma~\ref{A:LF-Lem9}(c) with $v=d$, and
+\[
+\begin{aligned}
+Q'_d={}&\{\Pi_d\text{ has no epoch in }(0,s]\}\\
+&\cap\{R_c(d)\le r\text{ for every entry $c$ of }\mathcal C^{\rm p}_d\}.
+\end{aligned}
+\]
+\emph{Claim:} for every $\mathcal E'\in\mathcal F_d$,
+\begin{equation}\label{A:LF-eq101}
+P(\mathcal E'\cap\mathcal G'_d\cap Q'_d)\ge\delta_E(N,A)\,P(\mathcal E'\cap\mathcal G'_d).
+\end{equation}
+The list $\mathcal C^{\rm p}_d$ is $\mathcal F_d$-measurable: the present sessions are read from $X(d)$, their turn
+counts are revealed at their arrivals, and whether $\Gamma_{(j,k)}>d$ is read from the path up to $d$. On
+$\mathcal G'_d$: (i) $d\ge t_*\ge\sigma_0$, so every initial tool call has $\Gamma_c\le\sigma_0\le d$ and is not an
+entry of $\mathcal C^{\rm p}_d$; (ii) every entry $c$ of $\mathcal C^{\rm p}_d$ has $\Gamma_c>d$, so it is in progress or
+not started at $d$; (iii) an entry in progress at $d$ has age at most $A+1$; (iv) $|\mathcal C^{\rm p}_d|\le
+n(d)(K-1)\le N(K-1)$. By (i) and (ii), Lemma~\ref{A:LF-Lem6}(b) applies to the list $\mathcal C^{\rm p}_d$ with the
+event $\mathcal E'\cap\mathcal G'_d$, $g=\mathbf 1_{[0,r]}$ and $f=\mathbf 1\{$no epoch in $(0,s]\}$, for which
+$E[f(\Pi)]=e^{-\lambda s}$:
+\[
+P(\mathcal E'\cap\mathcal G'_d\cap Q'_d)=e^{-\lambda s}\,E\Big[\mathbf 1_{\mathcal E'\cap\mathcal G'_d}\prod_{c\in
+\mathcal C^{\rm p}_d}\kappa_c\Big].
+\]
+For an entry in progress, $\kappa_c=\nu_{d-L_c}([0,r])\ge\frac12$ by (iii) and Lemma~\ref{A:LF-Lem8}(b), applied with
+$A+1$ in place of $A$ (recall $r=r_{A+1}$). For an entry not started, $\kappa_c=P(Z\le r)\ge\frac12$ by
+Lemma~\ref{A:LF-Lem8}(a). With (iv), the product is at least $2^{-N(K-1)}$, which proves \eqref{A:LF-eq101}.
+
+\emph{Step 2 (the stopping time).} Let $\tau_m=2^{-m}\lceil2^m\tau\rceil$ on $\{\tau<\infty\}$ and
+\[
+\begin{aligned}
+Q_\tau={}&\{\Pi_\tau\text{ has no epoch in }(0,s]\}\\
+&\cap\{R_c(\tau)\le r+1\text{ for every entry $c$ of }\mathcal C^{\rm p}_\tau\},\\
+D_m={}&\{\tau<\infty,\ \text{no event of $X$ lies in }(\tau,\tau_m]\}.
+\end{aligned}
+\]
+Apply Lemma~\ref{A:LF-Lem7}(a) with $\mathcal G=\mathcal G_\tau$, $\mathcal G'_{m,d}=\mathcal G'_d$, $Q'_{m,d}=Q'_d$,
+$Q=Q_\tau$ and $\delta=\delta_E(N,A)$. Its hypothesis~\eqref{A:LF-71} is \eqref{A:LF-eq101}. By local finiteness,
+$\mathbf 1_{D_m}\to1$ almost surely on $\{\tau<\infty\}$. For its inclusions~\eqref{A:LF-72}, fix $d$ and a path in
+$\mathcal G_\tau\cap D_m\cap\{\tau_m=d\}$. No event lies in $(\tau,d]$, so $X(d)=X(\tau)$, and every $L_c$ and
+$\Gamma_c$ (each 0, $+\infty$ or an event time) lies outside $(\tau,d]$. Also $0\le d-\tau<2^{-m}\le\frac12$. Hence:
+\begin{itemize}
+\item $d\ge\tau\ge t_*$, and $n(d)=n(\tau)\le N$;
+\item the tool calls in progress at $d$ are those in progress at $\tau$, and their ages at $d$ exceed those at $\tau$ by
+  $d-\tau\le\frac12$, so they are at most $A+1$. So $\mathcal G'_d$ holds;
+\item $\mathcal C^{\rm p}_d=\mathcal C^{\rm p}_\tau$: the present sessions and their turn counts are the same, and
+  $\Gamma_c>d$ if and only if $\Gamma_c>\tau$;
+\item for an entry $c$ in progress at $\tau$, $R_c(\tau)=\Gamma_c-\tau=R_c(d)+(d-\tau)$; for an entry not started at
+  $\tau$, $L_c>d$ and $R_c(\tau)=Z_c=R_c(d)$;
+\item no Poisson epoch lies in $(\tau,d]$.
+\end{itemize}
+So $Q'_d$ implies that no epoch lies in $(\tau,d+s]\supseteq(\tau,\tau+s]$ and that $R_c(\tau)\le r+\frac12$ for every
+entry of $\mathcal C^{\rm p}_\tau$: that is, $Q_\tau$. Lemma~\ref{A:LF-Lem7}(a) gives $P(Q_\tau\mid\mathcal F_\tau)\ge
+\delta_E(N,A)$ almost surely on $\mathcal G_\tau$.
+
+\emph{Step 3 (on $\mathcal G_\tau\cap Q_\tau$ the system empties by $\tau+s$).} Fix a path in $\mathcal G_\tau\cap
+Q_\tau$. No session arrives in $(\tau,\tau+s]$: there is no Poisson epoch, and no burst after $t_B\le t_*\le\tau$. So
+every session present at a time in $[\tau,\tau+s]$ was present at $\tau$. Suppose $n(u)\ge1$ for every
+$u\in[\tau,\tau+s]$. Every $u\in[\tau,\tau+s)$ is of one of three kinds.
+\begin{enumerate}
+\item \emph{Some request runs.} By (Sat$^m$-1), $\sigmam(u)\ge\mu_1$ there. So $\mu_1$ times the measure of these
+  instants is at most $\int_\tau^{\tau+s}\sigmam(u)\,du\le\tilde V^m(\tau)+A^m(\tau,\tau+s]=\tilde V^m(\tau)$
+  (\eqref{A:LL-eqWorkInt}, pathwise under (C); no arrivals). Each present session contributes at most $\Wmax$ to
+  $\tilde V^m(\tau)$, so the measure is at most $N\Wmax/\mu_1$.
+\item \emph{Some request waits and none runs.} Measure 0, by the argument of Step 2 of the proof of
+  Theorem~\ref{A:LL-Thm1} ((I), $\Emax\le\poolM$, local finiteness).
+\item \emph{No request is outstanding.} Then every present session is in a tool call, and at least one is present. Take
+  one, $j$, in its tool call $c=(j,k)$ in progress at $u$. Then $k<T_j$, $\Gamma_c>u\ge\tau$, and $j$ was present at
+  $\tau$, so $c$ is an entry of $\mathcal C^{\rm p}_\tau$. And $u\in[\max(\tau,L_c),\Gamma_c)$, an interval of length
+  $R_c(\tau)\le r+1$ (it is $\Gamma_c-\tau$ if $L_c\le\tau$, and $Z_c$ if $L_c>\tau$). So the instants of this kind have
+  measure at most $|\mathcal C^{\rm p}_\tau|(r+1)\le N(K-1)(r+1)$.
+\end{enumerate}
+The three kinds cover $[\tau,\tau+s)$, of measure $s$, but their total measure is at most $N\Wmax/\mu_1+N(K-1)(r+1)=
+s-1<s$. This is a contradiction. So $n(u)=0$ for some $u\in[\tau,\tau+s]$, that is $\varepsilon_\tau\le\tau+s$.
+
+\emph{Conclusion.} $\mathcal G_\tau\cap Q_\tau\subseteq\{\varepsilon_\tau\le\tau+s\}$, so almost surely on $\mathcal
+G_\tau$, $P(\varepsilon_\tau\le\tau+s\mid\mathcal F_\tau)\ge P(Q_\tau\mid\mathcal F_\tau)\ge\delta_E(N,A)$.
+\end{proof}
+
+\begin{lemma}[A hit from an empty state\twin{A:LF-Lem11}]\label{A:LF-Lem11}
+\qstatus{LOWERFMLEM}{(}{.) }Assume (K$_{\rm fm}$), (I), (C), (R$_{\rm loc}$), (Sat$^m$-1) and (G$_2$). Let $r_0\ge0$ with
+$p_0=P(Z\le r_0)>0$. Let $\varepsilon$ be a stopping time, $\iota=N(\varepsilon)+1$ (the label of the next Poisson
+arrival), $a$ and $a'$ the first and second Poisson epochs after $\varepsilon$, and
+\[
+\begin{aligned}
+Q_2={}&\{a-\varepsilon<1\}\cap\{T_\iota\ge2\}\cap\{Z_{\iota,1}\le r_0\}\\
+&\cap\{a'-a>c^m_1/\mu_1+r_0\}.
+\end{aligned}
+\]
+\begin{itemize}
+\item[(a)] Almost surely on $\{\varepsilon<\infty\}$, $P(Q_2\mid\mathcal F_\varepsilon)\ge\delta_H(r_0):=
+  (1-e^{-\lambda/2})\,G_2\,p_0\,e^{-\lambda(c^m_1/\mu_1+r_0)}$.
+\item[(b)] On $\{\varepsilon<\infty,\ \varepsilon\ge t_B,\ n(\varepsilon)=0\}\cap Q_2$, the follow-up $(\iota,2)$ is
+  admitted with a hit at a time in $(\varepsilon,\varepsilon+1+c^m_1/\mu_1+r_0)$.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+(a) Apply Lemma~\ref{A:LF-Lem7}(a) with $\tau=\varepsilon$, $\mathcal G=\{\varepsilon<\infty\}$,
+$\mathcal G'_{m,d}=\Omega$, $Q=Q_2$, $\delta=\delta_H(r_0)$, and
+\[
+\begin{aligned}
+Q'_{m,d}=Q'_d={}&\{\text{first gap of }\Pi_d<\tfrac12\}\\
+&\cap\{\text{first mark of }\Pi_d\ge2\}\\
+&\cap\{Z_{N(d)+1,1}\le r_0\}\\
+&\cap\{\text{second gap of }\Pi_d>c^m_1/\mu_1+r_0\},\\
+D_m={}&\{\varepsilon<\infty,\ \text{no Poisson epoch in }(\varepsilon,\tau_m]\},
+\end{aligned}
+\]
+with $\tau_m$ the dyadic approximants of $\varepsilon$. (The first gap, first mark and second gap of a marked
+configuration are its first epoch, the mark of its first epoch, and the difference of its first two epochs.)
+
+\emph{Hypothesis~\eqref{A:LF-71}.} Let $\mathcal E'\in\mathcal F_d$ and $\ell\ge0$. Apply Lemma~\ref{A:LF-Lem6}(a) with the event
+$\mathcal E'\cap\{N(d)=\ell\}$, $n=1$, $c_1=(\ell+1,1)\notin\mathcal C_0$, $g_1=\mathbf 1_{[0,r_0]}$ and
+$f(\pi)=\mathbf 1\{$first gap of $\pi<\frac12$, first mark $\ge2$, second gap $>c^m_1/\mu_1+r_0\}$. On
+$\{N(d)=\ell\}$ the session with fresh label $\ell+1$ has not arrived by $d$, so $c_1$ has not started at $d$,
+$R_{c_1}(d)=Z_{\ell+1,1}$ and $\kappa_1=p_0$. Under the law of $\Pi$, the first gap, the first mark and the second gap
+are independent, the two gaps exponential with rate $\lambda$ (mean $1/\lambda$), the mark with the law of $T$. So $E[f(\Pi)]=(1-e^{-\lambda/2})G_2
+e^{-\lambda(c^m_1/\mu_1+r_0)}$, and $P(\mathcal E'\cap\{N(d)=\ell\}\cap Q'_d)=\delta_H(r_0)P(\mathcal E'\cap
+\{N(d)=\ell\})$. Summing over $\ell$ gives~\eqref{A:LF-71} with equality.
+
+\emph{Inclusions~\eqref{A:LF-72}.} On $D_m\cap\{\tau_m=d\}$: no epoch lies in $(\varepsilon,d]$, so $N(d)=N(\varepsilon)$ and
+$N(d)+1=\iota$; the first and second epochs after $d$ are $a$ and $a'$, and the first mark of $\Pi_d$ is $T_\iota$; and
+$a-\varepsilon=(a-d)+(d-\varepsilon)<(a-d)+\frac12$. So $Q'_d$ implies $Q_2$. By local finiteness, $\mathbf 1_{D_m}\to1$
+on $\{\varepsilon<\infty\}$. Lemma~\ref{A:LF-Lem7}(a) gives (a).
+
+(b) Fix a path in the event.
+\begin{itemize}
+\item Between $\varepsilon$ and $a$ nothing happens: no session is present at $\varepsilon$, no Poisson epoch lies in
+  $(\varepsilon,a)$, no burst comes after $t_B\le\varepsilon$, and every event other than an arrival needs a present
+  session.
+\item At $a$, $\iota$ arrives and sends turn 1. Nothing runs, so by (I) it is admitted at once. It fits: with nothing
+  running every idle item can be evicted, and $e_{\iota,1}\le\Emax\le\poolM$.
+\item On $[a,a')$ no other session is present (no other arrival before $a'$), and $\iota$ has one outstanding request.
+  So while $(\iota,1)$ runs in $[a,a')$ it is the only request, and by (Sat$^m$-1) $\sigmam\ge\mu_1$. Turn 1 misses and
+  has work $c^m_1$, so its miss-valued rate equals its rate. Hence it has received its whole work by $a+c^m_1/\mu_1<a'$:
+  it completes at some $L\le a+c^m_1/\mu_1$.
+\item $T_\iota\ge2$, so $\iota$ is then in its tool call $(\iota,1)$ until $S=L+Z_{\iota,1}\le a+c^m_1/\mu_1+r_0<a'$.
+  It sends $(\iota,2)$ at $S$. Nothing runs at $S$ and no other session is present, so by (I) $(\iota,2)$ is admitted at
+  $S$.
+\item No other session is present in $(\varepsilon,S]$, and every request of another session completed before
+  $\varepsilon<L$. In the notation of Lemma~\ref{A:ST-A1a} for $r=(\iota,2)$: $\mathcal R=\emptyset$, $J=\emptyset$,
+  $D^+=0$, and $D^++s_\iota=x_{\iota,1}\le e_{\iota,1}\le\Emax\le\poolM$. Lemma~\ref{A:ST-A1a} (pathwise, either mode,
+  any server of the construction, which $X$ is by (K$_{\rm fm}$); $(\iota,2)$ is in its scope because $L$ is an event of
+  the process) gives a hit. This also covers $Z_{\iota,1}=0$, when $S=L$.
+\item $S>a>\varepsilon$ and $S<\varepsilon+1+c^m_1/\mu_1+r_0$.\qedhere
+\end{itemize}
+\end{proof}
+
+\paragraph{Proof of clauses (c) to (e) of Theorem~\ref{A:LF-Thm1}.}
+
+\begin{proof}[Proof of Theorem~\ref{A:LF-Thm1}\,(c) to (e)]
+Write $\mathrm{Good}=\mathrm{Good}_{N_g,A_g}$ and let $h_{\rm Good}$ be its hitting map (Lemma~\ref{A:LF-Lem9}(b)).
+
+\emph{Step 0 (the probability-one event).} Fix the event of probability one on which all of the
+following hold: events are locally finite and infinitely many (Lemma~\ref{A:LL-FactLF}; every Poisson epoch is an event
+and $N(t)\to\infty$), and $\sigma_0<\infty$; the conclusions of Lemma~\ref{A:LF-Lem5} (with Lemma~\ref{A:LF-Lem4}(c) at
+$A=A_g$); $N(t)/t\to\lambda$ and $\frac1t\sum_{l\le N(t)}(T_l-1)\to\lambda E[T-1]$ (strong law); and the two
+applications of Lemma~\ref{A:TS-LemM} in Step 3.
+
+\emph{Step 1 (clauses (a) and (b)).} These are conclusions of Lemma~\ref{A:LF-Lem5}.
+
+\emph{Step 2 (attempts at a positive rate).} Let $\theta'_0=h_{\rm Good}(0)$ and $\theta'_{k+1}=h_{\rm Good}(\theta'_k+
+s'_g)$ ($h_{\rm Good}(\infty)=\infty$).
+\begin{itemize}
+\item By Lemma~\ref{A:LF-Lem9}(c) and induction on $k$, every $\theta'_k$ is a stopping time ($\theta'_k+s'_g$ is one).
+  By Lemma~\ref{A:LF-Lem9}(b), $\theta'_k\in\mathrm{Good}$ on $\{\theta'_k<\infty\}$.
+\item By Lemma~\ref{A:LF-Lem5}, $|\mathrm{Good}\cap[0,t]|\to\infty$, so Good is unbounded. Hence $\theta'_0<\infty$,
+  and if $\theta'_k<\infty$ then $\mathrm{Good}\cap[\theta'_k+s'_g,\infty)\ne\emptyset$ and $\theta'_{k+1}<\infty$. So
+  every $\theta'_k$ is finite.
+\item Let $J'(t)=\#\{k\ge0:\theta'_k\le t\}$. Since $\theta'_{k+1}\ge\theta'_k+s'_g$, $J'(t)\le1+t/s'_g$.
+\end{itemize}
+\emph{Claim:} $|\mathrm{Good}\cap[0,t]|\le s'_gJ'(t)$. Let $u\in\mathrm{Good}\cap[0,t]$. Then $\theta'_0\le u$. Let $k$
+be the largest index with $\theta'_k\le u$; it exists, since $\theta'_k\ge\theta'_0+ks'_g$. If $u\ge\theta'_k+s'_g$,
+then $u$ lies in $\mathrm{Good}\cap[\theta'_k+s'_g,\infty)$, so $\theta'_{k+1}\le u$, against the choice of $k$. So
+$u\in[\theta'_k,\theta'_k+s'_g)$, and $\mathrm{Good}\cap[0,t]\subseteq\bigcup_{k<J'(t)}[\theta'_k,\theta'_k+s'_g)$.
+With Lemma~\ref{A:LF-Lem5}, $\liminf_tJ'(t)/t\ge\varphi/s'_g$, and $J'(t)\to\infty$.
+
+\emph{Step 3 (successes).} For $k\ge0$ let $\varepsilon^{(k)}=\inf\{u\ge\theta'_k:n(u)=0\}$. It is a stopping time, and
+$n(\varepsilon^{(k)})=0$ when it is finite. Let $Q^E_k=\{\varepsilon^{(k)}\le\theta'_k+s_g\}\in\mathcal
+F_{\varepsilon^{(k)}}$. Lemma~\ref{A:LF-Lem10} with $N=N_g$ and $A=A_g$ (so $r=r_g$, $s=s_g$ and $\delta_E(N_g,A_g)=
+\delta_E$), at $\tau=\theta'_k$, where $\mathcal G_\tau=\{\theta'_k<\infty\}$ by Step 2, gives $P(Q^E_k\mid\mathcal
+F_{\theta'_k})\ge\delta_E$ almost surely. Define
+\[
+\begin{aligned}
+E_k&=\{\exists v\in[\theta'_k,\theta'_k+s_g]:\ n(u)=0\ \forall u\in[v,v+1]\},\\
+H_k&=\{\text{some follow-up is admitted with a hit}\\
+&\qquad\text{at a time in }(\theta'_k,\theta'_k+s'_g]\}.
+\end{aligned}
+\]
+$E_k$ is determined by the path up to $\theta'_k+s_g+1$ and $H_k$ by the path up to $\theta'_k+s'_g$. Since
+$\theta'_{k+1}\ge\theta'_k+s'_g>\theta'_k+s_g+1$, both lie in $\mathcal F_{\theta'_{k+1}}$.
+
+\emph{The event $E_k$.} Write $\varepsilon=\varepsilon^{(k)}$. On $Q^E_k$, $n(\varepsilon)=0$ and $\varepsilon\ge
+\theta'_k\ge t_*\ge t_B$. If $\Pi_\varepsilon$ has no epoch in $(0,1]$, then no event occurs in $(\varepsilon,
+\varepsilon+1]$: there is no arrival (no Poisson epoch, no burst after $t_B$), and a send, an admission, a completion or
+an eviction needs a present session. So $n=0$ on $[\varepsilon,\varepsilon+1]$, and $E_k$ holds with $v=\varepsilon$. By
+Lemma~\ref{A:LF-Lem7}(b) at $\varepsilon$ with $y=1$, and since $\mathcal F_{\theta'_k}\subseteq\mathcal F_\varepsilon$
+and $Q^E_k\in\mathcal F_\varepsilon$,
+\[
+\begin{aligned}
+&P(E_k\mid\mathcal F_{\theta'_k})\\
+&\ge E\big[\mathbf 1_{Q^E_k}P(\Pi_\varepsilon\text{ has no epoch in }(0,1]\mid\mathcal F_\varepsilon)\mid\mathcal
+F_{\theta'_k}\big]\\
+&\ge e^{-\lambda}P(Q^E_k\mid\mathcal F_{\theta'_k})\ge e^{-\lambda}\delta_E .
+\end{aligned}
+\]
+
+\emph{The event $H_k$} (if $G_2>0$). Apply Lemma~\ref{A:LF-Lem11} at $\varepsilon$ with $r_0=r_g$, for which
+$p_0=P(Z\le r_g)\ge\frac12$ by Lemma~\ref{A:LF-Lem8}(a), so that $\delta_H(r_g)\ge\delta_H$. On $Q^E_k\cap
+Q_2(\varepsilon)$ we have $\varepsilon<\infty$, $\varepsilon\ge t_B$ and $n(\varepsilon)=0$, so by
+Lemma~\ref{A:LF-Lem11}(b) a follow-up is admitted with a hit at a time in $(\varepsilon,\varepsilon+1+c^m_1/\mu_1+r_g)
+\subseteq(\theta'_k,\theta'_k+s'_g]$, because $\varepsilon\ge\theta'_k$ and $\varepsilon+1+c^m_1/\mu_1+r_g\le\theta'_k+
+s_g+1+c^m_1/\mu_1+r_g<\theta'_k+s'_g$. By Lemma~\ref{A:LF-Lem11}(a),
+\[
+\begin{aligned}
+P(H_k\mid\mathcal F_{\theta'_k})&\ge E\big[\mathbf 1_{Q^E_k}P(Q_2(\varepsilon)\mid\mathcal F_\varepsilon)\mid
+\mathcal F_{\theta'_k}\big]\\
+&\ge\delta_H\,P(Q^E_k\mid\mathcal F_{\theta'_k})\ge\delta_E\delta_H .
+\end{aligned}
+\]
+
+\emph{Lemma~\ref{A:TS-LemM}.} Its hypotheses: $\mathcal G_k=\mathcal F_{\theta'_k}$ is a filtration (the $\theta'_k$
+increase); $\xi_k=\mathbf 1_{E_k}$ (resp.\ $\mathbf 1_{H_k}$) is $\mathcal G_{k+1}$-measurable; $E[\xi_k^2\mid\mathcal
+G_k]\le1$. It gives, almost surely, $\#\{k<k':E_k\}\ge\delta_Ee^{-\lambda}k'-o(k')$ and $\#\{k<k':H_k\}\ge\delta_E
+\delta_Hk'-o(k')$.
+
+\emph{Step 4 (counting, and the conclusions).} For $k\le J'(t)-2$, $\theta'_k+s'_g\le\theta'_{k+1}\le t$. On $E_k$ the
+unit interval $[v,v+1]$ of empty instants lies in $[\theta'_k,\theta'_k+s_g+1]\subseteq[\theta'_k,\theta'_{k+1})\cap
+[0,t]$. On $H_k$ the hit is admitted in $(\theta'_k,\theta'_k+s'_g]\subseteq(\theta'_k,\theta'_{k+1}]\cap[0,t]$. These
+sets are disjoint for distinct $k$, so the empty intervals are disjoint and the hits are distinct follow-ups. Hence
+\[
+\begin{aligned}
+\big|\{u\le t:n(u)=0\}\big|&\ge\#\{k\le J'(t)-2:E_k\},\\
+\mathrm{Hits}(t)&\ge\#\{k\le J'(t)-2:H_k\}.
+\end{aligned}
+\]
+Since $J'(t)\to\infty$ and $\liminf_tJ'(t)/t\ge\varphi/s'_g$, Step 3 gives $\liminf_t\frac1t|\{u\le t:n(u)=0\}|\ge
+\delta_Ee^{-\lambda}\varphi/s'_g=\cemp$ and $\liminf_t\mathrm{Hits}(t)/t\ge\delta_E\delta_H\varphi/s'_g=\chit$. (For
+non-negative quantities, $\liminf_t(x_ty_t)\ge\liminf_tx_t\cdot\liminf_ty_t$, applied to $x_t=\#\{k\le J'(t)-2:E_k\}/
+(J'(t)-1)$ and $y_t=(J'(t)-1)/t$.) The other parts of (c) and (d):
+\begin{itemize}
+\item \emph{(c).} If some busy period were infinite, a request would run at every $u\ge a$ for some $a$; then $n(u)\ge1$
+  there and $|\{u\le t:n(u)=0\}|\le a$, against $\cemp>0$. At an empty instant no request is outstanding, so the set of
+  such instants has lower density at least $\cemp$; it has infinite measure and is unbounded. The system is empty at
+  arbitrarily large times.
+\item \emph{(d).} The follow-ups sent by $t$, with those outstanding in the initial state counted as sent, belong to
+  sessions present at 0 or arrived by $t$; there are at most $(n(0)+B)(K-1)+\sum_{l\le N(t)}(T_l-1)$ of them, so
+  $\limsup_t\mathrm{Fol}_s(t)/t\le\lambda E[T-1]$. A follow-up admitted by $t$ was sent by $t$ or is outstanding in the
+  initial state, so $\mathrm{Fol}_a\le\mathrm{Fol}_s$. Since $\mathrm{Hits}\le\mathrm{Fol}_a$ and $\mathrm{Hits}(t)\to
+  \infty$, the ratios are defined for large $t$, and $\liminf\mathrm{Hits}/\mathrm{Fol}_a\ge\liminf\mathrm{Hits}/
+  \mathrm{Fol}_s\ge\chit/(\lambda E[T-1])$, which is positive since $E[T-1]\ge G_2>0$. Infinitely many follow-ups hit.
+\end{itemize}
+
+\emph{Step 5 (clause (e)).} Here the initial state $\mathbf s$, now including the initial residuals, is a random element
+of a standard Borel space, and the burst times stay deterministic, as clause (e) states. The path is a jointly measurable function
+$\Phi(\mathbf s,\xi)$ of $\mathbf s$ and of the other driving data $\xi$, and $\xi$ is independent of $\mathbf s$: each
+event is a measurable function of the history before it, of $U$ and of the driving data, so the path is a countable
+composition of measurable maps of $(\mathbf s,\xi)$; and the event of each clause is measurable in path space, being
+built by countably many operations from the event sequence and the states $X(u)$ at rational $u$. For each fixed
+$\mathbf s$, clauses (a) to (d) apply (the server's hypotheses hold from every initial state, as (Path) asks; deterministic residuals are a special case of the tool-time clause of
+(K$_{\rm fm}$)), and each clause is a path event of probability one. Its constants do not depend on $\mathbf s$. Fubini
+gives probability one for the random initial state, $P(\Phi(\mathbf s_0,\xi)\in E)=\int P(\Phi(\mathbf s,\xi)\in E)
+\,P_{\mathbf s_0}(d\mathbf s)=1$.
+\end{proof}
+
+\emph{Measurability in Steps 2 and 3.} We use, for stopping times $\sigma$ and $v$, the standard facts
+\citep[see][Ch.~1]{karatzas1991brownian}: (M1) for $B\in\mathcal F_\sigma$, $B\cap\{\sigma\le v\}\in\mathcal F_v$; (M2)
+$\{v<\sigma\}$ and $\{\sigma\le v\}$ lie in $\mathcal F_\sigma\cap\mathcal F_v$, $\sigma\wedge v$ is
+$\mathcal F_v$-measurable, and $\mathcal F_\sigma\subseteq\mathcal F_v$ if $\sigma\le v$; (M3) a right-continuous adapted
+process $Y$ is progressive, so $Y(\sigma)$ is $\mathcal F_\sigma$-measurable on $\{\sigma<\infty\}$. $X$ is right-continuous
+and adapted, and so is $\mathrm{Hits}$, which counts events of the path. We work on the event of Step~0; its
+complement is a null set, and every subset of it lies in every $\mathcal F_t$ by the completion of the filtration. There
+$n$ is constant on each $[\vartheta_m,\vartheta_{m+1})$, and the $\vartheta_m$ are stopping times
+(App.~\ref{A:sub-A6}).
+(i) $\varepsilon^{(k)}$ is $\theta'_k$ on $\{n(\theta'_k)=0\}$ and otherwise the least $\vartheta_j>\theta'_k$ with
+$n(\vartheta_j)=0$, so it is attained when finite, and
+\[
+\begin{aligned}
+\{\varepsilon^{(k)}\le t\}={}&\big(\{\theta'_k\le t\}\cap\{n(\theta'_k)=0\}\big)\\
+&\cup\bigcup_{j\ge1}\big(\{\theta'_k<\vartheta_j\}\cap\{n(\vartheta_j)=0\}\\
+&\qquad\qquad\cap\{\vartheta_j\le t\}\big),
+\end{aligned}
+\]
+which lies in $\mathcal F_t$ by (M1) to (M3). So $\varepsilon^{(k)}$ is a stopping time; the same argument, with $\tau$
+for $\theta'_k$, applies to $\varepsilon_\tau$. $Q^E_k=\{\varepsilon^{(k)}\le\theta'_k+s_g\}$ lies in
+$\mathcal F_{\varepsilon^{(k)}}$ by (M2).
+(ii) Put $\rho=\theta'_k+s_g+1$, a stopping time with $\rho<\theta'_k+s'_g\le\theta'_{k+1}$. $E_k$ holds if and only
+if there are indices $i\le l$ such that $n(\vartheta_m)=0$ for $i\le m\le l$ and $w=\max(\vartheta_i,\theta'_k)+1$
+satisfies $w\le\rho$ and $\vartheta_l\le w<\vartheta_{l+1}$. Indeed, given such indices, $v=w-1$ lies in
+$[\theta'_k,\theta'_k+s_g]$ and $[v,v+1]\subseteq[\vartheta_i,\vartheta_{l+1})$, where $n=0$. Conversely, given $v$, let
+$i$ be the index with $\vartheta_i\le v<\vartheta_{i+1}$; then $w\le v+1\le\rho$, and with $l$ the index with
+$\vartheta_l\le w<\vartheta_{l+1}$ we have $l\ge i$ and $[\vartheta_i,\vartheta_{l}]\subseteq[\vartheta_i,v+1]$, on
+which $n=0$. For fixed $i\le l$, on this event $\vartheta_m\le w\le\rho$ for $m\le l$, so $w$ equals
+$\tilde w=\max(\vartheta_i\wedge\rho,\theta'_k)+1$, which is $\mathcal F_\rho$-measurable by (M2); and the event is the
+intersection of the sets $\{n(\vartheta_m)=0\}\cap\{\vartheta_m\le\rho\}$, $i\le m\le l$ (in $\mathcal F_\rho$ by (M1)
+and (M3)), $\{\tilde w\le\rho\}$, $\{\vartheta_l\wedge\rho\le\tilde w\}$ and
+$\big(\{\tilde w<\rho\}\cap\{\tilde w<\vartheta_{l+1}\wedge\rho\}\big)\cup\big(\{\tilde w=\rho\}\cap\{\rho<
+\vartheta_{l+1}\}\big)$, each in $\mathcal F_\rho$ by (M2). So $E_k$, a countable union of such events, lies in
+$\mathcal F_\rho\subseteq\mathcal F_{\theta'_{k+1}}$.
+(iii) $H_k=\{\mathrm{Hits}(\theta'_k+s'_g)>\mathrm{Hits}(\theta'_k)\}$, and by (M2), (M3) both counts are
+$\mathcal F_{\theta'_k+s'_g}$-measurable; so $H_k\in\mathcal F_{\theta'_k+s'_g}\subseteq\mathcal F_{\theta'_{k+1}}$.
+(iv) $\mathcal C^{\rm p}_d$ and $\underline L_j$ are read from the path up to $d$ and $\vartheta_j$ (Step~1 of the proof
+of Lemma~\ref{A:LF-Lem10}; proof of Lemma~\ref{A:LF-Lem9}(c)).
+
+Lemma~\ref{A:LF-Lem6} is proved after its statement; its proof uses of the process only the construction
+(item~\ref{A:modelK-con} of Definition~\ref{A:modelK}) and Lemma~\ref{A:LL-FactLF}, so it holds for every member of
+the class $\mathfrak X_0$. The measurability fact
+that the hitting times of the age-dependent set Good are stopping times attained when finite is proved in full
+(Lemma~\ref{A:LF-Lem9}).
+

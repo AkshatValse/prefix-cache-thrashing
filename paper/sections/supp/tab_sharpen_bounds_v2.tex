@@ -1,0 +1,36 @@
+\begin{table*}[t]
+\caption{The bounds of Theorem~\ref{SH:thm-keep} (keep mode) in the calibrated model
+(\clause{LIFE2CAL}), unit-rate processor sharing, from the stationary all-hit state; $\tau_1$ is the first
+eviction of a live item, miss or blocked send, $P(\tau_1\le t)\le p+rt$ and $E[\tau_1]\ge(1-p)^2/(2r)$, with
+$(p,r)=(p_{\mathsf W},r_{\mathsf W})$; rates per second,
+times in seconds. Every keep-mode entry is proved (Proposition~\ref{SH:prop-num}; resting on the product form, proved in App.~\ref{PF:sec}):
+$p$ and $r$ are rounded up, lower bounds down, upper bounds up. ``Thm.~\ref{D:LT-ThmL2}'': its
+stationary-start bound on the first miss (text's method, then the lattice value, which
+is computed, not proved), for comparison. ``$Y$ alone'': $(1-P(A^0>\poolM))^2/(2r_{\mathsf O})$, a bound
+on the all-hit network not printed in this version, not on the cached system. From the empty state
+each mean bound is multiplied by $\pi(\varnothing)/(1-p)^2$, with $\pi(\varnothing)\ge$ $7.6{\times}10^{-4}$, $1.4{\times}10^{-4}$, $2.0{\times}10^{-5}$, $1.0{\times}10^{-6}$ at the four rates.
+No entry is an engine statement.}\label{SH:tab}
+\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}rr|rrrrr|lr@{}}
+\toprule
+ & & & & & \multicolumn{2}{c|}{$P(\tau_1\le t)\le$} & & \\
+pool & $\lambda/\lref$ & $p\le$ & $r\le$ & $E[\tau_1]\ge$ & $t=8{,}700$ & $t=28{,}800$ & Thm.~\ref{D:LT-ThmL2} & $Y$ alone\\
+\midrule
+300{,}000 & 1.35 & $8.76{\times}10^{-5}$ & $9.38{\times}10^{-6}$ & 53{,}300 & 0.082 & 0.271 & 5{,}480 & $2.75{\times}10^{8}$\\
+\addlinespace[1pt]
+300{,}000 & 1.65 & $8.60{\times}10^{-4}$ & $8.09{\times}10^{-5}$ & 6{,}170 & 0.705 & 1 & 572 & $6.16{\times}10^{6}$\\
+\addlinespace[1pt]
+300{,}000 & 2 & $7.11{\times}10^{-3}$ & $5.48{\times}10^{-4}$ & 900 & 1 & 1 & 6.7; 80 & 121{,}000\\
+\addlinespace[1pt]
+300{,}000 & 2.5 & $7.34{\times}10^{-2}$ & $3.61{\times}10^{-3}$ & 118 & 1 & 1 & ---; 0.033 & 930\\
+\addlinespace[1pt]
+600{,}000 & 2 & $5.13{\times}10^{-8}$ & $5.27{\times}10^{-9}$ & $9.48{\times}10^{7}$ & $4.59{\times}10^{-5}$ & $1.52{\times}10^{-4}$ & $8.8{\times}10^{6}$; $9.59{\times}10^{6}$ & $2.77{\times}10^{10}$\\
+\addlinespace[1pt]
+600{,}000 & 2.5 & $6.97{\times}10^{-5}$ & $4.19{\times}10^{-6}$ & 119{,}000 & 0.037 & 0.121 & 3{,}120; 6{,}140 & $1.15{\times}10^{6}$\\
+\addlinespace[1pt]
+955{,}757 & 2 & $2.28{\times}10^{-14}$ & $2.35{\times}10^{-15}$ & $2.13{\times}10^{14}$ & $2.05{\times}10^{-11}$ & $6.76{\times}10^{-11}$ & --- & $6.26{\times}10^{16}$\\
+\addlinespace[1pt]
+955{,}757 & 2.5 & $1.50{\times}10^{-8}$ & $8.99{\times}10^{-10}$ & $5.56{\times}10^{8}$ & $7.83{\times}10^{-6}$ & $2.59{\times}10^{-5}$ & --- & $5.39{\times}10^{9}$\\
+\bottomrule
+\end{tabular}
+\end{table*}

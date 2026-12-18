@@ -1,0 +1,19 @@
+{
+ "group": null,
+ "n_arrivals": 5288173,
+ "span_s": 10454390.0,
+ "window_s": 10.0,
+ "n_windows": 1045440,
+ "origin_raw_seconds": 5.0,
+ "inputs": [
+  "BurstGPT_1.csv",
+  "BurstGPT_2.csv"
+ ],
+ "params": {
+  "time_col": "Timestamp",
+  "group_col": null,
+  "time_unit": "s",
+  "reduce_min": false,
+  "filter": null
+ }
+}

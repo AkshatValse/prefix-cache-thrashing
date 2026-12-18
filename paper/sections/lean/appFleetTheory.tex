@@ -1,0 +1,856 @@
+\providecommand{\supp}[1]{\ref*{S-#1}}
+\providecommand{\psref}[1]{\ifcsname r@#1\endcsname\ref{#1}\else\ref{#1}\fi}
+
+\section{Multi-Replica Routing Cascades and Pooled Admission-Cap Theory}\label{FT:sec}
+
+All theorems proved earlier in App.~\ref{app:model}, App.~\ref{app:capproofs} and this appendix are single-replica
+($R=1$) statements. Here we define the multi-replica extension for $R\ge2$ parallel replicas of \modelK{} sharing an
+arrival stream behind a router or external gate, and prove five model results:
+(1)~a pathwise multi-replica miss certificate separating the cold-migration miss penalty from target-replica congestion
+(Lemma~\ref{FT:lem-cert});
+(2)~the necessary fleet work-saving share above the fleet all-miss boundary
+$\Lambda_c:=\lmiss\sum_{r=1}^R\mu_{*,r}$ (Proposition~\ref{FT:prop-work});
+(3)~an uncapped routing dichotomy showing that while proportional sticky routing (and subcritical burst diversion) keeps
+every replica empty a positive fraction of the time below $\Lambda_c$, above $\Lambda_c$ load-oblivious proportional
+sticky and deterministic cyclic/round-robin routing trap all $R$ replicas simultaneously almost surely, whereas an
+uncapped asymmetric pack-and-spill session router recovers from every finite initial and burst state and protects $R-1$
+replicas at every arrival rate $\lambda>0$ (Theorem~\ref{FT:thm-uncapped});
+(4)~pooled free-slot per-replica caps without refusals, achieving the per-replica long-run hit-share bound at every
+$\lambda>0$ and additive weak stability below $\Lambda_B(n_1,\dots,n_R)=\sum_{r=1}^R\lambda_{B,r}(n_r)$ under processor
+sharing and below $R\,\lambda_A(n,\theta)$ on homogeneous fleets for every server obeying (W$_\mu$) and (I), together
+with the operational converse above $\Lambda_{\mathrm{ceil}}(n_1,\dots,n_R)$ (Theorem~\ref{FT:thm-pooled}); and
+(5)~the failure of a single global cap $N_{\mathrm{glob}}$ placed ahead of sticky routing (Proposition~\ref{FT:prop-global}).
+Every statement is about \modelK{}; none is about an engine.
+
+\subsection{Multi-replica model and necessary fleet bounds}\label{FT:sec-model}
+
+Fix an integer $R\ge2$ and pools $\poolM_1,\dots,\poolM_R\ge\Emax$. Single-replica quantities ($2\le K<\infty$, turn
+counts $T_j\in\{1,\dots,K\}$, $G_k=P(T\ge k)$, $h_\kappa=P(T=\kappa\mid T\ge\kappa)$, $\bar h=\max_{\kappa<K}h_\kappa$,
+reservations $e_{j,k}$ and items $x_{j,k}$ obeying (H1) and (H2) with
+$0<e_{\min}\le e_{j,1}\le\dots\le e_{j,K}\le\Emax\le\min_r\poolM_r$ and $0<x_{\min}\le x_{j,k}\le e_{j,k}$, costs
+$0<c^h_k\le c^m_k$ with $c^h_1=c^m_1$, $\Delta_k=c^m_k-c^h_k$ for $k\ge2$, $c_{\min}=\min_kc^h_k$,
+$W_m=\sum_{k=1}^KG_kc^m_k=1/\lmiss$, $W_h=c^m_1+\sum_{k=2}^KG_kc^h_k$, $\Wmax=\sum_{k=1}^Kc^m_k$,
+$D=E[T-1]\bar z$) are those of Definition~\ref{A:modelK} and App.~\ref{appN:setting}.
+
+\begin{definition}[Multi-replica lossless controls $\mathfrak L^{(R)}$]\label{FT:def-L}
+An $R$-replica process belongs to $\mathfrak L^{(R)}$ if it satisfies:
+\begin{enumerate}[label=(FL\arabic*),ref=(FL\arabic*),leftmargin=*,itemsep=1pt]
+\item\label{FT:FL1} \emph{Driving data.} Fresh sessions arrive at the epochs of a Poisson($\lambda$) process ($\lambda>0$),
+numbered $m=1,2,\dots$ in arrival order, with $N(t)$ epochs in $(0,t]$; in addition there are $B<\infty$ deterministic
+burst sessions $b_1,\dots,b_B$ at deterministic times $\le t_B$ ($t_B=0$ if $B=0$), and $N_0<\infty$ deterministic
+initial sessions $\iota_1,\dots,\iota_{N_0}$ (carrying given target replicas whenever pre-assigned). Fresh turn counts
+$(T_m)_{m\ge1}$ are i.i.d.\ in $\{1,\dots,K\}$; fresh size vectors $((e_{m,k},x_{m,k})_{k\le K})_{m\ge1}$ are i.i.d.\
+obeying (H1) and (H2), while initial and burst turn counts and size vectors are given and obey (H1) and (H2); post-$0$
+tool times $(Z_c)_{c\in\mathcal C\setminus\mathcal C_0}$ are finite almost surely (under (K$_{\rm fm}$), i.i.d.\ of law
+$P_Z$ with $\bar z=EZ<\infty$, independent of the almost surely finite initial residuals $(Z_c)_{c\in\mathcal C_0}$,
+whose per-replica subvectors $((Z_c)_{c\in\mathcal C_{0,r}})_{r=1}^R$ are mutually independent); system randomness
+$U=(U_G,U_1,\dots,U_R)$ has mutually independent components; and the five families (Poisson epochs, turn counts, size
+vectors, tool times, and $U$) are mutually independent ((P5)).
+\item\label{FT:FL2} \emph{Control and routing without refusal.} No session is refused: every session stays present from
+its arrival (time~$0$ for initial sessions) until its final turn $(j,T_j)$ completes. Each turn $(j,k)$ ($1\le k\le T_j$),
+if sent, has a send time $S_{j,k}$ and a target replica $r(j,k)\in\{1,\dots,R\}$ satisfying
+$S_{j,1}\ge\mathrm{arrival}(j)$ and $S_{j,k+1}\ge L_{j,k}+Z_{j,k}$ for $k<T_j$, where $L_{j,k}>A_{j,k}\ge S_{j,k}$ are
+its completion and pool-admission times on replica $r(j,k)$. A session has at most one outstanding (sent, not completed)
+request across the fleet, and holds no request and no item before $S_{j,1}$. Under \emph{session-sticky routing},
+$r(j,k)=r(j,1)$ for all $k\le T_j$.
+\item\label{FT:FL3} \emph{Per-replica engine rules and initial consistency.} Events at equal timestamps are ordered by a
+fixed total event order on the path respecting $S_{j,k}<A_{j,k}<L_{j,k}<S_{j,k+1}$. Each replica $r\in\{1,\dots,R\}$ has
+pool $\poolM_r\ge\Emax$ and its own send-event order $\prec_r$ on requests routed to $r$ (initial waiting and running
+requests on $r$ carry a given order preceding all later sends to $r$, and satisfy (IS) on $r$; each pre-$0$ completed
+turn $(i,k')$ of an initial session had at most one historical replica $r(i,k')\in\{1,\dots,R\}$, and at $t=0$ an
+initial idle item of $i$ tagged with turn $k'$ can reside only on $r(i,k')$ with recency before~$0$). At every event
+state each replica $r$ holds the reservations $e_q$ of requests running on $r$ and at most one idle item per session on
+$r$, tagged with the turn index $k$ that produced it and its insertion event on $r$ as recency, obeying
+$\sum_{q\ \text{running on }r}e_q+\sum_{\text{idle on }r}x\le\poolM_r$ ((Inv$_r$)). Pool admission on $r$ is FCFS
+without skipping in $\prec_r$. At the admission on $r$ of $q=(j,k)$: if $j$ holds a resident idle item on $r$, that item
+is removed from $r$'s idle set; $q$ \emph{hits} if and only if $k\ge2$ and that removed item was produced by turn $k-1$
+of $j$ (whole-context match; turn~$1$ always misses); then idle items on $r$ are evicted in increasing recency on $r$
+until (Inv$_r$) holds with $e_q$ added. At the completion of $(j,k)$ on $r$ (every $k$ in keep mode; $k<T_j$ in free
+mode), turn $k$'s item of size $x_{j,k}$ is inserted idle into $r$'s pool. Idle items are never refreshed.
+\item\label{FT:FL4} \emph{Work and rates.} Work rule (C): on replica $r$, an admitted request $q=(j,k)$ receives work
+$w_q=c^h_k$ on a hit and $w_q=c^m_k$ on a miss, served at rate $\sigma_{r,q}(t)\ge0$ while running on $r$ (and $0$
+otherwise) with replica total rate $\sigma_r(t)=\sum_q\sigma_{r,q}(t)\le\mu_{*,r}$ ($0<\mu_{*,r}<\infty$), completing
+when received service reaches $w_q$.
+\item\label{FT:FL5} \emph{Paths.} Almost surely finitely many events occur in bounded time; for every $(j,k)$, all event
+times, target replicas, admissions, hit decisions and completions, together with the events $\{(j,k)\text{ is sent}\}$
+and $\{(j,k)\text{ has a fleet-good send}\}$ (defined below), are measurable.
+\end{enumerate}
+\end{definition}
+
+\begin{remark}[Reduction to Definition~\ref{A:modelK} under session-sticky execution]\label{FT:rem-sticky}
+Under \ref{FT:FL3}, any prior resident idle item of $j$ on $r$ is removed when $(j,k)$ is admitted on $r$, and $j$ cannot
+complete another turn while $(j,k)$ runs (\ref{FT:FL2}), so $j$ holds at most one idle item on $r$. When
+$r(j,k)=r(j,1)$ for all $k\le T_j$ (and matches any pre-$0$ historical replica of $j$), session $j$ ever visits at most
+one replica $r$, any resident idle item of $j$ on $r$ at the admission of $(j,k+1)$ was necessarily produced by $(j,k)$
+on $r$, and the hit rule in \ref{FT:FL3} coincides with items~\ref{A:modelK-item} to~\ref{A:modelK-lru} of
+Definition~\ref{A:modelK}.
+\end{remark}
+
+For a replica $r$ and an event state $S^-$, write $\outreq_r(S^-)$ for the number of requests outstanding (waiting or
+running) on replica $r$ in $S^-$, $\mathrm{Out}_{r,-i}(S^-)$ for those belonging to sessions $j\ne i$,
+$\mathrm{Out}_{r,\mathrm{nf},-i}(S^-)$ for the non-final subset, and
+$L_{\poolM_r}:=\lfloor(\poolM_r-x_{\min})/x_{\min}\rfloor$.
+
+\begin{lemma}[Multi-replica miss certificate and cold-migration penalty]\label{FT:lem-cert}
+Assume \ref{FT:FL1}--\ref{FT:FL3} and \ref{FT:FL5}. On every locally finite path, let $q=(i,k+1)$ ($k\ge1$) be a
+follow-up sent at an event $S\ge0$ to replica $r=r(i,k+1)$ whose previous turn $(i,k)$ completed at an event $L\le S$ on
+replica $r_{\mathrm{prev}}=r(i,k)$ (or, if $(i,k)$ completed before time~$0$, had pre-$0$ replica
+$r_{\mathrm{prev}}=r(i,k)$).
+\begin{enumerate}[label=(\alph*),ref=(\alph*),leftmargin=*,itemsep=1pt]
+\item\label{FT:cert-mig} \emph{(Cold migration.)} If $r\ne r_{\mathrm{prev}}$, then $q$ misses on replica $r$ in either
+retention mode and receives miss work $c^m_{k+1}=c^h_{k+1}+\Delta_{k+1}$.
+\item\label{FT:cert-cong} \emph{(Congestion on the target replica.)} Suppose $r=r_{\mathrm{prev}}$. In keep mode, if
+$\sum_{p\in\mathrm{Out}_{r,-i}(S^-)}x_p+x_{i,k}>\poolM_r$, then $q$ misses on $r$; in free mode, the same holds with
+$\mathrm{Out}_{r,\mathrm{nf},-i}(S^-)$.
+\item\label{FT:cert-unif} \emph{(Uniform fleet miss threshold, keep mode.)} Put
+$B_{\max}:=\max_{1\le j\le R}(L_{\poolM_j}+1)$. In keep mode, if $\min_{1\le j\le R}\outreq_j(S^-)\ge B_{\max}$, then
+$q$ misses for every target replica $r\in\{1,\dots,R\}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\ref{FT:cert-mig} By \ref{FT:FL3}, an item produced by turn $k$ of session $i$ can enter a pool only at the completion of
+$(i,k)$ on $r_{\mathrm{prev}}$ (or initially at $t=0$ on $r_{\mathrm{prev}}$), never on $r\ne r_{\mathrm{prev}}$. Thus
+replica $r$ holds no turn-$k$ item of $i$ when $q$ is admitted on $r$, so $q$ misses.
+
+\ref{FT:cert-cong} Suppose $r=r_{\mathrm{prev}}$ and $q$ hits at its admission $A$ on $r$. Then turn $k$'s item $s_i$ of
+size $x_{i,k}$ was present idle on $r$ after $L$ (or at $t=0$ with recency before~$0$), stays idle on $r$ throughout
+$(L,A)$, and is resident just before $A$. Take any $p\in\mathrm{Out}_{r,-i}(S^-)$ (free mode:
+$p\in\mathrm{Out}_{r,\mathrm{nf},-i}(S^-)$) belonging to $j\ne i$. Because $p$ is outstanding on $r$ in $S^-$,
+$p\prec_r q$, so FCFS without skipping on $r$ admits $p$ before $A$. Just before $A$, either $p$ still runs on $r$
+(holding reservation $e_p\ge x_p$ by (H2)), or $p$ completed on $r$ at an event $u$ between $S$ and $A$ (hence after the
+insertion of $s_i$), inserting an idle item of $j$ of size $x_p$ on $r$ more recent than $s_i$. That item cannot be
+evicted by LRU on $r$ before $A$ without first evicting $s_i$, nor removed by a later admission of $j$ on $r$ before $A$
+(since $j$ sends its next request only after $u$, hence $\succ_r q$, admitted after $A$). Distinct sessions $j\ne i$
+hold distinct objects on $r$ just before $A$, all distinct from $s_i$, so (Inv$_r$) gives $\sum_px_p+x_{i,k}\le\poolM_r$.
+
+\ref{FT:cert-unif} If $r\ne r_{\mathrm{prev}}$, $q$ misses by~\ref{FT:cert-mig}. If $r=r_{\mathrm{prev}}$, session $i$
+has no outstanding request in $S^-$ (\ref{FT:FL2}, \ref{FT:FL3}), so
+$|\mathrm{Out}_{r,-i}(S^-)|=\outreq_r(S^-)\ge L_{\poolM_r}+1>(\poolM_r-x_{\min})/x_{\min}$. By (H2),
+$\sum_{p\in\mathrm{Out}_{r,-i}(S^-)}x_p+x_{i,k}\ge(L_{\poolM_r}+1)x_{\min}+x_{\min}>\poolM_r$, and~\ref{FT:cert-cong}
+gives a miss.
+\end{proof}
+
+Call a send $S$ of a follow-up $q=(i,k+1)$ in $\mathfrak L^{(R)}$ \emph{fleet-good} if $r(i,k+1)=r(i,k)=:r$ and
+$\sum_{p\in\mathrm{Out}_{r,-i}(S^-)}x_p+x_{i,k}\le\poolM_r$ in keep mode (with $\mathrm{Out}_{r,\mathrm{nf},-i}(S^-)$ in
+free mode). By Lemma~\ref{FT:lem-cert}\ref{FT:cert-mig}--\ref{FT:cert-cong}, every follow-up sent at an event that hits
+had a fleet-good send. Write $Q_{\mathrm{fleet}}(t)$ for the number of fresh sessions arrived in $(0,t]$ whose final turn
+has not completed by $t$, $\mu_{*,\mathrm{tot}}:=\sum_{r=1}^R\mu_{*,r}$, and
+$\Lambda_c:=\mu_{*,\mathrm{tot}}\lmiss=\mu_{*,\mathrm{tot}}/W_m$.
+
+\begin{proposition}[Necessary fleet work-saving share]\label{FT:prop-work}
+Assume \ref{FT:FL1}--\ref{FT:FL5} with (K$_{\rm fm}$), in either retention mode.
+\begin{enumerate}[label=(\alph*),ref=(\alph*),leftmargin=*,itemsep=1pt]
+\item\label{FT:work-overload} If $\lambda>\mu_{*,\mathrm{tot}}/W_h$, then almost surely
+$\liminf_{t\to\infty}Q_{\mathrm{fleet}}(t)/t\ge(\lambda W_h-\mu_{*,\mathrm{tot}})/\Wmax>0$.
+\item\label{FT:work-save} Suppose $\lambda>\Lambda_c$ and there is an event $\Omega_{\mathrm{St}}$ with
+$P(\Omega_{\mathrm{St}})>0$ on which $Q_{\mathrm{fleet}}(t_i)/t_i\to0$ along some random times $t_i\to\infty$. Then
+$W_h<W_m$ and $\lambda\le\mu_{*,\mathrm{tot}}/W_h$, and almost surely on $\Omega_{\mathrm{St}}$, with $\mathrm{Hit}(t)$
+and $\mathrm{Good}(t)$ the sets of follow-ups of fresh sessions $m\le N(t)$ sent at events in $(0,t]$ that hit,
+respectively have fleet-good sends, and $\mathrm{Pot}(t):=\sum_{m=1}^{N(t)}\sum_{k=2}^{T_m}\Delta_k$,
+\begin{multline*}
+\liminf_{i\to\infty}\frac{\sum_{q\in\mathrm{Good}(t_i)}\Delta_q}{\mathrm{Pot}(t_i)}\\
+\ge\ \liminf_{i\to\infty}\frac{\sum_{q\in\mathrm{Hit}(t_i)}\Delta_q}{\mathrm{Pot}(t_i)}\\
+\ge\ h^*_{\mathrm{fleet}}(\lambda):=\frac{1-\Lambda_c/\lambda}{1-W_h/W_m}.
+\end{multline*}
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For each fresh session $m\ge1$, put $W^m_m=\sum_{k=1}^{T_m}c^m_k\le\Wmax$, $W^h_m=c^m_1+\sum_{k=2}^{T_m}c^h_k\le\Wmax$,
+and $P_m=W^m_m-W^h_m=\sum_{k=2}^{T_m}\Delta_k$. By \ref{FT:FL1}, $(W^m_m,W^h_m,P_m)_{m\ge1}$ are i.i.d.\ with means
+$(W_m,W_h,W_m-W_h)$ independent of $(N(t))_{t\ge0}$, so $N(t)/t\to\lambda$, $t^{-1}\sum_{m=1}^{N(t)}W^h_m\to\lambda W_h$,
+$t^{-1}\sum_{m=1}^{N(t)}W^m_m\to\lambda W_m$, and $\mathrm{Pot}(t)/t\to\lambda(W_m-W_h)$ almost surely. Total fleet
+service in $[0,t]$ is $\sum_{r=1}^R\int_0^t\sigma_r(u)\,du\le\mu_{*,\mathrm{tot}}t$ (\ref{FT:FL4}), while every fresh
+session $m\le N(t)$ ended by $t$ received service
+$W^m_m-\sum_{k=2}^{T_m}\Delta_k\mathbf 1\{(m,k)\text{ hits}\}\ge W^h_m$, and at most $Q_{\mathrm{fleet}}(t)$ fresh
+sessions $m\le N(t)$ have not ended by $t$.
+
+\ref{FT:work-overload} Summing $W^h_m$ over ended fresh sessions gives
+$\sum_{m=1}^{N(t)}W^h_m-\Wmax Q_{\mathrm{fleet}}(t)\le\mu_{*,\mathrm{tot}}t$; dividing by $t$ yields the claim.
+
+\ref{FT:work-save} Every fresh session arrives after time~$0$, so all its turns that hit by $t$ are sent at events in
+$(0,t]$; Lemma~\ref{FT:lem-cert}\ref{FT:cert-mig}--\ref{FT:cert-cong} gives $\mathrm{Hit}(t)\subseteq\mathrm{Good}(t)$ in
+both modes. Summing actual work over ended fresh sessions $m\le N(t)$ gives
+$\sum_{m=1}^{N(t)}W^m_m-\Wmax Q_{\mathrm{fleet}}(t)-\sum_{q\in\mathrm{Hit}(t)}\Delta_q\le\mu_{*,\mathrm{tot}}t$.
+Since $P(\Omega_{\mathrm{St}})>0$, evaluating on $\Omega_{\mathrm{St}}$ outside the SLLN null set along $t_i\to\infty$
+gives $\liminf_{i\to\infty}t_i^{-1}\sum_{q\in\mathrm{Hit}(t_i)}\Delta_q\ge\lambda W_m-\mu_{*,\mathrm{tot}}>0$. Because
+$\sum_{q\in\mathrm{Hit}(t_i)}\Delta_q\le\mathrm{Pot}(t_i)$ and
+$t_i^{-1}\mathrm{Pot}(t_i)\to\lambda(W_m-W_h)$, we obtain $\lambda(W_m-W_h)\ge\lambda W_m-\mu_{*,\mathrm{tot}}>0$, hence
+$W_h<W_m$ and $\lambda\le\mu_{*,\mathrm{tot}}/W_h$; dividing by $\mathrm{Pot}(t_i)$ yields the display.
+\end{proof}
+
+\subsection{Fleet record gates and per-replica strong laws}\label{FT:sec-rg}
+
+To treat both uncapped pack-and-spill routing and pooled per-replica caps in one framework, we extend the record-gate
+class $\mathfrak Y$ of Definition~\ref{GB:def} to $R$ parallel replicas with processor-sharing speeds
+$\mu_{*,1},\dots,\mu_{*,R}>0$.
+
+\paragraph{Per-replica processor sharing at speed $\mu_{*,r}$.}
+Assume on each replica $r\in\{1,\dots,R\}$ the data of \ref{appS:H5} and \ref{appS:H6} (App.~\ref{appS:setting}), except
+that replica $r$ has pool $\poolM_r\ge\Emax$ and runs greedy FCFS pool admission with processor sharing at total speed
+$\mu_{*,r}>0$: while $m\ge1$ requests run on $r$, each receives service at rate $\mu_{*,r}/m$ (unit-rate processor
+sharing is $\mu_{*,r}=1$). By unit rescaling (Lemma~\ref{A:UI-Lem0p}), replica $r$ has the exact sample paths of a
+unit-rate processor-sharing replica with rescaled costs $c^{(r),m}_k:=c^m_k/\mu_{*,r}$, $c^{(r),h}_k:=c^h_k/\mu_{*,r}$,
+$c_{\min}^{(r)}:=c_{\min}/\mu_{*,r}$ and $\Delta_k^{(r)}:=\Delta_k/\mu_{*,r}$. Write
+$\rho_{k,r}(n):=\poolM_r-(n-1)\Emax-x_k$ for the room on replica $r$ at cap $n\ge1$. Recall from App.~\ref{appS:window}
+and Theorem~\ref{appS:thm-ps} that $\tau_n(\cdot)$, $u_K(\theta)$ and the miss-share bound
+\begin{multline*}
+\varepsilon_n^{(r)}(\theta):=\frac{1}{E[T-1]}\Big((n-1)G_Ku_K(\theta)\\
++\sum_{k=1}^{K-1}G_{k+1}\,\tau_n\big(\rho_{k,r}(n)-\bar e_1\theta_k\big)\Big)
+\end{multline*}
+($\theta\in\{0,\dots,n-1\}^{K-1}$) depend only on $\poolM_r$, $(e_k,x_k)$, the law of $T$ and $n$, not on $\mu_{*,r}$,
+the costs or $\bar z$. With unscaled costs $(c^m_k,c^h_k)$ and $w_K(\theta)=\max\{\Delta_{k+1}/(\theta_k+1):\theta_k<n-1\}$,
+put
+\begin{multline*}
+\bar m_n^{(r)}(\theta):=(n-1)G_Kw_K(\theta)\\
++\sum_{k=1}^{K-1}G_{k+1}\Delta_{k+1}\,\tau_n\big(\rho_{k,r}(n)-\bar e_1\theta_k\big),
+\end{multline*}
+let $\beta_n^{(r)}:=E[m^{*,(r)}]\in[1,n]$ be the constant of Eq.~\eqref{appC1:beta} computed with
+$c_{\min}^{(r)}=c_{\min}/\mu_{*,r}$ (so $\beta_n^{(r)}=\beta_n$ when $\mu_{*,r}=1$), put
+$m_{*,n}^{(r)}:=\min_{\theta\in\{0,\dots,n-1\}^{K-1}}\bar m_n^{(r)}(\theta)$, and define replica $r$'s certified
+processor-sharing rate
+\begin{equation}\label{FT:eq-lambdaBr}
+\lambda_{B,r}(n):=\left(\frac{W_h+m_{*,n}^{(r)}}{\mu_{*,r}}+\frac{D}{n\,\beta_n^{(r)}}\right)^{-1},
+\end{equation}
+which equals $\lambda_B(n)$ of Theorem~\ref{appS:thm-ps} when $\mu_{*,r}=1$.
+
+\begin{definition}[Fleet record gates; $\mathfrak Y^{(R)}$ and $\mathfrak Y^{(R)}_{n_1,\dots,n_R}$]\label{FT:def-rg}
+Keep the driving data of \ref{appS:H5}, \ref{appS:H6} (Poisson($\lambda$) fresh arrivals, random-count sessions;
+$B<\infty$ deterministic bursts and $N_0<\infty$ initial sessions, given-count sessions; i.i.d.\ $\mathrm{Exp}(\bar z)$
+tool times, initial residuals included; sizes and costs by turn index with $e_\kappa\le\bar e_1+g(\kappa-1)$,
+$\bar x_k=x_k$, $\bar h<1$, $G_2>0$; gate randomness $U_G$ independent of the five families of (P5)). Build an
+$R$-replica process by:
+\begin{enumerate}[label=(FRG\arabic*),ref=(FRG\arabic*),leftmargin=*,itemsep=1pt]
+\item\label{FT:FRG1} \emph{Phases.} A session is \emph{waiting} from its arrival ($0$ if initially waiting) until the
+gate refuses it or admits it to some replica $r\in\{1,\dots,R\}$, and \emph{active on $r$} from its admission to $r$ ($0$
+if initially active on $r$) until its final turn completes on $r$. Write $\mathrm{Act}_r$ for the set of sessions active
+on $r$ and $a_r:=|\mathrm{Act}_r|$ for its count. A refused session leaves for good, sends nothing and holds no item; a
+waiting session has no request and no item. The initial state has finitely many waiting sessions and finitely many active
+sessions on each replica $r$, obeying (IS) on each $r$.
+\item\label{FT:FRG2} \emph{Session-sticky execution after admission.} At its admission to replica $r$, a session sends
+turn~$1$ to $r$; turn $k+1$ ($k<T_j$) is sent to $r$ at the end $L_{j,k}+Z_{j,k}$ of its tool call. Once admitted to $r$,
+a session is never paused, parked, migrated or removed by the gate, which does nothing to $r$'s pool. Replica $r$ runs
+greedy FCFS pool admission, LRU on demand with no refresh, keep or free mode, and processor sharing at speed
+$\mu_{*,r}>0$.
+\item\label{FT:FRG3} \emph{Fleet events and blind records.} A \emph{fleet event} is an arrival (fresh or burst), the end
+of a tool call on some replica $r$, the completion of a request on some replica $r$, or a \emph{gate action}: the refusal
+of one waiting session, or the admission of one waiting session to a named replica $r\in\{1,\dots,R\}$. Pool admissions
+on $r$ (with their hit decisions and evictions) occur at the same instant as the send or completion on $r$ that triggers
+them, as in App.~\ref{appS:blind}. The \emph{fleet blind record} of an event is its time, its kind, the session, the
+replica $r$ (for a replica event or an admission to $r$), for a completion the turn index and whether it is final, and
+for a gate action whether it refuses or admits to $r$. Let $\mathfrak B^{(R)}_\nu$ be the $P$-completion of the
+$\sigma$-field generated by $U_G$ and the first $\nu$ fleet blind records ($\mathfrak B^{(R)}_0$ the $P$-completion of
+$\sigma(U_G)$), let $t_\nu$ be the time of event $\nu$ ($t_0=0$), and let $X(u)$ be the state after all fleet events at
+times $\le u$.
+\item\label{FT:FRG4} \emph{The gate reads the records only.} After event $\nu$, the gate fixes a candidate delay
+$c^G_\nu\in[0,\infty]$ ($\infty$ when nobody waits) and, if finite, the refusal of a waiting session or its admission to
+some $r\in\{1,\dots,R\}$, as a measurable function of $U_G$ and the first $\nu$ fleet blind records defined on every
+history. Each replica $r$ has its deterministic completion candidate delay $c^{(r)}_\nu\in[0,\infty]$ under processor
+sharing at speed $\mu_{*,r}$. Event $\nu+1$ is the earliest of the gate candidate, the $R$ replica completion candidates,
+the next burst, the next Poisson epoch, and the ends of all tool calls in progress across the $R$ replicas, broken at
+equal times by a fixed strict total order (by kind, replica index $1<\dots<R$, and session label) in which a gate
+candidate comes first.
+\end{enumerate}
+$\mathfrak Y^{(R)}$ is the class of processes so built. Given $n_r\in\{1,2,\dots\}\cup\{\infty\}$ ($1\le r\le R$),
+$\mathfrak Y^{(R)}_{n_1,\dots,n_R}\subseteq\mathfrak Y^{(R)}$ is the subclass in which, for every $r$ with $n_r<\infty$,
+the initial state has $a_r(0)\le n_r$ and the gate never fixes an admission to replica $r$ after an event state with
+$a_r=n_r$ (so $a_r\le n_r$ at every event state; $n_r=\infty$ imposes no bound on replica $r$).
+\end{definition}
+
+As in App.~\ref{GB:sec}, each session generates at most $2K+1$ fleet events, so almost surely finitely many fleet events
+occur in bounded time. ``Record'' in ``fleet record gate'' refers to the fleet blind records of \ref{FT:FRG3} (as in
+App.~\ref{GB:sec}, we never say ``blind gate'', to avoid confusion with the parameter-blind rule of
+Proposition~\ref{appN:prop-blind}). Write $\mathcal T_r$ for the event that from some finite time onward no follow-up
+sent on replica $r$ is admitted with a hit, and $\Omega_{\mathrm{fu},r}$ for the event that infinitely many follow-ups are
+sent on replica $r$.
+
+\begin{lemma}[Fleet blind history and per-replica i.i.d.\ admitted marks]\label{FT:lem-blind}
+Take any member of $\mathfrak Y^{(R)}$.
+\begin{enumerate}[label=(\alph*),ref=(\alph*),leftmargin=*,itemsep=1pt]
+\item\label{FT:blind-state} After event $\nu$, the joint blind state across all $R$ replicas (the waiting set with
+arrival times, and on each replica $r$ the active sessions with turn index, waiting/running status, remaining work or
+tool-call status, plus replica $r$'s pool and recency order) and all replica candidate delays
+$c^{(1)}_\nu,\dots,c^{(R)}_\nu$ are functions of the initial state and the first $\nu$ fleet blind records.
+\item\label{FT:blind-law} For every $\nu\ge0$ (and at every $(\mathfrak B^{(R)}_\nu)$-stopping index $\hat\nu$ on
+$\{\hat\nu<\infty\}$), conditionally on $\mathfrak B^{(R)}_\nu$: (i)~the residuals at $t_\nu$ of all tool calls in
+progress across all $R$ replicas are i.i.d.\ $\mathrm{Exp}(\bar z)$; (ii)~the tool times of all tool calls starting after
+event $\nu$ are i.i.d.\ $\mathrm{Exp}(\bar z)$; (iii)~the Poisson epochs after $t_\nu$, shifted by $-t_\nu$, form a
+Poisson($\lambda$) process; (iv)~the turn counts of all random-count sessions not yet ended (active on any replica,
+waiting, refused, or not yet arrived) are independent, with $T_j$ having the law of $T$ given $T>\kappa$ when $j$ has
+completed $\kappa\ge0$ turns; and families (i)--(iv) are mutually independent.
+\item\label{FT:blind-marks} Fix any replica $r\in\{1,\dots,R\}$. Let $j_{r,1},j_{r,2},\dots$ be the random-count sessions
+admitted to replica $r$ in the order of their gate admissions to $r$, and $\alpha_r\le\infty$ their total number. Pad
+$(\Xi_{r,a})_{a\ge1}$ by $\Xi_{r,a}:=(T_{j_{r,a}},(Z_{j_{r,a},k})_{k<K})$ for $a\le\alpha_r$ and independent i.i.d.\
+copies $\Xi^\circ_{r,a}$ of $(T,(Z_k)_{k<K})$ for $a>\alpha_r$. Then $(\Xi_{r,a})_{a\ge1}$ is i.i.d.\ with the law of
+$(T,(Z_k)_{k<K})$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\ref{FT:blind-state} Induction on $\nu$, as in Lemma~\ref{GB:lem-path}\ref{GB:path-a}, with the replica tag $r$ updating
+only replica $r$ at an admission to $r$, tool-call end on $r$ or completion on $r$, while between events remaining works
+on each $r$ decrease at $\mu_{*,r}/|\mathrm{Run}_r|$.
+
+\ref{FT:blind-law} Induction on $\nu$, as in Lemma~\ref{GB:lem-blind}: at $\nu=0$, $U_G$ is independent of the driving
+data; at step $\nu\to\nu+1$, the delay to event $\nu+1$ is $\min(c_\nu,X)$ where
+$c_\nu=\min(c^G_\nu,c^{(1)}_\nu,\dots,c^{(R)}_\nu,\text{next burst}-t_\nu)$ is $\mathfrak B^{(R)}_\nu$-measurable
+by~\ref{FT:blind-state} and \ref{FT:FRG4}, and $X$ consists of the independent exponential residuals of all tool calls in
+progress across all $R$ replicas and the Poisson arrival gap in progress. Conditioning on the minimum and minimizer
+preserves independent exponential excesses (the elementary fact of Lemma~\ref{appS:lem-blind}); a gate admission to any
+$r$ or refusal reads no mark ($T_j$ stays at $\kappa=0$ in family~(iv)) and starts or stops no exponential clock, while a
+completion on any $r$ updates only that session's $\kappa$ and starts at most one fresh tool call from family~(ii). The
+stopping-index statement decomposes over $\{\hat\nu=\nu\}\in\mathfrak B^{(R)}_\nu$.
+
+\ref{FT:blind-marks} Let $\mathfrak B^{(R)'}_\nu$ be generated by $\mathfrak B^{(R)}_\nu$ and the full marks
+$(T_j,(Z_{j,k})_{k<K})$ of all random-count sessions admitted to \emph{any} replica $r'\in\{1,\dots,R\}$ during the first
+$\nu$ fleet events. By the induction of Lemma~\ref{GB:lem-marks}, given $\mathfrak B^{(R)'}_\nu$: (a)~tool residuals and
+future tool times of given-count sessions are i.i.d.\ $\mathrm{Exp}(\bar z)$; (b)~Poisson epochs after $t_\nu$ form a
+Poisson($\lambda$) process; and (c)~the marks of all random-count sessions not yet admitted to any replica by event $\nu$
+are i.i.d.\ copies of $(T,(Z_k)_{k<K})$, with (a), (b), (c) mutually independent (every waiting session has been admitted
+to no replica by \ref{FT:FRG1}, and the candidates of the gate and of all $R$ replicas, as well as tool-call ends and
+finality flags of already-admitted random-count sessions across all $R$ replicas, are $\mathfrak B^{(R)'}_\nu$-measurable).
+Fix replica $r$ and let $\nu_{r,a}$ be the fleet event index admitting $j_{r,a}$ to $r$ ($\infty$ if $a>\alpha_r$). On
+$\{\nu_{r,a}=\nu+1\}$, $\Xi_{r,1},\dots,\Xi_{r,a-1}$ are $\mathfrak B^{(R)'}_\nu$-measurable, while $j_{r,a}$ enters $r$
+from the waiting set and hence belongs to pool~(c) at step $\nu$: given $\mathfrak B^{(R)'}_\nu$ and record $\nu+1$,
+$\Xi_{r,a}$ has the law of $(T,(Z_k)_{k<K})$ independently of $(\Xi_{r,1},\dots,\Xi_{r,a-1})$. Summing over $\nu\ge0$ and
+adding $\{\nu_{r,a}=\infty\}$ completes the induction on $a$.
+\end{proof}
+
+Fix $r\in\{1,\dots,R\}$ and an integer $n\ge1$. For a follow-up $q=(i,k+1)$ sent on replica $r$ whose turn $k$ completed
+at fleet event $L_q$ on $r$ and which is sent at fleet event $S_q$ on $r$, define replica $r$'s window counts
+$(N_q,N^{\rm ent}_q,Y_q,E^{\rm old}_q,E^{\rm new}_q)$ as in App.~\ref{appS:room} restricted to events and active sessions
+on replica $r$. Call $q$ \emph{$(r,n)$-startable} if $a_r\le n$ just after $L_q$, and \emph{$(r,n)$-regular} if at every
+event state of its window $a_r\le n$ and every session in $\mathrm{Act}_r$ is a random-count session.
+
+\begin{proposition}[Per-replica window bound, miss share, miss work and cap-idle time in $\mathfrak Y^{(R)}$]\label{FT:prop-rg-rep}
+Take any member of $\mathfrak Y^{(R)}$, fix $r\in\{1,\dots,R\}$ and $n\ge1$, and write $R_{r,m}$ for the first $m$
+follow-ups sent on replica $r$, $\mathrm{Miss}_{r,m}\subseteq R_{r,m}$ those that miss on $r$,
+$\mathrm{NR}_{r,m}\subseteq R_{r,m}$ those not $(r,n)$-regular, and $E^K_{r,m}$ the turn-$K$ completions on $r$ before
+the $m$-th send on $r$.
+\begin{enumerate}[label=(\alph*),ref=(\alph*),leftmargin=*,itemsep=1pt]
+\item\label{FT:rg-win} Let $\hat\nu$ be a $(\mathfrak B^{(R)}_\nu)$-stopping index such that, on $\{\hat\nu<\infty\}$,
+event $\hat\nu$ is a non-final completion of turn $k$ of session $i$ on replica $r$, opening the window of $q=(i,k+1)$ on
+$r$. For every $\mathfrak B^{(R)}_{\hat\nu}$-measurable integer $\theta\ge0$ and real $c$, on $\{\hat\nu<\infty\}$,
+\begin{multline*}
+P\big(q\text{ is $(r,n)$-regular,}\\
+\bar e_1\theta+\Phi(N_q,Y_q)>c\ \big|\ \mathfrak B^{(R)}_{\hat\nu}\big)\ \le\ \tau_n(c-\bar e_1\theta).
+\end{multline*}
+\item\label{FT:rg-gen} Almost surely on $\Omega_{\mathrm{fu},r}$, for every $\theta\in\{0,\dots,n-1\}^{K-1}$,
+\begin{multline*}
+\limsup_{m\to\infty}\frac{1}{m}\Big(|\mathrm{Miss}_{r,m}|-|\mathrm{NR}_{r,m}|\\
+-(n-1)u_K(\theta)E^K_{r,m}\\
+-\sum_{q\in R_{r,m}}\tau_n\big(\rho_{k_q,r}(n)-\bar e_1\theta_{k_q}\big)\Big)\ \le\ 0.
+\end{multline*}
+\item\label{FT:rg-bounded} Suppose the process lies in $\mathfrak Y^{(R)}_{n_1,\dots,n_R}$ with $n_r=n<\infty$. Then every
+request sent on $r$ is admitted and completes in finite time, every session admitted to $r$ ends in finite time almost
+surely, $\Omega_{\mathrm{fu},r}=\{\alpha_r=\infty\}$ up to a null set, and for every $\theta\in\{0,\dots,n-1\}^{K-1}$:
+  \begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=1pt]
+  \item almost surely on $\Omega_{\mathrm{fu},r}$, the upper limit of $m^{-1}|\mathrm{Miss}_{r,m}|$ as $m\to\infty$ is at
+  most $\varepsilon_n^{(r)}(\theta)$, and if $\varepsilon_n^{(r)}(\theta)<1$ then
+  $P(\mathcal T_r\cap\Omega_{\mathrm{fu},r})=0$;
+  \item almost surely, with $\mathrm{Miss}_r(t)$ the follow-ups sent on $r$ by time $t$ that miss and $A_r(t)$ the number
+  of random-count sessions admitted to $r$ by time $t$, there exist finite random variables $C_{r,\epsilon}$ ($\epsilon>0$)
+  such that for all $t\ge0$,
+  \begin{multline*}
+  \sum_{q\in\mathrm{Miss}_r(t)}\Delta_{k_q+1}\ \le\ \bar m_n^{(r)}(\theta)\,A_r(t)\\
+  +\epsilon\big(A_r(t)+1\big)+C_{r,\epsilon};
+  \end{multline*}
+  \item almost surely, with $\mathrm{Idle}_{\mathrm{cap},r}(t)$ the Lebesgue measure of
+  $\{u\in[0,t]:a_r(u)=n\text{ and }\outreq_r(u)=0\}$, there exist finite random variables $C'_{r,\epsilon}$
+  ($\epsilon>0$) such that for all $t\ge0$,
+  \begin{multline*}
+  \mathrm{Idle}_{\mathrm{cap},r}(t)\ \le\ \frac{D}{n\,\beta_n^{(r)}}\,A_r(t)\\
+  +\epsilon\big(A_r(t)+1\big)+C'_{r,\epsilon}.
+  \end{multline*}
+  \end{enumerate}
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+\ref{FT:rg-win} Run the stopped sequence $(V_{\hat\nu+b})_{b\ge0}$ of Proposition~\ref{GB:prop-window} on
+$(\mathfrak B^{(R)}_{\hat\nu+b})_{b\ge0}$, stopping at $\nu_1\wedge\chi$ where $\nu_1$ is the send of $q$ on $r$ and
+$\chi$ is the first index in $[\hat\nu,\nu_1)$ after which $a_r>n$ or a given-count session belongs to $\mathrm{Act}_r$.
+While $\hat\nu\le\nu<\nu_1\wedge\chi$, at most $n-1$ sessions other than $i$ are in a tool call on replica $r$. Given
+$\mathfrak B^{(R)}_\nu$, at event $\nu+1$:
+(1)~an arrival, gate refusal, or any admission, tool-call end or completion on $r'\ne r$ leaves $\mathrm{Act}_r$ and
+$(N_\nu,Y_\nu,d_\nu)$ unchanged ($V_{\nu+1}=V_\nu$);
+(2)~a gate admission to $r$ sends turn~$1$ on $r$ (not in a tool call), leaving $(N_\nu,Y_\nu,d_\nu)$ unchanged if
+$\nu+1<\chi$ and setting $V_{\nu+1}=0\le V_\nu$ if $\nu+1=\chi$;
+(3)~the end of one of the $m+1$ tool calls in progress on $r$ ($0\le m\le n-1$) hits each of those $m+1$ equal-rate
+$\mathrm{Exp}(\bar z)$ clocks on $r$ with conditional probability $1/(m+1)$ by
+Lemma~\ref{FT:lem-blind}\ref{FT:blind-law}(i), so (U3) of Proposition~\ref{appS:prop-window} gives conditional mean
+$\le V_\nu$;
+(4)~a completion on $r$ (since $\nu<\chi$, turn $\kappa$ of a random-count session $j\ne i$ on $r$ with $d_\nu\ge1$)
+leaves $(N,Y,d)$ unchanged if $\kappa=K$ and is final with conditional probability $h_\kappa\le\bar h$ if $\kappa<K$ by
+Lemma~\ref{FT:lem-blind}\ref{FT:blind-law}(iv), so (U2) gives conditional mean $\le V_\nu$. Bounded convergence yields
+\ref{FT:rg-win}.
+
+\ref{FT:rg-gen} By Remark~\ref{FT:rem-sticky}, replica $r$ obeys Lemma~\ref{A:ST-A1}(a) and, during any $(r,n)$-regular
+window, Lemmas~\ref{appS:lem-room} and~\ref{appS:lem-counts} on $r$. Assigning each $(r,n)$-startable follow-up on $r$ a
+lane $\ell\in\{1,\dots,n\}$ on $r$ as in App.~\ref{GB:sec} and applying~\ref{FT:rg-win} with Lemma~\ref{appS:lem-slots}
+on $(\mathfrak B^{(R)}_\nu)$ gives~\ref{FT:rg-gen} as in Theorem~\ref{GB:thm}\ref{GB:thm-a}.
+
+\ref{FT:rg-bounded} Since $a_r\le n<\infty$ at every event state, a running request on $r$ receives rate at least
+$\mu_{*,r}/n>0$ and the head waiting request on $r$ is admitted at latest when none runs ($e\le\Emax\le\poolM_r$), so
+every sent request on $r$ completes and every session admitted to $r$ ends in finite time almost surely
+(Lemma~\ref{GB:lem-path}\ref{GB:path-c}). At most $N_0+B$ given-count sessions exist, so $|\mathrm{NR}_{r,m}|\le C_{1,r}
+<\infty$ almost surely for all $m$. By Lemma~\ref{FT:lem-blind}\ref{FT:blind-marks}, the random-count sessions admitted
+to $r$ have i.i.d.\ turn counts $(\xi_{r,a})_{a\ge1}$ of law $T$ ($E[T-1]\ge G_2>0$); by the second Borel--Cantelli
+lemma, $\{\alpha_r=\infty\}=\Omega_{\mathrm{fu},r}$ up to a null set, and the strong law for $(\xi_{r,a})_{a\ge1}$ yields
+(i) and (ii) exactly as in Theorem~\ref{GB:thm}\ref{GB:thm-b}, \ref{GB:thm-c}, \ref{GB:thm-e}.
+
+For~(iii), define the strictly alternating $(\mathfrak B^{(R)}_\nu)$-stopping indices
+$0\le\alpha_{r,1}<\beta_{r,1}<\alpha_{r,2}<\beta_{r,2}<\dots$ ($\infty$ when the set is empty) by
+$\alpha_{r,1}:=\inf\{\nu\ge0:a_r=n\text{ and }\outreq_r=0\text{ after event }\nu\}$,
+$\beta_{r,i}:=\inf\{\nu>\alpha_{r,i}:\text{a tool call on }r\text{ ends at event }\nu\}$, and
+$\alpha_{r,i+1}:=\inf\{\nu>\beta_{r,i}:a_r=n\text{ and }\outreq_r=0\text{ after event }\nu\}$; after event $\beta_{r,i}$
+($<\infty$) replica $r$ has $\outreq_r=1$, so $\alpha_{r,i+1}>\beta_{r,i}$ strictly. While $\alpha_{r,i}\le\nu<\beta_{r,i}$,
+replica $r$ has $a_r=n$ and $\outreq_r=0$, so no completion and no gate admission can occur on $r$ before event
+$\beta_{r,i}$. Put $u_{r,i}:=t_{\alpha_{r,i}}$ and $v_{r,i}:=t_{\beta_{r,i}}$ when finite; every instant $u\ge0$ with
+$a_r(u)=n$ and $\outreq_r(u)=0$ lies in some $[u_{r,i},v_{r,i})$. By Lemma~\ref{C:T3-LemS3} read on replica $r$ with
+rescaled minimum cost $c_{\min}^{(r)}=c_{\min}/\mu_{*,r}$, $u_{r,i+1}\ge v_{r,i}+c_{\min}^{(r)}$ (hence
+$v_{r,i+n}\ge v_{r,i}+n c_{\min}^{(r)}$) and $[v_{r,i},u_{r,i+1})$ contains at least $m^*_{r,i}$ follow-up sends on
+replica $r$, where $m^*_{r,i}\in\{1,\dots,n\}$ is the functional of Lemma~\ref{C:T3-LemS3}(c) applied to the $n-1$ other
+tool residuals on $r$ at event $\beta_{r,i}$.
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item By Lemma~\ref{FT:lem-blind}\ref{FT:blind-law}(i) at $\alpha_{r,i}$, on $\{\alpha_{r,i}<\infty\}$, the $n$ tool
+residuals on $r$ at event $\alpha_{r,i}$ are i.i.d.\ $\mathrm{Exp}(\bar z)$ given $\mathfrak B^{(R)}_{\alpha_{r,i}}$, so
+$\ell_{r,i}:=v_{r,i}-u_{r,i}$ is $\mathrm{Exp}(\bar z/n)$ given $\mathfrak B^{(R)}_{\alpha_{r,i}}$ and
+$\mathfrak B^{(R)}_{\beta_{r,i}}$-measurable ($\beta_{r,i}<\alpha_{r,i+1}$). By Kronecker's lemma
+\citep[see][Ch.~12]{williams1991probability} on the $L^2$-bounded martingale
+$\sum_{i\ge1}(\ell_{r,i}-\bar z/n)\mathbf 1\{\alpha_{r,i}<\infty\}/i$, $k^{-1}\sum_{i=1}^k\ell_{r,i}\to\bar z/n$ almost
+surely on $\{\alpha_{r,i}<\infty\ \forall i\}$.
+\item By Lemma~\ref{FT:lem-blind}\ref{FT:blind-law}(i) at $\beta_{r,i}$, on $\{\beta_{r,i}<\infty\}$, event $\beta_{r,i}$
+ends strictly one tool call on $r$ (\ref{FT:FRG4}), leaving $n-1$ tool calls in progress on $r$ whose residuals are
+i.i.d.\ $\mathrm{Exp}(\bar z)$ given $\mathfrak B^{(R)}_{\beta_{r,i}}$, so
+$E[m^*_{r,i}\mid\mathfrak B^{(R)}_{\beta_{r,i}}]=\beta_n^{(r)}$. Let
+$\gamma_{r,i}:=\inf\{\nu\ge\beta_{r,i}:t_\nu\ge t_{\beta_{r,i}}+n c_{\min}^{(r)}\}$ ($\infty$ if $\beta_{r,i}=\infty$),
+a $(\mathfrak B^{(R)}_\nu)$-stopping index obeying $\beta_{r,i}\le\gamma_{r,i}\le\beta_{r,i+n}$ (since
+$t_{\beta_{r,i+n}}\ge t_{\beta_{r,i}}+n c_{\min}^{(r)}$ when $\beta_{r,i+n}<\infty$). Because $\sup_\nu t_\nu=\infty$
+almost surely ($\lambda>0$) and $\mathfrak B^{(R)}_0$ is $P$-complete, on $\{\beta_{r,i}<\infty\}$ every tool-call end at
+time $<t_{\beta_{r,i}}+n c_{\min}^{(r)}$ has index $<\gamma_{r,i}\le\beta_{r,i+n}$, so
+$m^*_{r,i}\mathbf 1\{\beta_{r,i}<\infty\}$ is $\mathfrak B^{(R)}_{\beta_{r,i+n}}$-measurable. Applying Kronecker's lemma
+along each of the $n$ residue classes modulo $n$ gives $k^{-1}\sum_{i=1}^km^*_{r,i}\to\beta_n^{(r)}$ almost surely on
+$\{\alpha_{r,i}<\infty\ \forall i\}$.
+\end{itemize}
+Let $\kappa_r(t):=\#\{i\ge1:\alpha_{r,i}<\infty\text{ and }u_{r,i}\le t\}$. Counting follow-ups sent on $r$ in the
+disjoint windows $[v_{r,i},u_{r,i+1})\subseteq[0,t)$ for $1\le i\le\kappa_r(t)-1$ gives
+\[
+\sum_{i=1}^{\kappa_r(t)-1}m^*_{r,i}\ \le\ \mathrm{FU}_r(t)\ \le\ (N_0+B)K+\sum_{a=1}^{A_r(t)}(\xi_{r,a}-1).
+\]
+On $\{\kappa_r(t)\text{ bounded}\}$, $\mathrm{Idle}_{\mathrm{cap},r}(t)\le\sum_{i:\alpha_{r,i}<\infty}\ell_{r,i}<\infty$
+almost surely. On $\{\kappa_r(t)\to\infty\}$, $\alpha_{r,i}<\infty$ for all $i$, so $\mathrm{FU}_r(t)\to\infty$ and
+$A_r(t)\to\infty$ almost surely, $\kappa_r(t)\le A_r(t)(E[T-1]/\beta_n^{(r)}+o(1))$, and
+$\mathrm{Idle}_{\mathrm{cap},r}(t)\le\sum_{i=1}^{\kappa_r(t)}\ell_{r,i}
+\le\frac{D}{n\,\beta_n^{(r)}}A_r(t)+o(A_r(t))$ almost surely, giving~(iii).
+\end{proof}
+
+\subsection{Uncapped routing regimes: absorption, balanced collapse and pack-and-spill}\label{FT:sec-uncapped}
+
+For each replica $r\in\{1,\dots,R\}$, write $\sigma_{0,r}$ for the end of the last tool call initially in progress at
+time~$0$ on replica $r$ ($\sigma_{0,r}=0$ if none is initially in progress on $r$).
+
+\begin{theorem}[Routing regimes on uncapped replicas]\label{FT:thm-uncapped}
+Consider $R\ge2$ uncapped parallel replicas of \modelK{} with pools $\poolM_1,\dots,\poolM_R\ge\Emax$, individual
+all-miss boundaries $\lambda_{c,r}:=\mu_{*,r}\lmiss$ ($\mu_{*,r}>0$), and fleet all-miss boundary
+$\Lambda_c:=\sum_{r=1}^R\lambda_{c,r}=\lmiss\sum_{r=1}^R\mu_{*,r}$.
+\begin{enumerate}[label=(\roman*),ref=(\roman*),leftmargin=*,itemsep=2pt]
+\item\label{FT:unc-sub} \emph{(Subcritical absorption and burst diversion, $\lambda<\Lambda_c$.)} Assume
+\textup{\textsc{Model}} ((K$_{\rm fm}$), (C), (H1), (H2)), \textup{\textsc{Greedy}} and \textup{\textsc{Speed}} with
+speed $\mu_{*,r}>0$ on each replica $r$ (Corollary~\ref{A:TH1-CorS}), in keep or free mode, from any finite initial state
+and any finite pre-assigned deterministic burst schedule, with driving data obeying \ref{FT:FL1}.
+  \begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=1pt]
+  \item Under proportional session-sticky routing (each fresh session routed independently at arrival to replica $r$ with
+  probability $p_r:=\mu_{*,r}/\sum_{j=1}^R\mu_{*,j}$), almost surely every replica $r\in\{1,\dots,R\}$ is empty a
+  positive fraction of the time ($\liminf_{t\to\infty}t^{-1}|\{u\le t:a_r(u)=0\}|\ge c_{e,r}>0$) and, if $G_2>0$, has
+  positive long-run follow-up hit share and $P(\mathcal T_r)=0$.
+  \item Suppose $\lambda<\Lambda_c-\lambda_{c,1}$ and consider the \emph{drain-then-balance} session-sticky router that
+  routes fresh arrivals in $(0,t_B]$ independently with weights $(p_1,\dots,p_R)$, routes fresh arrivals in
+  $(t_B,\tau_{\mathrm{drain},1}]$ independently to replica $r\in\{2,\dots,R\}$ with probability
+  $\tilde p_r:=\mu_{*,r}/\sum_{j=2}^R\mu_{*,j}$, where $\tau_{\mathrm{drain},1}:=\inf\{t\ge t_B:a_r(t)=0\text{ for }r=1\}$,
+  and reverts to independent proportional weights $(p_1,\dots,p_R)$ across $\{1,\dots,R\}$ after $\tau_{\mathrm{drain},1}$.
+  Then $\tau_{\mathrm{drain},1}<\infty$ almost surely, every replica $r\in\{1,\dots,R\}$ is empty a positive fraction of
+  the time almost surely, and if $G_2>0$ then $P(\bigcup_{r=1}^R\mathcal T_r)=0$.
+  \end{enumerate}
+\item\label{FT:unc-sup} \emph{(Supercritical fleet-wide collapse under load-oblivious proportional sticky and cyclic
+routing, $\lambda>\Lambda_c$.)} Under \textup{\textsc{Model}}, \textup{\textsc{Greedy}} and \textup{\textsc{Speed}} with
+speed $\mu_{*,r}>0$ on each replica $r$ and driving data obeying \ref{FT:FL1}:
+  \begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=1pt]
+  \item Under proportional session-sticky routing ($p_r=\mu_{*,r}/\sum_j\mu_{*,j}$), in keep mode or in free mode with
+  $G_2>0$, almost surely all $R$ replicas trap permanently, $P(\bigcap_{r=1}^R\mathcal T_r)=1$, and on every replica
+  $r\in\{1,\dots,R\}$,
+  \[
+  \liminf_{t\to\infty}\frac{\outreq_r(t)}{t}\ \ge\ \frac{p_r\lambda-\lambda_{c,r}}{\lmiss\Wmax}\ >\ 0.
+  \]
+  \item In keep mode, let $\pi:\mathbb N\to\{1,\dots,R\}$ be any deterministic $L$-periodic session-sticky schedule
+  ($\pi(m+L)=\pi(m)$) in which replica $r$ appears $L_r\ge1$ times per period with
+  $p_r:=L_r/L=\mu_{*,r}/\sum_j\mu_{*,j}$ (for equal speeds $\mu_{*,r}\equiv\mustar$, standard round-robin $L=R$, $L_r=1$).
+  Then $P(\bigcap_{r=1}^R\mathcal T_r)=1$, and
+  $\liminf_{t\to\infty}\outreq_r(t)/t\ge(p_r\lambda-\lambda_{c,r})/(\lmiss\Wmax)>0$ almost surely for every
+  $r\in\{1,\dots,R\}$.
+  \item \emph{(Conditional persistence of aimed containment versus fleet-wide backlog, keep mode.)} At any deterministic
+  $t_0>t_B$ and $\delta\in(0,1)$: under i.i.d.\ session-sticky routing with any weights $(p_1,\dots,p_R)$ satisfying
+  $p_1\lambda>\lambda_{c,1}$ (whether $\lambda<\Lambda_c$ or $\lambda>\Lambda_c$), on
+  $\{\Lambda_{1}(t_0)\ge v_{1,\delta}\}\cap\{\sigma_{0,1}<t_0\}$ (the functional and threshold of
+  Theorem~\ref{thm:threshold-full}(ii)\ref{A:thm1-iic} for replica~$1$ at arrival rate $p_1\lambda$),
+  $P(\mathcal T_{1,t_0}\mid\mathcal F_{t_0}^{(1)})\ge1-\delta$ while replicas $2,\dots,R$ evolve independently of
+  replica~$1$'s initial and burst state; and under proportional sticky or $L$-periodic weighted-cyclic routing at
+  $\lambda>\Lambda_c$, there exist deterministic thresholds $v^{\mathrm{cyc}}_{r,\delta}$ such that on
+  $\bigcap_{r=1}^R(\{\Lambda_{r}(t_0)\ge v^{\mathrm{cyc}}_{r,\delta/R}\}\cap\{\sigma_{0,r}<t_0\})$,
+  $P(\bigcap_{r=1}^R\mathcal T_{r,t_0}\mid\mathcal F^{(R)}_{t_0})\ge1-\delta$.
+  \end{enumerate}
+\item\label{FT:unc-pack} \emph{(Asymmetric pack-and-spill session routing saves $R-1$ replicas at every rate.)} Assume
+\ref{appS:H5} and \ref{appS:H6} on each replica $r\in\{1,\dots,R\}$ with processor sharing at speed $\mu_{*,r}>0$, keep
+or free mode. Fix integers $n_1,\dots,n_{R-1}\ge1$. Start from any finite initial state with nobody waiting outside
+(even if $a_r(0)>n_r$) and any finite deterministic burst schedule (pre-assigned bursts $b_\ell$ at times $\le t_B$
+admitted at arrival with $c^G_\nu=0$ to their given target replica $r(b_\ell)$, even if aimed bursts leave
+$a_r(t_B)>n_r$; arrivals in $[0,t_B]$ not pre-assigned admitted by any delay-$0$ non-refusing record-gate rule). After
+$t_B$, route every arriving session at arrival ($c^G_\nu=0$, no external queue, no refusal) to the smallest index
+$r\in\{1,\dots,R-1\}$ with $a_r<n_r$, and to sacrificial replica $R$ whenever $a_r\ge n_r$ for all
+$r\in\{1,\dots,R-1\}$. Then at every arrival rate $\lambda>0$ (including every $\lambda>\Lambda_c$):
+  \begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=1pt]
+  \item almost surely, for every $r\in\{1,\dots,R-1\}$, $a_r(t)$ drops to $\le n_r$ at a finite random time
+  $\tau_{\mathrm{pack},r}<\infty$ and obeys $a_r(t)\le n_r$ for all $t\ge\tau_{\mathrm{pack},r}$;
+  \item almost surely, $P(\Omega_{\mathrm{fu},r})=1$ and
+  $\limsup_{m\to\infty}|\mathrm{Miss}_{r,m}|/m\le\varepsilon_{n_r}^{(r)}(\theta^{(r)})$ for every
+  $r\in\{1,\dots,R-1\}$ and every $\theta^{(r)}\in\{0,\dots,n_r-1\}^{K-1}$;
+  \item if $\varepsilon_{n_r}^{(r)}(\theta^{(r)})<1$ for some $\theta^{(r)}$ for each $r\in\{1,\dots,R-1\}$ (in
+  particular if $\rho_{1,r}(n_r)\ge\bar e_1(n_r-1)$, or on unit-rate calibrated pools at $n_r=n^*(\poolM_r)$ of
+  Table~\ref{tab:capcert}), then $P(\bigcup_{r=1}^{R-1}\mathcal T_r)=0$ at every $\lambda>0$.
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\emph{Part~\ref{FT:unc-sub}(a) and Part~\ref{FT:unc-sup}(a).} Let $(\xi_m)_{m\ge1}$ (carried by $U_G$) be i.i.d.\ in
+$\{1,\dots,R\}$ with $P(\xi_m=r)=p_r$. By Poisson thinning and \ref{FT:FL1} (including i.i.d.\ fresh size vectors and
+independent per-replica initial residuals and server randomness $U_1,\dots,U_R$), the fresh arrivals routed to replica
+$r$ form $R$ mutually independent single-replica driving families obeying (P5) at rates
+$p_r\lambda=\lambda_{c,r}(\lambda/\Lambda_c)$ (Remark~\ref{FT:rem-sticky}). Corollary~\ref{A:TH1-CorS}(i) for
+$\lambda<\Lambda_c$ ($p_r\lambda<\lambda_{c,r}$ for all $r$) gives~\ref{FT:unc-sub}(a); Corollary~\ref{A:TH1-CorS}(ii)
+for $\lambda>\Lambda_c$ ($p_r\lambda>\lambda_{c,r}$ for all $r$) gives $P(\mathcal T_r)=1$ and the linear growth bound on
+every $r$, hence $P(\bigcap_{r=1}^R\mathcal T_r)=1$. Similarly, under any i.i.d.\ sticky weights $(p_1,\dots,p_R)$ with
+$p_1\lambda>\lambda_{c,1}$ in keep mode, Corollary~\ref{A:TH1-CorS}(ii) on replica~$1$ gives the first half
+of~\ref{FT:unc-sup}(c).
+
+\emph{Part~\ref{FT:unc-sub}(b).} Let $\mathcal G_1$ be generated by replica~$1$'s initial state and initial tool
+residuals $(Z_c)_{c\in\mathcal C_{0,1}}$, replica~$1$'s burst sessions with their tool times, replica~$1$'s thinned
+Poisson($p_1\lambda$) arrivals on $(0,t_B]$ with their turn counts, size vectors and tool times, and $U_1$. By Poisson
+thinning and \ref{FT:FL1}, $\mathcal G_1$ is independent of all driving data and randomness $U_2,\dots,U_R$ of replicas
+$2,\dots,R$ on $(0,t_B]$ and of the entire post-$t_B$ fleet Poisson process, marks, sizes, tool times and routing coins.
+Comparing the process with the auxiliary replica-$1$ process receiving no fresh arrivals after $t_B$ shows that
+$\tau_{\mathrm{drain},1}$ is $\mathcal G_1$-measurable and finite almost surely (at most $N_0+B+N(t_B)<\infty$ sessions
+enter replica~$1$ before $\tau_{\mathrm{drain},1}$, served at rate $\mu_{*,1}>0$ whenever a request runs, with
+\textup{\textsc{Greedy}} admitting the head when none runs, and at most $K-1$ finite tool calls each). Condition on
+$\mathcal G_1$, fixing $\tau_{\mathrm{drain},1}=t_1\in[t_B,\infty)$ on a probability-one event.
+\begin{itemize}[leftmargin=*,nosep]
+\item Replica~$1$ is empty at $t_1$ ($a_1(t_1)=0$, no residual tool calls) and after $t_1$ receives an independent
+thinned Poisson($p_1\lambda$) stream with $p_1\lambda<\lambda_{c,1}$; Corollary~\ref{A:TH1-CorS}(i) shifted to $t_1$
+gives the conclusions on replica~$1$.
+\item Fix $r\in\{2,\dots,R\}$. On $(0,t_1]$, replica $r$ receives an independent piecewise-constant thinned Poisson stream
+(rate $p_r\lambda$ on $(0,t_B]$, rate $\tilde p_r\lambda$ on $(t_B,t_1]$), independent of its post-$t_1$ thinned
+Poisson($p_r\lambda$) stream ($p_r\lambda<\lambda_{c,r}$, since $\lambda<\Lambda_c-\lambda_{c,1}<\Lambda_c$). Decompose the sample space of replica $r$ over $\ell=N^{\mathrm{arr}}_r(t_1)$ and the finite set
+$\Gamma_{\mathrm{ns}}\subseteq\mathcal C_{r,\le\ell}$ of unstarted tool calls at $t_1$, where
+$\mathcal C_{r,\le\ell}\subseteq\mathcal C_r\setminus\mathcal C_{0,r}$ indexes the post-$0$ tool calls of replica $r$'s
+initial, burst and first $\ell$ fresh sessions (read as in Steps~1--2 of Lemma~\ref{A:LF-Lem6} by freezing only
+$(Z_c)_{c\in\Gamma_{\mathrm{ns}}}=+\infty$, which leaves the path on $[0,t_1]$ unchanged). Let
+$\mathcal K_{\ell,\Gamma_{\mathrm{ns}}}$ be generated by $U_r$, replica $r$'s initial state and initial residuals
+$(Z_c)_{c\in\mathcal C_{0,r}}$, replica $r$'s arrival point process on $(0,t_1]$, the turn counts and size vectors of
+replica $r$'s initial, burst and first $\ell$ fresh sessions, and
+$(Z_c)_{c\in\mathcal C_{r,\le\ell}\setminus\Gamma_{\mathrm{ns}}}$. On the
+$\mathcal K_{\ell,\Gamma_{\mathrm{ns}}}$-measurable event $\{N^{\mathrm{arr}}_r(t_1)=\ell,\
+\text{unstarted set in }\mathcal C_{r,\le\ell}=\Gamma_{\mathrm{ns}}\}$, conditioning on
+$\mathcal K_{\ell,\Gamma_{\mathrm{ns}}}$ fixes a
+deterministic finite state $X_r(t_1)$ (with deterministic remaining turn counts, sizes and in-progress residuals at $t_1$)
+and a deterministic shifted server rule
+$\hat\sigma_r(\hat{\mathcal E}_m,\cdot):=\sigma_r(\mathcal E^{(r)}_{[0,t_1]}\oplus\hat{\mathcal E}_m,U_r,\cdot)$ still
+obeying \textup{\textsc{Greedy}} and \textup{\textsc{Speed}} at speed $\mu_{*,r}$, while the post-$t_1$
+Poisson($p_r\lambda$) stream (with i.i.d.\ turn counts and size vectors) and all tool times in $\Gamma_{\mathrm{ns}}$ and
+of post-$t_1$ arrivals remain mutually independent and i.i.d.\ of their original laws. Applying
+Corollary~\ref{A:TH1-CorS}(i) conditionally on $\mathcal K_{\ell,\Gamma_{\mathrm{ns}}}$ and integrating by Fubini yields
+\ref{FT:unc-sub}(b).
+\end{itemize}
+
+\emph{Part~\ref{FT:unc-sup}(b) and second half of~(c).} Fix $r\in\{1,\dots,R\}$. Under the deterministic $L$-periodic map
+$\pi$, replica $r$ sees only its own sessions (Remark~\ref{FT:rem-sticky}). Normalize time/work units on $r$ by
+$\mu_{*,r}$ (Lemma~\ref{A:UI-Lem0p}), so $\mu_{\mathrm{hi},r}=\mu_{\infty,r}=1$, $b'_r=1$, and replica $r$'s normalized
+load parameter is $p_r\lambda W_m/\mu_{*,r}=\lambda/\Lambda_c>1$. Fix $\rho'_r\in(1,\lambda/\Lambda_c)$ and deterministic
+$t_0>t_B$, and build replica $r$'s forced-miss process $X^{F,(r)}_{t_0}$ as in Definition~\ref{A:UI-DefXF} on replica
+$r$'s arrival subsequence $\{m:\pi(m)=r\}$. Lemmas~\ref{A:UI-LemA} and~\ref{A:UI-LemCpp} are pathwise and hold unchanged.
+In Lemma~\ref{A:UI-LemEfminf} on replica $r$:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item By Lemma~\ref{A:LF-Lem6}\ref{A:LF-Lem6a} on the joint fleet construction at deterministic $t_0$, the shifted fleet
+Poisson($\lambda$) process $\Pi_{t_0}$ (with count $N_{\Pi_{t_0}}(s)$ in $(0,s]$ and i.i.d.\ marks
+$(\tilde T_l)_{l\ge1}$) is independent of $\mathcal F^{(R)}_{t_0}$, while the router phase
+$\phi_0:=N(t_0)\bmod L\in\{0,\dots,L-1\}$ is $\mathcal F^{(R)}_{t_0}$-measurable, and the $a$-th post-$t_0$ fresh arrival
+routed to $r$ has fleet fresh label $N(t_0)+l_{r,\phi_0}(a)$, where $l_{r,\phi}(a)$ is the $a$-th index in
+$I_{r,\phi}:=\{l\ge1:\pi(\phi+l)=r\}$.
+\item For every $\phi\in\{0,\dots,L-1\}$ and $s\ge0$, the count
+$M_{r,\phi}(s):=\#\{l\le N_{\Pi_{t_0}}(s):l\in I_{r,\phi}\}$ satisfies
+$p_rN_{\Pi_{t_0}}(s)-L_r\le M_{r,\phi}(s)\le p_rN_{\Pi_{t_0}}(s)+L_r$, so on
+$H_{t_0}:=\{N_{\Pi_{t_0}}(s)\le2\lambda s+C_H\ \forall s\ge0\}$, replica $r$ receives at most
+$2(p_r\lambda)s+(p_rC_H+L_r)$ arrivals in $(t_0,t_0+s]$ for every phase $\phi$.
+\item Likewise, $A^m_{r,\phi}(s):=\sum_{l\le N_{\Pi_{t_0}}(s),\,l\in I_{r,\phi}}\sum_{k=1}^{\tilde T_l}c^{(r),m}_k$ obeys
+$s^{-1}A^m_{r,\phi}(s)\to p_r\lambda(W_m/\mu_{*,r})=\lambda/\Lambda_c>\rho'_r$ almost surely as $s\to\infty$. Since
+$A^m_{r,\phi}$ is non-decreasing, $\inf_{s\ge0}(A^m_{r,\phi}(s)-\rho'_rs)>-\infty$ almost surely for each
+$\phi\in\{0,\dots,L-1\}$; choosing $C^{\mathrm{cyc}}_{G,r}\ge0$ with
+$\max_{0\le\phi<L}P(\inf_{s\ge0}(A^m_{r,\phi}(s)-\rho'_rs)<-C^{\mathrm{cyc}}_{G,r})\le\delta/3$ and $P(H^c)\le\delta/3$
+gives $P(G_{t_0,r}^c\mid\mathcal F^{(R)}_{t_0})+P(H_{t_0}^c\mid\mathcal F^{(R)}_{t_0})\le2\delta/3$.
+\item Steps~4--9 of Lemma~\ref{A:UI-LemEfminf} (with $\eta_r$ at arrival rate $p_r\lambda$, $C^{\mathrm{cyc}}_{H,r}:=p_rC_H+L_r$
+and $C^{\mathrm{cyc}}_{G,r}$) yield $v^{\mathrm{cyc}}_{r,\delta}$ such that
+$P(\mathcal T_{r,t_0}\mid\mathcal F^{(R)}_{t_0})\ge P(\mathcal B_{r,t_0}\mid\mathcal F^{(R)}_{t_0})\ge1-\delta$ almost
+surely on $\{\Lambda_r(t_0)\ge v^{\mathrm{cyc}}_{r,\delta}\}\cap\{\sigma_{0,r}<t_0\}$; a union bound over $r=1,\dots,R$
+with $\delta/R$ proves the second half of~\ref{FT:unc-sup}(c).
+\end{itemize}
+For reachability on replica $r$, Lemma~\ref{A:FM-LemDfm} uses only (Hi) and (K$_{\rm fm}$), giving
+$\liminf_{m\to\infty}n_{\mathrm{tool},r}(m)<\infty$ almost surely. In any unit window $(m,m+1]$ ($m\ge t_B$), if
+$N(m+1)-N(m)\ge L\,N_{0,r}(k)$ (constant positive probability independent of $\mathcal F^{(R)}_m$), replica $r$ receives
+at least $L_rN_{0,r}(k)\ge N_{0,r}(k)$ fresh turn-$1$ arrivals regardless of $N(m)\bmod L$, so
+Proposition~\ref{A:UI-St2} gives $P(\mathcal T_r)=1$. Finally, Lemma~\ref{A:FM-LemO} uses only (Hi) and $EZ<\infty$, so
+$n_{\mathrm{tool},r}(t)/t\to0$ almost surely, and on $\mathcal T_{r,t_0}$ all follow-ups sent on $r$ after $t_0$ miss,
+giving $V_r(t)\ge V_r(t_0)+A^m_r(t_0,t]-\mu_{*,r}(t-t_0)$ and
+$\liminf_{t\to\infty}\outreq_r(t)/t\ge(p_r\lambda-\lambda_{c,r})/(\lmiss\Wmax)$ as in Corollary~\ref{A:UI-St3}.
+
+\emph{Part~\ref{FT:unc-pack}.} Pre-assigned bursts and active counts $a_1,\dots,a_{R-1}$ are read from the fleet blind
+records (Lemma~\ref{FT:lem-blind}\ref{FT:blind-state}), so the entire process belongs to $\mathfrak Y^{(R)}$.
+
+(a) Fix $r\in\{1,\dots,R-1\}$. After $t_B$, no session is admitted to replica $r$ from an event state with $a_r\ge n_r$.
+If $a_r(t_B)\le n_r$, take $\tau_{\mathrm{pack},r}=t_B$. If $a_r(t_B)=M_0>n_r$, then until the first time
+$\tau_{\mathrm{pack},r}\ge t_B$ with $a_r(t)\le n_r$, no session enters $r$, at most $M_0$ sessions run on $r$ at service
+rate $\ge\mu_{*,r}/M_0>0$ per running request (head admitted when none runs), and each has $\le K$ turns and $\le K-1$
+finite tool calls, so $\tau_{\mathrm{pack},r}<\infty$ almost surely and $a_r(t)\le n_r$ for all
+$t\ge\tau_{\mathrm{pack},r}$.
+
+(b)--(c) Fix $r\in\{1,\dots,R-1\}$. Once $t\ge\tau_{\mathrm{pack},r}$, $a_r(t)\le n_r$, so every session active on $r$ at
+or after $\tau_{\mathrm{pack},r}$ ends in finite time almost surely; hence all (at most $N_0+B$) given-count sessions ever
+admitted to $r$ end by some finite $\tau^*_r\ge\tau_{\mathrm{pack},r}$ almost surely, every follow-up on $r$ whose window
+opens after $\tau^*_r$ is $(r,n_r)$-regular, and $|\mathrm{NR}_{r,m}|\le C_{1,r}<\infty$ almost surely for all $m$. To
+see $P(\alpha_r=\infty)=1$, suppose replica $r$ admitted only finitely many sessions on an event $E_0$. Almost surely on
+$E_0$ there is a finite random time $T_{\mathrm{emp}}\ge\max_{1\le j\le r}\tau_{\mathrm{pack},j}$ such that
+$a_r(u)=0<n_r$ and $a_j(u)\le n_j$ ($1\le j<r$) for all $u\ge T_{\mathrm{emp}}$. Choose
+$\varepsilon_0\in\big(0,\,\min(1,\,c_{\min}/\max_{1\le j\le R}\mu_{*,j})\big)$. Because $\varepsilon_0<1$, the windows
+$(m,m+\varepsilon_0]$ ($m\in\mathbb N$) are pairwise disjoint; and for any integer $m>T_{\mathrm{emp}}$ and each $j<r$,
+at most $n_j$ sessions are active on replica $j$ at time $m$, while any session newly admitted to replica $j$ in
+$(m,m+\varepsilon_0]$ sends turn~$1$ of work $c^m_1\ge c_{\min}$ at total rate $\le\mu_{*,j}$, taking duration at least
+$c_{\min}/\mu_{*,j}>\varepsilon_0$, so it cannot complete in $(m,m+\varepsilon_0]$; with $a_j(m+\varepsilon_0)\le n_j$,
+replica $j$ admits at most $2n_j$ sessions during $(m,m+\varepsilon_0]$. Hence replicas $1,\dots,r-1$ combined admit at
+most $2\sum_{j=1}^{r-1}n_j$ arrivals in $(m,m+\varepsilon_0]$. By independent Poisson increments on the disjoint windows
+$(m,m+\varepsilon_0]$ and the second Borel--Cantelli lemma, $N(m+\varepsilon_0)-N(m)\ge1+2\sum_{j=1}^{r-1}n_j$ occurs for
+infinitely many $m\in\mathbb N$ almost surely, hence for some integer $m>T_{\mathrm{emp}}$ almost surely on $E_0$,
+routing at least one arrival in $(m,m+\varepsilon_0]$ to replica $r$, a contradiction. Thus $\alpha_r=\infty$ almost
+surely; Lemma~\ref{FT:lem-blind}\ref{FT:blind-marks} and Proposition~\ref{FT:prop-rg-rep}\ref{FT:rg-gen} then yield~(b)
+and~(c) as in Proposition~\ref{FT:prop-rg-rep}\ref{FT:rg-bounded}(i).
+\end{proof}
+
+\subsection{Pooled per-replica caps and failure of a global cap}\label{FT:sec-pooled}
+
+Call a member of $\mathfrak Y^{(R)}_{n_1,\dots,n_R}$ ($n_1,\dots,n_R\in\mathbb N$) a \emph{work-conserving free-slot
+record gate} if it never refuses a session and, after every fleet event $\nu$ whose blind state has at least one waiting
+session and $\{r\in\{1,\dots,R\}:a_r<n_r\}\ne\emptyset$, fixes candidate delay $c^G_\nu=0$ and admits some waiting
+session to some replica $r$ with $a_r<n_r$ (this covers FCFS free-slot routing with fixed, cyclic or randomized
+tie-breaking among free replicas, as well as home-preferred routing that escapes immediately to a free replica at turn~$1$
+when its home replica is at cap). Write $Q_{\mathrm{gate}}(u)$ for the number of sessions waiting outside the gate in
+$X(u)$, and $\Omega_Q$ for the event that for some rational $t_1\ge0$, $Q_{\mathrm{gate}}(u)>0$ for every $u\ge t_1$.
+
+For part~\ref{FT:pool-any} below, define the homogeneous $R$-replica gated class $\mathfrak X^{(R)}_{n,\dots,n}$ on
+common pool $\poolM\ge\Emax$ and equal per-replica caps $n\ge1$ by keeping the driving data of \ref{appS:H3} (with
+$a_r(0)\le n$ on each $r$) and $U=(U_G,U_1,\dots,U_R)$, a single FCFS external gate queue $Q_{\mathrm{gate}}$ that never
+refuses a session, and on each
+replica $r\in\{1,\dots,R\}$ session-sticky execution after admission with FCFS pool admission, LRU on demand with no
+refresh, keep or free mode, the model's hit rule, (I) and a non-anticipating server obeying normalized (W$_\mu$)
+($\sigma_r(t)\le1$ always; $\sigma_r(t)\ge\mu\in(0,1]$ while some request runs on $r$): after joint event $\nu$, whenever
+$Q_{\mathrm{gate}}>0$ and $F_\nu:=\{r:a_r<n\}\ne\emptyset$, the combined endogenous candidate has delay~$0$ and admits
+the head of $Q_{\mathrm{gate}}$ to $r^*(\mathcal E^{(R)}_\nu,U)\in F_\nu$ (measurable in $(\mathcal E^{(R)}_\nu,U)$,
+defaulting off-path to $\min F_\nu$), and otherwise is the earliest of the $R$ replica server candidates (broken by
+$1<\dots<R$), with gate candidates winning ties first as in Definition~\ref{C:G1-Def11}(e). Let $(\mathcal F^{(R)}_t)$ be
+the completed joint filtration (revealing turn counts and size vectors at arrival, tool times at tool-call ends, and $U$).
+
+\begin{theorem}[Pooled per-replica caps]\label{FT:thm-pooled}
+Fix $R\ge2$.
+\begin{enumerate}[label=(\roman*),ref=(\roman*),leftmargin=*,itemsep=2pt]
+\item\label{FT:pool-ps-hits} \emph{(Per-replica hits and zero trap at every rate.)}
+Assume \ref{appS:H5} and \ref{appS:H6} on each replica $r\in\{1,\dots,R\}$ with pools $\poolM_1,\dots,\poolM_R\ge\Emax$,
+processor-sharing speeds $\mu_{*,1},\dots,\mu_{*,R}>0$, keep or free mode, and caps $n_1,\dots,n_R\ge1$. Under every
+work-conserving free-slot record gate of the class $\mathfrak Y^{(R)}_{n_1,\dots,n_R}$ and at every arrival rate
+$\lambda>0$:
+  \begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=1pt]
+  \item almost surely $P(\Omega_{\mathrm{fu},r})=1$ and
+  $\limsup_{m\to\infty}m^{-1}|\mathrm{Miss}_{r,m}|\le\varepsilon_{n_r}^{(r)}(\theta^{(r)})$ on every replica
+  $r\in\{1,\dots,R\}$ and for every $\theta^{(r)}\in\{0,\dots,n_r-1\}^{K-1}$;
+  \item if for each $r\in\{1,\dots,R\}$ there exists $\theta^{(r)}$ with $\varepsilon_{n_r}^{(r)}(\theta^{(r)})<1$ (in
+  particular if $\rho_{1,r}(n_r)\ge\bar e_1(n_r-1)$), then $P(\bigcup_{r=1}^R\mathcal T_r)=0$.
+  \end{enumerate}
+\item\label{FT:pool-ps-stab} \emph{(Additive stability and operational ceiling.)}
+Under the hypotheses of~\ref{FT:pool-ps-hits}, define $\lambda_{B,r}(n_r)$ by~\eqref{FT:eq-lambdaBr} and put
+$\Lambda_B(n_1,\dots,n_R):=\sum_{r=1}^R\lambda_{B,r}(n_r)$. For every $\lambda<\Lambda_B(n_1,\dots,n_R)$, almost surely
+the gate queue is empty at arbitrarily large times ($P(\Omega_Q)=0$). Conversely, for every member of
+$\mathfrak Y^{(R)}_{n_1,\dots,n_R}$ that refuses no session, if
+\begin{multline*}
+\lambda\ >\ \Lambda_{\mathrm{ceil}}(n_1,\dots,n_R)\\
+:=\sum_{r=1}^R\min\left(\frac{n_r}{D+W_h/\mu_{*,r}},\ \frac{\mu_{*,r}}{W_h}\right),
+\end{multline*}
+then almost surely $\liminf_{t\to\infty}Q_{\mathrm{gate}}(t)/t\ge\lambda-\Lambda_{\mathrm{ceil}}(n_1,\dots,n_R)>0$ (and
+for equal speeds $\mu_{*,r}\equiv\mustar$ and equal caps $n_r\equiv n$, the same lower bound holds for every FCFS
+non-refusing gate in $\mathfrak L^{(R)}$ keeping $a_r(t)\le n$ on each replica under (K$_{\rm fm}$)).
+\item\label{FT:pool-any} \emph{(Homogeneous fleet, any non-anticipating server obeying (W$_\mu$) and (I) under (TM).)}
+In $\mathfrak X^{(R)}_{n,\dots,n}$ under \ref{appS:H2}, \ref{appS:H3} and (TM), with $\lambda_A(n,\theta)$ and
+$\varepsilon^A_n(t)$ of Theorem~\ref{appS:thm-any}:
+  \begin{enumerate}[label=(\alph*),leftmargin=*,itemsep=1pt]
+  \item if $\lambda<R\,\lambda_A(n,\theta)$ for some $\theta\in\mathbb Z_{\ge0}^{K-1}$, then $P(\Omega_Q)=0$;
+  \item at every $\lambda>0$, almost surely on the event $E_\infty$ that infinitely many fresh sessions complete their
+  final turn across the fleet, the share of misses among the first $m$ follow-ups sent across the fleet (in send-event
+  order) has upper limit at most $\varepsilon^A_n(t)$ for every integer $t\ge0$, and if $\varepsilon^A_n(t)<1$ for some
+  $t$, no fleet-wide trap occurs on $E_\infty$.
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\emph{Part~\ref{FT:pool-ps-hits}.} By Proposition~\ref{FT:prop-rg-rep}\ref{FT:rg-bounded}, it suffices to show
+$P(\alpha_r=\infty)=1$ for each $r\in\{1,\dots,R\}$. If replica $r$ admitted only finitely many sessions on an event
+$E_0$, then almost surely on $E_0$ there would be a finite $T_{\mathrm{emp}}\ge t_B$ with $a_r(u)=0<n_r$ for all
+$u\ge T_{\mathrm{emp}}$. Because the gate is work-conserving on free slots and wins ties first (\ref{FT:FRG4}),
+$Q_{\mathrm{gate}}(u)=0$ for all $u\ge T_{\mathrm{emp}}$ and every fresh arrival after $T_{\mathrm{emp}}$ is admitted at
+its arrival instant to some replica. Choosing
+$\varepsilon_0\in\big(0,\,\min(1,\,c_{\min}/\max_{1\le j\le R}\mu_{*,j})\big)$, the $R-1$ replicas $j\ne r$ combined can
+admit at most $2\sum_{j\ne r}n_j$ sessions in any disjoint window $(m,m+\varepsilon_0]$ ($m\in\mathbb N$,
+$m>T_{\mathrm{emp}}$), so $N(m+\varepsilon_0)-N(m)\ge1+2\sum_{j\ne r}n_j$ for infinitely many $m\in\mathbb N$ almost
+surely forces an admission to replica $r$ on $E_0$, giving $P(E_0)=0$.
+
+\emph{Part~\ref{FT:pool-ps-stab}.} Fix rational $t_1\ge0$ and work on
+$\Omega_Q(t_1):=\{Q_{\mathrm{gate}}(u)>0\ \forall u\ge t_1\}$. For every $u\ge t_1$, since $Q_{\mathrm{gate}}(u)>0$ after
+all delay-$0$ gate admissions at $u$ and the gate is work-conserving on free slots, every replica is saturated:
+$a_r(u)=n_r$ for all $r\in\{1,\dots,R\}$ and $u\ge t_1$. Choose $\theta^{(r)}$ attaining
+$\min_\theta\bar m_{n_r}^{(r)}(\theta)$. Outside a countable set of instants (greedy FCFS pool admission on $r$ admits
+the head at once when none runs), every $u\in[t_1,t]$ either has a running request on $r$ (counted in
+$\mathrm{Busy}_r(t)$, delivering service at rate $\mu_{*,r}$) or has $a_r(u)=n_r$ and $\outreq_r(u)=0$ (counted in
+$\mathrm{Idle}_{\mathrm{cap},r}(t)$), so $t-t_1\le\mathrm{Busy}_r(t)+\mathrm{Idle}_{\mathrm{cap},r}(t)$ on
+$\Omega_Q(t_1)$. Moreover,
+\begin{multline*}
+\mu_{*,r}\,\mathrm{Busy}_r(t)\ \le\ (N_0+B)\Wmax
++\sum_{a=1}^{A_r(t)}\Big(c^m_1+\sum_{k=2}^{\xi_{r,a}}c^h_k\Big)\\
++\sum_{q\in\mathrm{Miss}_r(t)}\Delta_{k_q+1},
+\end{multline*}
+with $A_r(t)\le n_r+\mu_{*,r}t/c_{\min}=O(t)$. By Lemma~\ref{FT:lem-blind}\ref{FT:blind-marks} and
+Proposition~\ref{FT:prop-rg-rep}\ref{FT:rg-bounded}(ii)--(iii) (letting $\epsilon\downarrow0$ along rationals), almost
+surely on $\Omega_Q(t_1)$ as $t\to\infty$,
+\[
+t-t_1\ \le\ \mathrm{Busy}_r(t)+\mathrm{Idle}_{\mathrm{cap},r}(t)\ \le\ \frac{A_r(t)}{\lambda_{B,r}(n_r)}+o(t).
+\]
+Multiplying by $\lambda_{B,r}(n_r)$, summing over $r=1,\dots,R$, and using $\sum_{r=1}^RA_r(t)\le N(t)=\lambda t+o(t)$
+gives $\Lambda_B(n_1,\dots,n_R)\le\lambda$ almost surely on $\Omega_Q(t_1)$, forcing $P(\Omega_Q)=0$ when
+$\lambda<\Lambda_B(n_1,\dots,n_R)$.
+
+For the converse in $\mathfrak Y^{(R)}_{n_1,\dots,n_R}$ without refusals, each random-count session admitted to replica
+$r$ and ended by $t$ was active on $r$ for at least
+$Y^{(r)}_{r,a}:=(c^m_1+\sum_{k=2}^{\xi_{r,a}}c^h_k)/\mu_{*,r}+\sum_{k=1}^{\xi_{r,a}-1}Z_{j_{r,a},k}$ (i.i.d.\ of mean
+$W_h/\mu_{*,r}+D$ by Lemma~\ref{FT:lem-blind}\ref{FT:blind-marks}) and received service at least
+$c^m_1+\sum_{k=2}^{\xi_{r,a}}c^h_k$, while at most $n_r$ admitted sessions on $r$ have not ended by $t$, total active
+time on $r$ in $[0,t]$ is $\le n_rt$, and total service on $r$ is $\le\mu_{*,r}t$. The strong law gives
+$\limsup_{t\to\infty}A_r(t)/t\le\min\big(n_r/(D+W_h/\mu_{*,r}),\,\mu_{*,r}/W_h\big)$ almost surely, and
+$Q_{\mathrm{gate}}(t)\ge N(t)-\sum_{r=1}^RA_r(t)$ yields the linear growth bound. When $\mu_{*,r}\equiv\mustar$ and
+$n_r\equiv n$ under any FCFS non-refusing gate in $\mathfrak L^{(R)}$ keeping $a_r(t)\le n$, the fresh sessions admitted
+through the gate by $t$ are $1,\dots,A_{\mathrm{gate}}(t)$ in arrival order (with i.i.d.\ $(T_m,(Z_{m,k}))$ under
+(K$_{\rm fm}$)), at most $Rn$ have not ended by $t$, total fleet active time is $\le Rnt$, and total fleet service is
+$\le R\mustar t$, giving the same bound via $Q_{\mathrm{gate}}(t)\ge N(t)-A_{\mathrm{gate}}(t)$.
+
+\emph{Part~\ref{FT:pool-any}.} Give the fleet $Rn$ slots $(r,\ell)\in\{1,\dots,R\}\times\{1,\dots,n\}$ (least free
+$\ell$ on $r$ at gate admission to $r$).
+\begin{enumerate}[label=\arabic*.,leftmargin=*,itemsep=1pt]
+\item \emph{All-replica frozen continuation and per-replica window tail.} Because $\mathfrak X^{(R)}_{n,\dots,n}$ has one
+combined endogenous candidate measurable in $(\mathcal E^{(R)}_\nu,U)$ and reveals marks under (TM) as in \ref{appS:H3},
+Proposition~\ref{C:G1-Prop}(a)--(e), Lemma~\ref{D:T1-LemR} and Lemma~\ref{appS:lem-det} apply unmodified to the joint
+$R$-replica process on $(\mathcal F^{(R)}_t)$, where $I^{\mathrm{ALL}}_\tau$ is the list of all tool calls in progress
+across all $R$ replicas at $\tau$, $R^{\mathrm{ALL}}_{\min}(\tau)$ is their minimum residual, and $\tau+C_\tau$ is the
+first appended non-final completion (tool-call start) on any replica. Let $L$ be an $(\mathcal F^{(R)}_t)$-stopping time
+starting a tool call of session $i$ on replica $r$, $S$ its end, $\tau_0=L$, and
+$\tau_{b+1}=\tau_b+\min(C_{\tau_b},R^{\mathrm{ALL}}_{\min}(\tau_b))$ while $\tau_b<S$. At $\tau_b<S$, let
+$I^{\mathrm{ALL}}_{\tau_b}$ comprise $i$ plus $m_b\le n-1$ other tool calls on replica $r$ and $k_b\ge0$ tool calls on
+replicas $r'\ne r$, let $N_b$ count ends in $(L,\tau_b]$ of tool calls \emph{on replica $r$} of sessions other than $i$,
+and put $W_b=f(N_b)$ while $\tau_b<S$ and $W_b=\mathbf 1\{N\ge a\}$ from $S$ on, with $f(a')=\min(1,q_n^{\,a-a'})$ of
+Proposition~\ref{appS:prop-window}(a). Given $\mathcal F^{(R)}_{\tau_b}$ and $C_{\tau_b}$: if
+$R^{\mathrm{ALL}}_{\min}(\tau_b)\ge C_{\tau_b}$ then $W_{b+1}=f(N_b)$; if
+$R^{\mathrm{ALL}}_{\min}(\tau_b)<C_{\tau_b}$, the minimizer in $I^{\mathrm{ALL}}_{\tau_b}$ is uniform over the
+$m_b+1+k_b$ i.i.d.\ $\mathrm{Exp}(\bar z)$ residuals, so with probability $\frac{k_b}{m_b+1+k_b}$ it lies on $r'\ne r$
+(giving $W_{b+1}=f(N_b)$) and with probability $\frac{m_b+1}{m_b+1+k_b}$ it lies on $r$, where conditional mean is
+$\frac{1}{m_b+1}\mathbf 1\{N_b\ge a\}+\frac{m_b}{m_b+1}f(N_b+1)\le f(N_b)$. Thus
+$E[W_{b+1}\mid\mathcal F^{(R)}_{\tau_b}]\le W_b$, giving $P(gN_q>c\mid\mathcal F^{(R)}_L)\le\pi_n(c)$, and
+Lemma~\ref{appS:lem-slots} holds over the $Rn$ slots $(r,\ell)$.
+\item \emph{Fleet-wide miss work and stability.} With common $\rho_k(n)=\poolM-(n-1)\Emax-\bar x_k$,
+$c_k=\rho_k(n)-\bar e_1\theta_k$ and $\mathcal K=\{k:c_k\ge0\}$ across all $R$ replicas, summing the miss-work bound of
+Theorem~\ref{appS:thm-any} over $r=1,\dots,R$ and using $\sum_{r=1}^RE_r(t)\le N_0+B+N(t)=\lambda t+o(t)$ and
+$\sum_{r=1}^R\#\{q\in\mathcal R_r(t):k_q=k\}\le N_0+B+\#\{j\le N(t):T_j\ge k+1\}=\lambda G_{k+1}t+o(t)$ almost surely
+(each session is admitted to at most one replica, regardless of the free-slot selector $r^*$), Lemma~\ref{appS:lem-slots}
+over the $Rn$ slots gives $\sum_{r=1}^R\sum_{q\in\mathrm{Miss}_r(t)}\Delta_q\le\lambda\,m^A_n(\theta)\,t+o(t)$ almost
+surely. Hence $\mu\sum_{r=1}^R\mathrm{Busy}_r(t)\le\lambda(W_h+m^A_n(\theta))t+o(t)$. Running the continuous-time
+martingale proof of Lemma~\ref{C:T3-LemS4} on $(\mathcal F^{(R)}_t)$ for each replica $r$ and summing over $r=1,\dots,R$
+with $\sum_{r=1}^R\mathrm{FU}_r(t)\le(N_0+B)K+\sum_{j=1}^{N(t)}(T_j-1)=\lambda E[T-1]t+o(t)$ yields
+$\sum_{r=1}^R\mathrm{Idle}_{\mathrm{cap},r}(t)\le\lambda\frac{D}{n\beta_n}t+o(t)$. On $\Omega_Q(t_1)$, $a_r(u)=n$ for
+every $r$ and $u\ge t_1$, so $R(t-t_1)\le\sum_{r=1}^R(\mathrm{Busy}_r(t)+\mathrm{Idle}_{\mathrm{cap},r}(t))
+\le(\lambda/\lambda_A(n,\theta))t+o(t)$, giving $P(\Omega_Q)=0$ whenever $\lambda<R\,\lambda_A(n,\theta)$.
+\item \emph{Fleet-wide miss share on $E_\infty$.} Because the gate is FCFS, if $A$ fresh sessions have passed the gate
+before the $m$-th fleet follow-up send in $R^{\mathrm{fleet}}_m$, they are the fresh labels $1,\dots,A$, at most $Rn$ of
+them have not ended, and on $E_\infty$ infinitely many fresh sessions end so $A\to\infty$, and by $G_2>0$ and
+Borel--Cantelli infinitely many follow-ups are sent almost surely. Thus $m\ge\sum_{j=1}^A(T_j-1)-Rn(K-1)$, total session
+ends before the $m$-th send are $\le A+N_0+B$, and follow-ups of index $k+1$ in $R^{\mathrm{fleet}}_m$ number at most
+$\#\{j\le A:T_j\ge k+1\}+N_0+B$; the $Rn$-slot strong law gives
+$\limsup_{m\to\infty}|\mathrm{Miss}^{\mathrm{fleet}}_m|/m\le\varepsilon^A_n(t)$ on $E_\infty$. Moreover, every request $q$
+sent to any replica $r$ is admitted on $r$ within $A_q-S_q\le(n-1)\Wmax/\mu<\infty$: only the at most $n-1$ requests
+$\prec_r q$ outstanding on $r$ at $S_q^-$ can run before $A_q$, (W$_\mu$) serves at rate $\ge\mu>0$ while one runs, and
+(I) admits the next waiting request $\preceq_r q$ at once whenever none runs before $A_q$. Thus $\varepsilon^A_n(t)<1$
+excludes a fleet-wide trap on $E_\infty$.
+\end{enumerate}
+\end{proof}
+
+\begin{proposition}[Failure of a global fleet cap ahead of sticky routing]\label{FT:prop-global}
+Consider $R\ge2$ parallel replicas in $\mathfrak L^{(R)}$ with pools $\poolM_1,\dots,\poolM_R\ge\Emax$ behind a single
+global FCFS gate of cap $N_{\mathrm{glob}}\ge1$ (a waiting session passes the global gate at once whenever
+$\sum_{r=1}^Ra_r<N_{\mathrm{glob}}$, and waits in $Q_{\mathrm{glob}}(t)$ otherwise).
+\begin{enumerate}[label=(\alph*),ref=(\alph*),leftmargin=*,itemsep=1pt]
+\item\label{FT:glob-hol} \emph{(Head-of-line slot monopolization.)} Suppose each session passing the global gate is routed
+independently to replica $r$ with probability $p_r>0$ ($\sum_{r=1}^Rp_r=1$, session-sticky thereafter), driving data obey
+\ref{FT:FL1} with (K$_{\rm fm}$), and $\sigma_r(t)\le\mu_{*,r}$. Whenever $p_r\lambda>\mu_{*,r}/W_h$ for some
+$r\in\{1,\dots,R\}$, almost surely
+$\liminf_{t\to\infty}Q_{\mathrm{glob}}(t)/t\ge\lambda-\mu_{*,r}/(p_rW_h)>0$, regardless of how large $N_{\mathrm{glob}}$
+or $\mu_{*,j}$ ($j\ne r$) are (in particular even when $\lambda<\Lambda_B(n_1^*,\dots,n_R^*)$).
+\item\label{FT:glob-aimed} \emph{(Single-replica pool overflow inside the global budget.)} Under session-sticky execution
+in keep mode, if $N_{\mathrm{glob}}\ge L_{\poolM_1}+1$, then on every locally finite path and every interval $(t_0,t_1]$
+($t_0\ge0$) such that every event state on replica~$1$ in $(t_0,t_1]$ satisfies $\outreq_1\ge L_{\poolM_1}+1$ (compatible
+with $\sum_{r=1}^Ra_r\le N_{\mathrm{glob}}$ whenever $\sum_{r=2}^Ra_r\le N_{\mathrm{glob}}-a_1$), every follow-up sent on
+replica~$1$ in $(t_0,t_1]$ misses. Moreover, for $R\ge2$ identical calibrated pools with
+$N_{\mathrm{glob}}=R\,n^*(\poolM)$, $(n^*(\poolM),\hat n_\poolM)$ equals
+$(\num{CSNSTAR150},\num{CSNHAT150})$, $(\num{CSNSTAR300},\num{CSNHAT300})$, $(\num{CSNSTAR600},\num{CSNHAT600})$ and
+$(\num{CSNSTAR956},\num{CSNHAT956})$ across the four pools of Table~\ref{tab:capcert} (Table~\ref{appS:tab-cells}), so
+$N_{\mathrm{glob}}\ge2n^*(\poolM)>\hat n_\poolM$ and every room $\rho_k(N_{\mathrm{glob}})<0$ is negative when
+$N_{\mathrm{glob}}$ active sessions concentrate on one replica.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+\ref{FT:glob-hol} Because the global gate is FCFS, the fresh sessions passing it by time $t$ are labels
+$1,\dots,A_{\mathrm{glob}}(t)$, with $(\xi_m,T_m)_{m\ge1}$ i.i.d.\ ($P(\xi_m=r)=p_r$, independent of $T_m$). At most
+$a_r(t)\le N_{\mathrm{glob}}$ of them remain active on replica $r$ at time $t$, while every ended one with $\xi_m=r$
+received service $\ge W^h_m$ on $r$, so
+$\sum_{m=1}^{A_{\mathrm{glob}}(t)}\mathbf 1\{\xi_m=r\}W^h_m\le\mu_{*,r}t+N_{\mathrm{glob}}\Wmax$. By the strong law,
+$\limsup_{t\to\infty}A_{\mathrm{glob}}(t)/t\le\mu_{*,r}/(p_rW_h)$ almost surely, and
+$Q_{\mathrm{glob}}(t)\ge N(t)-A_{\mathrm{glob}}(t)$ yields~\ref{FT:glob-hol}.
+
+\ref{FT:glob-aimed} At any follow-up send $S\in(t_0,t_1]$ of session $i$ on replica~$1$, session $i$ has no outstanding
+request in $S^-$ (\ref{FT:FL2}, \ref{FT:FL3}), so $|\mathrm{Out}_{1,-i}(S^-)|=\outreq_1(S^-)\ge L_{\poolM_1}+1$ (covered
+for both post-$0$ and pre-$0$ previous completions by Lemma~\ref{FT:lem-cert}\ref{FT:cert-cong}), giving a miss. The
+calibrated pairs $(n^*(\poolM),\hat n_\poolM)$ satisfy $2n^*(\poolM)>\hat n_\poolM$ in every row, so
+$\rho_k(R\,n^*(\poolM))<0$ for all $1\le k\le K-1$ (App.~\ref{appS:rule}).
+\end{proof}
+
+\paragraph{What is not proved for parallel replicas.}
+\begin{enumerate}[label=F\arabic*.,leftmargin=*,itemsep=1pt]
+\item \emph{State-dependent uncapped load balancing.} Theorem~\ref{FT:thm-uncapped}\ref{FT:unc-sup} proves fleet-wide
+collapse above $\Lambda_c$ only for load-oblivious proportional sticky and deterministic cyclic/round-robin routing;
+state-dependent uncapped routers (such as routing turn~$1$ to the replica with fewest outstanding requests, Table~\ref{appI:tab-fleet})
+are not covered.
+\item \emph{Mean gate wait, positive recurrence and stationary laws.} Theorem~\ref{FT:thm-pooled} proves weak stability
+($P(\Omega_Q)=0$, gate queue empty at arbitrarily large times almost surely), not a mean return-time bound to the empty
+fleet state or a stationary distribution, because the $R$ replica states remain coupled when $Q_{\mathrm{gate}}$ empties.
+\item \emph{Any-server pooled caps on heterogeneous pools.} Theorem~\ref{FT:thm-pooled}\ref{FT:pool-any} requires equal
+pools, equal per-replica caps and (TM); unequal pools or caps under general (W$_\mu$) servers without processor sharing's
+blind-record thinning (Lemma~\ref{FT:lem-blind}\ref{FT:blind-marks}) are open.
+\item \emph{The four-engine test of App.~\ref{app:fleet}.} That test's three-class mixture has class-dependent turn and
+tool laws (two tool-time means), its escape router migrates sessions before later turns (incurring the cold-migration
+miss of Lemma~\ref{FT:lem-cert}\ref{FT:cert-mig} rather than obeying \ref{FT:FRG2}), and its per-engine cap
+$n_{\mathrm{cap}}=\num{FLTNCAP}$ at \num{FLTPOOL} tokens exceeds $\hat n_\poolM=\num{CSNHAT300}$, where
+$\varepsilon_n^{(r)}(\theta)\ge1$.
+\end{enumerate}

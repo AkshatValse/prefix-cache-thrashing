@@ -1,0 +1,554 @@
+\providecommand{\supp}[1]{\ref*{S-#1}}
+\providecommand{\psref}[1]{\ifcsname r@#1\endcsname\ref{#1}\else\ref{#1}\fi}
+
+\subsection{Servers that preempt running requests}\label{PE:sec}
+
+\paragraph{The model with preemption.}\label{PE:model}
+\ModelK{} runs every admitted request to its end; vLLM stops running requests when memory runs short and computes
+them again: \num{RTVLPRE} preemptions in each of the \num{RTVLLOST} vLLM runs of the burst arm, all of which lost
+their hits (post hoc counts of the engine's counter; Table~\ref{tab:mapping}, App.~\ref{RT:sec}). We add that step. Take
+\modelK{} of Definition~\ref{A:modelK} in keep mode, and let the server's candidate next event
+(item~\ref{A:modelK-con}) also be the \emph{preemption} of a running request $q=(j,k)$, any running request. A
+\emph{run} of a request lasts from one of its admissions to its next preemption or to its completion, and the work
+rule (C) is read per run: the work $w$ of a run is fixed at its admission, the request is served only while it runs,
+and it completes when the service received in its current run reaches $w$. At a preemption $q$ leaves the running
+set, its reservation $e_q$ is released, the service of the run is discarded, the server leaves in the pool nothing
+or one idle item of session $j$, of a size in $(0,e_q]$ and with a recency that is the preemption or an earlier
+event, and $q$ is put back in the queue. The waiting requests form a list, the queue: a request that is sent joins
+its end, only its first element, the head, may be admitted (item~\ref{A:modelK-fcfs}; the server need not admit a
+head that fits), and a preempted request is inserted at a position that the server chooses. Every admission, the
+first or a later one, follows item~\ref{A:modelK-lru}: the session's idle item, if resident, is removed (an admission
+\emph{with the item}), and idle items are evicted in increasing recency, those of equal recency in the fixed order
+of labels, until (Inv) holds. The order $\prec$ stays the order of the sends; the requests that run in the initial
+state are in their first run and count as admitted, in the order $\prec$, and its waiting requests have never been
+admitted. Two conditions are asked of every server below.
+\emph{\textup{(Run-$\varsigma$)}:} a candidate preemption is legal only if the run has lasted at least $\varsigma$,
+for a fixed $\varsigma>0$ (a run of the initial state is measured from time~0), and has received less than its work;
+at equal times a completion that is due comes before the server's candidate.
+\emph{\textup{(Owe)}:} the first run of a request has the work of (C), $c^h_k$ if a follow-up is admitted with its
+item and $c^m_k$ otherwise; the work $w'$ of a later run satisfies
+$w-\omega\le w'\le c^m_k$,
+where $w$ and $\omega<w$ are the work and the received service of the run that the last preemption stopped (here
+$\omega$ is a service received, not a remaining work). So a resumed run owes at least what the stopped run still
+owed and at most the miss work; nothing else is asked of it, and it may owe less than $c_{\min}$.
+A stronger work rule is assumed where it is named.
+\emph{\textup{(Owe$^+$)}, the full work rule:} \textup{(Owe)}, and $w'\ge c_{\min}$ unless the run is admitted with
+an item of size at least $\underline y$, for a constant $\underline y\in(0,\infty]$ of the server.
+The server may insert a preempted request at any position unless a \emph{position rule} is named.
+\emph{\textup{(Ahead)}:} a preempted request is inserted before every waiting request that has never been admitted.
+\emph{\textup{(Head)}:} before every waiting request; a case of \textup{(Ahead)}.
+\emph{\textup{(Place)}:} at its place in the order $\prec$; a case of \textup{(Ahead)} when in the initial state
+every running request precedes in $\prec$ every waiting one, for example when the initial state is empty (proof of
+Lemma~\ref{PE:lem-order}\,\ref{PE:lo-ahead}).
+\emph{\textup{(Back)}:} after every waiting request.
+The candidate, the victim, the position, the item left, the work of a later run and the rates are measurable
+functions of $(\mathcal E_n,U)$, resp.\ of $(\mathcal E_n,U,t-t_n)$, defined on every history, where the history also
+lists a preemption with its position and the item left, and an admission with its work; the hypotheses on the server
+are assumed along the path of $X$ (Path), and as in App.~\ref{A:sub-A2} an illegal candidate, a preemption with a
+position or an item left that is not allowed included, is dropped, a work outside the bounds of \textup{(Owe)} (of
+\textup{(Owe$^+$)} where it is assumed) is replaced by the nearest bound, and under (Hi) the rates are truncated,
+without changing $X$. The rate $\sigmam$ uses the work of the current run. $\mathrm{Hits}$, $\mathcal T_{t_0}$ and
+$\mathcal T$ are read for \emph{first} admissions: $\mathcal T_{t_0}$ is the event that no follow-up sent at a time
+$>t_0$ is admitted with its item at its first admission. Nothing says when the server preempts, and every statement
+below holds for every rule; the model reserves a request's whole memory at its admission, so nothing in it forces a
+preemption. This is the model of Definition~\ref{RT:def} (there: retraction), without refresh, with any position
+allowed, with the tie rule of \textup{(Run-$\varsigma$)}, with the runs of the initial state admitted in the order
+$\prec$, and with its work rule \textup{(W$_{\rm re}$)}, which asks $c_{\min}\le w'$ of every resumed run, replaced by
+\textup{(Owe)}, which does not.
+
+\begin{theorem}[The upper side with re-entry ahead of the requests never admitted]\label{PE:thm-up}
+Take the model with preemption, in keep mode, with any victim and any item left, \textup{(Run-$\varsigma$)},
+\textup{(Owe)} and the position rule \textup{(Ahead)}. Assume \textup{(K$_{\rm fm}$)}, \textup{(R)}, \textup{(Hi)},
+\textup{(S$_*$)} and $\lambda>\mustar\lmiss$ ($\rhoK>\mustar$). The pool $\poolM\ge\Emax$ and the hit costs are
+arbitrary. Then, almost surely:
+\begin{enumerate}[label=(\alph*), ref=(\alph*), leftmargin=*, itemsep=1pt]
+\item\label{PE:thm-up-a} $P(\mathcal T)=1$: there is a finite random time $t^*$ such that no follow-up sent after
+$t^*$ is admitted with its item at its first admission. Each such follow-up $(j,k)$ has a first run of work $c^m_k$
+and receives at least $c^m_k$ of service before it completes; a later admission of it may be with the item its own
+stopped run left. For every $\epsilon\in(0,\rhoK-\mustar)$, $\outreq(t)\ge b'_\epsilon$ for every large $t$.
+\item\label{PE:thm-up-b} $\displaystyle\liminf_{t\to\infty}\frac{\outreq(t)}t\ \ge\ \frac{\rhoK-\mustar}{\Wmax}$,
+and the same lower bound holds for $n(t)/t$ and for the number of sessions with a waiting request divided by $t$.
+\item\label{PE:thm-up-c} \emph{The first form of clause \textup{(ii)(c)} of Theorem~\ref{thm:threshold-full}.} Let
+$\epsilon_0$, $b'$, $\muinf$, $\rho'$, $t_0>t_B$, $\delta$, $\eta$, $\Lambda(t_0)$, $C_G$, $C_H$, $a_\delta$ and
+$v_\delta$ be exactly as there, except that $V(t_0)$ values a waiting request that has been preempted at the work it
+owed when it was stopped. Then, almost surely on $\{\Lambda(t_0)\ge v_\delta\}\cap\{\sigma_0<t_0\}$,
+\[P\big(\mathcal T_{t_0}\cap\{\outreq(t)\ge b'\ \forall\,t\ge t_0\}\ \big|\ \mathcal F_{t_0}\big)\ \ge\
+1-\delta.\]
+\end{enumerate}
+Nothing is assumed on the number of preemptions or on the work they discard. So clauses (ii)(a), (ii)(b) and the
+first form of (ii)(c) of Theorem~\ref{thm:threshold-full} hold for this
+model, read for first admissions. Not included: a bound on the time to the trap, the
+form of (ii)(c) under (K), and free mode.
+\end{theorem}
+\begin{proof}
+Fix $\epsilon\in(0,\rhoK-\mustar)$. The second half of (S$_*$) is (U$_\infty$) with $b'=b'_\epsilon$ and
+$\muinf=\min(\mustar+\epsilon,\muhi)$, and $\rhoK>\muinf$. We prove \ref{PE:thm-up-a} to \ref{PE:thm-up-c} under
+(K$_{\rm fm}$), (R), (Hi), (U$_\infty$) and $\rhoK>\muinf$, with $\muinf$ in place of $\mustar$ in
+\ref{PE:thm-up-b}; then $\epsilon\downarrow0$ along a sequence. The plan is that of App.~\ref{A:sub-A8}
+and~\ref{A:sec-steps}, in theorem units, with one change of method: the forced-miss process of
+Definition~\ref{A:UI-DefXF} and the coupling of Lemmas~\ref{A:UI-LemA} and~\ref{A:UI-LemCpp} are not used; an
+induction over the events of $X$ does their work (Step~4). We work on paths with finitely many arrivals in bounded
+time. Lemma~\ref{PE:lem-order} below gives the pathwise facts; its proof uses neither the rates nor the works.
+Three tools of this appendix are needed for the construction with preemption, and
+App.~\ref{PE:S-tools} proves them for it: Lemma~\ref{A:LF-Lem6}\,(a), Lemma~\ref{A:FM-LemDfm} and
+Lemma~\ref{A:FM-LemO}. Lemma~\ref{A:LL-FactTC} holds as printed (its proof uses the sends and the completions only),
+and Lemma~\ref{A:FM-Eq01} concerns $P_Z$ only.
+
+\emph{Step 1 (works).} Let a request $(j,k)$ have the runs $1,\dots,m$, with works $w_1,\dots,w_m$ and received
+services $\omega_1,\dots,\omega_m$. By (C), $w_1\in\{c^h_k,c^m_k\}$; by (Owe), $w_l\le c^m_k$ and
+$w_{l+1}\ge w_l-\omega_l$. Summing, $w_m-\omega_m\ge w_1-\sum_{l\le m}\omega_l$: the work a request still owes, plus
+all the service it has received, is at least $w_1\ge c_{\min}$. A request that completes has received at least $w_1$
+in all, hence at least $c^m_k$ if its first admission was without its item.
+
+\emph{Step 2 (completions in a window; the bound of Lemma~\ref{A:UI-LemC}, with another proof).} For
+$0\le a\le a'$, at most $R_{\max}+\muhi(a'-a)/c_{\min}$ requests complete at times in $[a,a']$; so at most that many
+tool calls $c\notin\mathcal C_0$ have $L_c\in[a,a']$. Let $\Sigma_a$ be the event state after the last event before
+the time $a$ (the initial state if $a=0$). A request that completes in $[a,a']$ either has been admitted and is not
+completed in $\Sigma_a$, and there are at most $R_{\max}$ such requests (Lemma~\ref{PE:lem-order}\,\ref{PE:lo-ahead});
+or it is admitted for the first time at a time $\ge a$, and then it receives all its service, at least $c_{\min}$ by
+Step~1, during $[a,a']$, in which at most $\muhi(a'-a)$ is delivered, by (Hi).
+
+\emph{Step 3 (the valuation).} Fix a deterministic $t_0\ge t_B$, and let $n_0$ be the index of the last event at a
+time $\le t_0$. For $n\ge n_0$ value each session present in the state after the $n$-th event, at the time $t_n$
+(the state after the $n_0$-th event is valued at the time $t_0$), at the sum of $c^m_l$ over its turns not yet
+sent, plus the value of its outstanding request $(j,k)$, if it has one: the work it still owes in its current run,
+if it runs; $c^h_k$, if it waits, has never been admitted and was sent at a time $\le t_0$; $c^m_k$, if it waits,
+has never been admitted and was sent at a time $>t_0$; and $w-\omega$, if it waits after a preemption that stopped a
+run of work $w$ and received service $\omega$. Let $V_n$ be the total; $V_{n_0}=V(t_0)$. A \emph{late hit} is the
+first admission, with its item, of a follow-up sent at a time $>t_0$; $H_n$
+is the number of late hits among the events $n_0+1,\dots,n$; $A^m(t_0,t)$ is the sum of $\sum_{k\le T_j}c^m_k$ over
+the sessions that arrive in $(t_0,t)$; and $\Delta=\max_{2\le k\le K}(c^m_k-c^h_k)$ ($\Delta=0$ if $K=1$). Then for
+every $n>n_0$
+\begin{equation}\label{PE:val}
+V_n\ \ge\ V(t_0)+A^m(t_0,t_n)-\int_{t_0}^{t_n}\sigma(u)\,du-\Delta H_n;
+\end{equation}
+for every $n\ge n_0$ the state after the $n$-th event has at least $V_n/\Wmax$ present sessions; and in every event
+state all present sessions but at most $R_{\max}$ are worth at least $c_{\min}$. Indeed, between events the owed
+works decrease at the total rate $\sigma$. At the events after $n_0$: an arrival adds a session of value
+$\sum_{k\le T_j}c^m_k$; a send
+moves $c^m_k$ from ``not sent'' to ``waiting, sent after $t_0$''; a first admission replaces $c^h_k$ by $c^h_k$ or
+$c^m_k$, or replaces $c^m_k$ by $c^m_k$, except at a late hit, where it replaces $c^m_k$ by $c^h_k\ge c^m_k-\Delta$;
+a preemption replaces the owed work $w-\omega$ by the value $w-\omega$; a later admission replaces $w-\omega$ by
+$w'\ge w-\omega$, by (Owe); a completion removes an owed work~0; an eviction changes nothing. So only a late hit
+lowers the value, by at most $\Delta$, and every arrival in $(t_0,t_n)$ is among the events $n_0+1,\dots,n$. A
+present session is worth at most $\Wmax$, because an owed work is at most $c^m_k$ (Step~1). A present session whose
+request neither runs nor waits after a preemption is in a tool call or has a request that was never admitted, and is
+worth at least $c_{\min}$; the others number at most $R_{\max}$ (Lemma~\ref{PE:lem-order}\,\ref{PE:lo-ahead}). The
+same inequality holds for $X(t)$, $t>t_0$, with $A^m(t_0,t]$, $\int_{t_0}^t\sigma$ and the late hits at times
+$\le t$.
+
+\emph{Step 4 (a deep backlog persists; in place of Lemmas~\ref{A:UI-LemA}, \ref{A:UI-LemCpp}
+and~\ref{A:UI-LemEfminf}).} Let $\rho'\in(\muinf,\rhoK)$, $\delta\in(0,1)$ and $t_0>t_B$ be given, with $\eta$,
+$\Lambda(t_0)$, $C_G$, $C_H$, $a=a_\delta$ and $v_\delta$ as in clause (ii)(c), and put
+$b''=\max(b',\poolM/x_{\min})$. Let $\mathcal B^\circ_{t_0}$ be the event that $\sigma_0<t_0$ and that, for every
+$n\ge n_0$, the state after the $n$-th event has at least $b''$ outstanding requests.
+\emph{(4a) No late hit.} Suppose that $\sigma_0<t_0$ and that the states after the events $n_0,\dots,n-1$ have at
+least $b''$ outstanding requests. Let $r=(i,k+1)$ be a late hit among the events $n_0+1,\dots,n$, sent at $S>t_0$.
+Its previous turn completes at an event of the process, since the other follow-ups are sent at times
+$\le\sigma_0<t_0$. Its send has an index in $(n_0,n)$, so the state $S^-$ is the state after an event of index in
+$[n_0,n)$ and has at least $b''$ outstanding requests, all of other sessions (session $i$ is in its tool call):
+$|\mathrm{Out}(S^-)|\ge b''\ge\poolM/x_{\min}$. By Lemma~\ref{PE:lem-order}\,\ref{PE:lo-cert}, $r$ is admitted
+without its item: a contradiction. So $H_n=0$; and
+$\mathcal B^\circ_{t_0}\subseteq\mathcal T_{t_0}\cap\{\outreq(t)\ge b'\text{ for every }t\ge t_0\}$, because every
+$X(t)$, $t\ge t_0$, is the state after an event of index $\ge n_0$.
+
+\emph{(4b) Three events.} Let $G_{t_0}$ and $H_{t_0}$ be the events $G$ and $H$ of clause (ii)(c) for the arrivals
+after $t_0$, that is for $\Pi_{t_0}$ (no burst arrives after $t_0>t_B$). By Lemma~\ref{PE:S-lem-cond}\,(a),
+$\Pi_{t_0}$ is independent of $\mathcal F_{t_0}$ and has the law of $\Pi$; so
+$P(G_{t_0}^c\mid\mathcal F_{t_0})+P(H_{t_0}^c\mid\mathcal F_{t_0})\le2\delta/3$. Give the sessions present in
+$X(t_0)$ the positions $1,\dots,n(t_0)$ in a fixed order of labels, and the $l$-th Poisson arrival after $t_0$ the
+position $n(t_0)+l$; the label $\mu(p)$ at position $p$ is $\mathcal F_{t_0}$-measurable. Let $\Omega_a$ be the
+event that $Z_{\mu(p),k}<\eta p+a$ for all $p\ge1$ and $k\le K$ with $L_{\mu(p),k}>t_0$.
+By part (b) of Lemma~\ref{PE:S-lem-cond}, with $B=[\eta p+a,\infty)$, a decomposition over the values of
+$\mu(p)$, a union bound and Lemma~\ref{A:FM-Eq01},
+$P(\Omega_a^c\mid\mathcal F_{t_0})\le K\sum_{p\ge1}\bar G_\ge(\eta p+a)\le(K/\eta)E[(Z-a)^+]\le\delta/3$.
+
+\emph{(4c) The induction.} On $\{\Lambda(t_0)\ge v_\delta\}\cap\{\sigma_0<t_0\}\cap G_{t_0}\cap H_{t_0}\cap\Omega_a$
+we show by induction on $n\ge n_0$ that the state after the $n$-th event has at least $b''$ outstanding requests.
+For $n=n_0$: $\outreq(t_0)=n(t_0)-n_{\rm tool}(t_0)\ge V(t_0)/\Wmax-n_{\rm tool}(t_0)\ge\Lambda(t_0)\ge v_\delta\ge
+b''$. Let $n>n_0$, the claim being true for $n_0\le m<n$; put $t=t_n$ and $s=t-t_0$. For $u\in[t_0,t)$ the state
+that governs $u$ is the state after an event of index in $[n_0,n)$; it has at least $b''\ge b'$ outstanding
+requests, so $\sigma(u)\le\muinf$ by (U$_\infty$). By (4a), $H_n=0$. On $G_{t_0}$,
+$A^m(t_0,t)\ge\rho's-C_G$ (a limit from the left). By~\eqref{PE:val} the state has at least
+$(V(t_0)-C_G+(\rho'-\muinf)s)/\Wmax$ present sessions. A session in a tool call in the state is in the tool call it
+was in at $t_0$, or in a tool call $c=(\mu(p),k)$ with $L_c\in(t_0,t]$ and $p\le N_t:=n(t_0)+N_{\rm arr}(t_0,t]$;
+the end of that tool call is not among the first $n$ events, so $L_c+Z_c\ge t$, and on $\Omega_a$,
+$Z_c<h:=\eta N_t+a$, so $L_c\in[t-h,t]$. By Step~2 there are at most $R_{\max}+\muhi h/c_{\min}$ such tool calls,
+and on $H_{t_0}$,
+$h\le\eta n(t_0)+\eta(2\lambda s+C_H)+a$. Together, the state has at least
+\begin{multline*}
+\Lambda(t_0)-\frac{C_G}{\Wmax}-R_{\max}-\frac{\muhi(\eta C_H+a)}{c_{\min}}\\
++s\Big(\frac{\rho'-\muinf}{\Wmax}-\frac{2\lambda\muhi\eta}{c_{\min}}\Big)\ \ge\ b''
+\end{multline*}
+outstanding requests: the coefficient of $s$ is non-negative by the choice of $\eta$, and
+$v_\delta=b''+C_G/\Wmax+R_{\max}+\muhi(\eta C_H+a)/c_{\min}$. Hence, almost surely on
+$\{\Lambda(t_0)\ge v_\delta\}\cap\{\sigma_0<t_0\}$, $P(\mathcal B^\circ_{t_0}\mid\mathcal F_{t_0})\ge1-\delta$. With
+(4a) this is \ref{PE:thm-up-c}, for $\epsilon=\epsilon_0$.
+
+\emph{Step 5 (the trap: Steps U1 to U3 of the proof of Proposition~\ref{A:UI-St2}, with three changes).} Read those
+steps in theorem units (the service delivered in a window of length~1 is at most $\muhi$, and $\eta/c_{\min}$
+becomes $\muhi\eta/c_{\min}$), with $\eta$, $\Lambda$ and $v=v_{1/2}$ of Step~4, $b_C=R_{\max}+\muhi/c_{\min}$,
+$C_1=(\muhi+c_{\min}(R_{\max}+b_C))/\Wmax+b_C$ and the valuation of Step~3.
+(1) In U1, for an arrival of the window whose turn~1 runs, or waits after a preemption, at $m+1$: its value is at
+least the work it owes, which with the service it has received is at least $c^m_1$ (Step~1); this stands for ``owed
+plus received equals $c^m_1$''. A turn~1 that has completed has received at least $c^m_1$ (Step~1); this stands for
+``received $c^m_1$''.
+(2) In U1, for the sessions present at $m$: at most $b_C$ of them leave in the window, and
+$n_{\rm tool}(m+1)\le n_{\rm tool}(m)+b_C$, by Step~2 in place of Lemma~\ref{A:UI-LemC}; and at most $R_{\max}$ of
+them have at $m+1$ a request that runs or waits after a preemption
+(Lemma~\ref{PE:lem-order}\,\ref{PE:lo-ahead}), in place of ``at most $R_{\max}$ requests run''; every other one is
+worth at least $c_{\min}$ (Step~3). So U1 ends with the same inequality,
+$\Lambda(m+1)\ge N c^m_1/(2\Wmax)-n_{\rm tool}(m)-C_1$.
+(3) Lemma~\ref{PE:S-lem-cond}\,(a) stands for Lemma~\ref{A:LF-Lem6}\,(a) in U1,
+Lemma~\ref{PE:S-lem-tool}\,(a) for Lemma~\ref{A:FM-LemDfm} in U2, and in U3 Step~4 stands for
+Lemma~\ref{A:UI-LemEfminf}: on $A''_m$,
+$P(\mathcal B^\circ_{m+1}\mid\mathcal F_{m+1})\ge1/2$.
+With these changes U3 gives $P(\bigcup_m\mathcal B^\circ_m)=1$, and by (4a) $P(\mathcal T)=1$ and
+$\outreq(t)\ge b'$ for every large $t$. A follow-up first admitted without its item has a first run of work $c^m_k$
+and receives at least $c^m_k$ (Step~1). This is \ref{PE:thm-up-a}.
+
+\emph{Step 6 (the growth: the proof of Corollary~\ref{A:UI-St3}, with two changes).} In its part (3) the valuation
+is that of Step~3, and its claim, on $\mathcal B^\circ_{t_0}$ and for every $t\ge t_0$, is~\eqref{PE:val} for
+$X(t)$, with no late hit and $\sigma\le\muinf$ on $[t_0,t)$. In its part (2), Lemma~\ref{PE:S-lem-tool}\,(b)
+stands for Lemma~\ref{A:FM-LemO}. Parts (1) and (4) are as printed, with $\bigcup_m\mathcal B^\circ_m$ for
+$\mathcal B$; at most $R_{\max}$ requests run (Lemma~\ref{PE:lem-order}\,\ref{PE:lo-fin}). This gives
+\ref{PE:thm-up-b} with
+$\muinf$ in place of $\mustar$.
+\end{proof}
+
+\begin{lemma}[First admissions follow the sends; the certificate at the first admission]\label{PE:lem-order}
+In the model with preemption, with any position rule unless one is named, on every path with finitely many arrivals
+in bounded time (no hypothesis on the rates is used, and none on the works of the later runs):
+\begin{enumerate}[label=(\roman*), ref=(\roman*), leftmargin=*, itemsep=1pt]
+\item\label{PE:lo-fin} \emph{Local finiteness and the pool.} Finitely many events occur in bounded time. (Inv)
+holds in every event state; a session holds at most one idle item, and none while its request runs; at most
+$R_{\max}$ requests run. Between the completion of a turn $(j,k)$ at an event of the process and the first admission
+of $(j,k+1)$, the only idle item that session $j$ can hold is the item of $(j,k)$.
+\item\label{PE:lo-first} \emph{First admissions follow the sends.} The waiting requests that have never been
+admitted stand in the queue in the order $\prec$. When a request is admitted for the first time, every request sent
+before it has been admitted.
+\item\label{PE:lo-ahead} \emph{Under \textup{(Ahead)}}: in every event state, every waiting request that has been
+admitted stands before every waiting request that has not. So at the first admission of a request $r$, \emph{every
+request sent before $r$ runs or has completed}; and in every event state at most $R_{\max}$ requests have been
+admitted and are not completed.
+\item\label{PE:lo-cert} \emph{The certificate at the first admission.} Let $r=(i,k+1)$ be a follow-up in the scope
+of App.~\ref{A:sub-A3}, sent at $S$ and admitted for the first time at $A$, with own size $s_i$, and suppose that it
+is admitted with its item at $A$. Let $\mathcal W$ be the set of the $q\in\mathrm{Out}(S^-)$ that wait just before
+$A$ (not the $\mathcal W$ of Proposition~\ref{RT:prop1}). Then
+\[\textstyle\sum_{q\in\mathrm{Out}(S^-)\setminus\mathcal W}x_q+s_i\le\poolM,\]
+and every $q\in\mathcal W$ was preempted between $S$ and $A$ and inserted behind $r$. Under \textup{(Ahead)},
+$\mathcal W=\emptyset$. Hence, under \textup{(Ahead)}, a follow-up sent while
+$\sum_{q\in\mathrm{Out}(S^-)}x_q+s_i>\poolM$, in particular while at least $\poolM/x_{\min}$ requests of other
+sessions are outstanding, is admitted without its item at its first admission, and its first run has work
+$c^m_{k+1}$: Lemma~\ref{A:ST-A2b} holds for first admissions.
+\item\label{PE:lo-wait} \emph{For every position rule.} If $r$ is as in \ref{PE:lo-cert} and
+$n=|\mathrm{Out}(S^-)|$, then at least $n-(\poolM-s_i)/x_{\min}$ preemptions occur between $S$ and $A$, and
+\[A-S\ \ge\ \varsigma\Big(\frac{n-(\poolM-s_i)/x_{\min}}{R_{\max}}-1\Big).\]
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\ref{PE:lo-fin} Arrivals at times $\le t$: at most $B+N(t)$. Every other event at a time $\le t$ concerns one of
+the $R(t)$ requests of Lemma~\ref{A:LL-FactLF}. The runs of one request are disjoint intervals, and a run that ends
+with a preemption has length at least $\varsigma$; so a request has at most $t/\varsigma$ preemptions and
+$1+t/\varsigma$ admissions at times $\le t$, one send and at most one completion. An eviction removes an item that
+was in the initial state, was inserted at a completion or was left at a preemption, and an item leaves the pool at
+most once. So, with $I_0$ the number of idle items of the initial state, at most $B+N(t)+I_0+(4+3t/\varsigma)R(t)$
+events other than event~0 occur at times $\le t$. The
+statements on the pool hold in the initial state (item~\ref{A:modelK-init}) and are kept by every event: at an
+admission the session's idle item, if it holds one, is removed, the evictions restore (Inv), which is possible
+because $\sum_{\rm running}e+e_{\rm head}\le\poolM$, and no item of the session enters while its request runs (an
+item of session $j$ enters only at a completion or a preemption of a request of $j$); at a completion of $q$, $e_q$
+leaves and $x_q\le e_q$ enters (H2); at a preemption of $q$, $e_q$ leaves and at most an item of size $\le e_q$
+enters. (Inv) and (H1) bound the running requests by $R_{\max}$. For the last statement: just before the completion
+of $(j,k)$ session $j$ holds no idle item, the completion inserts the item, and until the first admission of
+$(j,k+1)$ no request of $j$ runs.
+
+\ref{PE:lo-first} By induction over the events. In the initial state the waiting requests stand in the order
+$\prec$ and have never been admitted (item~\ref{A:modelK-init}). A send appends a request that follows in $\prec$
+every request sent before; a preemption inserts a request that has been admitted and does not change the order of
+the others; an admission removes the head. Let $r$ be admitted for the first time and $q\prec r$. If $q$ had never
+been admitted, it would wait and stand before $r$; but $r$ is the head.
+
+\ref{PE:lo-ahead} By induction: in the initial state no waiting request has been admitted; a send appends at the
+end a request never admitted; an admission removes the head; a preemption inserts an admitted request before every
+request never admitted, by (Ahead). (\emph{\textup{(Place)} is a case of \textup{(Ahead)} when in the initial
+state every running request precedes in $\prec$ every waiting one}: a preempted request that was admitted at an
+event of the process precedes in $\prec$ every request never admitted, by \ref{PE:lo-first}; one that runs in the
+initial state precedes the waiting requests of the initial state by that condition, and every later send by
+item~\ref{A:modelK-init}. Without that condition \textup{(Place)} can put a preempted request behind a waiting
+request of the initial state that was sent before it.) Just before its first admission $r$
+is the head and has never been admitted, so no admitted request waits; a request $q\prec r$ has been admitted by
+\ref{PE:lo-first}, does not wait, and so runs or has completed. Let $\mathcal A$ be the set of the requests that
+have been admitted and are not completed. Its members run in the initial state. It grows only at a first admission;
+just before one, none of its members waits, so after it all its members run, and there are at most $R_{\max}$ of
+them by \ref{PE:lo-fin}.
+
+\ref{PE:lo-cert} Let $L$ be the completion of $(i,k)$. Between $L$ and $A$ session $i$ has no running request, so by
+\ref{PE:lo-fin} its only idle item is the item inserted at $L$, of size $s_i$ and recency $L$, and before $A$ it
+leaves the pool only by an eviction; being resident just before $A$, it is resident in every event state between
+$L$ and $A$. Let $q\in\mathrm{Out}(S^-)\setminus\mathcal W$, of session $j\ne i$. It was sent before $S$ and is not
+completed before $S$; by \ref{PE:lo-first} it has been admitted before $A$. Just before $A$ it does not wait: it
+runs, and holds $e_q\ge x_q$, or it has completed at an event $C$ after $S$, hence after $L$. In the second case its
+item, of size $x_q$ and recency $C$, is still resident just before $A$. It was not evicted: an eviction takes the
+idle items in increasing recency, and the item of $i$, of the smaller recency $L$, is not evicted before $A$. It
+was not removed at an admission of $j$: after $C$ the only request of $j$ is its next turn, sent after $S$; it
+follows $r$ in $\prec$ and by \ref{PE:lo-first} is not admitted before $r$. So just before $A$ the pool holds, for
+every $q\in\mathrm{Out}(S^-)\setminus\mathcal W$, an object of the session of $q$ of size at least $x_q$, and the
+item of $i$; these sessions are distinct, and (Inv) gives the inequality. This is part (b) of the proof of
+Lemma~\ref{A:ST-A1}, in which ``every $q\prec r$ is admitted before $A$'' now comes from \ref{PE:lo-first} and holds
+for first admissions only.
+Let $q\in\mathcal W$. It has been admitted before $A$ and waits just before $A$, so it has been preempted; let $v$
+be its last preemption before $A$. If $v$ were before $S$, $q$ would wait at $S$ and $r$ would join the queue behind
+it; two requests that both wait keep their relative order, so $q$ would be admitted before $r$. So $v$ is after
+$S$, and for the same reason $q$ was inserted at $v$ behind $r$. Under (Ahead) a request preempted between $S$ and
+$A$ is inserted before $r$, which waits and has never been admitted; so $\mathcal W=\emptyset$. If
+$|\mathrm{Out}(S^-)|\ge\poolM/x_{\min}$, then $\sum_{\mathrm{Out}(S^-)}x_q\ge\poolM$ and $s_i>0$. A first admission
+without the item has work $c^m_{k+1}$, by (C).
+
+\ref{PE:lo-wait} By \ref{PE:lo-cert}, $x_{\min}(n-|\mathcal W|)+s_i\le\poolM$, and the last preemptions of the
+members of $\mathcal W$ are distinct events at times $v\in[S,A]$; so $m=n-(\poolM-s_i)/x_{\min}$ preemptions at
+least occur there. Each ends a run that is in progress on $[v-\varsigma,v]\subseteq[S-\varsigma,A]$, by
+(Run-$\varsigma$), and at most $R_{\max}$ runs are in progress at an instant. Integrating the number of these runs
+in progress over $[S-\varsigma,A]$ gives $\varsigma m\le R_{\max}(A-S+\varsigma)$.
+\end{proof}
+
+\begin{corollary}[A model with vLLM's order]\label{PE:cor-vllm}
+Take the model with preemption in keep mode and assume \textup{(K$_{\rm fm}$)}, \textup{(R)}, \textup{(Hi)} and
+\textup{(S$_*$)}, as in Theorem~\ref{PE:thm-up}.
+A model with vLLM's order of preemption and re-entry (the request admitted last is preempted and goes to the front
+of the queue; what it leaves stays cached until evicted; a resumed request owes at least what its stopped run had
+not computed; a preempted run has lasted at least one scheduler step) is of this kind, so above $\mustar\lmiss$ the
+hits at first admission stop for good and the queue grows linearly in that model, for any number of preemptions. The
+model reserves a request's whole memory at admission, so nothing in it forces a preemption: it covers the order and
+the recomputation, not the memory pressure that makes the engine preempt.
+\end{corollary}
+\begin{proof}
+The rule is \textup{(Head)}, with the request admitted last as victim, an item left at the preemption,
+\textup{(Run-$\varsigma$)} with $\varsigma$ one scheduler step, and \textup{(Owe)}; apply Theorem~\ref{PE:thm-up}.
+The reading of the engine is that of App.~\ref{RT:sec}; no hit of a resumed request at a later scheduling is
+covered.
+\end{proof}
+
+\paragraph{The lower side.}
+Clause (i) of Theorem~\ref{thm:threshold-full} bounds the rate of the service that is delivered. With preemption part of
+that service is discarded, and the hypotheses say nothing about how much.
+
+\begin{example}[Clause (i) fails as printed]\label{PE:ex-low}
+Take any instance of \modelK{}, from the empty state. The server admits the head as soon as it fits, gives the whole
+rate~1 to the running request that was admitted last, and preempts that request at the instant at which the service
+received in its run reaches half the work of the run; nothing is left, the request returns to the head, and every
+later run has the miss work. These are vLLM's victim and position rules, with nothing left; \textup{(Owe)} holds,
+and \textup{(Run-$\varsigma$)} holds with $\varsigma=c_{\min}/2$. The total rate is~1 whenever a request runs, so
+the server meets (I), (Hi), (Sat$^m$-1) and (S$_*$), with $\mustar=\muone=\muhi=1$. \emph{It completes nothing}: a
+run receives service only while it is the run admitted last, and it is stopped when it has received half its work.
+So for every $\lambda>0$ no session leaves, and clause (i) fails for every $\lambda<\mustar\lmiss$.
+\end{example}
+
+\begin{theorem}[The lower side when the work spent is bounded]\label{PE:thm-low}
+Take the model with preemption, with any position rule, any victim and any item left, \textup{(Run-$\varsigma$)}
+and \textup{(Owe)}. Assume \textup{(K$_{\rm fm}$)}, \textup{(R)} with rates that are locally integrable on every
+history, \textup{(I)}, \textup{(S$_*$)}, and
+\begin{description}[leftmargin=0pt, itemsep=1pt, font=\normalfont]
+\item[\textup{(Spend)}] \emph{the server spends at most $\Theta$ times the all-miss work}: there are $\Theta\ge1$
+and $C_L\ge0$ such that on every path, for all $0\le a\le a'$,
+\[\int_a^{a'}\sigmam(u)\,du\ \le\ \Theta\big(\tilde V^m(a)+A^m(a,a']\big)+C_L,\]
+where $\tilde V^m(a)$ is the sum of $c^m_k$ over the turns, not completed in $X(a)$, of the sessions present in
+$X(a)$, and $A^m(a,a']$ the sum of $\sum_{k\le T_j}c^m_k$ over the sessions that arrive in $(a,a']$.
+\end{description}
+\textup{(Spend)} holds with $\Theta=1+\kappa$ and $C_L=0$ if no request is preempted more than $\kappa$ times, and
+with $\Theta=1$ if there is no preemption. Let $\lambda<\mustar\lmiss/\Theta$, and for
+$\epsilon\in(0,\mustar-\Theta\rhoK)$ put
+\[\psi=1-\frac{\Theta\rhoK}{\mustar-\epsilon},\qquad
+\hat N=b_\epsilon-2+\max\Big(1,\Big\lceil\frac{2\lambda D}{\psi}\Big\rceil\Big).\]
+Then, almost surely:
+\begin{enumerate}[label=(\alph*), ref=(\alph*), leftmargin=*, itemsep=1pt]
+\item\label{PE:thm-low-a} $\displaystyle\limsup_{t\to\infty}\frac1t\big|\{u\le t:\outreq(u)\ge b_\epsilon\}\big|\le
+\frac{\Theta\rhoK}{\mustar-\epsilon}$;
+\item\label{PE:thm-low-b} $\displaystyle\liminf_{t\to\infty}\frac1t\big|\{u\le t:n(u)\le\hat N\}\big|\ge
+\frac\psi2$;
+\item\label{PE:thm-low-c} if moreover \textup{(K)} and \textup{(Sat$^m$-1)} hold:
+$\displaystyle\liminf_{t\to\infty}\frac1t\big|\{u\le t:n(u)=0\}\big|\ge c_\Theta>0$, with the constant $c_\Theta$
+of App.~\ref{PE:S-empty}; so the system is empty at arbitrarily large times and no busy period is infinite.
+\end{enumerate}
+\ref{PE:thm-low-a} and \ref{PE:thm-low-b} hold for every tool-time law of finite mean; for $\Theta=1$ they are
+clauses (i)(a) and (i)(b) of Theorem~\ref{thm:threshold-full}, with the same constants. \emph{The factor
+$1+\kappa$ cannot be improved}: for every integer $\kappa\ge1$, every instance with all sizes~1, $\poolM=1$ and
+$c^h_k=c^m_k$ for every $k$, from the empty initial state, and every $\lambda>\lmiss/(1+\kappa)$, there is a server
+with unit rate and at most $\kappa$
+preemptions per request that meets (I), (Hi), (Sat$^m$-1) and (S$_*$) with $\mustar=1$, and for which
+$\liminf_t\outreq(t)/t>0$ almost surely.
+\end{theorem}
+\begin{proof}
+We work on locally finite paths (Lemma~\ref{PE:lem-order}\,\ref{PE:lo-fin}).
+\emph{A request runs whenever one is outstanding.} Let $\outreq(u)\ge1$. If no request ran in $X(u)$, some request
+would wait there, and by (I) the head would be admitted at the time $u$; but $X(u)$ is the state after all events at
+the time $u$. So if $\outreq(u)\ge b_\epsilon$ then $\sigmam(u)\ge\mustar-\epsilon$, by (S$_*$).
+
+\emph{Useful runs.} Call a run \emph{lost} if it ends with a preemption and \emph{useful} otherwise. The
+miss-valued service of a run of $(j,k)$, of work $w$, that has received $\omega$ is $\omega c^m_k/w\le c^m_k$. A run
+in progress at an instant of $(a,a']$ belongs to a request that is not completed in $X(a)$, of a session present in
+$X(a)$ or arriving in $(a,a']$, and a request has at most one useful run, its last. So the miss-valued service that
+useful runs receive in $(a,a']$ is at most $\tilde V^m(a)+A^m(a,a']$; and a request with at most $\kappa$
+preemptions has at most $1+\kappa$ runs, which gives \textup{(Spend)} with $\Theta=1+\kappa$.
+
+\ref{PE:thm-low-a} $(\mustar-\epsilon)\,|\{u\le t:\outreq(u)\ge b_\epsilon\}|\le\int_0^t\sigmam\le
+\Theta(\tilde V^m(0)+A^m(0,t])+C_L$, and $A^m(0,t]/t\to\rhoK$ almost surely, by the strong law.
+
+\ref{PE:thm-low-b} By Lemma~\ref{A:LL-FactTC}, $\int_0^tn_{\rm tool}(u)\,du$ is at most the total length of the tool
+calls of the sessions arrived by $t$: a finite random constant, for the initial and burst sessions, plus
+$\sum_{l\le N(t)}\zeta_l$ with $\zeta_l=\sum_{k<T_l}Z_{l,k}$. The $\zeta_l$ are i.i.d.\ with mean $D$ and independent
+of the epochs (P5), so $\limsup_t\frac1t\int_0^tn_{\rm tool}\le\lambda D$. Let
+$k=\max(1,\lceil2\lambda D/\psi\rceil)-1$. By Markov's inequality on $[0,t]$,
+$|\{u\le t:n_{\rm tool}(u)\ge k+1\}|\le\frac1{k+1}\int_0^tn_{\rm tool}$, whose $\limsup$ divided by $t$ is at most
+$\lambda D/(k+1)\le\psi/2$. With \ref{PE:thm-low-a}, the set
+$\{u\le t:\outreq(u)\le b_\epsilon-1,\ n_{\rm tool}(u)\le k\}$ has measure at least $t(\psi-\psi/2-o(1))$, and on it
+$n(u)\le b_\epsilon-1+k=\hat N$.
+
+\ref{PE:thm-low-c} is proved in App.~\ref{PE:S-empty}, by the conditional law of the residual tool times at
+integer times.
+
+\emph{Sharpness.} The server preempts each of the first $\kappa$ runs of every request when the run has received
+$1-\epsilon_1$ times its work, leaves nothing and returns the request to the head, with the miss work; then every
+session needs $(1+(1-\epsilon_1)\kappa)$ times its all-miss work, and $\epsilon_1$ is taken small. The proof is in
+App.~\ref{PE:S-servers}\,(S1).
+\end{proof}
+
+\begin{proposition}[The boundary]\label{PE:prop-edge}
+No pool size, no hit costs and no preemption rule of the class make the queue stable above $\mustar\lmiss$. Below
+it preemption can destabilize the system. A server that does not preempt while at least $b_p$ requests are
+outstanding keeps, at every rate below $\mustar\lmiss$, its queue below a constant a positive fraction of the time;
+it need not empty. In full:
+\begin{enumerate}[label=(\alph*), ref=(\alph*), leftmargin=*, itemsep=1pt]
+\item\label{PE:edge-a} \emph{Above.} Under the hypotheses of Theorem~\ref{PE:thm-up}, and for the other position
+rules under those of Proposition~\ref{PE:prop-back}\,\ref{PE:back-b}: for every $\lambda>\mustar\lmiss$, almost
+surely $\liminf_t\outreq(t)/t\ge(\rhoK-\mustar)/\Wmax$. The bound contains neither the pool, nor the hit costs, nor
+$\varsigma$, nor the rule. The class of the first sentence is this one: \textup{(Run-$\varsigma$)} with
+\textup{(Ahead)} and \textup{(Owe)}, or with any position rule and \textup{(Owe$^+$)}; for \textup{(Back)} with
+\textup{(Owe)} alone the bound is open (item (i) of ``What is not proved'' at the end of this sub-section).
+\item\label{PE:edge-b} \emph{Below.} The server of Example~\ref{PE:ex-low} completes nothing at every rate, and the
+servers of the last statement of Theorem~\ref{PE:thm-low} make the queue grow linearly at every rate above
+$\mustar\lmiss/(1+\kappa)$, with $\kappa$ preemptions per request; all meet the hypotheses of clause (i).
+\item\label{PE:edge-c} \emph{No preemption while the backlog is deep.} In the model with preemption, with any
+position rule, any victim and any item left, \textup{(Run-$\varsigma$)} and \textup{(Owe)}, assume
+\textup{(K$_{\rm fm}$)}, \textup{(R)} with rates that are locally integrable on every history, \textup{(I)},
+\textup{(S$_*$)}, and
+\textup{(Deep)}: there is an integer $b_p\ge1$ such that no preemption occurs in an event state with at least $b_p$
+outstanding requests. Let $\lambda<\mustar\lmiss$, $\epsilon\in(0,\mustar-\rhoK)$,
+$\varphi_\epsilon=\frac12\big(1-\rhoK/(\mustar-\epsilon)\big)$ (as in Theorem~\ref{thm:threshold-full}\,(i)),
+$c^m_{\max}=\max_kc^m_k$, $r_p=\min(R_{\max},b_p-1)$ and
+\[\hat b=\max\Big(b_\epsilon,\ b_p+\Big\lceil\frac{r_p\,c^m_{\max}\,\lambda E[T]}{(\mustar-\epsilon)\,\varphi_\epsilon}
+\Big\rceil\Big).\]
+Then, almost surely, $\limsup_t\frac1t|\{u\le t:\outreq(u)\ge\hat b\}|\le1-\varphi_\epsilon$ and
+$\liminf_t\frac1t|\{u\le t:n(u)\le\hat b-2+\max(1,\lceil2\lambda D/\varphi_\epsilon\rceil)\}|\ge\varphi_\epsilon/2$.
+The threshold is $\hat b$, not $b_\epsilon$. Since $r_p\le b_p-1$, both statements hold with $b_p-1$ in place of
+$r_p$, and that threshold contains neither the pool nor the hit costs.
+\item\label{PE:edge-d} \emph{It need not empty.} For every $b_p\ge2$ and every instance with the empty initial
+state there is a server with \textup{(Deep)} that meets (I), (Hi), (Sat$^m$-1) and (S$_*$) and under which, at every
+rate, the system is never empty after the first arrival. So \ref{PE:edge-c} is not clause (i), which gives a
+positive fraction of empty time.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+\ref{PE:edge-a} is Theorem~\ref{PE:thm-up}\,\ref{PE:thm-up-b} and
+Proposition~\ref{PE:prop-back}\,\ref{PE:back-b}; \ref{PE:edge-b} is proved where it is stated.
+
+\ref{PE:edge-c} As in the proof of Theorem~\ref{PE:thm-low}, $\sigmam(u)\ge\mustar-\epsilon$ whenever
+$\outreq(u)\ge b_\epsilon$. The number of outstanding requests changes by $+1$ at an arrival and at a send, by $-1$
+at a completion, and at no other event. Define event indices $\alpha_1<\beta_1<\alpha_2<\dots$: $\alpha_i$ is the
+first event after $\beta_{i-1}$ (from event~0 on, for $i=1$) after which the state has at least $\hat b$ outstanding
+requests, and $\beta_i$ the first event after $\alpha_i$ after which it has at most $b_p-1$ ($\beta_i=\infty$ if
+there is none). The events $\alpha_i,\dots,\beta_i-1$ are the $i$-th \emph{crossing}. Every state with at least
+$\hat b$ outstanding requests is the state after an event of a crossing. The state after each event of a crossing
+has at least $b_p$ outstanding requests, so by \textup{(Deep)} no preemption has an index in $(\alpha_i,\beta_i]$.
+If $\beta_i<\infty$, at least $\hat b-b_p+1$ completions have an index in $(\alpha_i,\beta_i]$; so, with $C(t)$ the
+number of completions at times $\le t$, at most $1+C(t)/(\hat b-b_p+1)$ crossings begin at times $\le t$.
+Now let a lost run receive service at a time $u\le t$ with $\outreq(u)\ge\hat b$, in the $i$-th crossing. Its
+preemption comes later, hence after the event $\beta_i$ ($\beta_i<\infty$: no preemption follows $\alpha_i$ in a
+crossing that does not end): the run is in progress in the state just before $\beta_i$.
+That state follows an event of the crossing and has at least $b_p$ outstanding requests, the state after $\beta_i$
+has at most $b_p-1$, and one event changes the number by at most~1; so that state has exactly $b_p$ outstanding
+requests and $\beta_i$ is a completion. The run that completes at $\beta_i$ is useful, and at most
+$\min(R_{\max},b_p)$ requests run in that state. So at most $\min(R_{\max},b_p)-1\le r_p$ lost runs are in progress
+there, each with miss-valued service at most $c^m_{\max}$. With the bound on the useful runs of the proof of
+Theorem~\ref{PE:thm-low},
+\begin{multline*}
+(\mustar-\epsilon)\,\big|\{u\le t:\outreq(u)\ge\hat b\}\big|\ \le\ \tilde V^m(0)+A^m(0,t]\\
++r_p\,c^m_{\max}\Big(1+\frac{C(t)}{\hat b-b_p+1}\Big).
+\end{multline*}
+$C(t)$ is at most the number of requests of the sessions arrived by $t$, so $\limsup_tC(t)/t\le\lambda E[T]$.
+Dividing by $t$, the $\limsup$ of $|\{u\le t:\outreq(u)\ge\hat b\}|/t$ is at most
+$\rhoK/(\mustar-\epsilon)+r_pc^m_{\max}\lambda E[T]/((\mustar-\epsilon)(\hat b-b_p+1))
+\le(1-2\varphi_\epsilon)+\varphi_\epsilon$. The second statement follows as \ref{PE:thm-low-b} of
+Theorem~\ref{PE:thm-low}, with $\hat b$ for $b_\epsilon$ and $\varphi_\epsilon$ for $\psi$.
+
+\ref{PE:edge-d} The server applies the rule of Example~\ref{PE:ex-low} in the states with fewer than $b_p$
+outstanding requests, preempting at once a run that has received more than half its work; in the others it does not
+preempt and gives the whole rate to one running request, chosen at each event and kept until the next event. Then
+no request completes from a state with fewer than $b_p$ outstanding requests, so a completion leaves at least
+$b_p-1\ge1$ of them (App.~\ref{PE:S-servers}\,(S2)).
+\end{proof}
+
+\begin{proposition}[Re-entry at the back]\label{PE:prop-back}
+In the model with preemption:
+\begin{enumerate}[label=(\alph*), ref=(\alph*), leftmargin=*, itemsep=1pt]
+\item\label{PE:back-a} \emph{With nothing left, no count of outstanding requests guarantees a miss}, already for a
+pool that holds two contexts and a server that runs one request at a time. Take any instance with all sizes~1,
+$\poolM\ge2$, $G_2>0$ and an empty initial state, and $\varsigma\in(0,c_{\min})$. There is a server with the
+position rule \textup{(Back)} that leaves nothing at a preemption, runs at most one request at a time, and meets
+\textup{(Run-$\varsigma$)}, \textup{(Owe)} (and \textup{(Owe$^+$)}, with $\underline y=\infty$), (I), (R), (Hi)
+and (S$_*$) with $\mustar=1$, such that every follow-up is admitted with its item at its first admission, whatever
+the number of requests outstanding at its send. So for
+every $\lambda>0$, almost surely, infinitely many follow-ups hit at their first admission, and $P(\mathcal T)=0$. The
+server obeys both leave rules (E) and (S) of Definition~\ref{RT:def}.
+\item\label{PE:back-b} \emph{Under every position rule the hits at first admission number $O(\log t)$.} Take the
+model with preemption with any position rule, any victim and any item left, \textup{(Run-$\varsigma$)}, and the full
+work rule \textup{(Owe$^+$)}, with its constant $\underline y\in(0,\infty]$. Assume \textup{(K$_{\rm fm}$)},
+\textup{(R)}, \textup{(Hi)}, \textup{(S$_*$)} and $\lambda>\mustar\lmiss$. Then, almost surely,
+$\liminf_t\outreq(t)/t\ge(\rhoK-\mustar)/\Wmax$, also for $n(t)/t$ and for the sessions with a waiting request,
+and, with $\varrho=\varsigma(\rhoK-\mustar)/(R_{\max}\Wmax)$,
+\[\limsup_{t\to\infty}\frac{\mathrm{Hits}(t)}{\log t}\ \le\ \frac{\poolM/x_{\min}}{\log(1+\varrho)}.\]
+\end{enumerate}
+\ref{PE:back-b} bounds a count, not a fraction: in \ref{PE:back-a} every admitted follow-up hits. Its constant has
+no content at engine scale, where $\varsigma$ is one scheduler step. The rule of \ref{PE:back-a} is not SGLang's,
+which leaves the prompt cached; for that rule Proposition~\ref{RT:prop1}\,(c) states a certificate with a larger
+count.
+\end{proposition}
+\begin{proof}
+\ref{PE:back-a} The server serves the only running request at rate~1 and admits the head at once when no request
+runs. When a non-final turn $(i,k)$ completes, it \emph{protects} session $i$ until the follow-up $(i,k+1)$ is
+admitted: every other request that is admitted meanwhile is preempted when its run has lasted $\varsigma$, leaves
+nothing, re-enters at the back and has the miss work again. No turn completes meanwhile, so the item of $i$ stays
+the most recent idle item, and an admission with no request running never evicts the most recent idle item of a
+pool with $\poolM\ge2$; after finitely many runs the follow-up is the head and is admitted with its item.
+App.~\ref{PE:S-servers}\,(S3) gives the proof, and the variant $\poolM=3$, reservations of size~2, items of
+size~1 for a server that admits the head as soon as it fits. With $\poolM=2$,
+Lemma~\ref{PE:lem-order}\,\ref{PE:lo-cert} gives a miss under \textup{(Ahead)} as soon as two requests of other
+sessions are outstanding at the send.
+
+\ref{PE:back-b} is proved in App.~\ref{PE:S-back}, by Steps 1 to 6 of the proof of
+Theorem~\ref{PE:thm-up} with the changes listed there. Among them: $R_{\max}+\lfloor\poolM/\underline y\rfloor$
+stands for $R_{\max}$, with a valuation raised to $c_{\min}$ for a preempted waiting request whose session holds no
+item of size $\underline y$; and in Step~4 the wait of Lemma~\ref{PE:lem-order}\,\ref{PE:lo-wait} bounds the late
+hits, at a deeper level $b''$, in place of (4a). The same wait gives the bound on $\mathrm{Hits}(t)/\log t$ once
+the queue grows linearly.
+\end{proof}
+
+
+\paragraph{What is not proved.}\label{PE:open}
+(i)~Whether Proposition~\ref{PE:prop-back}\,\ref{PE:back-b} holds with \textup{(Owe)} in place of
+\textup{(Owe$^+$)} is open under re-entry at the back: there the bound on the completions in a window fails
+(App.~\ref{PE:S-bank}).
+(ii)~Whether the order $\log t$ in that proposition is attained.
+(iii)~The boundary of a given rule between $\mustar\lmiss/\Theta$ and $\mustar\lmiss$.
+(iv)~Theorem~\ref{PE:thm-low}\,\ref{PE:thm-low-c} for a general tool-time law; clause (i)(d) with
+preemption; the form of clause (ii)(c) under (K); the time to the trap; free mode.
+(v)~Allocations that grow in whole blocks at decode steps, with evictions there; partial matches, refresh or swap; and whether the
+engines keep an admission watermark.
+(vi)~SGLang's rule (re-entry at the back, the prompt left) under \textup{(Owe)}: the certificate of
+Proposition~\ref{RT:prop1}\,(c) and the lower side of Proposition~\ref{RT:prop3}\,(b) were not derived again
+without the floor $c_{\min}\le w'$ of Definition~\ref{RT:def}.
+(vii)~The reading of the two engines is that of App.~\ref{RT:sec}; where vLLM's counter of cached tokens is
+read for a request that was preempted and resumed was not examined.
+(viii)~\textup{(Place)} for an arbitrary initial state: Theorem~\ref{PE:thm-up} is then proved under
+\textup{(Owe$^+$)} only (App.~\ref{PE:S-place}).
+

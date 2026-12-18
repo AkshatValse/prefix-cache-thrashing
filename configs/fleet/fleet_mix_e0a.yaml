@@ -1,0 +1,60 @@
+research_question: >-
+  FLEET calibration E0a (PLAN_FLEET.md Sec. 3): the all-miss session rate lambda_ref and the all-miss uncached token rate of one
+  engine for the FLEET mixture, prefix caching disabled at the engine (job word RADIX=0), closed population of 32 sessions.
+assumptions_note: >-
+  In configs/fleet/ (shipped to the cluster by the tree manifest). Same mixture as fleet_mix_run.yaml (the class block is
+  identical); old single-engine path (no fleet block), one run per engine at once (MODE=fleet_calib). Analysis:
+  python -m analysis.summarize miss --warmup-s 900 (calibration.json), PLAN_FLEET.md Sec. 3.
+server:
+  base_url: http://127.0.0.1:8000
+  model: Qwen/Qwen2.5-7B-Instruct
+  completions_path: /v1/completions
+  request_timeout_s: 7200
+  extra_body: {ignore_eos: true, repetition_penalty: 1.0, top_p: 1.0}
+  request_token_ids: false
+workload:
+  prompt_mode: tokens
+  initial_context_tokens: 2000
+  new_prompt_tokens: 550
+  decode_tokens: 100
+  mean_turns: 15
+  max_turns: 60
+  tool_time_mean_s: 5.0
+  tool_time_dist: exp
+  token_id_low: 1000
+  token_id_high: 100000
+  output_feedback: auto
+  classes:
+    - name: chat
+      share: 0.50
+      kind: law
+      law: {initial_context_tokens: 70, new_prompt_tokens: 70, decode_tokens: 215, mean_turns: 2.0, max_turns: 60,
+            tool_time_mean_s: 30.0, tool_time_dist: exp}
+    - name: agent
+      share: 0.35
+      kind: law
+      law: {}
+    - name: oneshot
+      share: 0.15
+      kind: law
+      law: {initial_context_tokens: 8600, decode_tokens: 182, mean_turns: 1.0, max_turns: 1}
+  burst_class: null
+arrivals:
+  kind: closed
+  closed_n: 32
+run:
+  duration_s: 2700
+  seed: 0
+  max_inflight: 4000
+  max_errors: 100
+  preflight_wait_s: 120
+metrics:
+  enabled: true
+  interval_s: 5.0
+meta:
+  hardware: "set by the job script"
+  engine_label: "unset"
+  notes: "FLEET E0a, mixture, closed population, cache off"
+output:
+  root: results
+  name: fleet_mix_e0a

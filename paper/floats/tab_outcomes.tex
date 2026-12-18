@@ -1,0 +1,34 @@
+\begin{table}[t]
+\caption{Surge collapse and session-cap protection across platforms and rates ($\times\lref$; $k$ of $N$ runs; --: not run). Replay baseline: \num{TRTNOBURST} high-hit (fourth undecided at 0 hits).}\label{tab:outcomes}
+\centering\small
+\setlength{\tabcolsep}{1.2pt}\renewcommand{\arraystretch}{0.98}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+ & & Cap & Surge & Base & Capped & In-surge\\
+Configuration & Rate & $n$ & collapse & high-hit & high-hit & recovery\\
+\midrule
+Default & 1.35 & \num{CAPSTD} & \num{CLCELLK} & \num{CLCELLK} & \num{CLCELLK} & \num{CLCELLK}\\
+ & 1.65 & \num{CAPSTD} & \num{CLCELLK} & \num{CLCELLK} & \num{CLCELLK} & \num{CLCELLK}\\
+vLLM & 1.35 & \num{CAPSTD} & \num{CLCELLK} & \num{CLCELLK} & \num{CLCELLK} & --\\
+ & 1.65 & \num{CAPSTD} & \num{CLCELLK} & \num{CLCELLK} & \num{CLCELLK} & --\\
+Llama 8B & 1.35 & \num{CAPSTD} & \num{CLCELLK} & \num{CLCELLK} & \num{CLCELLK} & --\\
+ & 1.65 & \num{CAPSTD} & \num{CLCELLK} & \num{CLCELLK} & \num{CLCELLK} & --\\
+H200, 600k & 1.5 & \num{CAPH200} & \num{CLCELLK} & \num{CLCELLK} & \num{CLCELLK} & --\\
+ & 2.0 & \num{CAPH200} & \num{CLCELLK} & \num{CLCELLK} & \num{CLCELLK} & --\\
+Native pool & 2.5 & \num{CAPOWN} & \num{CLCELLK} & \num{CLCELLK} & \num{CLCELLK} & --\\
+ & 4.0 & \num{CAPOWN} & \num{CLCELLK} & \num{CLCELLK} & \num{CLCELLK} & \num{CLCELLK}\\
+\midrule
+Default (policy) & \num{BS135RATE} & \num{BSTCAPN} & \num{BS135NONE} & \num{BS135NOBURSTC0} & \num{BS135PREVK} & --\\
+Fresh seeds$^a$ & \num{SEEDSRATE} & \num{CAPSTD} & \num{SEEDSBURSTTRAP} & \num{SEEDSNOBURSTGOOD} & -- & \num{SEEDSRESCUEGOOD}\\
+Burst of \num{DOSELEVHI}$^b$ & \num{DOSERATE} & -- & \num{DOSEK100} & -- & -- & --\\
+Burst of \num{DOSELEVLO}$^b$ & \num{DOSERATE} & -- & \num{DOSEK25} & -- & -- & --\\
+A40, 300k$^c$ & \num{T1A40HRATE} & -- & \num{T1A40HB1} & \num{T1A40HNB} & -- & --\\
+ & \num{T1A40RATE} & -- & \num{T1A40B1} & \num{T1A40NB} & -- & --\\
+Replay & \num{TRTR} & \num{TRTNCAP} & \num{TRTBURST} & \num{TRTNOBURST} & \num{TRTCAP} & --\\
+Shared prefix & \num{SPRSTAR} & \num{CAPSTD} & \num{SPPRIM} & \num{SPPRIM} & \num{SPPRIM} & --\\
+32B, 4 GPUs$^d$ & \num{CELLBRATEONE} & \num{CELLBNCAP} & \num{CELLBBTONE} & \num{CELLBNBONE} & \num{CELLBCRONE} & --\\
+ & \num{CELLBRATETWO} & \num{CELLBNCAP} & \num{CELLBBTTWO} & \num{CELLBNBTWO} & \num{CELLBCRTWO} & \num{T8RESCK}$^d$\\
+\bottomrule
+\end{tabular}
+\par\raggedright\footnotesize $^a$10 fresh seeds (\num{SEEDSBAND}\,\lref; $p=\num{SEEDSPP}$). $^b$Hit share $<\num{DOSEENDFRAC}$ over final \num{DOSEENDWIN} (App.~\ref{app:collapse}). $^c$48\,GB A40; 10/30\,min surges collapsed \num{T1A40B10}, \num{T1A40B30}; rescue: \num{RR135K} ($\num{RRRATEONE}\,\lref$), \num{RR200K} ($\num{RRRATETWO}\,\lref$). $^d$TP4 Qwen2.5-32B ($4\times$A100; slope+miss rule; all \num{CELLBBURSTN} ended at 0 hits; $1.50\,\lref$ recovery on seeds \num{T8SEEDS}; App.~\ref{app:collapse}, \ref{app:policies}).
+\end{table}

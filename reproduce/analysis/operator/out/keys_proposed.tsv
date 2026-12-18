@@ -1,0 +1,240 @@
+key	printed	value	source	note
+OPGPUTBN	0.10 (0.04--0.15)	burst/noburst ratio of M2_W1: median 0.0958681, min 0.0394322, max 0.148235 over 30 same-plan pairs on 3 seed values; 30 of 30 below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPN1GPUTBN	30 of 30	burst/noburst ratio of M2_W1: pairs below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPGPUTPBN	0.03 (0.01--0.05)	burst/noburst ratio of M2_W1_base: median 0.0325223, min 0.014553, max 0.0546875 over 30 same-plan pairs on 3 seed values; 30 of 30 below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPN1GPUTPBN	30 of 30	burst/noburst ratio of M2_W1_base: pairs below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPDONEPBN	0.83 (0.56--0.93)	burst/noburst ratio of M1_W1_base: median 0.826337, min 0.558239, max 0.931082 over 30 same-plan pairs on 3 seed values; 30 of 30 below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPN1DONEPBN	30 of 30	burst/noburst ratio of M1_W1_base: pairs below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPOTOKBN	0.85 (0.48--1.03)	burst/noburst ratio of out_tok_after: median 0.854852, min 0.478419, max 1.03014 over 30 same-plan pairs on 3 seed values; 29 of 30 below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPN1OTOKBN	29 of 30	burst/noburst ratio of out_tok_after: pairs below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPUTOKBN	10.2 (4.3--13)	burst/noburst ratio of unc_tok_after: median 10.1878, min 4.28839, max 12.9972 over 30 same-plan pairs on 3 seed values; 0 of 30 below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPN1UTOKBN	0 of 30	burst/noburst ratio of unc_tok_after: pairs below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPFR50BN	88.4 (70.5--139)	burst/noburst ratio of fr_p50_W1: median 88.3885, min 70.535, max 139.354 over 30 same-plan pairs on 3 seed values; 0 of 30 below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPN1FR50BN	0 of 30	burst/noburst ratio of fr_p50_W1: pairs below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPFR95BN	102 (63.2--201)	burst/noburst ratio of fr_p95_W1: median 101.906, min 63.1865, max 201.318 over 30 same-plan pairs on 3 seed values; 0 of 30 below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPN1FR95BN	0 of 30	burst/noburst ratio of fr_p95_W1: pairs below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPFR50PBN	106 (85.7--149)	burst/noburst ratio of fr_p50_W1_base: median 105.988, min 85.664, max 149.122 over 30 same-plan pairs on 3 seed values; 0 of 30 below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPN1FR50PBN	0 of 30	burst/noburst ratio of fr_p50_W1_base: pairs below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPGPUTCN	0.80 (0.53--1.05)	capped/noburst ratio of M2_W1: median 0.801812, min 0.527825, max 1.05142 over 30 same-plan pairs on 3 seed values; 27 of 30 below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPN1GPUTCN	27 of 30	capped/noburst ratio of M2_W1: pairs below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPGPUTPCN	0.74 (0.48--0.94)	capped/noburst ratio of M2_W1_base: median 0.736134, min 0.475548, max 0.939498 over 30 same-plan pairs on 3 seed values; 30 of 30 below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPN1GPUTPCN	30 of 30	capped/noburst ratio of M2_W1_base: pairs below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPDONEPCN	1.00 (1.00--1.00)	capped/noburst ratio of M1_W1_base: median 1, min 1, max 1 over 30 same-plan pairs on 3 seed values; 0 of 30 below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPN1DONEPCN	0 of 30	capped/noburst ratio of M1_W1_base: pairs below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPOTOKCN	1.2 (1.07--1.3)	capped/noburst ratio of out_tok_after: median 1.22996, min 1.06612, max 1.34058 over 30 same-plan pairs on 3 seed values; 0 of 30 below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPN1OTOKCN	0 of 30	capped/noburst ratio of out_tok_after: pairs below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPUTOKCN	1.3 (1.09--1.8)	capped/noburst ratio of unc_tok_after: median 1.2824, min 1.08939, max 1.80854 over 30 same-plan pairs on 3 seed values; 0 of 30 below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPN1UTOKCN	0 of 30	capped/noburst ratio of unc_tok_after: pairs below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPFR50CN	23.8 (1.04--175)	capped/noburst ratio of fr_p50_W1: median 23.8233, min 1.04129, max 174.526 over 30 same-plan pairs on 3 seed values; 0 of 30 below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPN1FR50CN	0 of 30	capped/noburst ratio of fr_p50_W1: pairs below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPFR95CN	352 (67.8--548)	capped/noburst ratio of fr_p95_W1: median 352.174, min 67.8086, max 547.736 over 30 same-plan pairs on 3 seed values; 0 of 30 below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPN1FR95CN	0 of 30	capped/noburst ratio of fr_p95_W1: pairs below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPFR50PCN	1.2 (1.02--105)	capped/noburst ratio of fr_p50_W1_base: median 1.15327, min 1.01826, max 104.748 over 30 same-plan pairs on 3 seed values; 0 of 30 below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPN1FR50PCN	0 of 30	capped/noburst ratio of fr_p50_W1_base: pairs below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPGPUTRB	4.7 (2.0--6.8)	rescue/burst ratio of M2_W1: median 4.7037, min 2.04959, max 6.83333 over 9 same-plan pairs on 3 seed values; 0 of 9 below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPN1GPUTRB	0 of 9	rescue/burst ratio of M2_W1: pairs below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPGPUTPRB	10.8 (3.5--16.2)	rescue/burst ratio of M2_W1_base: median 10.76, min 3.4717, max 16.25 over 9 same-plan pairs on 3 seed values; 0 of 9 below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPN1GPUTPRB	0 of 9	rescue/burst ratio of M2_W1_base: pairs below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPDONEPRB	1.2 (1.1--1.8)	rescue/burst ratio of M1_W1_base: median 1.222, min 1.12809, max 1.79135 over 9 same-plan pairs on 3 seed values; 0 of 9 below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPN1DONEPRB	0 of 9	rescue/burst ratio of M1_W1_base: pairs below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPOTOKRB	1.4 (1.3--2.3)	rescue/burst ratio of out_tok_after: median 1.43575, min 1.29521, max 2.28108 over 9 same-plan pairs on 3 seed values; 0 of 9 below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPN1OTOKRB	0 of 9	rescue/burst ratio of out_tok_after: pairs below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPUTOKRB	0.28 (0.24--0.45)	rescue/burst ratio of unc_tok_after: median 0.282714, min 0.235326, max 0.452875 over 9 same-plan pairs on 3 seed values; 9 of 9 below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPN1UTOKRB	9 of 9	rescue/burst ratio of unc_tok_after: pairs below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPFR50RB	0.30 (0.24--1.6)	rescue/burst ratio of fr_p50_W1: median 0.299187, min 0.23883, max 1.64872 over 9 same-plan pairs on 3 seed values; 6 of 9 below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPN1FR50RB	6 of 9	rescue/burst ratio of fr_p50_W1: pairs below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPFR95RB	4.4 (2.6--6.8)	rescue/burst ratio of fr_p95_W1: median 4.42725, min 2.63068, max 6.76839 over 9 same-plan pairs on 3 seed values; 0 of 9 below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPN1FR95RB	0 of 9	rescue/burst ratio of fr_p95_W1: pairs below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPFR50PRB	0.60 (0.09--2.0)	rescue/burst ratio of fr_p50_W1_base: median 0.602889, min 0.0919753, max 1.98151 over 9 same-plan pairs on 3 seed values; 5 of 9 below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPN1FR50PRB	5 of 9	rescue/burst ratio of fr_p50_W1_base: pairs below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPGPUTRN	0.50 (0.17--0.60)	rescue/noburst ratio of M2_W1: median 0.495918, min 0.172702, max 0.597917 over 9 same-plan pairs on 3 seed values; 9 of 9 below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPN1GPUTRN	9 of 9	rescue/noburst ratio of M2_W1: pairs below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPGPUTPRN	0.42 (0.13--0.54)	rescue/noburst ratio of M2_W1_base: median 0.416327, min 0.128134, max 0.541667 over 9 same-plan pairs on 3 seed values; 9 of 9 below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPN1GPUTPRN	9 of 9	rescue/noburst ratio of M2_W1_base: pairs below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPDONEPRN	1.00 (1.00--1.00)	rescue/noburst ratio of M1_W1_base: median 1, min 1, max 1 over 9 same-plan pairs on 3 seed values; 0 of 9 below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPN1DONEPRN	0 of 9	rescue/noburst ratio of M1_W1_base: pairs below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPOTOKRN	1.2 (1.09--1.3)	rescue/noburst ratio of out_tok_after: median 1.22298, min 1.08941, max 1.28379 over 9 same-plan pairs on 3 seed values; 0 of 9 below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPN1OTOKRN	0 of 9	rescue/noburst ratio of out_tok_after: pairs below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPUTOKRN	2.6 (1.9--3.4)	rescue/noburst ratio of unc_tok_after: median 2.55575, min 1.94211, max 3.40473 over 9 same-plan pairs on 3 seed values; 0 of 9 below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPN1UTOKRN	0 of 9	rescue/noburst ratio of unc_tok_after: pairs below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPFR50RN	24.5 (18.9--168)	rescue/noburst ratio of fr_p50_W1: median 24.4832, min 18.9219, max 168.403 over 9 same-plan pairs on 3 seed values; 0 of 9 below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPN1FR50RN	0 of 9	rescue/noburst ratio of fr_p50_W1: pairs below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPFR95RN	390 (356--604)	rescue/noburst ratio of fr_p95_W1: median 389.646, min 355.625, max 603.588 over 9 same-plan pairs on 3 seed values; 0 of 9 below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPN1FR95RN	0 of 9	rescue/noburst ratio of fr_p95_W1: pairs below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPFR50PRN	56.8 (8.4--225)	rescue/noburst ratio of fr_p50_W1_base: median 56.8197, min 8.39359, max 225.153 over 9 same-plan pairs on 3 seed values; 0 of 9 below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPN1FR50PRN	0 of 9	rescue/noburst ratio of fr_p50_W1_base: pairs below 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/pairs.csv	post hoc
+OPFRP50NOBURST	0.66--2.28\,s	per-run W1 session first-response p50 of the noburst runs: min 0.655157 s, max 2.27875 s (30 runs)	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/per_run.csv	post hoc
+OPFRP95NOBURST	0.79--3.35\,s	per-run W1 session first-response p95 of the noburst runs: min 0.793832 s, max 3.35313 s (30 runs)	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/per_run.csv	post hoc
+OPWAITNOBURST	0--0\%	share of W1 sessions that waited at the gate, noburst runs: min 0.0000, max 0.0000	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/per_run.csv	post hoc
+OPFRP50BURST	65.2--233\,s	per-run W1 session first-response p50 of the burst runs: min 65.227 s, max 232.503 s (30 runs)	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/per_run.csv	post hoc
+OPFRP95BURST	102--435\,s	per-run W1 session first-response p95 of the burst runs: min 101.721 s, max 435.127 s (30 runs)	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/per_run.csv	post hoc
+OPWAITBURST	0--0\%	share of W1 sessions that waited at the gate, burst runs: min 0.0000, max 0.0000	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/per_run.csv	post hoc
+OPFRP50CAPPED	0.69--279\,s	per-run W1 session first-response p50 of the capped runs: min 0.690852 s, max 279.298 s (30 runs)	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/per_run.csv	post hoc
+OPFRP95CAPPED	191--1{,}169\,s	per-run W1 session first-response p95 of the capped runs: min 191.308 s, max 1169.03 s (30 runs)	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/per_run.csv	post hoc
+OPWAITCAPPED	22--67\%	share of W1 sessions that waited at the gate, capped runs: min 0.2175, max 0.6689	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/per_run.csv	post hoc
+OPFRP50RESCUE	26.6--383\,s	per-run W1 session first-response p50 of the rescue runs: min 26.5744 s, max 383.331 s (9 runs)	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/per_run.csv	post hoc
+OPFRP95RESCUE	706--1{,}259\,s	per-run W1 session first-response p95 of the rescue runs: min 706.163 s, max 1258.7 s (9 runs)	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/per_run.csv	post hoc
+OPWAITRESCUE	29--67\%	share of W1 sessions that waited at the gate, rescue runs: min 0.2882, max 0.6730	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/per_run.csv	post hoc
+OPFRP50PNOBURST	0.66--2.28\,s	per-run W1 first-response p50 over the shared (Poisson) sessions only, noburst runs: min 0.655157 s, max 2.27875 s (30 runs; censored sessions 0)	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/per_run.csv	post hoc
+OPFRP50PBURST	70.6--259\,s	per-run W1 first-response p50 over the shared (Poisson) sessions only, burst runs: min 70.6046 s, max 258.646 s (30 runs; censored sessions 0)	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/per_run.csv	post hoc
+OPBRANGE	60--206\,s	latency target B = 2 x p95 of the no-burst completed W1 service times pooled over 3 runs, per configuration and rate: min 59.5734 s, max 206.151 s	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/latency_target_B.csv	post hoc
+OPT-STD135-B	119	standard 1.35: latency target B = 118.78 s	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-STD135-GPUT	368 / 38.2 / 280	standard 1.35 W1_M2_per_h_med: no burst / burst / capped medians over 3 seeds: 367.5, 38.25, 279.75	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-STD135-GPUTP	368 / 12.0 / 254	standard 1.35 W1base_M2_per_h_med: no burst / burst / capped medians over 3 seeds: 367.5, 12, 254.25	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-STD135-FR50	1.39 / 108 / 38.2	standard 1.35 W1_fr_p50_med: no burst / burst / capped medians over 3 seeds: 1.38603, 107.666, 38.1796	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-STD135-FR95	1.76 / 157 / 756	standard 1.35 W1_fr_p95_med: no burst / burst / capped medians over 3 seeds: 1.76488, 156.889, 755.505	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-STD135-OTOK	148 / 142 / 187	standard 1.35 out_tok_s_after_med: no burst / burst / capped medians over 3 seeds: 148.053, 141.8, 186.667	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-STD135-WAIT	53	standard 1.35: share of W1 sessions that waited at the gate, capped runs, median 0.5304	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-STD135R-GPUT	191	standard 1.35 rescue W1_M2_per_h_med: median over 3 seeds 191.25	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-STD135R-GPUTP	164	standard 1.35 rescue W1base_M2_per_h_med: median over 3 seeds 164.25	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-STD135R-FR50	27.9	standard 1.35 rescue W1_fr_p50_med: median over 3 seeds 27.928	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-STD135R-FR95	984	standard 1.35 rescue W1_fr_p95_med: median over 3 seeds 984.462	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-STD135R-OTOK	187	standard 1.35 rescue out_tok_s_after_med: median over 3 seeds 186.667	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-STD135R-WAIT	35	standard 1.35 rescue: share of W1 sessions that waited, median 0.3476	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-STD165-B	132	standard 1.65: latency target B = 132.043 s	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-STD165-GPUT	445 / 42.8 / 288	standard 1.65 W1_M2_per_h_med: no burst / burst / capped medians over 3 seeds: 444.75, 42.75, 288	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-STD165-GPUTP	445 / 18.0 / 263	standard 1.65 W1base_M2_per_h_med: no burst / burst / capped medians over 3 seeds: 444.75, 18, 263.25	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-STD165-FR50	1.46 / 126 / 149	standard 1.65 W1_fr_p50_med: no burst / burst / capped medians over 3 seeds: 1.45848, 126.056, 149.099	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-STD165-FR95	1.88 / 192 / 817	standard 1.65 W1_fr_p95_med: no burst / burst / capped medians over 3 seeds: 1.87841, 192.086, 817.448	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-STD165-OTOK	179 / 151 / 217	standard 1.65 out_tok_s_after_med: no burst / burst / capped medians over 3 seeds: 178.64, 151.293, 217.28	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-STD165-WAIT	58	standard 1.65: share of W1 sessions that waited at the gate, capped runs, median 0.5800	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-STD165R-GPUT	225	standard 1.65 rescue W1_M2_per_h_med: median over 3 seeds 225	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-STD165R-GPUTP	200	standard 1.65 rescue W1base_M2_per_h_med: median over 3 seeds 200.25	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-STD165R-FR50	35.4	standard 1.65 rescue W1_fr_p50_med: median over 3 seeds 35.4135	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-STD165R-FR95	857	standard 1.65 rescue W1_fr_p95_med: median over 3 seeds 856.541	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-STD165R-OTOK	217	standard 1.65 rescue out_tok_s_after_med: median over 3 seeds 217.28	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-STD165R-WAIT	38	standard 1.65 rescue: share of W1 sessions that waited, median 0.3812	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-OWN25-B	154	own_pool 2.5: latency target B = 154.085 s	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-OWN25-GPUT	664 / 76.5 / 688	own_pool 2.5 W1_M2_per_h_med: no burst / burst / capped medians over 3 seeds: 664.5, 76.5, 687.75	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-OWN25-GPUTP	664 / 24.0 / 617	own_pool 2.5 W1base_M2_per_h_med: no burst / burst / capped medians over 3 seeds: 664.5, 24, 617.25	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-OWN25-FR50	1.70 / 153 / 1.92	own_pool 2.5 W1_fr_p50_med: no burst / burst / capped medians over 3 seeds: 1.70145, 152.739, 1.91885	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-OWN25-FR95	2.30 / 276 / 218	own_pool 2.5 W1_fr_p95_med: no burst / burst / capped medians over 3 seeds: 2.30291, 275.703, 217.758	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-OWN25-OTOK	277 / 181 / 318	own_pool 2.5 out_tok_s_after_med: no burst / burst / capped medians over 3 seeds: 277.16, 180.867, 317.76	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-OWN25-WAIT	22	own_pool 2.5: share of W1 sessions that waited at the gate, capped runs, median 0.2199	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-OWN4-B	206	own_pool 4.0: latency target B = 206.151 s	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-OWN4-GPUT	1{,}063 / 72.0 / 1{,}028	own_pool 4.0 W1_M2_per_h_med: no burst / burst / capped medians over 3 seeds: 1062.75, 72, 1027.5	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-OWN4-GPUTP	1{,}063 / 34.5 / 950	own_pool 4.0 W1base_M2_per_h_med: no burst / burst / capped medians over 3 seeds: 1062.75, 34.5, 949.5	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-OWN4-FR50	2.28 / 229 / 2.61	own_pool 4.0 W1_fr_p50_med: no burst / burst / capped medians over 3 seeds: 2.27627, 228.501, 2.60944	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-OWN4-FR95	3.24 / 427 / 283	own_pool 4.0 W1_fr_p95_med: no burst / burst / capped medians over 3 seeds: 3.23755, 427.344, 282.611	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-OWN4-OTOK	432 / 214 / 470	own_pool 4.0 out_tok_s_after_med: no burst / burst / capped medians over 3 seeds: 431.88, 213.773, 470.493	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-OWN4-WAIT	27	own_pool 4.0: share of W1 sessions that waited at the gate, capped runs, median 0.2709	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-OWN4R-GPUT	218	own_pool 4.0 rescue W1_M2_per_h_med: median over 3 seeds 218.25	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-OWN4R-GPUTP	182	own_pool 4.0 rescue W1base_M2_per_h_med: median over 3 seeds 181.5	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-OWN4R-FR50	312	own_pool 4.0 rescue W1_fr_p50_med: median over 3 seeds 312.059	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-OWN4R-FR95	1{,}201	own_pool 4.0 rescue W1_fr_p95_med: median over 3 seeds 1200.55	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-OWN4R-OTOK	470	own_pool 4.0 rescue out_tok_s_after_med: median over 3 seeds 470.493	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-OWN4R-WAIT	66	own_pool 4.0 rescue: share of W1 sessions that waited, median 0.6629	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-VLLM135-B	121	vllm 1.35: latency target B = 121.197 s	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-VLLM135-GPUT	334 / 32.2 / 265	vllm 1.35 W1_M2_per_h_med: no burst / burst / capped medians over 3 seeds: 334.5, 32.25, 264.75	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-VLLM135-GPUTP	334 / 10.5 / 242	vllm 1.35 W1base_M2_per_h_med: no burst / burst / capped medians over 3 seeds: 334.5, 10.5, 241.5	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-VLLM135-FR50	1.41 / 111 / 29.9	vllm 1.35 W1_fr_p50_med: no burst / burst / capped medians over 3 seeds: 1.40544, 111.269, 29.8894	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-VLLM135-FR95	1.82 / 172 / 795	vllm 1.35 W1_fr_p95_med: no burst / burst / capped medians over 3 seeds: 1.82386, 172.474, 794.544	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-VLLM135-OTOK	135 / 130 / 174	vllm 1.35 out_tok_s_after_med: no burst / burst / capped medians over 3 seeds: 135.107, 130.493, 173.72	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-VLLM135-WAIT	52	vllm 1.35: share of W1 sessions that waited at the gate, capped runs, median 0.5194	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-VLLM165-B	131	vllm 1.65: latency target B = 130.705 s	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-VLLM165-GPUT	407 / 34.5 / 254	vllm 1.65 W1_M2_per_h_med: no burst / burst / capped medians over 3 seeds: 407.25, 34.5, 254.25	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-VLLM165-GPUTP	407 / 12.0 / 225	vllm 1.65 W1base_M2_per_h_med: no burst / burst / capped medians over 3 seeds: 407.25, 12, 225	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-VLLM165-FR50	1.47 / 137 / 165	vllm 1.65 W1_fr_p50_med: no burst / burst / capped medians over 3 seeds: 1.46544, 137.421, 164.512	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-VLLM165-FR95	2.09 / 208 / 818	vllm 1.65 W1_fr_p95_med: no burst / burst / capped medians over 3 seeds: 2.08517, 208.406, 818.062	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-VLLM165-OTOK	165 / 138 / 204	vllm 1.65 out_tok_s_after_med: no burst / burst / capped medians over 3 seeds: 165.213, 138.053, 203.827	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-VLLM165-WAIT	60	vllm 1.65: share of W1 sessions that waited at the gate, capped runs, median 0.6045	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-LLAMA135-B	147	llama 1.35: latency target B = 146.745 s	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-LLAMA135-GPUT	304 / 38.2 / 244	llama 1.35 W1_M2_per_h_med: no burst / burst / capped medians over 3 seeds: 304.5, 38.25, 244.5	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-LLAMA135-GPUTP	304 / 15.0 / 220	llama 1.35 W1base_M2_per_h_med: no burst / burst / capped medians over 3 seeds: 304.5, 15, 220.5	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-LLAMA135-FR50	1.58 / 118 / 48.1	llama 1.35 W1_fr_p50_med: no burst / burst / capped medians over 3 seeds: 1.58251, 117.589, 48.1031	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-LLAMA135-FR95	2.32 / 180 / 866	llama 1.35 W1_fr_p95_med: no burst / burst / capped medians over 3 seeds: 2.3232, 179.736, 866.19	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-LLAMA135-OTOK	123 / 121 / 163	llama 1.35 out_tok_s_after_med: no burst / burst / capped medians over 3 seeds: 123.067, 121.013, 162.813	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-LLAMA135-WAIT	54	llama 1.35: share of W1 sessions that waited at the gate, capped runs, median 0.5391	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-LLAMA165-B	159	llama 1.65: latency target B = 158.718 s	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-LLAMA165-GPUT	374 / 42.8 / 244	llama 1.65 W1_M2_per_h_med: no burst / burst / capped medians over 3 seeds: 374.25, 42.75, 244.5	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-LLAMA165-GPUTP	374 / 17.2 / 218	llama 1.65 W1base_M2_per_h_med: no burst / burst / capped medians over 3 seeds: 374.25, 17.25, 218.25	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-LLAMA165-FR50	1.67 / 132 / 149	llama 1.65 W1_fr_p50_med: no burst / burst / capped medians over 3 seeds: 1.669, 132.235, 149.313	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-LLAMA165-FR95	2.40 / 220 / 859	llama 1.65 W1_fr_p95_med: no burst / burst / capped medians over 3 seeds: 2.40057, 219.818, 859.44	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-LLAMA165-OTOK	150 / 131 / 189	llama 1.65 out_tok_s_after_med: no burst / burst / capped medians over 3 seeds: 149.96, 131.173, 188.573	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-LLAMA165-WAIT	63	llama 1.65: share of W1 sessions that waited at the gate, capped runs, median 0.6320	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-H20015-B	60	h200_600k 1.5: latency target B = 59.5734 s	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-H20015-GPUT	1{,}078 / 69.0 / 1{,}004	h200_600k 1.5 W1_M2_per_h_med: no burst / burst / capped medians over 3 seeds: 1078.5, 69, 1003.5	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-H20015-GPUTP	1{,}078 / 32.2 / 956	h200_600k 1.5 W1base_M2_per_h_med: no burst / burst / capped medians over 3 seeds: 1078.5, 32.25, 956.25	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-H20015-FR50	0.66 / 66.4 / 0.69	h200_600k 1.5 W1_fr_p50_med: no burst / burst / capped medians over 3 seeds: 0.657748, 66.4002, 0.694111	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-H20015-FR95	0.80 / 105 / 215	h200_600k 1.5 W1_fr_p95_med: no burst / burst / capped medians over 3 seeds: 0.804893, 104.587, 215.483	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-H20015-OTOK	436 / 375 / 475	h200_600k 1.5 out_tok_s_after_med: no burst / burst / capped medians over 3 seeds: 436.333, 375.293, 474.933	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-H20015-WAIT	23	h200_600k 1.5: share of W1 sessions that waited at the gate, capped runs, median 0.2283	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-H2002-B	65	h200_600k 2.0: latency target B = 64.6198 s	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-H2002-GPUT	1{,}426 / 57.0 / 1{,}210	h200_600k 2.0 W1_M2_per_h_med: no burst / burst / capped medians over 3 seeds: 1426.5, 57, 1209.75	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-H2002-GPUTP	1{,}426 / 28.5 / 1{,}178	h200_600k 2.0 W1base_M2_per_h_med: no burst / burst / capped medians over 3 seeds: 1426.5, 28.5, 1178.25	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-H2002-FR50	0.70 / 96.9 / 0.77	h200_600k 2.0 W1_fr_p50_med: no burst / burst / capped medians over 3 seeds: 0.704647, 96.8977, 0.773006	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-H2002-FR95	0.89 / 173 / 241	h200_600k 2.0 W1_fr_p95_med: no burst / burst / capped medians over 3 seeds: 0.893281, 172.73, 241.054	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-H2002-OTOK	584 / 422 / 623	h200_600k 2.0 out_tok_s_after_med: no burst / burst / capped medians over 3 seeds: 584.227, 421.813, 622.853	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPT-H2002-WAIT	28	h200_600k 2.0: share of W1 sessions that waited at the gate, capped runs, median 0.2819	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/summary.csv	post hoc
+OPCL-STD-GRID	16: 2.45 (1.00); 20: 3.13 (1.00); 24: 3.26 (0.95); 32: 1.61 (0.54); 48: 0.68 (0.00); 96: 0.85 (0.00); 300: 1.51 (0.00)	standard: n: mu(n)/lambda_ref (follow-up hit fraction) for every n run; equal to prereg mu_curve.json: True	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop.csv	post hoc
+OPCL-STD-CAP	20 (0.997)	standard: cap 20, hit fraction there 0.997175	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop_summary.csv	post hoc
+OPCL-STD-KEEP	24	standard: largest n with hit fraction >= 0.9	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop_summary.csv	post hoc
+OPCL-STD-LOSE	48	standard: smallest n with hit fraction < 0.5	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop_summary.csv	post hoc
+OPCL-STD-MIN	0.68 ($n=48$)	standard: lowest mu(n)/lambda_ref 0.683429 at n = 48	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop_summary.csv	post hoc
+OPCL-STD-MU300	1.51	standard: mu(300)/lambda_ref 1.50665	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop_summary.csv	post hoc
+OPCL-OWN-GRID	24: 3.69 (1.00); 48: 6.00 (1.00); 64: 6.67 (1.00); 80: 6.65 (0.99); 96: 1.71 (0.45); 128: 0.93 (0.01); 300: 1.40 (0.00)	own_pool: n: mu(n)/lambda_ref (follow-up hit fraction) for every n run; equal to prereg mu_curve.json: True	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop.csv	post hoc
+OPCL-OWN-CAP	64 (1.000)	own_pool: cap 64, hit fraction there 1	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop_summary.csv	post hoc
+OPCL-OWN-KEEP	80	own_pool: largest n with hit fraction >= 0.9	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop_summary.csv	post hoc
+OPCL-OWN-LOSE	96	own_pool: smallest n with hit fraction < 0.5	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop_summary.csv	post hoc
+OPCL-OWN-MIN	0.93 ($n=128$)	own_pool: lowest mu(n)/lambda_ref 0.92853 at n = 128	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop_summary.csv	post hoc
+OPCL-OWN-MU300	1.40	own_pool: mu(300)/lambda_ref 1.40053	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop_summary.csv	post hoc
+OPCL-VLLM-GRID	16: 2.67 (1.00); 20: 3.34 (1.00); 24: 3.33 (0.95); 28: 1.81 (0.70); 32: 0.66 (0.09); 40: 0.63 (0.01); 48: 0.67 (0.00); 96: 0.87 (0.00); 300: 1.60 (0.00)	vllm: n: mu(n)/lambda_ref (follow-up hit fraction) for every n run; equal to prereg mu_curve.json: True	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop.csv	post hoc
+OPCL-VLLM-CAP	20 (0.996)	vllm: cap 20, hit fraction there 0.99635	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop_summary.csv	post hoc
+OPCL-VLLM-KEEP	24	vllm: largest n with hit fraction >= 0.9	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop_summary.csv	post hoc
+OPCL-VLLM-LOSE	32	vllm: smallest n with hit fraction < 0.5	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop_summary.csv	post hoc
+OPCL-VLLM-MIN	0.63 ($n=40$)	vllm: lowest mu(n)/lambda_ref 0.62609 at n = 40	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop_summary.csv	post hoc
+OPCL-VLLM-MU300	1.60	vllm: mu(300)/lambda_ref 1.59906	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop_summary.csv	post hoc
+OPCL-LLAMA-GRID	16: 2.78 (1.00); 20: 3.38 (1.00); 24: 3.27 (0.94); 28: 2.06 (0.75); 32: 0.88 (0.23); 40: 0.62 (0.01); 48: 0.69 (0.00); 96: 0.85 (0.00); 300: 1.67 (0.00)	llama: n: mu(n)/lambda_ref (follow-up hit fraction) for every n run; equal to prereg mu_curve.json: True	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop.csv	post hoc
+OPCL-LLAMA-CAP	20 (0.996)	llama: cap 20, hit fraction there 0.995651	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop_summary.csv	post hoc
+OPCL-LLAMA-KEEP	24	llama: largest n with hit fraction >= 0.9	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop_summary.csv	post hoc
+OPCL-LLAMA-LOSE	32	llama: smallest n with hit fraction < 0.5	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop_summary.csv	post hoc
+OPCL-LLAMA-MIN	0.62 ($n=40$)	llama: lowest mu(n)/lambda_ref 0.624101 at n = 40	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop_summary.csv	post hoc
+OPCL-LLAMA-MU300	1.67	llama: mu(300)/lambda_ref 1.66737	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop_summary.csv	post hoc
+OPCL-H200-GRID	32: 2.20 (1.00); 40: 2.69 (1.00); 48: 3.05 (0.96); 56: 3.00 (0.86); 64: 2.46 (0.70); 72: 2.08 (0.52); 80: 1.54 (0.24); 96: 1.39 (0.15); 300: 1.20 (0.00)	h200_600k: n: mu(n)/lambda_ref (follow-up hit fraction) for every n run; equal to prereg mu_curve.json: True	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop.csv	post hoc
+OPCL-H200-CAP	48 (0.964)	h200_600k: cap 48, hit fraction there 0.963562	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop_summary.csv	post hoc
+OPCL-H200-KEEP	48	h200_600k: largest n with hit fraction >= 0.9	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop_summary.csv	post hoc
+OPCL-H200-LOSE	80	h200_600k: smallest n with hit fraction < 0.5	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop_summary.csv	post hoc
+OPCL-H200-MIN	1.20 ($n=300$)	h200_600k: lowest mu(n)/lambda_ref 1.19777 at n = 300	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop_summary.csv	post hoc
+OPCL-H200-MU300	1.20	h200_600k: mu(300)/lambda_ref 1.19777	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop_summary.csv	post hoc
+OPCLHITCAPMIN	0.96	smallest follow-up hit fraction at any n at or below the cap, over the 5 configurations: 0.963562 (rounded down: an 'at least')	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop.csv	post hoc
+OPCLHITLOST300	0.55	largest follow-up hit fraction at n >= 32 over the three 300k configurations: 0.541841 (rounded up: an 'at most')	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop.csv	post hoc
+OPCLFROM300	32	the grid point n = 32 of the three 300k configurations (LOSTFROM in this script)	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop.csv	post hoc
+OPCLHITLOSTALL	0.55	largest follow-up hit fraction at n >= LOSTFROM (32 at 300k, 80 on the H200, 96 at the own pool) over the 5 configurations: 0.541841 (rounded up)	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop.csv	post hoc
+OPCLMUMIN300	0.62--0.68	lowest mu(n)/lambda_ref in each 300k configuration: 0.624101, 0.683429, 0.62609 at n = 40, 48, 40; mu also fell below lambda_ref at the own pool (n = 128, OPCL-OWN-MIN), not on the H200	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/closed_loop_summary.csv	post hoc
+OPCRITOUTN	76	OUTCOME: items counted	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+OPCRITOUTMET	64	OUTCOME: met	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+OPCRITOUTNOT	12	OUTCOME: not met in full (not met 12 + partial 0)	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+OPCRITOUTNM	12	OUTCOME: not met	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+OPCRITOUTPART	0	OUTCOME: partial	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+OPCRITTIMN	46	TIMING_PREDICTION: items counted	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+OPCRITTIMMET	34	TIMING_PREDICTION: met	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+OPCRITTIMNOT	12	TIMING_PREDICTION: not met in full (not met 12 + partial 0)	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+OPCRITTIMNM	12	TIMING_PREDICTION: not met	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+OPCRITTIMPART	0	TIMING_PREDICTION: partial	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+OPCRITMODN	54	MODEL: items counted	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+OPCRITMODMET	27	MODEL: met	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+OPCRITMODNOT	27	MODEL: not met in full (not met 24 + partial 3)	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+OPCRITMODNM	24	MODEL: not met	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+OPCRITMODPART	3	MODEL: partial	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+OPCRITRULN	122	OUTCOME + TIMING_PREDICTION: the tests' own criteria, counted	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+OPCRITRULMET	98	OUTCOME + TIMING_PREDICTION: met	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+OPCRITRULNOT	24	OUTCOME + TIMING_PREDICTION: not met (not met + partial)	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+OPCRITRULNM	24	OUTCOME + TIMING_PREDICTION: not met	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+OPCRITRULPART	0	OUTCOME + TIMING_PREDICTION: partial	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+OPCRITALLN	176	all kinds: counted	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+OPCRITALLMET	125	all kinds: met	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+OPCRITALLNM	48	all kinds: not met	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+OPCRITALLPART	3	all kinds: partial	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+OPCRITEXCL	18	items listed but not counted (fixed after a run started or ended, or no verdict): C040, C091, C092, C095, C096, C137, C145, C146, C151, C197, C198, C199, C211, C212, C213, C214, C219, C224	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+SIDEPRQMET	15	the two side rules' registry rows (side_rules.py), left out of every count above: SIDEPRQMET	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+SIDEPRQN	16	the two side rules' registry rows (side_rules.py), left out of every count above: SIDEPRQN	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+SIDERUNMET	4	the two side rules' registry rows (side_rules.py), left out of every count above: SIDERUNMET	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+SIDERUNN	7	the two side rules' registry rows (side_rules.py), left out of every count above: SIDERUNN	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+SIDEROWS	32	the two side rules' registry rows (side_rules.py), left out of every count above: SIDEROWS	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+SIDECOUNTN	23	the two side rules' registry rows (side_rules.py), left out of every count above: SIDECOUNTN	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+SIDEMET	19	the two side rules' registry rows (side_rules.py), left out of every count above: SIDEMET	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+SIDENOT	4	the two side rules' registry rows (side_rules.py), left out of every count above: SIDENOT	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+SIDENOVERD	8	the two side rules' registry rows (side_rules.py), left out of every count above: SIDENOVERD	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+SIDELATE	1	the two side rules' registry rows (side_rules.py), left out of every count above: SIDELATE	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+OPCRITMODSPLITN	62	MODEL with C079 split into its 9 rates: counted	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc
+OPCRITMODSPLITMET	35	MODEL with C079 split into its 9 rates: held	v4/analysis_2026-11-30/operator/scripts/make_keys.py <- out/criteria_count.csv	post hoc

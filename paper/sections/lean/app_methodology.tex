@@ -1,0 +1,81 @@
+\section{Notation, Workloads, and Experimental Methodology}\label{app:terms}\label{app:engmethods}\label{app:notation}\label{app:claimmap}
+
+\paragraph{Organization of the appendices.} The appendices are organized into two parts. Appendices~\ref{app:terms} and~\ref{app:moved} present full experimental methodology, hardware calibrations, per-session collapse costs, threshold-localization sweeps, admission-control and rescue evaluations, multi-replica routing results, and detailed scope comparisons. Appendices~\ref{app:model}--\ref{FT:sec} provide complete, self-contained mathematical proofs for the single-engine stability dichotomy (Theorem~\ref{thm:threshold}, preemption, partial/shared prefixes, and free mode), finite-horizon persistence, burst-trapping, and post-cut recovery bounds, single-engine lossless caps and shedding (Theorem~\ref{thm:capmain}), and multi-replica routing cascades and pooled admission caps (Theorems~\ref{FT:thm-uncapped}--\ref{FT:thm-pooled}).
+
+\subsection{Operational glossary and mathematical notation}\label{appK:notation}
+Table~\ref{tab:glossary} summarizes all operational definitions and regime thresholds used across the empirical and theoretical sections, and Table~\ref{appK:tab-model} lists shared mathematical notation for the queueing analysis. Throughout the upper-bound proofs of App.~\ref{app:model} and the cap/persistence analyses of Apps.~\ref{app:life}--\ref{app:lossless}, service costs and rates are normalized by the upper server speed $\muhi$ (so total rate satisfies $\sigma\le1$, with $\mu=\mulo/\muhi$).
+\input{sections/tab_glossary}
+
+\begin{table}[!t]
+\centering\footnotesize
+\caption{Summary of shared mathematical notation across the queueing model and admission-control proofs.}\label{appK:tab-model}\label{appK:tab-rest}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.35cm}>{\raggedright\arraybackslash}p{5.5cm}@{}}
+\toprule
+Symbol & Definition\\
+\midrule
+$\lambda$ & Exogenous Poisson session arrival rate (sessions/s)\\
+$T, K, G_k$ & Session turn count, upper bound $K$, survival $G_k=P(T\ge k)$\\
+$Z, \bar z, D$ & Inter-turn tool think time, per-gap mean $\bar z$, total mean $E[T-1]\bar z$\\
+$c^m_k, c^h_k$ & Service work of turn $k$ on miss and hit ($0<c^h_k\le c^m_k$, $c^h_1=c^m_1$)\\
+$W_m, W_h, \Wmax$ & Mean all-miss work $\sum_k G_k c^m_k$, mean all-hit work, max $\sum_{k\le K}c^m_k$\\
+$\lmiss, \lref$ & Theoretical capacity $1/W_m$; empirical 32-session cache-off rate\\
+$\rhoK, \rhoh$ & All-miss traffic intensity $\lambda/\lmiss$; all-hit load $\lambda W_h$\\
+$\poolM, \Emax$ & KV pool size (tokens); maximum per-turn reservation ($\Emax\le\poolM$)\\
+$e_{j,k}, x_{j,k}$ & Reservation and cached context size of session $j$ after turn $k$\\
+$\outreq(t)$ & Total outstanding requests (waiting plus running) at time $t$\\
+$\sigma, \sigmam$ & Instantaneous total service rate (hit-valued vs.\ miss-valued; $\sigmam\ge\sigma$)\\
+$\muone, \mulo, \muhi, \mustar$ & Busy miss-rate floor $\muone$, rate bounds $[\mulo,\muhi]$, deep-queue rate $\mustar$\\
+$n, n^*, \beta_n, \bar m_n$ & Session cap, optimal certified cap, window constant~\eqref{appC1:beta}, miss-work bound\\
+$\lambda_B(n)$ & Processor-sharing queue-stability rate $(W_h+\bar m_n+D/(n\beta_n))^{-1}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Workload specifications}\label{appK:workload}\label{appK:sp}
+Table~\ref{appK:tab-workload} summarizes our synthetic, trace-fitted, and shared-prefix workload distributions. In the default synthetic workload, turn counts follow $T=\min(G,60)$ with $G\sim\mathrm{Geom}(1/15)$ ($E[T]=14.76$), turn~1 submits 2,000 token IDs sampled uniformly from $[1{,}000, 100{,}000)$, greedy decoding generates exactly 100 tokens per turn, and each follow-up appends the prior 100-token decode plus 550 fresh uniform IDs (turn $k$ submits $2{,}000+650(k-1)$ tokens, reaching 40,350 tokens at turn~60), separated by exponential tool think times of mean 5\,s.
+
+\begin{table}[!t]
+\centering\scriptsize
+\caption{Parameterized workload families evaluated alongside the SWE-bench Verified trajectory replay.}\label{appK:tab-workload}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.55cm}>{\raggedright\arraybackslash}p{2.05cm}>{\raggedright\arraybackslash}p{2.05cm}>{\raggedright\arraybackslash}p{2.05cm}@{}}
+\toprule
+Parameter & Synthetic default & Trace-fitted & Shared prefix\\
+\midrule
+Initial prompt & 2,000 tokens & 1,862 tokens & 8,000 shared + 2,000\\
+Added / turn & 550 fresh + decode & 429 fresh + decode & 550 fresh + decode\\
+Decode length & 100, fixed & 269, fixed & lognormal (mean 100, CV 1.0, $[16,512]$)\\
+Turn count $T$ & $\min(\text{Geom},60)$, $E[T]=14.76$ & $\min(\text{Geom},60)$, $E[T]=34.79$ & as synthetic default\\
+Tool time & $\mathrm{Exp}$ (mean 5\,s) & lognormal (mean 1.39\,s, CV 5.8) & as synthetic default\\
+Burst size & 200 sessions & 100 sessions & 200 sessions\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The \emph{trace-fitted} configuration fits parametric turn-count and tool-time distributions to mini-SWE-agent trajectories on SWE-bench Verified~\citep{sweagent2026miniswe,openai2024swebenchverified} using synthetic random token IDs on an A100 SXM4 80GB ($\lref=0.01611$ sessions/s). By contrast, our \emph{coding-agent replay} directly replays session-by-session turn counts, prompt lengths, decode lengths, and tool durations drawn from \num{TRTSESS} recorded SWE-bench Verified sessions (truncating the longest \num{TRTSHORT} trajectories at the 49,152-token context or 60-turn limit, affecting \num{TRTTURNPCT} of turns and \num{TRTTOKPCT} of prompt tokens; $\lref=\num{TRTLREF}$ sessions/s). Finally, the \emph{shared-prefix} workload prepends a common 8,000-token prefix block drawn once per run to every session, samples per-turn decode lengths from a clipped lognormal law on $[16,512]$ (raised 57,344-token context limit), and scores follow-up hits on the private prompt suffix ($(\text{cached}-8{,}000)>0.5(\text{prompt}-8{,}000)$).
+
+\subsection{Engines, hardware platforms, and calibrations}\label{app:a40cal}
+All experiments run SGLang 0.5.22~\citep{zheng2024sglang} or vLLM 0.32.0~\citep{kwon2023vllm} under FCFS admission (except the dedicated longest-prefix-match study in App.~\ref{app:collapse}) with shipped LRU prefix-cache eviction; SGLang runs with its default waiting-prefix refresh flag (\texttt{SGLANG\_ENABLE\_WAITING\_PREFIX\_REFRESH=1}). Across \num{PRQ313RUNS} logged FCFS SGLang single-GPU trajectories, 260 served Qwen2.5-7B-Instruct~\citep{qwen2024qwen25}, 33 Llama-3.1-8B-Instruct~\citep{grattafiori2024llama3}, and \num{PRQ313OTHER} DeepSeek-V2-Lite-Chat or Qwen3.5-9B across A100 80GB PCIe, A100 80GB SXM4, and H200 141GB NVL GPUs, complemented by our single-GPU 48\,GB A40 suite, four-GPU tensor-parallel Qwen2.5-32B-Instruct suite ($4\times$A100 40GB, pool \num{CELLBPOOL} tokens), and four-replica routed A100 fleet ($4\times$A100, \num{FLTPOOL} tokens per replica).
+
+\paragraph{Closed-loop \lref{} and A40 calibrations.} Each hardware--model--workload cell is calibrated independently with prefix caching disabled by running a 32-session closed loop (immediately replacing each completed session) and dividing turn throughput by mean session turns ($\lref=0.07153$ sessions/s on the default A100 setup). Every experiment begins on a freshly flushed server verified with a canary probe; paired arms share common-random-number session plans per seed. Paired burst and coarse-cut runs execute for 8,700\,s (deep cuts to $0.15$--$0.30\,\lref$: 10,800\,s; burst-free lifetime runs: 28,800\,s; long/fine rate cuts: 39,600--43,200\,s).
+
+On the 48\,GB A40 platform (Table~\ref{tab:a40cal}), each cell was calibrated separately over 2,700\,s following a 900\,s warm-up (10,800\,s after 2,700\,s warm-up on the replay). Deep-queue flatness checks ($|d|\le\num{SATSLIM}$ with 95\% CI inside $\pm\num{SATSBAND}$) between 256 and 512 closed-loop sessions remained unresolved at 300,000 tokens ($d={}$\num{DCALC1D}, [\num{DCALC1DLO}, \num{DCALC1DHI}]; 512-session throughput \num{DCALC1XSTAR} [\num{DCALC1XLO}, \num{DCALC1XHI}]\,\lref{} over \num{DCALC1XK} runs) and unresolved at 200,000 tokens ($d=\num{DCALC3D}$, [\num{DCALC3DLO}, \num{DCALC3DHI}]; 512-session throughput \num{DCALC3XSTAR} [\num{DCALC3XLO}, \num{DCALC3XHI}]\,\lref{} over \num{DCALC3XK} runs); accordingly, A40 rate cuts are parameterized directly in multiples of the A40's \lref{}. With caching enabled on the A40 at 300,000 tokens, closed-loop throughput peaked at \num{DCALC2MUMAX} sessions/s at concurrency \num{DCALC2NCAP} (512-session cache-on rate \num{DCALC2XON}\,\lref{}), whereas Theorem~\ref{thm:capmain}'s pool-sized rule gives $n^*=\num{DCALC2NSTAR}$. All A40, four-GPU 32B, and four-replica fleet counts are reported separately and never pooled into A100/H200 single-GPU totals.
+
+\begin{table}[!t]
+\caption{Single-GPU 48\,GB A40 closed-loop calibrations (Qwen2.5-7B-Instruct, SGLang 0.5.22). \lref{} reports cache-off sessions/s ($N$ runs); ``At 512'' reports 512-session throughput in multiples of \lref.}\label{tab:a40cal}
+\centering\scriptsize\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Configuration & \lref{} (runs) & Tok/s & Flatness check & At 512 ($\times\lref$)\\
+\midrule
+300k pool, synthetic & \num{DCALC1LREF} (\num{DCALC1LREFN}) & \num{DCALC1TOK} & unresolved & \num{DCALC1XSTAR}\\
+200k pool, synthetic & \num{DCALC3LREF} (\num{DCALC3LREFN}) & \num{DCALC3TOK} & unresolved & \num{DCALC3XSTAR}\\
+300k pool, replay & \num{DCALC4LREF} (\num{DCALC4LREFN}) & \num{DCALC4TOK} & -- & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Telemetry and model--engine hypothesis alignment}
+Client request logs record $\outreq(t)$ directly as requests sent and not yet completed (encompassing queued and running requests). Follow-ups are turns $k\ge2$ completing after turn $k-1$ with reported cached-token telemetry, and $\poolM$ is read from the engine's startup pool capacity (one TP rank's KV token capacity under tensor parallelism; block count times block size on vLLM). Table~\ref{tab:hyp} details how each formal hypothesis of Theorem~\ref{thm:threshold} compares against SGLang and vLLM source code, isolated single-request eviction probes, and server preemption/retraction logs.
+\input{sections/tab_hyp}

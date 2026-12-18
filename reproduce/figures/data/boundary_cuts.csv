@@ -1,0 +1,19 @@
+row,level,n,k_recovered,k_fell,k_rose,run_length_s,source,k_other
+sgl300,0.15,6,6,,,10800,data/cut_counts.csv,
+sgl300,0.30,6,6,,,10800,data/cut_counts.csv,
+sgl300,0.80,6,6,,,43200,data/cut_counts.csv,
+sgl300,0.85,3,0,,,8700,data/cut_counts.csv,
+sgl300,1.15,6,0,,,43200+8700,data/cut_counts.csv,
+sglnat,0.80,3,3,,,43200,data/cut_counts.csv,
+sglnat,1.15,3,0,,,43200,data/cut_counts.csv,
+vllm,0.80,4,4,,,43200,score_vcut.json per_run[*].measure.recovered,
+vllm,1.15,4,0,,,43200,score_vcut.json per_run[*].measure.recovered,
+replay,0.80,5,1,5,0,43200,"score_trace.json cut.per_run[*].hits_back, cls",
+replay,1.15,5,0,0,5,43200,"score_trace.json cut.per_run[*].hits_back, cls",
+fine300,0.90,3,3,3,0,43200,"score_fine.json per_run[*].measure.hits_back, cls",0
+fine300,0.95,6,1,6,0,43200,"score_fine.json per_run[*].measure.hits_back, cls",0
+fine300,1.00,6,0,1,4,43200,"score_fine.json per_run[*].measure.hits_back, cls",1
+fine300,1.05,6,0,0,6,43200,"score_fine.json per_run[*].measure.hits_back, cls",0
+fine300,1.10,3,0,0,3,43200,"score_fine.json per_run[*].measure.hits_back, cls",0
+finenat,1.00,3,2,2,0,43200,"score_fine.json per_run[*].measure.hits_back, cls",1
+finenat,1.05,6,2,3,3,43200,"score_fine.json per_run[*].measure.hits_back, cls",0

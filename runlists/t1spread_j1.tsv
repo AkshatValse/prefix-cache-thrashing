@@ -1,0 +1,44 @@
+# T1 SPREAD job J1 (1 of 3, layout 4w): main seeds 1510 1511 1512 1513 (waves 1-4 of 8), arms NB B1 B10 B30 at 1.65 x lref; Qwen2.5-7B on a 48 GB A40 per engine, pool 300000 tokens, prefix cache on (RADIX=1), FCFS, 8700 s runs, burst of 200 from 1,200 s over 60/600/1,800 s (PLAN_T1SPREAD.md).
+# job: bash slurm/delta_submit.sh gpuA40x4 12:30:00 MODE=fleet_calib RADIX=1 FLEET_RUNS=runlists/t1spread_j1.tsv FLEET_KV_TOKENS=300000 FLEET_CALIB_SALT=1 OUTPUT_FEEDBACK=server
+# plan (slurm/fleet_tool.py plan_seconds, the helper's allowances): planned 41330 s + TIME_MARGIN_S 300 + helper 60 = 41690 s; limit 12:30:00 = 45000 s; margin 3310 s; worst 25.00 GPU-h (4 GPUs x 12.5000 h x 0.5)
+# generator: paper_icml/t1spread_2026-12-10/make_run_list.py (paper_icml/t1spread_2026-12-10/PLAN_T1SPREAD.md); columns: run config seed arm planned_s engine sets
+# seeds: main m1-m8 = 1510 1511 1512 1513 1514 1515 1516 1517 (B1 at 1.65 lref, x_real in [1.45, 1.85]); hedge h1-h4 = 1530 1531 1532 1533 (B1 at 1.35 lref, x_real in [1.15, 1.55]); block 1510-1549 (PLAN_T1SPREAD Sec. 2)
+# rotation: main wave w (1..8, the seed's place m_w), engine e_j runs arm A[(j + w - 1) mod 4], A = NB B1 B10 B30; H: wave 1 = h1 (NB e0, B1 e1), h2 (NB e2, B1 e3), wave 2 = h3 (B1 e0, NB e1), h4 (B1 e2, NB e3)
+# dcal: calibration_C1.json sha256 cd93bf397d74e42bf772da30f1300b7e61b58dbfdeb3a789a82c7a73f32a2a7d; cell C1; jobs 25157206; lref 0.037117683574687824; TOK 5668.100432434573
+# layout: 4w (L = -224 s <= 800 s (L < 0: C1's waves 2-3 did not run their length; taken as computed, the lead rules); C1 waves 2-3, lane table rows whose rerun_tag is null; PLAN_T1SPREAD Sec. 3); L -224.0; H limit 06:30:00
+# wave 1: e0 NB s1510, e1 B1 s1510, e2 B10 s1510, e3 B30 s1510
+# wave 2: e0 B1 s1511, e1 B10 s1511, e2 B30 s1511, e3 NB s1511
+# wave 3: e0 B10 s1512, e1 B30 s1512, e2 NB s1512, e3 B1 s1512
+# wave 4: e0 B30 s1513, e1 NB s1513, e2 B1 s1513, e3 B10 s1513
+# frozen: T1S-NB-s1510 paper_icml/t1spread_2026-12-10/plans/s1510_nb.csv sha256 9cb53e92c5f99fec2735829f6b873733d279465bf6d953841bc62d9833075069 x_real 1.7770
+# frozen: T1S-B1-s1510 paper_icml/t1spread_2026-12-10/plans/s1510_b1.csv sha256 da4b103a58e75033f2d2e20275218676bde69c27d35107e15d052022dadc02d1 x_real 1.7770
+# frozen: T1S-B10-s1510 paper_icml/t1spread_2026-12-10/plans/s1510_b10.csv sha256 d8d06fe0cd533bf45ad5d63cdbe30da3166c3ef68f7f083ef984c0a80c6d4b86 x_real 1.7770
+# frozen: T1S-B30-s1510 paper_icml/t1spread_2026-12-10/plans/s1510_b30.csv sha256 0f5e1f27e8b4518493a4e44d721c7e1749f0142fd8dd60ac0f34d24f049873a8 x_real 1.7770
+# frozen: T1S-B1-s1511 paper_icml/t1spread_2026-12-10/plans/s1511_b1.csv sha256 d5a4af6aae0ab6f6cd47513b7fa3023cee26bc0b060c2a37f628de16ede4a36a x_real 1.7412
+# frozen: T1S-B10-s1511 paper_icml/t1spread_2026-12-10/plans/s1511_b10.csv sha256 c4d6f22702ade7fcfdc0b68d50ae46106a877b92871e7641ffa7402a8557b9c9 x_real 1.7412
+# frozen: T1S-B30-s1511 paper_icml/t1spread_2026-12-10/plans/s1511_b30.csv sha256 89e1e7f5e0419c7ed840afd8cf7904ea41bde7321bb0df703da481f71503a1e7 x_real 1.7412
+# frozen: T1S-NB-s1511 paper_icml/t1spread_2026-12-10/plans/s1511_nb.csv sha256 b82f29d1a05a3be952503f488618051f79eba45e31b53c29cc6f088167cc230b x_real 1.7412
+# frozen: T1S-B10-s1512 paper_icml/t1spread_2026-12-10/plans/s1512_b10.csv sha256 931bb836b9a942b9cb27d06c91f57cbf1c4597d07f538d346d685efdc176d8b1 x_real 1.8256
+# frozen: T1S-B30-s1512 paper_icml/t1spread_2026-12-10/plans/s1512_b30.csv sha256 76699a349886bd6b276e5d7195b1d68cddf95b4e8c30ab0e927bfab155348803 x_real 1.8256
+# frozen: T1S-NB-s1512 paper_icml/t1spread_2026-12-10/plans/s1512_nb.csv sha256 d070fa14dce2d83adca3b1d289add967b53dce522bdffa89dc072678a337f58d x_real 1.8256
+# frozen: T1S-B1-s1512 paper_icml/t1spread_2026-12-10/plans/s1512_b1.csv sha256 004b35f3a8e9755e3b2d31414b1dcfbdcb0aade4569375e1921435bbbd45fd45 x_real 1.8256
+# frozen: T1S-B30-s1513 paper_icml/t1spread_2026-12-10/plans/s1513_b30.csv sha256 c38a797556d80371c4f87ab165c56248f0345b43812da08d7824f01d83727544 x_real 1.6750
+# frozen: T1S-NB-s1513 paper_icml/t1spread_2026-12-10/plans/s1513_nb.csv sha256 6b5d27c8cdd07e324fb4f7ea7700b6cba8f68fcb1c150d9faef39a5ded5aba05 x_real 1.6750
+# frozen: T1S-B1-s1513 paper_icml/t1spread_2026-12-10/plans/s1513_b1.csv sha256 b4fd6a8810b007d48b3acf6249afee66cac25cb9a88bcc74b05591cae18e0ff9 x_real 1.6750
+# frozen: T1S-B10-s1513 paper_icml/t1spread_2026-12-10/plans/s1513_b10.csv sha256 fe0a2d8b070a04c58ba237e05c0ae6dcd7f063947ec4311de98ae9868bf2f09b x_real 1.6750
+T1S-NB-s1510	configs/agentload_e2_burst.yaml	1510	noburst	8700	e0	arrivals.rate_mult=1.65 arrivals.lambda_ref=0.037117683574687824 arrivals.uncached_tokens_ref=5668.100432434573 arrivals.burst=null
+T1S-B1-s1510	configs/agentload_e2_burst.yaml	1510	burst	8700	e1	arrivals.rate_mult=1.65 arrivals.lambda_ref=0.037117683574687824 arrivals.uncached_tokens_ref=5668.100432434573 arrivals.burst.width_s=60
+T1S-B10-s1510	configs/agentload_e2_burst.yaml	1510	burst	8700	e2	arrivals.rate_mult=1.65 arrivals.lambda_ref=0.037117683574687824 arrivals.uncached_tokens_ref=5668.100432434573 arrivals.burst.width_s=600
+T1S-B30-s1510	configs/agentload_e2_burst.yaml	1510	burst	8700	e3	arrivals.rate_mult=1.65 arrivals.lambda_ref=0.037117683574687824 arrivals.uncached_tokens_ref=5668.100432434573 arrivals.burst.width_s=1800
+T1S-B1-s1511	configs/agentload_e2_burst.yaml	1511	burst	8700	e0	arrivals.rate_mult=1.65 arrivals.lambda_ref=0.037117683574687824 arrivals.uncached_tokens_ref=5668.100432434573 arrivals.burst.width_s=60
+T1S-B10-s1511	configs/agentload_e2_burst.yaml	1511	burst	8700	e1	arrivals.rate_mult=1.65 arrivals.lambda_ref=0.037117683574687824 arrivals.uncached_tokens_ref=5668.100432434573 arrivals.burst.width_s=600
+T1S-B30-s1511	configs/agentload_e2_burst.yaml	1511	burst	8700	e2	arrivals.rate_mult=1.65 arrivals.lambda_ref=0.037117683574687824 arrivals.uncached_tokens_ref=5668.100432434573 arrivals.burst.width_s=1800
+T1S-NB-s1511	configs/agentload_e2_burst.yaml	1511	noburst	8700	e3	arrivals.rate_mult=1.65 arrivals.lambda_ref=0.037117683574687824 arrivals.uncached_tokens_ref=5668.100432434573 arrivals.burst=null
+T1S-B10-s1512	configs/agentload_e2_burst.yaml	1512	burst	8700	e0	arrivals.rate_mult=1.65 arrivals.lambda_ref=0.037117683574687824 arrivals.uncached_tokens_ref=5668.100432434573 arrivals.burst.width_s=600
+T1S-B30-s1512	configs/agentload_e2_burst.yaml	1512	burst	8700	e1	arrivals.rate_mult=1.65 arrivals.lambda_ref=0.037117683574687824 arrivals.uncached_tokens_ref=5668.100432434573 arrivals.burst.width_s=1800
+T1S-NB-s1512	configs/agentload_e2_burst.yaml	1512	noburst	8700	e2	arrivals.rate_mult=1.65 arrivals.lambda_ref=0.037117683574687824 arrivals.uncached_tokens_ref=5668.100432434573 arrivals.burst=null
+T1S-B1-s1512	configs/agentload_e2_burst.yaml	1512	burst	8700	e3	arrivals.rate_mult=1.65 arrivals.lambda_ref=0.037117683574687824 arrivals.uncached_tokens_ref=5668.100432434573 arrivals.burst.width_s=60
+T1S-B30-s1513	configs/agentload_e2_burst.yaml	1513	burst	8700	e0	arrivals.rate_mult=1.65 arrivals.lambda_ref=0.037117683574687824 arrivals.uncached_tokens_ref=5668.100432434573 arrivals.burst.width_s=1800
+T1S-NB-s1513	configs/agentload_e2_burst.yaml	1513	noburst	8700	e1	arrivals.rate_mult=1.65 arrivals.lambda_ref=0.037117683574687824 arrivals.uncached_tokens_ref=5668.100432434573 arrivals.burst=null
+T1S-B1-s1513	configs/agentload_e2_burst.yaml	1513	burst	8700	e2	arrivals.rate_mult=1.65 arrivals.lambda_ref=0.037117683574687824 arrivals.uncached_tokens_ref=5668.100432434573 arrivals.burst.width_s=60
+T1S-B10-s1513	configs/agentload_e2_burst.yaml	1513	burst	8700	e3	arrivals.rate_mult=1.65 arrivals.lambda_ref=0.037117683574687824 arrivals.uncached_tokens_ref=5668.100432434573 arrivals.burst.width_s=600

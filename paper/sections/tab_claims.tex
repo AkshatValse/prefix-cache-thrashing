@@ -1,0 +1,30 @@
+\begin{table*}[t]
+\caption{Summary of main theoretical and empirical results (detailed scope bounds in Sec.~\ref{sec:limits} and App.~\ref{app:limits}). Empirical counts report $k$ of $N$ replications; arrival rates are multiples of \lref.}
+\label{tab:claims}\label{tab:results}
+\centering\small
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{0.98}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.3cm} >{\raggedright\arraybackslash}p{6.3cm} >{\raggedright\arraybackslash}p{4.9cm}@{}}
+\toprule
+Result (type; section) & Key evidence / theorem & Principal scope and boundary regimes\\
+\midrule
+Traffic surges above \lref{} trigger persistent KV-cache thrashing and $\ge20\times$ latency inflation (empirical; \ref{sec:twostates}) &
+Collapsed in \num{CLBURSTTRAP} five-setup runs (\num{CLNOBURSTHIT} baselines healthy), \num{T1A40B1} on A40, and 10/30\,min surges (\num{SNOVAB10}, \num{T1A40B10}); $\ge\num{SC-RLLO}$--\num{SC-RLHI}$\times$ latency (Table~\ref{tab:outcomes}; App.~\ref{app:cost}) &
+Observed to run end (8,700\,s--12\,h); on Llama-3.1-8B at $\num{CLSLOPELLAMARATE}\,\lref$, queue growth accompanied hit loss in \num{CLSLOPELLAMA} runs\\
+Under FCFS and LRU eviction, prefix hits cannot shift stability threshold $\lambda_c=\mustar\lmiss$ (theory; \ref{sec:model}) &
+Theorem~\ref{thm:threshold} (proved in App.~\ref{app:model}) &
+Asymptotic (no onset-time bound); under preemption, part~(ii) holds for first admissions in keep mode without modeling decode memory growth (App.~\ref{PE:sec})\\
+Post-surge recovery occurs below \lref{} with drain law $V_\psi(0)/(1-\rho)$ (empirical \& theory; \ref{sec:wheredrain}, \ref{sec5:time}) &
+Hits restored in all synthetic SGLang cuts $\le0.80\,\lref$ (\num{CLCUT85HITS} at $0.85$ in 8,700\,s), \num{VCUTDRAIN} on vLLM, \num{TRTCUT80HITS} on replay; fine boundary $\num{FINEL4CI}\,\lref$ vs.\ $\hat\mu_*=\num{SATXSTAR}$ (Fig.~\ref{fig:boundary}); recovery law Thms.~\ref{RCV:thm-R}--\ref{RCV:thm-R2}, Cor.~\ref{RCV:cor-B} (App.~\ref{RCV:sec}) &
+Localized at 300k tokens (native and A40 200k unresolved); slope vs.\ load is \num{FINEK1R}$\times$ all-miss; drain law assumes turn-blind rule and conditional geometric cut turns\\
+Session concurrency bounds prevent thrashing, and pausing caps recover collapsed engines (empirical; \ref{sec:remedies}) &
+High-hit regime kept in \num{CLCAPHIT} burst runs (\num{BSTPREVOTHER} other controls, shedding at $n$ included, Table~\ref{tab:base}); mid-overload recovery in \num{CLRESCUEREC} and \num{SEEDSRESCUEGOOD} A100 runs, \num{RR135K} and \num{RR200K} on A40, and \num{T8RESCK} on TP4 32B &
+Trades rejections for gate queuing; shedding and parking (plus latency shedding at $\num{BSTRATE}$, headroom at $\num{BS135RATE}$) deliver higher on-time goodput\\
+Pool-sized caps, shedding, and mid-overload pausing rescue eliminate collapse in the model; caps require tool-time sizing (theory; \ref{sec:cap}) &
+Theorems~\ref{thm:capmain} and~\ref{GB:thm}, Proposition~\ref{prop:rescue}, Table~\ref{tab:capcert} (proved in App.~\ref{app:lossless}) &
+Zero-collapse and auto-release proofs assume processor sharing and exclude cap \num{CAPSTD} at 300k above $\num{CNNOFIT20}\,\lref$ or parking/headroom rescue; $n^*=\num{CSNSTAR300}$ bounded queues in \num{CRSCAP7KEEP} A100 and \num{CR2NSKEEP} A40 runs\\
+Load-aware escape routing cascades collapse across replicas; per-replica and $R$-replica $n^*$ gates contain it (empirical \& theory; \ref{sec:remedies}, \ref{sec:cap}) &
+Four-replica escape cascade across \num{FLTK5M} engines (\num{FLTK5K}, $\num{FLTC-E4EC4-LAT}\times$ latency) vs.\ per-replica cap \num{FLTNCAP} (\num{FLTK6K}); $R$-replica Theorems~\ref{FT:thm-uncapped}--\ref{FT:thm-pooled} (App.~\ref{FT:sec}) &
+Four homogeneous A100 replicas without shared prefixes; mixed-traffic cap \num{FLTNCAP} is outside Theorem~\ref{FT:thm-pooled}\\
+\bottomrule
+\end{tabular}
+\end{table*}

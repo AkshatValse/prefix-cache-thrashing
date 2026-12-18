@@ -1,0 +1,9 @@
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig_certificate.pdf}
+  \caption{The miss certificate, inequality~\eqref{sec5:eq-miss}, in keep mode. The cache in LRU order when a
+  follow-up of session $i$ is admitted (schematic, widths illustrative): the other sessions' requests sent before it and
+  still outstanding were admitted before it (FCFS), so their contexts, each at least $x_{\min}$ tokens, are more
+  recent than $i$'s own entry, which is evicted first; if they and that entry exceed the pool $\poolM$, the follow-up
+  misses, whatever else the cache holds.}\label{fig:certificate}
+\end{figure}

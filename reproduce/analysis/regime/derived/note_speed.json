@@ -1,0 +1,91 @@
+{
+ "part": "speed",
+ "wall_s": 4.040537595748901,
+ "python": "3.12.10",
+ "machine": "local-workstation",
+ "configs": {
+  "300000": "configs/r6_predict.yaml",
+  "955757": "configs/r8_native_predict.yaml"
+ },
+ "batching": "mixed",
+ "rows": [
+  {
+   "pool": 300000,
+   "mult": 1.0,
+   "horizon_s": 20000.0,
+   "wall_total_s": 0.4956326000392437,
+   "wall_sim_s": 0.4681912998203188,
+   "sim_hours_per_wall_min": 672.5411793068904,
+   "n_sessions": 1523,
+   "frac_trapped": 0.0,
+   "frac_good": 1.0,
+   "end_state": "good",
+   "backlog_end": 0.007271820468449732
+  },
+  {
+   "pool": 300000,
+   "mult": 2.0,
+   "horizon_s": 20000.0,
+   "wall_total_s": 0.7891162999439985,
+   "wall_sim_s": 0.7442189999856055,
+   "sim_hours_per_wall_min": 422.41344318573715,
+   "n_sessions": 3000,
+   "frac_trapped": 0.0,
+   "frac_good": 1.0,
+   "end_state": "good",
+   "backlog_end": 0.03176324952590221
+  },
+  {
+   "pool": 300000,
+   "mult": 3.0,
+   "horizon_s": 20000.0,
+   "wall_total_s": 0.6259914999827743,
+   "wall_sim_s": 0.5802147001959383,
+   "sim_hours_per_wall_min": 532.4885934433707,
+   "n_sessions": 4469,
+   "frac_trapped": 0.745,
+   "frac_good": 0.125,
+   "end_state": "trapped",
+   "backlog_end": 1775.2365339228597
+  },
+  {
+   "pool": 955757,
+   "mult": 1.0,
+   "horizon_s": 20000.0,
+   "wall_total_s": 0.4596536001190543,
+   "wall_sim_s": 0.4190474997740239,
+   "sim_hours_per_wall_min": 725.1837758847033,
+   "n_sessions": 1520,
+   "frac_trapped": 0.0,
+   "frac_good": 1.0,
+   "end_state": "good",
+   "backlog_end": 0.007938166170279147
+  },
+  {
+   "pool": 955757,
+   "mult": 2.0,
+   "horizon_s": 20000.0,
+   "wall_total_s": 0.7012284998781979,
+   "wall_sim_s": 0.6561034999322146,
+   "sim_hours_per_wall_min": 475.3562260963904,
+   "n_sessions": 2994,
+   "frac_trapped": 0.0,
+   "frac_good": 1.0,
+   "end_state": "good",
+   "backlog_end": 0.017955416302356753
+  },
+  {
+   "pool": 955757,
+   "mult": 3.0,
+   "horizon_s": 20000.0,
+   "wall_total_s": 0.9681625000666827,
+   "wall_sim_s": 0.9297211999073625,
+   "sim_hours_per_wall_min": 344.2948196303563,
+   "n_sessions": 4460,
+   "frac_trapped": 0.0,
+   "frac_good": 1.0,
+   "end_state": "good",
+   "backlog_end": 0.030233661624988598
+  }
+ ]
+}

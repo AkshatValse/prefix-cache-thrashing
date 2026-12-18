@@ -1,0 +1,21 @@
+speedcheck P tp4 before: 8 of 8 prompts ok, median 0.6226 s, engine prefill lines 8
+[18:46:18] agentload run: configs/agentload_c_closed.yaml name=delta_b0_tp4_smoke salt=1 start_verified=true --seed 0 --set arrivals.closed_n=8 --set run.duration_s=180
+{
+  "out_dir": "/work/nvme/bjup/trap/results/delta_b0_tp4_smoke/20261116-184618",
+  "abort_reason": null,
+  "t_end_s": 180.07128586992621,
+  "sessions_planned": 0,
+  "sessions_started": 30,
+  "sessions_completed": 22,
+  "sessions_failed": 0,
+  "sessions_cancelled": 8,
+  "sessions_never_admitted": 0,
+  "requests_total": 265,
+  "requests_ok": 263,
+  "requests_error": 0,
+  "requests_cancelled": 2,
+  "max_inflight_seen": 8,
+  "metrics_scrapes": 36,
+  "metrics_scrape_failures": 0,
+  "metrics_skipped_ticks": 0
+}

@@ -1,0 +1,27 @@
+
+\subsection{Active-session shedding at $n$: proof of Theorem~\ref{GB:thm-shed}}\label{GB:S-sec}
+This section completes App.~\ref{GB:sec} above. The model and the classes $\mathfrak Y$ and $\mathfrak Y_n$ of record gates
+(Definition~\ref{GB:def}) are those of that subsection. Every statement is about the model of Theorem~\ref{appS:thm-ps}; none is about an engine.
+
+\subsubsection{Shedding at $n$: proof of Theorem~\ref{GB:thm-shed}}\label{GB:S-shed}
+Notation as in Theorem~\ref{GB:thm-shed}. Under $\mathrm{SHED}_n$ nobody waits.
+
+\begin{proof}[Proof of Theorem~\ref{GB:thm-shed}]
+\ref{GB:shed-i} Theorem~\ref{GB:thm}\ref{GB:thm-b}--\ref{GB:thm-d}; $\mathrm{SHED}_n$ is a member of $\mathfrak Y_n$.
+\end{proof}
+
+\subsubsection{Numbers at the \texorpdfstring{\num{GBPOOL300}}{300,000}-token pool}\label{GB:S-num}
+The calibrated model of App.~\ref{appS:setting} (keep mode, $K=\num{GBMODK}$, $\bar h=\num{GBMODHBAR}$, $e_k=x_k=\num{GBMODE1}+\num{GBMODG}(k-1)$ tokens,
+$\Emax=\num{GBMODEMAX}$), rates in units of \lref. Lower bounds are rounded down and upper bounds up. $\varepsilon_n$ is the
+least value of $\varepsilon_n(\theta)$, which is attained with one threshold for all $k$: $u_K(\theta)$ depends on the
+least $\theta_k$ only, and $\tau_n(\rho_k(n)-\bar e_1\theta_k)$ does not decrease when $\theta_k$ grows. $\tau_n$
+and $\varepsilon_n$ are evaluated in exact fractions; $\lambda_B$ and
+the ceiling $\min(n/(D+W_h),1/W_h)$ in floating point and rounded to the safe side.
+At $n=\num{CSNSTAR300}$ the least $\varepsilon_n$ is at most \num{GBEPS7}, the long-run hit share at least
+\num{CSHITB300} and $\lambda_B(n)$ at least \num{CSRB300}\,\lref{}; at $n=\num{CSNHAT300}$ they are at most
+\num{GBEPS8}, at least \num{GBHIT8} and at least \num{GBRB8}\,\lref{}.
+For $n>\num{CSNHAT300}$ every room is negative ($\rho_1(9)=\num{GBRHO1N9}$) and $\varepsilon_n=1$. At
+$n=\num{BSTCAPN}$ every $\tau_{\num{BSTCAPN}}$ is $1$, so every follow-up is charged as a miss and
+$\lambda_B(\num{BSTCAPN})=\big(W_m+D/(\num{BSTCAPN}\,\beta_{\num{BSTCAPN}})\big)^{-1}$.
+
+

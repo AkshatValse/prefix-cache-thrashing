@@ -1,0 +1,425 @@
+\section{Extended Empirical Results, Ablations, and Scope}\label{app:moved}\label{app:registrations}\label{app:status}
+
+\subsection{Single-engine collapse, gradual surges, dose-response, and scheduler variants}\label{app:collapse}\label{app:seeds}\label{app:spreadnova}\label{app:t1spread}\label{app:dose}\label{app:lpmrec}\label{sec:lpm}\label{app:cellb}\label{app:furthertests}
+
+\paragraph{Fresh-seed replications and auxiliary perturbation checks.} Beyond the initial five-configuration burst suite (\num{CLBURSTTRAP} bursted runs trapped, \num{CLNOBURSTHIT} unbursted and \num{CLCAPHIT} capped runs in the hit state; paired sign-test $p=\num{PAIRE2SEED}$ across 3 shared seeds), we evaluated 10 fresh seed replications (\num{SEEDSLIST}, planned load within \num{SEEDSBAND}\,$\lref$, skipping seed \num{SEEDSSKIP} at $\num{SEEDSSKIPLOAD}\,\lref$) on the default A100 setup at $\num{SEEDSRATE}\,\lref$ (\num{SEEDSVALID} valid runs). Every unbursted trajectory remained in the hit state (\num{SEEDSNOBURSTGOOD}), every uncapped burst trajectory collapsed into the trap (\num{SEEDSBURSTTRAP}; paired sign-test $p=\num{SEEDSPP}$, with positive active-session growth slope in \num{SEEDSCALLED} runs), and activating the 20-session pausing rescue cap at 1,800\,s restored the hit state in every replication (\num{SEEDSRESCUEGOOD}; $p=\num{SEEDSCP}$). In auxiliary single-engine perturbation experiments on the default setup, temporarily halting new arrivals for 600\,s left trapped engines collapsed in 2 of 2 runs whereas a 3,600\,s halt drained the backlog in 2 of 2 runs; similarly, injecting a 15-minute $+30$\,s tool-latency slowdown without an arrival burst induced collapse in 1 of 3 runs (0 of 3 at $+10$\,s).
+
+\paragraph{Gradual 10- and 30-minute traffic surges on A100 and 48\,GB A40.} To test whether cache collapse requires an impulsive one-minute spike, we injected the same 200 extra sessions uniformly over 1, 10, or 30 minutes starting at 1,200\,s on both the default A100 80GB setup ($\num{SNOVARATE}\,\lref$, 8 fresh seeds \num{SNOVASEEDS} in load band \num{SNOVABAND}\,$\lref$, realized loads \num{SNOVALOADS}\,$\lref$, design surge intensities \num{SNOVADESB1}, \num{SNOVADESB10}, and \num{SNOVADESB30}\,\lref{}; \num{SNOVAVALID} valid runs) and a 48\,GB A40 ($\num{T1A40RATE}\,\lref$, 8 fresh seeds \num{T1A40SEEDS}, plus a 4-seed baseline check at $\num{T1A40HRATE}\,\lref$ on seeds \num{T1A40HSEEDS}; \num{T1A40NVALID} of \num{T1A40NRUN} valid runs). Evaluation windows remained fixed in wall-clock run time ($[5{,}700, 8{,}700)$\,s for trap classification, final 300\,s for hit state). Table~\ref{appI:tab-t1spread} summarizes both platforms: unbursted runs sustained the hit state across all seeds (\num{SNOVANB} on A100; \num{T1A40NB} at $1.65\,\lref$ and \num{T1A40HNB} at $1.35\,\lref$ on A40), whereas 200 extra sessions collapsed every run whether concentrated in 1 minute (\num{SNOVAB1}; \num{T1A40B1}) or spread over 10 minutes (\num{SNOVAB10}; \num{T1A40B10}) or 30 minutes (\num{SNOVAB30}; \num{T1A40B30}; exact one-sided sign-test $p=\num{SNOVAP}$, 95\% Clopper--Pearson lower bound \num{SNOVACPLO} per 8-seed arm; positive queue-growth slope held in \num{T1A40CALLB1}, \num{T1A40CALLB10}, and \num{T1A40CALLB30} A40 runs).
+
+\begin{table}[t]
+\caption{Gradual versus concentrated 200-session surges on A100 80GB and 48\,GB A40 (Qwen2.5-7B-Instruct, SGLang 0.5.22, 300,000-token pool; platforms calibrated and reported separately). Entries report $k$ of $N$ seeds reaching the indicated terminal regime.}\label{appI:tab-t1spread}
+\centering\scriptsize\setlength{\tabcolsep}{2.0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.65cm}p{0.85cm}p{1.15cm}p{2.05cm}@{}}
+\toprule
+Platform and arm & Rate & Outcome & Sign $p$ (95\% LB)\\
+\midrule
+A100: no burst (hit state) & \num{SNOVARATE} & \num{SNOVANB} & \num{SNOVAP} (\num{SNOVACPLO})\\
+A100: 200 sessions in 60\,s (trapped) & \num{SNOVARATE} & \num{SNOVAB1} & \num{SNOVAP} (\num{SNOVACPLO})\\
+A100: 200 sessions over 600\,s (trapped) & \num{SNOVARATE} & \num{SNOVAB10} & \num{SNOVAP} (\num{SNOVACPLO})\\
+A100: 200 sessions over 1,800\,s (trapped) & \num{SNOVARATE} & \num{SNOVAB30} & \num{SNOVAP} (\num{SNOVACPLO})\\
+\midrule
+A40: no burst (hit state) & \num{T1A40RATE} & \num{T1A40NB} & \num{T1A40NBP} (\num{T1A40NBCP})\\
+A40: 200 sessions in \num{T1A40W1} (trapped) & \num{T1A40RATE} & \num{T1A40B1} & \num{T1A40B1P} (\num{T1A40B1CP})\\
+A40: 200 sessions over \num{T1A40W10} (trapped) & \num{T1A40RATE} & \num{T1A40B10} & \num{T1A40B10P} (\num{T1A40B10CP})\\
+A40: 200 sessions over \num{T1A40W30} (trapped) & \num{T1A40RATE} & \num{T1A40B30} & \num{T1A40B30P} (\num{T1A40B30CP})\\
+A40: no burst (hit state) & \num{T1A40HRATE} & \num{T1A40HNB} & \num{T1A40HNBP} (\num{T1A40HNBCP})\\
+A40: 200 sessions in \num{T1A40W1} (trapped) & \num{T1A40HRATE} & \num{T1A40HB1} & \num{T1A40HB1P} (\num{T1A40HB1CP})\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Burst-size dose-response and shared-prefix workload.} Sweeping one-minute burst sizes across \num{DOSELEVELSOR} sessions at $\num{DOSERATE}\,\lref$ on \num{DOSENSEED} fresh seeds (\num{DOSESEEDS}, \num{DOSENRUN} runs of \num{DOSELEN}) produced a sharp monotone transition within every informative seed (\num{DOSEMONO}; exact within-seed permutation test $T=\num{DOSEB1T}$, $p=\num{DOSEB1P}$):
+\begin{center}\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Burst size (60\,s) & 25 & 40 & 50 & 60 & 100\\
+\midrule
+Engine trapped & \num{DOSEK25} & \num{DOSEK40} & \num{DOSEK50} & \num{DOSEK60} & \num{DOSEK100}\\
+Simulator (\num{DOSESIMN}/lvl) & \num{DOSESIMK25} & \num{DOSESIMK40} & \num{DOSESIMK50} & \num{DOSESIMK60} & \num{DOSESIMK100}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The empirical 50\% transition sits between \num{DOSEBRLO} and \num{DOSEBRHI} sessions, slightly below the discrete-event simulator's pre-computed critical burst of \num{DOSESIMB50} sessions (by one ladder step). Under the 8,000-token shared-prefix workload at $\num{SPRSTAR}\,\lref$ (App.~\ref{appK:workload}), the shared system prompt remained cached throughout, yet private conversation suffixes still collapsed in \num{SPPRIM} bursted seeds while surviving in \num{SPPRIM} unbursted and \num{SPPRIM} capped seeds; cutting load to \num{SPCUTLVL} times the estimated trapped private-suffix rate produced negative queue drift in 2 of 3 seeds without restoring hits before run end (consistent with Proposition~\ref{PP:sp}'s effective-pool reduction within calibration uncertainty).
+
+\paragraph{Four-GPU 32B tensor-parallel evaluation.} On Qwen2.5-32B-Instruct served with tensor parallelism 4 across four A100 40GB GPUs (SGLang 0.5.22, pool \num{CELLBPOOL} tokens per rank, \num{CELLBNRUNS} runs of \num{CELLBLEN} across seeds \num{CELLBSEEDS} at $\num{CELLBRATEONE}$ and $\num{CELLBRATETWO}\,\lref$), unbursted baselines remained in the hit state in \num{CELLBNBONE} and \num{CELLBNBTWO} runs, and from-start cap $n=\num{CELLBNCAP}$ preserved the hit state in \num{CELLBCRONE} and \num{CELLBCRTWO} runs. Prior to the 32B runs, our counting and discrete-event simulator models predicted all-miss token throughput within \num{CELLBPREDTOKERR}, closed-loop hit-loss onset concurrency (\num{CELLBPREDONSETMEAS} sessions) within \num{CELLBPREDONSETERR}, peak closed-loop throughput ratio ($\num{CELLBPREDPEAKMEAS}\times\lref$) within \num{CELLBPREDPEAKERR}, optimal cap concurrency ($n_{\mathrm{cap}}=\num{CELLBNCAP}$ vs.\ $20$ predicted), from-empty warm stability edge ($\num{CELLBMSTAR}\,\lref$), and the 60-second burst-size collapse bracket at $\num{CELLBRATEONE}\,\lref$ (60 burst sessions stayed healthy whereas 100 collapsed, matching the simulator's $0.39$-probability bracket). Table~\ref{appI:tab-cellb} details all \num{CELLBBURSTN} uncapped 200-session burst runs over the evaluation window $[5{,}700, 8{,}700)$\,s: every burst run suffered complete hit collapse (0.0 follow-up hit share, uncached prefill within \num{CELLBTOKTOL} of \lref{}), while \num{CELLBBTONE} runs at $\num{CELLBRATEONE}\,\lref$ and \num{CELLBBTTWO} at $\num{CELLBRATETWO}\,\lref$ (\num{CELLBTRAPN} of \num{CELLBBURSTN} total) also exceeded the stricter backlog-growth threshold of half the excess arrival rate over \lref{} (mid-collapse pausing-cap recovery on four separate 32B seeds is evaluated in App.~\ref{app:policies}).
+
+\begin{table}[t]
+\caption{Uncapped burst trajectories on Qwen2.5-32B-Instruct ($4\times$A100 40GB, TP4) over the final \num{CELLBWIN}: terminal follow-up hit share, active-session growth slope (sessions/s), slope threshold, and strict slope-plus-miss classification.}\label{appI:tab-cellb}
+\centering\scriptsize\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}ccrrrl@{}}
+\toprule
+Rate & Seed & Hit share & Slope & Threshold & Strict class\\
+\midrule
+\num{CELLBRATEONE} & \num{CELLBRUNONE0SEED} & \num{CELLBRUNONE0HIT} & \num{CELLBRUNONE0SLOPE} & \num{CELLBTHRONE} & \num{CELLBRUNONE0STATE}\\
+\num{CELLBRATEONE} & \num{CELLBRUNONE1SEED} & \num{CELLBRUNONE1HIT} & \num{CELLBRUNONE1SLOPE} & \num{CELLBTHRONE} & \num{CELLBRUNONE1STATE}\\
+\num{CELLBRATEONE} & \num{CELLBRUNONE2SEED} & \num{CELLBRUNONE2HIT} & \num{CELLBRUNONE2SLOPE} & \num{CELLBTHRONE} & \num{CELLBRUNONE2STATE}\\
+\num{CELLBRATEONE} & \num{CELLBRUNONE3SEED} & \num{CELLBRUNONE3HIT} & \num{CELLBRUNONE3SLOPE} & \num{CELLBTHRONE} & \num{CELLBRUNONE3STATE}\\
+\num{CELLBRATETWO} & \num{CELLBRUNTWO0SEED} & \num{CELLBRUNTWO0HIT} & \num{CELLBRUNTWO0SLOPE} & \num{CELLBTHRTWO} & \num{CELLBRUNTWO0STATE}\\
+\num{CELLBRATETWO} & \num{CELLBRUNTWO1SEED} & \num{CELLBRUNTWO1HIT} & \num{CELLBRUNTWO1SLOPE} & \num{CELLBTHRTWO} & \num{CELLBRUNTWO1STATE}\\
+\num{CELLBRATETWO} & \num{CELLBRUNTWO2SEED} & \num{CELLBRUNTWO2HIT} & \num{CELLBRUNTWO2SLOPE} & \num{CELLBTHRTWO} & \num{CELLBRUNTWO2STATE}\\
+\num{CELLBRATETWO} & \num{CELLBRUNTWO3SEED} & \num{CELLBRUNTWO3HIT} & \num{CELLBRUNTWO3SLOPE} & \num{CELLBTHRTWO} & \num{CELLBRUNTWO3STATE}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Longest-prefix-match scheduling.} SGLang 0.5.22 optionally schedules waiting requests by longest cached prefix match (LPM), reverting to FCFS whenever more than \num{LPMTTHRESH} requests wait. Across the 10 fresh-seed plans at $\num{SEEDSRATE}\,\lref$, unbursted LPM runs stayed in the hit state in \num{LPMTLNK} seeds, whereas bursted LPM runs collapsed into the trap in \num{LPMTLSK} seeds (95\% CI \num{LPMTLSCI}; one seed ended intermediate and one in the hit state), and in every trapped trajectory the waiting queue crossed the \num{LPMTTHRESH}-request FCFS fallback threshold prior to hit loss (\num{LPMTLXFIRST}). Removing the FCFS fallback via an engine hook eliminated strict trap outcomes (\num{LPMTLIK} trapped, paired difference $p=\num{LPMTLIP}$ across \num{LPMTLIB} untied pairs; queue length still exceeded \num{LPMTTHRESH} in \num{LPMTLIQ} runs), but left \num{LPMTLINEITHER} runs in an intermediate degraded state (\num{LPMTLIREC} returning to the hit state) due to starvation of cold first turns behind cached follow-ups.
+
+\paragraph{Burst-free multi-hour persistence and pool scaling.} Starting from an empty cache without any external burst over 8-hour (28,800\,s) horizons (Fig.~\ref{fig:life}), trajectories on the default 300,000-token setup sustained hits in all runs at $2.0\,\lref$ (\num{CLLIFE20} losing hits) but collapsed spontaneously in \num{CLLIFE25} runs at $2.5\,\lref$, whereas doubling the pool to 600,000 tokens prevented spontaneous collapse at $2.5\,\lref$ (\num{CLLIFE600} losing hits). Sweeping seven pool capacities from \num{POOLMLO} to \num{POOLMHI} tokens at $\num{POOLRATE}\,\lref$ (\num{POOLNSEED} matched replications per pool) showed that hit-state survival increases monotonically with pool capacity ($p\le\num{POOLP7}$), consistent with both exponential and power-law scaling over finite 8\,h windows. Across all \num{EXPNBN} unbursted, uncapped runs executed above \lref{} in our experimental campaign, \num{EXPNBLOST} lost hits before termination---\num{EXPNBEDGELOST} high-rate orientation runs above tested baseline rates and \num{EXPNBRECLOST} of \num{EXPNBTOOLN} runs with artificially slowed tool times---while zero of \num{EXPNBARMN} matched no-burst control arms lost hits.
+\input{floats/fig_life}
+
+\subsection{Per-session latency, uncached compute, and throughput cost of collapse}\label{app:cost}\label{appH:cost}
+To quantify the user-facing and GPU-efficiency cost of operating inside a cache trap, Table~\ref{appH:tab-cost} evaluates identical Poisson-stream sessions arriving \num{SC-AFTLO}--\num{SC-AFTHI}\,s after burst onset ($[\num{SC-WLO},\num{SC-WHI})$\,s of each \num{SC-RUNLEN}\,s run with burst at \num{SC-TBURST}\,s) across \num{SC-NROWS} configuration--rate pairs (\num{SC-NSEED} seeds per synthetic cell, \num{SC-NSEEDTRC} on trace-fitted; \num{SC-NRUNS} runs total) plus the three initial mid-trap rescue cells. \emph{Session time} measures end-to-end wall time from arrival to final-turn completion, including any client gate wait; sessions still incomplete at \num{SC-RUNLEN}\,s are tallied under \emph{Unfinished (\%)} and treated via exact right-censoring bounds. \emph{Uncached tokens per request} averages non-cached prompt tokens across all requests submitted from $\num{SC-WLO}$\,s to run end, and \emph{Sessions per GPU-h} counts total completed sessions per GPU-hour over the same interval. (Across the wider window \num{BSTWIN} that includes burst arrivals themselves, median run-level p95 first-reply time was \num{OPFRP95NOBURST} unbursted, \num{OPFRP95BURST} bursted, and \num{OPFRP95CAPPED} capped, with post-burst goodput reduced to \num{OPGPUTPBNMED} of unbursted and p95 first reply multiplied by \num{OPFR95BN}.)
+
+\begin{table*}[t]
+\centering\scriptsize
+\caption{Per-session latency, completion, prefill-compute, and GPU-throughput impact of cache collapse across \num{SC-NROWS} setup--rate pairs and three mid-trap rescue cells (seed medians over Poisson arrivals in $[\num{SC-WLO},\num{SC-WHI})$\,s of \num{SC-RUNLEN}\,s runs; rates in multiples of \lref). Main entries report \emph{uncapped burst / session-capped burst / unbursted baseline}; rescue rows report the mid-trap pausing-cap arm on the same seeds. Zero sessions went unfinished in any capped, unbursted, or rescue trajectory. $^{a}$Trace-fitted workload (\num{TRTBURSTN}-session burst, \num{SC-NSEEDTRC} seeds, cap \num{TRTNCAP}). $^{b}$In at least one seed, the median exceeds the shortest censoring horizon of an unfinished session ($\ge\num{SC-CENS}$\,s), so the value shown upper-brackets the censored median while text ratios use conservative lower bounds. $^{c}$Over half of counted sessions remained unfinished at run end; parenthesized values give strict censoring lower bounds.}\label{appH:tab-cost}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Configuration & Rate & Session time (s) & Unfinished (\%) & Uncached tokens / req. & Sessions / GPU-h\\
+\midrule
+Default (SGLang, A100, 300k) & 1.35 & \num{SC-STD-135-TB} / \num{SC-STD-135-TC} / \num{SC-STD-135-TN} & \num{SC-STD-135-UB} / \num{SC-STD-135-UC} / \num{SC-STD-135-UN} & \num{SC-STD-135-KB} / \num{SC-STD-135-KC} / \num{SC-STD-135-KN} & \num{SC-STD-135-GB} / \num{SC-STD-135-GC} / \num{SC-STD-135-GN}\\
+Default (SGLang, A100, 300k) & 1.65 & \num{SC-STD-165-TB}$^{b}$ / \num{SC-STD-165-TC} / \num{SC-STD-165-TN} & \num{SC-STD-165-UB} / \num{SC-STD-165-UC} / \num{SC-STD-165-UN} & \num{SC-STD-165-KB} / \num{SC-STD-165-KC} / \num{SC-STD-165-KN} & \num{SC-STD-165-GB} / \num{SC-STD-165-GC} / \num{SC-STD-165-GN}\\
+Native pool (955,757 tokens) & 2.5 & \num{SC-NAT-25-TB}$^{b}$ / \num{SC-NAT-25-TC} / \num{SC-NAT-25-TN} & \num{SC-NAT-25-UB} / \num{SC-NAT-25-UC} / \num{SC-NAT-25-UN} & \num{SC-NAT-25-KB} / \num{SC-NAT-25-KC} / \num{SC-NAT-25-KN} & \num{SC-NAT-25-GB} / \num{SC-NAT-25-GC} / \num{SC-NAT-25-GN}\\
+Native pool (955,757 tokens) & 4.0 & \num{SC-NAT-40-TB}$^{c}$ (${\ge}$\num{SC-NAT-40-L}) / \num{SC-NAT-40-TC} / \num{SC-NAT-40-TN} & \num{SC-NAT-40-UB} / \num{SC-NAT-40-UC} / \num{SC-NAT-40-UN} & \num{SC-NAT-40-KB} / \num{SC-NAT-40-KC} / \num{SC-NAT-40-KN} & \num{SC-NAT-40-GB} / \num{SC-NAT-40-GC} / \num{SC-NAT-40-GN}\\
+vLLM, 300k pool & 1.35 & \num{SC-VLL-135-TB}$^{b}$ / \num{SC-VLL-135-TC} / \num{SC-VLL-135-TN} & \num{SC-VLL-135-UB} / \num{SC-VLL-135-UC} / \num{SC-VLL-135-UN} & \num{SC-VLL-135-KB} / \num{SC-VLL-135-KC} / \num{SC-VLL-135-KN} & \num{SC-VLL-135-GB} / \num{SC-VLL-135-GC} / \num{SC-VLL-135-GN}\\
+vLLM, 300k pool & 1.65 & \num{SC-VLL-165-TB}$^{b}$ / \num{SC-VLL-165-TC} / \num{SC-VLL-165-TN} & \num{SC-VLL-165-UB} / \num{SC-VLL-165-UC} / \num{SC-VLL-165-UN} & \num{SC-VLL-165-KB} / \num{SC-VLL-165-KC} / \num{SC-VLL-165-KN} & \num{SC-VLL-165-GB} / \num{SC-VLL-165-GC} / \num{SC-VLL-165-GN}\\
+H200, 600k pool & 1.5 & \num{SC-HTH-15-TB} / \num{SC-HTH-15-TC} / \num{SC-HTH-15-TN} & \num{SC-HTH-15-UB} / \num{SC-HTH-15-UC} / \num{SC-HTH-15-UN} & \num{SC-HTH-15-KB} / \num{SC-HTH-15-KC} / \num{SC-HTH-15-KN} & \num{SC-HTH-15-GB} / \num{SC-HTH-15-GC} / \num{SC-HTH-15-GN}\\
+H200, 600k pool & 2.0 & \num{SC-HTH-20-TB}$^{b}$ / \num{SC-HTH-20-TC} / \num{SC-HTH-20-TN} & \num{SC-HTH-20-UB} / \num{SC-HTH-20-UC} / \num{SC-HTH-20-UN} & \num{SC-HTH-20-KB} / \num{SC-HTH-20-KC} / \num{SC-HTH-20-KN} & \num{SC-HTH-20-GB} / \num{SC-HTH-20-GC} / \num{SC-HTH-20-GN}\\
+Llama-3.1-8B, 300k pool & 1.35 & \num{SC-LLA-135-TB}$^{b}$ / \num{SC-LLA-135-TC} / \num{SC-LLA-135-TN} & \num{SC-LLA-135-UB} / \num{SC-LLA-135-UC} / \num{SC-LLA-135-UN} & \num{SC-LLA-135-KB} / \num{SC-LLA-135-KC} / \num{SC-LLA-135-KN} & \num{SC-LLA-135-GB} / \num{SC-LLA-135-GC} / \num{SC-LLA-135-GN}\\
+Llama-3.1-8B, 300k pool & 1.65 & \num{SC-LLA-165-TB}$^{b}$ / \num{SC-LLA-165-TC} / \num{SC-LLA-165-TN} & \num{SC-LLA-165-UB} / \num{SC-LLA-165-UC} / \num{SC-LLA-165-UN} & \num{SC-LLA-165-KB} / \num{SC-LLA-165-KC} / \num{SC-LLA-165-KN} & \num{SC-LLA-165-GB} / \num{SC-LLA-165-GC} / \num{SC-LLA-165-GN}\\
+Trace-fitted (A100 SXM4)$^{a}$ & 1.35 & \num{SC-TRC-135-TB}$^{c}$ (${\ge}$\num{SC-TRC-135-L}) / \num{SC-TRC-135-TC} / \num{SC-TRC-135-TN} & \num{SC-TRC-135-UB} / \num{SC-TRC-135-UC} / \num{SC-TRC-135-UN} & \num{SC-TRC-135-KB} / \num{SC-TRC-135-KC} / \num{SC-TRC-135-KN} & \num{SC-TRC-135-GB} / \num{SC-TRC-135-GC} / \num{SC-TRC-135-GN}\\
+Trace-fitted (A100 SXM4)$^{a}$ & 1.65 & \num{SC-TRC-165-TB}$^{c}$ (${\ge}$\num{SC-TRC-165-L}) / \num{SC-TRC-165-TC} / \num{SC-TRC-165-TN} & \num{SC-TRC-165-UB} / \num{SC-TRC-165-UC} / \num{SC-TRC-165-UN} & \num{SC-TRC-165-KB} / \num{SC-TRC-165-KC} / \num{SC-TRC-165-KN} & \num{SC-TRC-165-GB} / \num{SC-TRC-165-GC} / \num{SC-TRC-165-GN}\\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Mid-trap pausing-cap rescue arm (matched seeds against the rows above)}}\\
+Default (SGLang, A100, 300k) & 1.35 & \num{SC-STD-135-TR} & \num{SC-STD-135-UR} & \num{SC-STD-135-KR} & \num{SC-STD-135-GR}\\
+Default (SGLang, A100, 300k) & 1.65 & \num{SC-STD-165-TR} & \num{SC-STD-165-UR} & \num{SC-STD-165-KR} & \num{SC-STD-165-GR}\\
+Native pool (955,757 tokens) & 4.0 & \num{SC-NAT-40-TR} & \num{SC-NAT-40-UR} & \num{SC-NAT-40-KR} & \num{SC-NAT-40-GR}\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Across the \num{SC-NFIN} pairs reaching a finite median in the burst arm, conservative lower bounds on burst-over-capped median session time span \num{SC-RLLO}--\num{SC-RLHI}$\times$ (nominal printed ratios \num{SC-RPLO}--\num{SC-RPHI}$\times$; e.g., censoring lower bounds of \num{SC-STD-165-RL}$\times$ at default $1.65\,\lref$ and \num{SC-NAT-25-RL}$\times$ at native-pool $2.5\,\lref$), while in the remaining \num{SC-NNEVERW} pairs over half of post-burst sessions failed to complete before run end (lower-bound ratios \num{SC-NAT-40-RL}$\times$, \num{SC-TRC-135-RL}$\times$, and \num{SC-TRC-165-RL}$\times$). In this post-burst window, capped median session times stayed within \num{SC-CNLO}--\num{SC-CNHI}$\times$ of unbursted baselines on \num{SC-CNNEARN} pairs (\num{SC-CN165LO}--\num{SC-CN165HI}$\times$ at $1.65\,\lref$ on 300k-token pools, where \num{SC-GATE165LO}--\num{SC-GATE165HI}\% of sessions experienced mean gate waits of \num{SC-WAIT165LO}--\num{SC-WAIT165HI}\,s, versus \num{SC-GATELO}--\num{SC-GATEHI}\% elsewhere). Mid-trap rescue completed all counted sessions (0\% unfinished) at \num{SC-STD-135-RCT}, \num{SC-STD-165-RCT}, and \num{SC-NAT-40-RCT}$\times$ capped median session time while draining accumulated gate backlog. Across 50 earlier trapped single-GPU FCFS trajectories totaling 99--103 trapped GPU-hours (49 burst-triggered and one 15-minute tool-slowdown run, evaluated in rolling 300\,s windows after onset below $0.2$ follow-up hit share), zero trajectories escaped to $\ge 0.5$ hit share prior to run end or external intervention (highest post-onset 300\,s window: $0.164$).
+
+\paragraph{Operator SLO goodput, first-turn reply latency, and decode throughput.}\label{appH:serving} Table~\ref{appH:tab-serving} complements end-to-end session completion times with operator-facing serving metrics over the 80-minute post-burst window $W_1=[1{,}200, 6{,}000)$\,s (including the 200 burst sessions under \emph{all}, and restricting to shared Poisson sessions under \emph{shared}) across the 90 five-configuration burst runs and 9 initial rescue runs. Here \emph{goodput} counts $W_1$ sessions/h completing with total service time (wall time minus planned tool think time) at most $B$, defined as twice the pooled 95th-percentile service time of the three matched unbursted runs (\num{OPBRANGE}); \emph{first reply} measures arrival-to-turn-1 completion (including any gate wait); and \emph{output tokens/s} averages decoded completion tokens over $[1{,}200, 8{,}700)$\,s. Across the 30 matched burst pairs, collapse cut shared-session SLO goodput to \num{OPGPUTPBN} of unbursted baselines (median \num{OPGPUTPBNMED}) and output decode throughput to \num{OPOTOKBN} while prefilling \num{OPUTOKBN}$\times$ more uncached prompt tokens/s; lossless capping preserved \num{OPGPUTCN} of unbursted goodput and 100\% of shared completions (\num{OPDONEPCN}), holding \num{OPWAITCAPPED} of $W_1$ sessions at the gate.
+
+\begin{table*}[t]
+\centering\scriptsize
+\caption{Operator serving metrics across the five-configuration burst suite (90 runs; entries report seed medians as \emph{no burst / uncapped burst / capped}) and three mid-trap rescue cells (9 runs; rescue arm alone) over $W_1=[1{,}200, 6{,}000)$\,s (output tokens/s over $[1{,}200, 8{,}700)$\,s; Qwen2.5-7B on SGLang A100 unless noted; rates in multiples of \lref).}\label{appH:tab-serving}
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}llrlllllr@{}}
+\toprule
+Configuration & Rate & $B$ (s) & Goodput/h, all & Goodput/h, shared & First reply p50 (s) & First reply p95 (s) & Output tok/s & Waited, cap (\%)\\
+\midrule
+Default (SGLang, 300k) & 1.35 & \num{OPT-STD135-B} & \num{OPT-STD135-GPUT} & \num{OPT-STD135-GPUTP} & \num{OPT-STD135-FR50} & \num{OPT-STD135-FR95} & \num{OPT-STD135-OTOK} & \num{OPT-STD135-WAIT}\\
+Default (SGLang, 300k) & 1.65 & \num{OPT-STD165-B} & \num{OPT-STD165-GPUT} & \num{OPT-STD165-GPUTP} & \num{OPT-STD165-FR50} & \num{OPT-STD165-FR95} & \num{OPT-STD165-OTOK} & \num{OPT-STD165-WAIT}\\
+Native pool (955,757) & 2.5 & \num{OPT-OWN25-B} & \num{OPT-OWN25-GPUT} & \num{OPT-OWN25-GPUTP} & \num{OPT-OWN25-FR50} & \num{OPT-OWN25-FR95} & \num{OPT-OWN25-OTOK} & \num{OPT-OWN25-WAIT}\\
+Native pool (955,757) & 4.0 & \num{OPT-OWN4-B} & \num{OPT-OWN4-GPUT} & \num{OPT-OWN4-GPUTP} & \num{OPT-OWN4-FR50} & \num{OPT-OWN4-FR95} & \num{OPT-OWN4-OTOK} & \num{OPT-OWN4-WAIT}\\
+vLLM, 300k pool & 1.35 & \num{OPT-VLLM135-B} & \num{OPT-VLLM135-GPUT} & \num{OPT-VLLM135-GPUTP} & \num{OPT-VLLM135-FR50} & \num{OPT-VLLM135-FR95} & \num{OPT-VLLM135-OTOK} & \num{OPT-VLLM135-WAIT}\\
+vLLM, 300k pool & 1.65 & \num{OPT-VLLM165-B} & \num{OPT-VLLM165-GPUT} & \num{OPT-VLLM165-GPUTP} & \num{OPT-VLLM165-FR50} & \num{OPT-VLLM165-FR95} & \num{OPT-VLLM165-OTOK} & \num{OPT-VLLM165-WAIT}\\
+Llama-3.1-8B, 300k & 1.35 & \num{OPT-LLAMA135-B} & \num{OPT-LLAMA135-GPUT} & \num{OPT-LLAMA135-GPUTP} & \num{OPT-LLAMA135-FR50} & \num{OPT-LLAMA135-FR95} & \num{OPT-LLAMA135-OTOK} & \num{OPT-LLAMA135-WAIT}\\
+Llama-3.1-8B, 300k & 1.65 & \num{OPT-LLAMA165-B} & \num{OPT-LLAMA165-GPUT} & \num{OPT-LLAMA165-GPUTP} & \num{OPT-LLAMA165-FR50} & \num{OPT-LLAMA165-FR95} & \num{OPT-LLAMA165-OTOK} & \num{OPT-LLAMA165-WAIT}\\
+H200, 600k pool & 1.5 & \num{OPT-H20015-B} & \num{OPT-H20015-GPUT} & \num{OPT-H20015-GPUTP} & \num{OPT-H20015-FR50} & \num{OPT-H20015-FR95} & \num{OPT-H20015-OTOK} & \num{OPT-H20015-WAIT}\\
+H200, 600k pool & 2.0 & \num{OPT-H2002-B} & \num{OPT-H2002-GPUT} & \num{OPT-H2002-GPUTP} & \num{OPT-H2002-FR50} & \num{OPT-H2002-FR95} & \num{OPT-H2002-OTOK} & \num{OPT-H2002-WAIT}\\
+\midrule
+\multicolumn{9}{@{}l}{\emph{Mid-trap pausing-cap rescue arm alone (matched seeds against the rows above; waited \% over rescue runs)}}\\
+Default (SGLang, 300k) & 1.35 & \num{OPT-STD135-B} & \num{OPT-STD135R-GPUT} & \num{OPT-STD135R-GPUTP} & \num{OPT-STD135R-FR50} & \num{OPT-STD135R-FR95} & \num{OPT-STD135R-OTOK} & \num{OPT-STD135R-WAIT}\\
+Default (SGLang, 300k) & 1.65 & \num{OPT-STD165-B} & \num{OPT-STD165R-GPUT} & \num{OPT-STD165R-GPUTP} & \num{OPT-STD165R-FR50} & \num{OPT-STD165R-FR95} & \num{OPT-STD165R-OTOK} & \num{OPT-STD165R-WAIT}\\
+Native pool (955,757) & 4.0 & \num{OPT-OWN4-B} & \num{OPT-OWN4R-GPUT} & \num{OPT-OWN4R-GPUTP} & \num{OPT-OWN4R-FR50} & \num{OPT-OWN4R-FR95} & \num{OPT-OWN4R-OTOK} & \num{OPT-OWN4R-WAIT}\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Server-side request-stage decomposition (TTFT, FCFS queue wait, prefill forward, and streaming TPOT).}\label{appH:ttft} Because the non-streaming benchmark client records end-to-end turn completion timestamps, we decompose server-internal request latency directly from SGLang's 5\,s Prometheus histogram scrapes (\texttt{time\_\allowbreak to\_\allowbreak first\_\allowbreak token\_\allowbreak seconds}, \texttt{queue\_\allowbreak time\_\allowbreak seconds}, \texttt{per\_\allowbreak stage\_\allowbreak req\_\allowbreak latency\_\allowbreak seconds} summed over the \texttt{prefill\_\allowbreak forward} and \texttt{chunked\_\allowbreak prefill} stages, \texttt{request\_\allowbreak time\_\allowbreak per\_\allowbreak output\_\allowbreak token\_\allowbreak seconds}, and \texttt{evicted\_\allowbreak tokens\_\allowbreak total} on \texttt{tp\_rank="0"}). Table~\ref{appH:tab-ttft} reports seed medians over the post-surge evaluation window ($[3{,}000, 7{,}000)$\,s on single-GPU A40 and four-GPU TP4 32B; $[1{,}800, 7{,}000)$\,s pooled across \texttt{e0}--\texttt{e3} on the four-replica A100 mixed-traffic cluster). Across all three scales, cache collapse simultaneously triggers a pre-first-token queueing bottleneck and a shared-batch decode bottleneck: uncached prompt recomputation multiplies per-request prefill forward latency (e.g., \num{TTD-TP4-NB-PF}\,s to \num{TTD-TP4-BU-PF}\,s, $\num{TTD-TP4-PFRAT}\times$, on TP4 32B), driving $\num{TTD-FLT-TTFTRAT}$--$\num{TTD-TP4-TTFTRAT}\times$ TTFT inflation dominated by engine FCFS queue wait (\num{TTD-FLT-E4-PCT}--\num{TTD-TP4-BU-PCT}\% of turn latency), while continuous-batching chunked-prefill interference slows streaming decode TPOT by $\num{TTD-A40-TPOTRAT}$--$\num{TTD-FLT-TPOTRAT}\times$ (\num{TTD-FLT-N-TPOT} to \num{TTD-FLT-E4-TPOT}\,ms/tok on the A100 cluster). Both mid-overload pausing caps (cap~20 on A40; cap~18 on TP4 32B) and per-replica escape caps (\texttt{EC4}, cap~32/replica) restore sub-second TTFT (\num{TTD-TP4-RS-TTFT}--\num{TTD-RRL-CP-TTFT}\,s) and fast streaming decode (\num{TTD-TP4-RS-TPOT}--\num{TTD-RRH-CP-TPOT}\,ms/tok).
+
+\begin{table*}[t]
+\centering\scriptsize
+\caption{Server-side Prometheus request-stage latency and KV-eviction decomposition across single-GPU 48\,GB A40 (Qwen2.5-7B, 300k pool, $[3{,}000, 7{,}000)$\,s), four-GPU TP4 A40 (Qwen2.5-32B, 500k pool, $[3{,}000, 7{,}000)$\,s), and the four-replica A100 mixed-traffic cluster (4$\times$Qwen2.5-7B, 300k pool/replica, $[1{,}800, 7{,}000)$\,s pooled across \texttt{e0}--\texttt{e3}). Entries report seed medians over $N$ seeds; \emph{Decode (s)} equals mean server request E2E minus mean TTFT.}\label{appH:tab-ttft}
+\setlength{\tabcolsep}{2.9pt}
+\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+Scale \& workload & Arm (rate) & $N$ & Turn E2E (s) & TTFT (s) & Queue (s) & Prefill (s) & TTFT / E2E (\%) & Decode (s) & TPOT (ms/tok) & Evicted tok/s\\
+\midrule
+1$\times$A40 7B (300k) & No burst ($1.65\,\lref$) & \num{TTD-A40-NB-N} & \num{TTD-A40-NB-E2E} & \num{TTD-A40-NB-TTFT} & \num{TTD-A40-NB-Q} & \num{TTD-A40-NB-PF} & \num{TTD-A40-NB-PCT} & \num{TTD-A40-NB-DEC} & \num{TTD-A40-NB-TPOT} & \num{TTD-A40-NB-EV}\\
+1$\times$A40 7B (300k) & 1\,min surge ($1.65\,\lref$) & \num{TTD-A40-B1-N} & \num{TTD-A40-B1-E2E} & \num{TTD-A40-B1-TTFT} & \num{TTD-A40-B1-Q} & \num{TTD-A40-B1-PF} & \num{TTD-A40-B1-PCT} & \num{TTD-A40-B1-DEC} & \num{TTD-A40-B1-TPOT} & \num{TTD-A40-B1-EV}\\
+1$\times$A40 7B (300k) & 10\,min surge ($1.65\,\lref$) & \num{TTD-A40-B10-N} & \num{TTD-A40-B10-E2E} & \num{TTD-A40-B10-TTFT} & \num{TTD-A40-B10-Q} & \num{TTD-A40-B10-PF} & \num{TTD-A40-B10-PCT} & \num{TTD-A40-B10-DEC} & \num{TTD-A40-B10-TPOT} & \num{TTD-A40-B10-EV}\\
+1$\times$A40 7B (300k) & 30\,min surge ($1.65\,\lref$) & \num{TTD-A40-B30-N} & \num{TTD-A40-B30-E2E} & \num{TTD-A40-B30-TTFT} & \num{TTD-A40-B30-Q} & \num{TTD-A40-B30-PF} & \num{TTD-A40-B30-PCT} & \num{TTD-A40-B30-DEC} & \num{TTD-A40-B30-TPOT} & \num{TTD-A40-B30-EV}\\
+1$\times$A40 7B (300k) & Uncapped surge ($1.35\,\lref$) & \num{TTD-RRL-BU-N} & \num{TTD-RRL-BU-E2E} & \num{TTD-RRL-BU-TTFT} & \num{TTD-RRL-BU-Q} & \num{TTD-RRL-BU-PF} & \num{TTD-RRL-BU-PCT} & \num{TTD-RRL-BU-DEC} & \num{TTD-RRL-BU-TPOT} & \num{TTD-RRL-BU-EV}\\
+1$\times$A40 7B (300k) & Pausing cap 20 ($1.35\,\lref$) & \num{TTD-RRL-CP-N} & \num{TTD-RRL-CP-E2E} & \num{TTD-RRL-CP-TTFT} & \num{TTD-RRL-CP-Q} & \num{TTD-RRL-CP-PF} & \num{TTD-RRL-CP-PCT} & \num{TTD-RRL-CP-DEC} & \num{TTD-RRL-CP-TPOT} & \num{TTD-RRL-CP-EV}\\
+1$\times$A40 7B (300k) & Uncapped surge ($2.0\,\lref$) & \num{TTD-RRH-BU-N} & \num{TTD-RRH-BU-E2E} & \num{TTD-RRH-BU-TTFT} & \num{TTD-RRH-BU-Q} & \num{TTD-RRH-BU-PF} & \num{TTD-RRH-BU-PCT} & \num{TTD-RRH-BU-DEC} & \num{TTD-RRH-BU-TPOT} & \num{TTD-RRH-BU-EV}\\
+1$\times$A40 7B (300k) & Pausing cap 20 ($2.0\,\lref$) & \num{TTD-RRH-CP-N} & \num{TTD-RRH-CP-E2E} & \num{TTD-RRH-CP-TTFT} & \num{TTD-RRH-CP-Q} & \num{TTD-RRH-CP-PF} & \num{TTD-RRH-CP-PCT} & \num{TTD-RRH-CP-DEC} & \num{TTD-RRH-CP-TPOT} & \num{TTD-RRH-CP-EV}\\
+\midrule
+TP4 A40 32B (500k) & No burst ($1.50\,\lref$) & \num{TTD-TP4-NB-N} & \num{TTD-TP4-NB-E2E} & \num{TTD-TP4-NB-TTFT} & \num{TTD-TP4-NB-Q} & \num{TTD-TP4-NB-PF} & \num{TTD-TP4-NB-PCT} & \num{TTD-TP4-NB-DEC} & \num{TTD-TP4-NB-TPOT} & \num{TTD-TP4-NB-EV}\\
+TP4 A40 32B (500k) & Uncapped surge ($1.50\,\lref$) & \num{TTD-TP4-BU-N} & \num{TTD-TP4-BU-E2E} & \num{TTD-TP4-BU-TTFT} & \num{TTD-TP4-BU-Q} & \num{TTD-TP4-BU-PF} & \num{TTD-TP4-BU-PCT} & \num{TTD-TP4-BU-DEC} & \num{TTD-TP4-BU-TPOT} & \num{TTD-TP4-BU-EV}\\
+TP4 A40 32B (500k) & Pausing cap 18 ($1.50\,\lref$) & \num{TTD-TP4-RS-N} & \num{TTD-TP4-RS-E2E} & \num{TTD-TP4-RS-TTFT} & \num{TTD-TP4-RS-Q} & \num{TTD-TP4-RS-PF} & \num{TTD-TP4-RS-PCT} & \num{TTD-TP4-RS-DEC} & \num{TTD-TP4-RS-TPOT} & \num{TTD-TP4-RS-EV}\\
+\midrule
+4$\times$A100 cluster & \texttt{N}: no burst & \num{TTD-FLT-N-N} & \num{TTD-FLT-N-E2E} & \num{TTD-FLT-N-TTFT} & \num{TTD-FLT-N-Q} & \num{TTD-FLT-N-PF} & \num{TTD-FLT-N-PCT} & \num{TTD-FLT-N-DEC} & \num{TTD-FLT-N-TPOT} & \num{TTD-FLT-N-EV}\\
+4$\times$A100 cluster & \texttt{S4}: sticky (400 surge) & \num{TTD-FLT-S4-N} & \num{TTD-FLT-S4-E2E} & \num{TTD-FLT-S4-TTFT} & \num{TTD-FLT-S4-Q} & \num{TTD-FLT-S4-PF} & \num{TTD-FLT-S4-PCT} & \num{TTD-FLT-S4-DEC} & \num{TTD-FLT-S4-TPOT} & \num{TTD-FLT-S4-EV}\\
+4$\times$A100 cluster & \texttt{E2}: escape (200 surge) & \num{TTD-FLT-E2-N} & \num{TTD-FLT-E2-E2E} & \num{TTD-FLT-E2-TTFT} & \num{TTD-FLT-E2-Q} & \num{TTD-FLT-E2-PF} & \num{TTD-FLT-E2-PCT} & \num{TTD-FLT-E2-DEC} & \num{TTD-FLT-E2-TPOT} & \num{TTD-FLT-E2-EV}\\
+4$\times$A100 cluster & \texttt{E4}: escape (400 surge) & \num{TTD-FLT-E4-N} & \num{TTD-FLT-E4-E2E} & \num{TTD-FLT-E4-TTFT} & \num{TTD-FLT-E4-Q} & \num{TTD-FLT-E4-PF} & \num{TTD-FLT-E4-PCT} & \num{TTD-FLT-E4-DEC} & \num{TTD-FLT-E4-TPOT} & \num{TTD-FLT-E4-EV}\\
+4$\times$A100 cluster & \texttt{EC4}: escape + cap 32/rep & \num{TTD-FLT-EC4-N} & \num{TTD-FLT-EC4-E2E} & \num{TTD-FLT-EC4-TTFT} & \num{TTD-FLT-EC4-Q} & \num{TTD-FLT-EC4-PF} & \num{TTD-FLT-EC4-PCT} & \num{TTD-FLT-EC4-DEC} & \num{TTD-FLT-EC4-TPOT} & \num{TTD-FLT-EC4-EV}\\
+4$\times$A100 cluster & \texttt{LO}: least-outstanding & \num{TTD-FLT-LO-N} & \num{TTD-FLT-LO-E2E} & \num{TTD-FLT-LO-TTFT} & \num{TTD-FLT-LO-Q} & \num{TTD-FLT-LO-PF} & \num{TTD-FLT-LO-PCT} & \num{TTD-FLT-LO-DEC} & \num{TTD-FLT-LO-TPOT} & \num{TTD-FLT-LO-EV}\\
+4$\times$A100 cluster & \texttt{G}: global cap 128 & \num{TTD-FLT-G-N} & \num{TTD-FLT-G-E2E} & \num{TTD-FLT-G-TTFT} & \num{TTD-FLT-G-Q} & \num{TTD-FLT-G-PF} & \num{TTD-FLT-G-PCT} & \num{TTD-FLT-G-DEC} & \num{TTD-FLT-G-TPOT} & \num{TTD-FLT-G-EV}\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Post-burst rate cuts, deep-queue speed, and threshold localization}\label{app:cuts}\label{app:sat}\label{app:fine}\label{app:fine2}\label{app:trace}\label{sec:drain}
+
+\paragraph{Exact numerical calibration constants.} Unrounded default-configuration constants underlying Box~\ref{box:terms} and Sec.~\ref{sec5:example} are $\lref=\num{LREFDEF}$ sessions/s, mean all-miss session work $W_m=\num{SRWM}$\,s, maximum session work $\Wmax=\num{SRWMAX}$\,s, idealized all-hit capacity $\num{CNWHINV}\,\lref$, and lower-bound asymptotic queue growth at $1.65\,\lmiss$ of \num{GROW165} requests/h. Relative to measured deep-queue speed $\hat\mu_*=\num{SATXSTAR}\,\lref$, burst tests at $1.35$ and $1.65\,\lref$ operated \num{XSTAR135} and \num{XSTAR165} above $\hat\mu_*\lref$, whereas coarse cuts to $0.80$ and $1.15\,\lref$ sat \num{XSTAR080} below and \num{XSTAR115} above it.
+
+\paragraph{Coarse and fine rate-cut sweeps.} Figure~\ref{fig:boundaryfull} plots all post-burst rate-cut experiments across SGLang, vLLM, and SWE-bench replays (in Fig.~\ref{fig:boundary}a, columns step through cut levels in increasing order; circle fill denotes hit-recovery share $k/N$, and open diamonds appear wherever negative-drift classifications exceed hit-recovery counts). In closed-loop deep-queue saturation measurements holding \num{SATNLO} versus \num{SATNHI} active sessions over \num{SATLEN} runs (\num{SATROWS} runs total; Table~\ref{appI:tab-sat}), cache-on throughput at 300,000 tokens leveled off cleanly ($d=\num{SATD}$, 95\% Welch CI \num{SATDCI}, yielding $\hat\mu_*=\num{SATXSTAR}$ \num{SATXSTARCI} across \num{SATRUNS} runs and matching cache-off throughput within $d_{\rm on-off}=\num{SATDD}$ \num{SATDDCI}, though \num{SATWLEN} sub-windows varied down to p5 \num{SATWP5}). At SGLang's native pool (\num{SATPOOLNAT} tokens), throughput between \num{SATNLO} and \num{SATNHI} sessions shifted by $d={}$\num{SATND} \num{SATNDCI} (512-session rate \num{SATNSTAR} \num{SATNSTARCI}, \num{SATNRUNS} runs), leaving $\hat\mu_*$ unresolved there.
+\input{floats/fig_boundary_full}
+
+\begin{table}[t]
+\caption{Closed-loop deep-queue throughput (\num{SATNHI} vs.\ \num{SATNLO} active sessions, in multiples of \lref) on SGLang A100 at 300,000-token and native (\num{SATPOOLNAT}-token) pools.}\label{appI:tab-sat}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{2.3cm}p{5.5cm}@{}}
+\toprule
+Measurement & Estimate (95\% Welch CI / quantiles)\\
+\midrule
+300k, cache on & $d=\num{SATD}$ \num{SATDCI}; $\hat\mu_*=\num{SATXSTAR}$ \num{SATXSTARCI} (\num{SATRUNS} runs)\\
+300k, cache off & $d=\num{SATDOFF}$ \num{SATDOFFCI}\\
+300k, on minus off & $\num{SATDD}$ \num{SATDDCI} at \num{SATNHI} sessions\\
+300k, \num{SATWLEN} windows & p5 \num{SATWP5}, p1 \num{SATWP1}, mean \num{SATWMEAN} (\num{SATWWIN} windows)\\
+Native, cache on & $d={}$\num{SATND} \num{SATNDCI}; rate at \num{SATNHI}: \num{SATNSTAR} \num{SATNSTARCI} (\num{SATNRUNS} runs)\\
+Native, cache off & $d={}$\num{SATNDOFF} \num{SATNDOFFCI}; on minus off: \num{SATNDD} \num{SATNDDCI}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{appI:tab-fine} summarizes the fine \num{FINELENH} rate-cut sweep on A100 (\num{FINERUNS} runs) alongside the \num{T5LENH} rate-cut sweeps on a 48\,GB A40 at \num{T5APOOL} and \num{T5BPOOL} tokens (\num{T5AVALID} and \num{T5BVALID} valid runs across seeds \num{T5ASEEDS} and \num{T5BSEEDS}). On A100 at 300,000 tokens, Firth logistic regression over the \num{FINEL3N} decided runs (\num{FINEL3BELOW} below, \num{FINEL3ABOVE} above; at most \num{FINEL3WRONG} misclassified at cut \num{FINEL3CUT}; one undecided trajectory at received load \num{FINEL4OUTLOAD}) placed the received-load boundary at $\num{FINEL4C}\,\lref$ (95\% profile CI \num{FINEL4CI}, width \num{FINEL4W}), within $\num{FINEJPD}\,\lref$ of $\hat\mu_*=\num{SATXSTAR}$, and fitted zero-drift load at $\num{FINEKX0}\,\lref$ (Fieller CI \num{FINEKFIELLER}, offset \num{FINEK2D} from $\hat\mu_*$), while supercritical backlog-growth slope scaled at $\num{FINEK1R}\,\lref$ (\num{FINEK1CI}) across \num{FINEKN} unrecovered runs. On the 48\,GB A40 at \num{T5APOOL} tokens, received-load separation sat at $\num{T5ACL}\,\lref$ (\num{T5ACLI}, width \num{T5AL4W}; \num{T5AL3BELOW} below, \num{T5AL3ABOVE} above), whereas at \num{T5BPOOL} tokens (\num{T5BL3BELOW} below, \num{T5BL3ABOVE} above) and at A100's native pool ($1.05\,\lref$: \num{FINEN105BELOW} below, \num{FINEN105HITS} restoring hits, \num{FINEN105ABOVE} above), cuts did not bracket a narrow interval. On SWE-bench coding-agent replays (Table~\ref{appI:tab-trace}), bursted runs trapped in \num{TRTBURST} seeds (95\% CI [\num{TRTBURSTCI}]), capped runs kept the hit state in \num{TRTCAP} ([\num{TRTCAPCI}], \num{TRTWAIT} gated with median wait \num{TRTWAITMED}), and 12\,h cuts separated cleanly in queue drift (\num{TRTCUT80} [{\num{TRTCUT80CI}}] below at $0.80\,\lref$ vs.\ \num{TRTCUT115} [{\num{TRTCUT115CI}}] above at $1.15\,\lref$), with \num{TRTCUT80HITS} trajectories fully restoring hits within 12\,h (at \num{TRTCUT80HITT}).
+
+\begin{table}[t]
+\caption{Fine post-burst rate-cut localization on A100 80GB (\num{FINELENH} runs) and 48\,GB A40 (\num{T5LENH} runs). Rates are multiples of each platform's \lref.}\label{appI:tab-fine}\label{appI:tab-fine2}
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{5.7cm}@{}}
+\toprule
+Setup and metric & Empirical outcome\\
+\midrule
+A100, 300k ($0.90, 0.95$) & $0.90$: \num{FINEP090BELOW} below (\num{FINEP090HITS} hits back); $0.95$: \num{FINEP095BELOW} below (\num{FINEP095HITS} hits back)\\
+A100, 300k ($1.05, 1.10$) & $1.05$: \num{FINEP105ABOVE} above; $1.10$: \num{FINEP110ABOVE} above\\
+A100, 300k boundary & Firth center $\num{FINEL4C}\,\lref$, 95\% CI \num{FINEL4CI} ($|\text{center}-\hat\mu_*|=\num{FINEJPD}$)\\
+A100, 300k drift slope & Supercritical slope vs.\ load: $\num{FINEK1R}$ \num{FINEK1CI}; zero-slope load $\num{FINEKX0}$ \num{FINEKFIELLER}\\
+A100, native ($1.05$) & \num{FINEN105BELOW} below (\num{FINEN105HITS} hits back), \num{FINEN105ABOVE} above (unresolved)\\
+\midrule
+A40, \num{T5APOOL} ($0.90, 0.95$) & $0.90$: \num{T5AP090BELOW} below; $0.95$: \num{T5AP095BELOW} below, \num{T5AP095ABOVE} above\\
+A40, \num{T5APOOL} ($1.05, 1.10$) & $1.05$: \num{T5AP105ABOVE} above, \num{T5AP105BELOW} below; $1.10$: \num{T5AP110ABOVE} above\\
+A40, \num{T5APOOL} boundary & Firth center $\num{T5ACL}\,\lref$, 95\% CI \num{T5ACLI} (\num{T5AL3BELOW} below, \num{T5AL3ABOVE} above, \num{T5AL3WRONG} overlap)\\
+A40, \num{T5BPOOL} ($0.90$--$1.10$) & $0.90$: \num{T5BP090BELOW} below; $0.95$: \num{T5BP095BELOW} below; $1.05$: \num{T5BP105ABOVE} above; $1.10$: \num{T5BP110ABOVE} above (unbounded CI)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{SWE-bench Verified coding-agent trajectory replay (\num{TRTSESS} recorded sessions, SGLang A100, 300,000-token pool, $\lref=\num{TRTLREF}$ sessions/s; 95\% Clopper--Pearson intervals).}\label{appI:tab-trace}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{2.3cm}p{5.5cm}@{}}
+\toprule
+Condition & Empirical outcome\\
+\midrule
+Burst ($\num{TRTR}\,\lref$, \num{TRTBURSTN} sess.) & Trapped in \num{TRTBURST} [\num{TRTBURSTCI}] (terminal hit share \num{TRTBURSTHIT})\\
+No burst ($\num{TRTR}\,\lref$) & Hit state in \num{TRTNOBURST} [\num{TRTNOBURSTCI}] (seed \num{TRTODDSEED} undecided at 0 hits; \num{TRTPAIRS} paired)\\
+Session cap ($n=\num{TRTNCAP}$) & Hit state with draining gate in \num{TRTCAP} [\num{TRTCAPCI}]\\
+Post-burst cut to $0.80\,\lref$ & Negative backlog slope in \num{TRTCUT80} [\num{TRTCUT80CI}] (\num{TRTCUT80HITS} hits back in 12\,h)\\
+Post-burst cut to $1.15\,\lref$ & Positive backlog slope in \num{TRTCUT115} [\num{TRTCUT115CI}] (0 hits back)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Admission control suite, pool-sized caps, and in-trap rescue}\label{app:policies}\label{app:base}\label{app:caprule}\label{app:caprule2}\label{app:rescuet}\label{app:rescue2}\label{app:rrates}
+
+\paragraph{Eleven-arm policy comparison at $1.65$ and $1.35\,\lref$.} Table~\ref{appI:tab-base} reports full metrics across all \num{BSTNARMS} arms on the default setup at both $\num{BSTRATE}\,\lref$ and $\num{BS135RATE}\,\lref$ (\num{BSTNSEED} shared seeds \num{BSTSEEDS}, \num{BSTRUNS} and \num{BS135RUNS} runs, arrivals in \num{BSTWIN}; goodput deadlines \num{BSTB} and \num{BS135B}). At both loads, the lossless session cap ($n=\num{BSTCAPN}$) and the same \num{BSTPREVOTHER} alternative controllers prevented collapse (\num{BSTPREVK} and \num{BS135PREVK}), whereas unmodified FCFS (\texttt{NONE}) and both TTL cache-pinning policies (\texttt{TTL-S}, \texttt{TTL-H}) collapsed in every seed (\num{BSTFAILK} and \num{BS135FAILK}). Active-session shedding (\texttt{SHED}) delivered \num{BSTSHEDOVERCAP}$\times$ and \num{BS135SHEDOVERCAP}$\times$ the cap's on-time goodput while rejecting \num{BSTSHEDREF} and \num{BS135SHEDREF} of arriving sessions; session parking (\texttt{PARK}) also exceeded the cap's goodput at both loads without refusals (plus latency shedding \texttt{SHED-LAT} at $\num{BSTRATE}\,\lref$ and \texttt{HEADROOM} at $\num{BS135RATE}\,\lref$).
+
+\begin{table*}[t]
+\caption{Complete admission and cache-control policy benchmark at $\num{BSTRATE}\,\lref$ (top; refusal and wait shares in Table~\ref{tab:base}) and $\num{BS135RATE}\,\lref$ (bottom) over \num{BSTNSEED} replications on the default A100 setup (arrivals in \num{BSTWIN}). ``Cap / arm goodput ratio'' reports the geometric mean across seeds with 90\% percentile-bootstrap log-ratio intervals.}\label{appI:tab-base}\label{appI:tab-base135}
+\centering\footnotesize\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\multicolumn{5}{@{}l}{\emph{Arrival rate $\num{BSTRATE}\,\lref$ (goodput deadline \num{BSTB})}}\\
+Policy arm & Terminal regime & Goodput (/s) & Cap / arm ratio [90\% log-ratio CI] & First reply, p95\\
+\midrule
+NONE (stock FCFS) & trapped (\num{BSTFAILK}) & \num{BSTNONEGP} & -- & \num{BSTNONEFR95}\\
+NOBURST (reference) & hit state (\num{BSTNOBURSTC0}) & \num{BSTNOBURSTGP} & -- & \num{BSTNOBURSTFR95}\\
+CAP ($n=\num{BSTCAPN}$) & hit state (\num{BSTPREVK}) & \num{BSTCAPGP} & -- & \num{BSTCAPFR95}\\
+SHED ($n=\num{BSTCAPN}$) & hit state (\num{BSTPREVK}) & \num{BSTSHEDGP} & \num{BSTGSHED} [\num{BSTGSHEDCI}] & \num{BSTSHEDFR95}\\
+SHED-LAT & hit state (\num{BSTPREVK}) & \num{BSTSHEDLATGP} & \num{BSTGSHEDLAT} [\num{BSTGSHEDLATCI}] & \num{BSTSHEDLATFR95}\\
+HEADROOM & hit state (\num{BSTPREVK}) & \num{BSTHEADROOMGP} & \num{BSTGHEADROOM} [\num{BSTGHEADROOMCI}] & \num{BSTHEADROOMFR95}\\
+AIMD~\citep{chen2026concur} & hit state (\num{BSTPREVK}) & \num{BSTAIMDGP} & \num{BSTGAIMD} [\num{BSTGAIMDCI}] & \num{BSTAIMDFR95}\\
+AIMD-S (scaled) & hit state (\num{BSTPREVK}) & \num{BSTAIMDSGP} & \num{BSTGAIMDS} [\num{BSTGAIMDSCI}] & \num{BSTAIMDSFR95}\\
+PARK~\citep{huang2026bursts} & hit state (\num{BSTPREVK}) & \num{BSTPARKGP} & \num{BSTGPARK} [\num{BSTGPARKCI}] & \num{BSTPARKFR95}\\
+TTL-S~\citep{li2025continuum} & trapped (\num{BSTFAILK}) & \num{BSTTTLSGP} & \num{BSTGTTLS} [\num{BSTGTTLSCI}] & \num{BSTTTLSFR95}\\
+TTL-H (hard lock) & trapped (\num{BSTFAILK}) & \num{BSTTTLHGP} & \num{BSTGTTLH} [\num{BSTGTTLHCI}] & \num{BSTTTLHFR95}\\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+\multicolumn{7}{@{}l}{\emph{Arrival rate $\num{BS135RATE}\,\lref$ (goodput deadline \num{BS135B})}}\\
+Policy arm & Regime & Refused & Waited (med.) & Goodput (/s) & Ratio [90\% log CI] & Reply p95\\
+\midrule
+NONE (stock FCFS) & trapped (\num{BS135FAILK}) & \num{BS135NONEREF} & \num{BS135NONEWAIT} (\num{BS135NONEWMED}) & \num{BS135NONEGP} & -- & \num{BS135NONEFR95}\\
+NOBURST (reference) & hit state (\num{BS135NOBURSTC0}) & \num{BS135NOBURSTREF} & \num{BS135NOBURSTWAIT} (\num{BS135NOBURSTWMED}) & \num{BS135NOBURSTGP} & -- & \num{BS135NOBURSTFR95}\\
+CAP ($n=\num{BSTCAPN}$) & hit state (\num{BS135PREVK}) & \num{BS135CAPREF} & \num{BS135CAPWAIT} (\num{BS135CAPWMED}) & \num{BS135CAPGP} & -- & \num{BS135CAPFR95}\\
+SHED ($n=\num{BSTCAPN}$) & hit state (\num{BS135PREVK}) & \num{BS135SHEDREF} & \num{BS135SHEDWAIT} (\num{BS135SHEDWMED}) & \num{BS135SHEDGP} & \num{BS135GSHED} [\num{BS135GSHEDCI}] & \num{BS135SHEDFR95}\\
+SHED-LAT & hit state (\num{BS135PREVK}) & \num{BS135SHEDLATREF} & \num{BS135SHEDLATWAIT} (\num{BS135SHEDLATWMED}) & \num{BS135SHEDLATGP} & \num{BS135GSHEDLAT} [\num{BS135GSHEDLATCI}] & \num{BS135SHEDLATFR95}\\
+HEADROOM & hit state (\num{BS135PREVK}) & \num{BS135HEADROOMREF} & \num{BS135HEADROOMWAIT} (\num{BS135HEADROOMWMED}) & \num{BS135HEADROOMGP} & \num{BS135GHEADROOM} [\num{BS135GHEADROOMCI}] & \num{BS135HEADROOMFR95}\\
+AIMD~\citep{chen2026concur} & hit state (\num{BS135PREVK}) & \num{BS135AIMDREF} & \num{BS135AIMDWAIT} (\num{BS135AIMDWMED}) & \num{BS135AIMDGP} & \num{BS135GAIMD} [\num{BS135GAIMDCI}] & \num{BS135AIMDFR95}\\
+AIMD-S (scaled) & hit state (\num{BS135PREVK}) & \num{BS135AIMDSREF} & \num{BS135AIMDSWAIT} (\num{BS135AIMDSWMED}) & \num{BS135AIMDSGP} & \num{BS135GAIMDS} [\num{BS135GAIMDSCI}] & \num{BS135AIMDSFR95}\\
+PARK~\citep{huang2026bursts} & hit state (\num{BS135PREVK}) & \num{BS135PARKREF} & \num{BS135PARKWAIT} (\num{BS135PARKWMED}) & \num{BS135PARKGP} & \num{BS135GPARK} [\num{BS135GPARKCI}] & \num{BS135PARKFR95}\\
+TTL-S~\citep{li2025continuum} & trapped (\num{BS135FAILK}) & \num{BS135TTLSREF} & \num{BS135TTLSWAIT} (\num{BS135TTLSWMED}) & \num{BS135TTLSGP} & \num{BS135GTTLS} [\num{BS135GTTLSCI}] & \num{BS135TTLSFR95}\\
+TTL-H (hard lock) & trapped (\num{BS135FAILK}) & \num{BS135TTLHREF} & \num{BS135TTLHWAIT} (\num{BS135TTLHWMED}) & \num{BS135TTLHGP} & \num{BS135GTTLH} [\num{BS135GTTLHCI}] & \num{BS135TTLHFR95}\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Pool-sized caps ($n^*$) across A100 and 48\,GB A40.} To test Theorem~\ref{thm:capmain}'s pool-sized cap rule directly on serving engines (non-pausing entry gate, 200-session burst, \num{CRLEN} runs), Table~\ref{appI:tab-caprule} evaluates caps below, at, and above $n^*$ on A100 (native pool \num{CRNPOOL} tokens at $\num{CRNRATE}\,\lref$ and \num{CRSPOOL}-token pool at $\num{CRSRATE}\,\lref$; \num{CAPRULENSEED} seeds \num{CRSEEDS}, \num{CRVALID} valid runs) and on a 48\,GB A40 (\num{CR2POOL}-token pool at $\num{CR2RATE}\,\lref$; \num{CR2NSEED} seeds \num{CR2SEEDS}, \num{CR2VALID} valid runs). Every capped trajectory across all sizes preserved high terminal cache hits ($>\num{CRHITTH}$). Sub-ceiling caps whose operational bound $n/(D+W_h)$ fell near or below arrival load ($n=\num{CRNCAP8N}$ at native pool; $n=\num{CRSCAP5N}$ at 300k) accumulated growing gate queues (\num{CRNCAP8GROW} on A100 native, \num{CRSCAP5GROW} on A100 300k, \num{CR2NLGROW} on A40 300k). At the certified size $n^*$, native-pool caps \num{CRNCAP12N} and \num{CRNCAP21N} kept queues bounded in \num{CRNCAP12KEEP} and \num{CRNCAP21KEEP} runs (though uncapped runs at $\num{CRNRATE}\,\lref$ lost hits in only \num{CRNNONELOST}; similarly, in burst-free from-start native-pool runs at $\num{CAPTRATE}\,\lref$, cap $n=12$ sustained hits at completion rate $\num{CAPTGP}\,\lref$ while \num{CAPTTRAP} uncapped runs trapped). At 300,000 tokens and $1.15\,\lref$, $n^*=\num{CSNSTAR300}$ kept queues bounded in \num{CRSCAP7KEEP} A100 runs (\num{CRSCAP7GROW} growing) and in \num{CR2NSKEEP} A40 runs (model processor-sharing rate $\num{CR2NSRB}\,\lref$, ceiling $\num{CR2NSCEIL}\,\lref$).
+
+\begin{table*}[t]
+\caption{Empirical behavior of Theorem~\ref{thm:capmain}'s pool-sized non-pausing caps ($n^*$) versus sub-ceiling and larger closed-loop caps after a 200-session burst on A100 80GB (\num{CAPRULENSEED} seeds/arm) and 48\,GB A40 (\num{CR2NSEED} seeds/arm). Columns report seed counts ending in the hit state vs.\ trapped, keeping terminal hit fraction $>\num{CRHITTH}$ vs.\ losing hits, and keeping total session slope $\le 0.05\,\lref$ vs.\ growing over \num{CRKWIN}.}\label{appI:tab-caprule}\label{appI:tab-caprule2}
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.1cm}p{2.3cm}p{3.0cm}p{3.0cm}p{3.0cm}@{}}
+\toprule
+Platform, pool, and rate & Cap arm & Regime (hit; trap) & End hits (kept; lost) & Drift (bounded; grew)\\
+\midrule
+A100, native (\num{CRNPOOL}), $\num{CRNRATE}\,\lref$ & no cap & \num{CRNNONEREC}; \num{CRNNONETRAP} & \num{CRNNONEHIT}; \num{CRNNONELOST} & \num{CRNNONEKEEP}; \num{CRNNONEGROW}\\
+ & cap \num{CRNCAP8N} (sub-ceiling) & \num{CRNCAP8REC}; \num{CRNCAP8TRAP} & \num{CRNCAP8HIT}; \num{CRNCAP8LOST} & \num{CRNCAP8KEEP}; \num{CRNCAP8GROW}\\
+ & cap \num{CRNCAP12N} (unit-rate cert.) & \num{CRNCAP12REC}; \num{CRNCAP12TRAP} & \num{CRNCAP12HIT}; \num{CRNCAP12LOST} & \num{CRNCAP12KEEP}; \num{CRNCAP12GROW}\\
+ & cap \num{CRNCAP21N} ($n^*$) & \num{CRNCAP21REC}; \num{CRNCAP21TRAP} & \num{CRNCAP21HIT}; \num{CRNCAP21LOST} & \num{CRNCAP21KEEP}; \num{CRNCAP21GROW}\\
+ & cap \num{CRNCAP32N} & \num{CRNCAP32REC}; \num{CRNCAP32TRAP} & \num{CRNCAP32HIT}; \num{CRNCAP32LOST} & \num{CRNCAP32KEEP}; \num{CRNCAP32GROW}\\
+\midrule
+A100, \num{CRSPOOL} tokens, $\num{CRSRATE}\,\lref$ & no cap & \num{CRSNONEREC}; \num{CRSNONETRAP} & \num{CRSNONEHIT}; \num{CRSNONELOST} & \num{CRSNONEKEEP}; \num{CRSNONEGROW}\\
+ & cap \num{CRSCAP5N} (sub-ceiling) & \num{CRSCAP5REC}; \num{CRSCAP5TRAP} & \num{CRSCAP5HIT}; \num{CRSCAP5LOST} & \num{CRSCAP5KEEP}; \num{CRSCAP5GROW}\\
+ & cap \num{CRSCAP7N} ($n^*$) & \num{CRSCAP7REC}; \num{CRSCAP7TRAP} & \num{CRSCAP7HIT}; \num{CRSCAP7LOST} & \num{CRSCAP7KEEP}; \num{CRSCAP7GROW}\\
+ & cap \num{CRSCAP20N} (closed-loop) & \num{CRSCAP20REC}; \num{CRSCAP20TRAP} & \num{CRSCAP20HIT}; \num{CRSCAP20LOST} & \num{CRSCAP20KEEP}; \num{CRSCAP20GROW}\\
+\midrule
+A40, \num{CR2POOL} tokens, $\num{CR2RATE}\,\lref$ & no cap & \num{CR2NONEREC}; \num{CR2NONETRAP} & \num{CR2NONEHIT}; \num{CR2NONELOSTK} & \num{CR2NONEKEEP}; \num{CR2NONEGROW}\\
+ & cap \num{CR2NLCAP} & \num{CR2NLREC}; \num{CR2NLTRAP} & \num{CR2NLHITS}; \num{CR2NLLOST} & \num{CR2NLKEEP}; \num{CR2NLGROW}\\
+ & cap \num{CR2NSTAR} ($n^*$) & \num{CR2NSREC}; \num{CR2NSTRAP} & \num{CR2NSHITS}; \num{CR2NSLOST} & \num{CR2NSKEEP}; \num{CR2NSGROW}\\
+ & cap \num{CR2CAP20N} (closed-loop) & \num{CR2C20REC}; \num{CR2C20TRAP} & \num{CR2C20HIT}; \num{CR2C20LOST} & \num{CR2C20KEEP}; \num{CR2C20GROW}\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{In-trap rescue across mechanisms, pools, and GPUs.} We evaluated four distinct mid-trap recovery settings:
+(1) \emph{Non-pausing pool-sized rescue after a rate cut (A100 native pool):} In 12\,h trajectories trapped at $2.5\,\lref$ and cut to $1.15\,\lref$ at 2,400\,s (\num{RQVALID} runs across 5 seeds, \num{RQKNOWN} uncapped baselines shared with the 12\,h cut suite), engaging non-pausing cap $n=12$ (certified up to $\num{T3SA956}\,\lref$) restored follow-up hit rates to \num{RQFUHITC} over the final 2\,h and emptied the gate queue in \num{RQRESC} seeds (first empty \num{RQDRAIN} after active concurrency dropped to 12, terminal gate queue \num{RQQEND}), whereas uncapped runs stayed trapped in \num{RQTRAP} seeds (hit share \num{RQFUHITU}; paired sign $p=\num{RQSIGNP}$).
+(2) \emph{Mid-trap gate comparison at steady overload (A100, 300k pool):} Across \num{RESC2NSEED} seeds (\num{RESC2SEEDLIST}, \num{RESC2VALID} valid \num{RESC2LEN} runs at $\num{RESC2RATE}\,\lref$), uncapped burst runs stayed trapped in \num{RESC2BURSTTRAP} seeds. Engaging gates at \num{RESC2TON} (\num{RESC2TONAFTER} post-burst), the pausing rescue cap ($n=\num{RESC2CAPN}$, auto-releasing in all runs at \num{RESC2CAPRELRNG}) and session parking both achieved full hit-and-queue recovery in \num{RESC2CAPK} ($p=\num{RESC2CAPP}$) and \num{RESC2PARKK} ($p=\num{RESC2PARKP}$) seeds (averaging \num{RESC2CAPPAUSED1} paused and \num{RESC2PARKPAUSED1} parked sessions in the first 600\,s bin), whereas headroom admission (which gates new arrivals without pausing active turns) restored $>80\%$ hit share in \num{RESC2HEADROOMHITK} seeds but left \num{RESC2HEADROOMQNEIRNG} sessions queued at the gate in \num{RESC2HEADROOMOWNNEI} seeds, fully recovering in \num{RESC2HEADROOMK} ($p=\num{RESC2HEADROOMP}$).
+(3) \emph{Multi-rate pausing-cap rescue on 48\,GB A40 (300k pool):} Table~\ref{appI:tab-rrates} reports \num{RRNRUNS} runs (\num{RRVALIDRUNS} valid) at $\num{RRRATEONE}\,\lref$ and $\num{RRRATETWO}\,\lref$ (\num{RRNSEED} seeds each): uncapped burst arms trapped in \num{RR135TRAP} and \num{RR200TRAP} seeds, while activating the pausing cap ($n=\num{RRNCAP}$) at \num{RRTON} restored the hit state in \num{RR135K} ($p=\num{RR135P}$, 95\% LB \num{RR135CPLO}; the eighth seed \num{RRINVSEED} also ended in the hit state but auto-released off the 10\,s verification grid) and \num{RR200K} ($p=\num{RR200P}$, 95\% LB \num{RR200CPLO}).
+(4) \emph{Tensor-parallel 32B pausing-cap rescue across four A100s (275k pool/rank):} Across \num{T8NRUNS} valid 8,700\,s runs on fresh seeds \num{T8SEEDS} at $\num{T8RATE}\,\lref$ (Qwen2.5-32B-Instruct, TP4 on $4\times$A100 40GB, 0 request errors), unbursted baselines kept the hit state in \num{T8NOBK} seeds (\num{T8-NB-LAT}\,s median session latency, \num{T8-NB-TOK} uncached tokens/req, \num{T8-NB-GPUH} sessions/GPU-h over $[3{,}000, 7{,}000)$\,s shared arrivals), whereas uncapped 200-session bursts lost hits to run end in \num{T8BUHITLOST} seeds (\num{T8BUTRAPK} exceeding the stricter half-excess-slope threshold; terminal backlog \num{T8BUOUTENDRNG} requests, \num{T8-BU-UNF} [\num{T8-BU-UNFRNG}] unfinished, censoring bound $\ge\num{T8-BU-MINCENS}$\,s with \num{T8-BU-LATCENS}\,s censored median, and \num{T8-BU-TOK} uncached tokens/req). All \num{T8ONK} rescue runs were already collapsed at \num{T8TON} ($0.0$ follow-up hit share over $[1{,}500, 1{,}800)$\,s, 133--175 outstanding requests); engaging the pausing cap ($n=\num{T8NCAP}$) paused and resumed 121--153 sessions, auto-released in all four seeds at \num{T8RELRNG}, and recovered \num{T8RESCK} trajectories to \num{T8HITENDRNG} terminal follow-up hit share and \num{T8OUTENDRNG} mean outstanding backlog (including paused sessions), completing 100\% of post-surge sessions at \num{T8-RS-LAT}\,s median latency ($\ge\num{T8-BURS-LATLB}\times$ faster than uncapped censoring lower bound, $\num{T8-BURS-LATCENS}\times$ censored median) and \num{T8-RS-TOK} uncached tokens/req ($\num{T8-BURS-TOK}\times$ less prefill, \num{T8-RS-GPUH} sessions/GPU-h).
+
+\begin{table}[t]
+\caption{Mid-trap pausing-cap rescue ($n=\num{RRNCAP}$, engaged at \num{RRTON}) on a 48\,GB A40 across two arrival rates (300,000-token pool, \num{RRNSEED} seeds/rate).}\label{appI:tab-rrates}
+\centering\scriptsize\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}p{1.2cm}p{1.6cm}p{2.9cm}p{1.9cm}@{}}
+\toprule
+Rate & Uncapped & Rescued pairs & Sign $p$ (95\% LB)\\
+\midrule
+\num{RRRATEONE} & \num{RR135TRAP} & \num{RR135K} & \num{RR135P} (\num{RR135CPLO})\\
+\num{RRRATETWO} & \num{RR200TRAP} & \num{RR200K} & \num{RR200P} (\num{RR200CPLO})\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Multi-replica routing cascade and per-replica admission caps}\label{app:fleet}
+We evaluated four independent SGLang 0.5.22 replicas (Qwen2.5-7B-Instruct, one A100 and \num{FLTPOOL}-token pool per replica) behind a client-side router under mixed multi-turn traffic (chat, synthetic coding-agent, and single-turn sessions in proportions \num{FLTSHARES}, with coding agents generating \num{FLTAGENTPREFILLPCT} of all-miss prefill work and base per-replica agent load spanning \num{FLTMULTRNG}\,$\lref$; no shared prefixes across sessions) at nominal $\num{FLTRATE}\,\lref$ per replica (\num{FLTNRUNS} runs of \num{FLTLEN}, \num{FLTVALID} valid, seeds \num{FLTSEEDS}). Targeted bursts of \num{FLTBURSTSMALL} or \num{FLTBURSTBIG} coding-agent sessions initially homed to replica \texttt{e0} arrived over \num{FLTBURSTWIN}. Table~\ref{appI:tab-fleet} compares empirical outcomes against 20-run discrete-event fleet simulations: under session-sticky routing (\texttt{S2}, \texttt{S4}), collapse stayed strictly isolated to replica \texttt{e0} (\num{FLTS2C} and \num{FLTK2K} contained; \texttt{e0} hit share $0.0$, though single-class slope threshold held in \num{FLTK3K}). Load-aware escape routing---which redirects turns off a congested home replica---absorbed the \num{FLTBURSTSMALL}-session surge across the fleet's spare capacity (\texttt{E2}: \num{FLTK4K} with all replicas keeping $>80\%$ hits), but under the \num{FLTBURSTBIG}-session surge it migrated active sessions onto healthy replicas (forcing cold migration misses per Lemma~\ref{FT:lem-cert}) and collapsed all \num{FLTK5M} replicas to $0.0$ hits in every seed (\texttt{E4}: \num{FLTK5K}). Pairing escape routing with a per-replica active-session cap of $n_{\mathrm{cap}}=\num{FLTNCAP}$ preserved high hit rates across all four replicas in every seed (\texttt{EC4}: \num{FLTK6K}), whereas a single global cap of \num{FLTGCAP} ahead of sticky routing still left \texttt{e0} collapsed (\texttt{G}: \num{FLTK8K}; Proposition~\ref{FT:prop-global}).
+
+\begin{table}[t]
+\caption{Four-replica routed SGLang fleet outcomes ($4\times$A100, \num{FLTPOOL}-token pool/replica, mixed traffic at $\num{FLTRATE}\,\lref$ per replica) alongside 20-run fleet-model simulations. ``Contained'' indicates \texttt{e0} collapsed ($\le\num{FLTNOHIT}$ hit share) while all other three replicas kept $>\num{FLTHIT}$ hit share over the final \num{FLTENDWIN}.}\label{appI:tab-fleet}
+\centering\scriptsize\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.3cm}ll@{}}
+\toprule
+Routing and admission condition & Engine seeds & Simulation\\
+\midrule
+No burst baseline (\texttt{N}): all 4 replicas keep hits & \num{FLTK1K} & \num{FLTFCK1}\\
+Sticky, 200-session burst (\texttt{S2}): contained to \texttt{e0} & \num{FLTS2C} & \num{FLTFCS2}\\
+Sticky, 400-session burst (\texttt{S4}): contained to \texttt{e0} & \num{FLTK2K} & \num{FLTFCK2}\\
+Escape routing, 200-session burst (\texttt{E2}): all 4 keep hits & \num{FLTK4K} & \num{FLTFCK4}\\
+Escape routing, 400-session burst (\texttt{E4}): all \num{FLTK5M} collapse & \num{FLTK5K} & \num{FLTFCK5}\\
+Escape + per-replica cap \num{FLTNCAP} (\texttt{EC4}): all 4 keep hits & \num{FLTK6K} & \num{FLTFCK6}\\
+Least-outstanding routing, 400 burst (\texttt{LO}): all 4 keep hits & \num{FLTK7K} & \num{FLTFCK7}\\
+Global cap \num{FLTGCAP} + sticky, 400 burst (\texttt{G}): \texttt{e0} collapses & \num{FLTK8K} & \num{FLTFCK8}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{appI:tab-fleetcost} quantifies user-facing session latency and GPU prefill cost across all eight four-replica routing arms over the identical post-surge shared-arrival window $[3{,}000, 7{,}000)$\,s used in Table~\ref{appH:tab-cost}. Uncapped escape routing (\texttt{E4}) raised cluster-wide median session completion latency $\num{FLTC-E4N-LAT}\times$ above baseline service (\num{FLTC-E4-TALL}\,s vs.\ \num{FLTC-N-TALL}\,s; coding-agent median \num{FLTC-E4-TAGT}\,s with \num{FLTC-E4-UAGT}\% unfinished) and burned \num{FLTC-E4-TOK} uncached prompt tokens/request ($\num{FLTC-E4N-TOK}\times$ baseline). Pairing escape routing with per-replica $n_{\mathrm{cap}}=\num{FLTNCAP}$ (\texttt{EC4}) held cluster-wide median latency to \num{FLTC-EC4-TALL}\,s (coding-agent median \num{FLTC-EC4-TAGT}\,s, 0.0\% unfinished across all seeds) and uncached prefill to \num{FLTC-EC4-TOK} tokens/request: $\num{FLTC-E4EC4-LAT}\times$ faster and $\num{FLTC-E4EC4-TOK}\times$ less wasted prefill than uncapped escape (\texttt{E4}), $\num{FLTC-S4EC4-LAT}\times$ faster than sticky isolation (\texttt{S4}, \num{FLTC-S4-TALL}\,s), and $\num{FLTC-GEC4-LAT}\times$ faster with $\num{FLTC-GEC4-TOK}\times$ less uncached prefill than a single global cap of \num{FLTGCAP} (\texttt{G}, \num{FLTC-G-TALL}\,s and \num{FLTC-G-TOK} tokens/request, corroborating Proposition~\ref{FT:prop-global}).
+
+\begin{table}[t]
+\caption{User session latency, unfinished share, uncached prefill tokens/request, and fleet sessions/GPU-h across the four-replica routed A100 suite (seed medians over shared arrivals in $[3{,}000, 7{,}000)$\,s; metrics on $[3{,}000, 8{,}700]$\,s).}\label{appI:tab-fleetcost}
+\centering\scriptsize\setlength{\tabcolsep}{2.0pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Arm & All (s) & Unf.\ (\%) & Agent (s) & Ag.\ unf. & Unc.\ tok & Sess/GPU-h\\
+\midrule
+\texttt{N} (no burst) & \num{FLTC-N-TALL} & \num{FLTC-N-UALL} & \num{FLTC-N-TAGT} & \num{FLTC-N-UAGT}\% & \num{FLTC-N-TOK} & \num{FLTC-N-GPUH}\\
+\texttt{S2} (sticky 200) & \num{FLTC-S2-TALL} & \num{FLTC-S2-UALL} & \num{FLTC-S2-TAGT} & \num{FLTC-S2-UAGT}\% & \num{FLTC-S2-TOK} & \num{FLTC-S2-GPUH}\\
+\texttt{E2} (escape 200) & \num{FLTC-E2-TALL} & \num{FLTC-E2-UALL} & \num{FLTC-E2-TAGT} & \num{FLTC-E2-UAGT}\% & \num{FLTC-E2-TOK} & \num{FLTC-E2-GPUH}\\
+\texttt{S4} (sticky 400) & \num{FLTC-S4-TALL} & \num{FLTC-S4-UALL} & \num{FLTC-S4-TAGT} & \num{FLTC-S4-UAGT}\% & \num{FLTC-S4-TOK} & \num{FLTC-S4-GPUH}\\
+\texttt{E4} (escape 400) & \num{FLTC-E4-TALL} & \num{FLTC-E4-UALL} & \num{FLTC-E4-TAGT} & \num{FLTC-E4-UAGT}\% & \num{FLTC-E4-TOK} & \num{FLTC-E4-GPUH}\\
+\texttt{EC4} (esc.+cap 32) & \num{FLTC-EC4-TALL} & \num{FLTC-EC4-UALL} & \num{FLTC-EC4-TAGT} & \num{FLTC-EC4-UAGT}\% & \num{FLTC-EC4-TOK} & \num{FLTC-EC4-GPUH}\\
+\texttt{LO} (least-out 400) & \num{FLTC-LO-TALL} & \num{FLTC-LO-UALL} & \num{FLTC-LO-TAGT} & \num{FLTC-LO-UAGT}\% & \num{FLTC-LO-TOK} & \num{FLTC-LO-GPUH}\\
+\texttt{G} (global 128) & \num{FLTC-G-TALL} & \num{FLTC-G-UALL} & \num{FLTC-G-TAGT} & \num{FLTC-G-UAGT}\% & \num{FLTC-G-TOK} & \num{FLTC-G-GPUH}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Diurnal production arrival-trace simulation study}\label{app:regime}
+To evaluate whether realistic diurnal traffic profiles induce KV-cache thrashing without synthetic burst injection, we drove our calibrated iteration-level discrete-event simulator (\texttt{src/prefixmeta}, fitted to default A100 server logs at 300,000-token and native 955,757-token pools under FCFS scheduling, LRU eviction, and the default synthetic turn workload) with time-varying Poisson arrival intensities shaped by four public LLM service traces: (i) coding-agent session starts from \citet{liu2026copilot} (\num{RGDAGT} days, the only trace recording multi-turn agent sessions directly), (ii)--(iii) code and conversation request traces from Azure LLM Inference 2024~\citep{stojkovic2025dynamollm} (\num{RGDAZ} days each), and (iv) API/chat request arrivals from BurstGPT~\citep{wang2025burstgpt} (\num{RGDBGT} days, with a dense sub-series restricted to days of $\ge\num{RGBGKMIN}$ arrivals; request traces (ii)--(iv) stand in for session arrivals). Daily mean arrival rates were swept across \num{RGNLEV} provisioning multiples of the simulator's all-miss rate (\num{RGLMISS300} and \num{RGLMISS956} sessions/s; warm-cache from-empty edges $C_{\mathrm{on}}=\num{RGCON300}\times$ at 300k and $\num{RGCON956}\times$ at 955,757 tokens) after \num{RGWARM}\,s of unscored warm-up (\num{RGNCELL} runs/cell: \num{RGOFFS} day offsets $\times$ \num{RGSEEDS} seeds; \num{RGNDONE} completed runs of \num{RGNPLAN} planned, \num{RGNINF} thinned-arm runs skipped where thinning probability exceeded $1$, zero errors).
+
+Figure~\ref{fig:regime} and Table~\ref{tab:regime-trap} summarize the fraction of each simulated 24\,h day spent trapped (trailing \num{RGSPAN}\,s follow-up hit share $<\num{RGHITTH}$). Provisioned at \num{RGHRPCT} of warm capacity (30\% headroom: $\num{RGHR300}\times$ all-miss at 300k, $\num{RGHR956}\times$ at 955,757 tokens), stationary Poisson arrivals at the same daily mean spent \num{RGPOIPCT} of the day trapped at 300k (\num{RGPOIANY} runs hitting any trapped window) and $0.00$ at 955,757 tokens. Under real diurnal traffic shapes at the identical daily mean load, the simulated server spent \num{RGRANGE300PCT} of the day trapped at 300k and \num{RGRANGE956PCT} at 955,757 tokens: specifically \num{RGAGTPCT} (95\% bootstrap CI \num{RGAGTCI}; \num{RGAGTANY} of runs trapped, with 0 of \num{RGAGTEPI} episodes recovering before day end) at 300k and a \num{RGAGT956} fraction at 955,757 tokens on the coding-agent trace. Hourly smoothing (\num{RGHOURW}\,s) reproduced the coding-agent trace across all \num{RGHOURLYN} pool--level cells (e.g., difference \num{RGHOURLY} at $\num{RGHR300}\times$ / 300k), showing that collapse is driven by the diurnal peak hour crossing $C_{\mathrm{on}}$ (median peak hour $\num{RGPEAKP50}\times$ all-miss on \num{RGPEAKDAYS} days) rather than sub-minute noise; across traces (i)--(iii) and Poisson controls, zero runs whose peak-hour rate stayed below $\num{RGPKTH}\,C_{\mathrm{on}}$ entered the trap (\num{RGB79} trapped for peak hour in $[0.7,0.9)\,C_{\mathrm{on}}$, \num{RGB911} in $[0.9,1.1)\,C_{\mathrm{on}}$, and \num{RGB11UP} above $1.1\,C_{\mathrm{on}}$). Enabling the static lossless session cap (\num{RGCAP300} at 300k, \num{RGCAP956} at 955,757 tokens) eliminated trapped windows in every run (0 of \num{RGNCAP} capped runs across all traces and pools), at a median per-run mean admission wait of \num{RGCAPWAIT} (p90 \num{RGCAPWAIT90}) on the coding-agent trace at $\num{RGHR300}\times$ / 300k (rising to \num{RGCAPWAITMAX} on the burstiest overloaded API cells where offered load exceeds $\mu(\num{RGCAP300})={}$\num{RGMU20}${\times}$ all-miss). Because this study runs in a single-instance calibrated simulator without autoscaling or client backoff, it characterizes how diurnal peak-to-mean ratios interact with prefix-cache reuse in the model rather than predicting collapse rates of live production deployments.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/regime_production.pdf}
+\caption{Diurnal arrival-trace evaluation on the calibrated discrete-event simulator across four public LLM service traces: mean fraction of the simulated 24\,h day spent in cache-miss collapse versus daily mean load (bottom axis: multiples of simulator all-miss rate; top axis: utilization of warm-cache capacity $C_{\mathrm{on}}$), with 95\% bootstrap bands across day offsets at 300,000-token (top) and 955,757-token (bottom) KV pools. Solid blue: diurnal trace shape; solid grey: stationary Poisson control at equal daily mean; dashed: lossless session cap (\num{RGCAP300} at 300k, \num{RGCAP956} at 955,757, all at $0.00$).}\label{fig:regime}
+\end{figure*}
+
+\begin{table*}[t]
+\caption{Calibrated simulator diurnal-trace evaluation: mean fraction of the simulated day in cache-miss collapse without a cap [95\% bootstrap CI] (share of runs hitting any collapsed window), over \num{RGNCELL} runs/cell (\num{RGNBGK} in the last column, BurstGPT days with $\ge\num{RGBGKMIN}$ arrivals). Under the static session cap (\num{RGCAP300} at 300k, \num{RGCAP956} at 955,757), collapsed fraction was $0.00$ across all \num{RGNCAP} capped runs.}\label{tab:regime-trap}
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}rrllllll@{}}
+\toprule
+Level & Util. & Poisson & (i) Coding agent & (ii) Azure code & (iii) Azure conv. & (iv) BurstGPT & (iv) Days $\ge$\,\num{RGBGKMIN} \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Pool 300,000 tokens (cap \num{RGCAP300} eliminates all trapped windows)}}\\
+\num{RGLV300L060} & \num{RGU300L060} & \num{RGF300L060POI} & \num{RGF300L060AGT} & \num{RGF300L060AZC} & \num{RGF300L060AZV} & \num{RGF300L060BGT} & \num{RGF300L060BGK}\\
+\num{RGLV300L100} & \num{RGU300L100} & \num{RGF300L100POI} & \num{RGF300L100AGT} & \num{RGF300L100AZC} & \num{RGF300L100AZV} & \num{RGF300L100BGT} & \num{RGF300L100BGK}\\
+\num{RGLV300L140} & \num{RGU300L140} & \num{RGF300L140POI} & \num{RGF300L140AGT} & \num{RGF300L140AZC} & \num{RGF300L140AZV} & \num{RGF300L140BGT} & \num{RGF300L140BGK}\\
+\num{RGLV300L150} & \num{RGU300L150} & \num{RGF300L150POI} & \num{RGF300L150AGT} & \num{RGF300L150AZC} & \num{RGF300L150AZV} & \num{RGF300L150BGT} & \num{RGF300L150BGK}\\
+\num{RGLV300L200} & \num{RGU300L200} & \num{RGF300L200POI} & \num{RGF300L200AGT} & \num{RGF300L200AZC} & \num{RGF300L200AZV} & \num{RGF300L200BGT} & \num{RGF300L200BGK}\\
+\num{RGLV300L300} & \num{RGU300L300} & \num{RGF300L300POI} & \num{RGF300L300AGT} & \num{RGF300L300AZC} & \num{RGF300L300AZV} & \num{RGF300L300BGT} & \num{RGF300L300BGK}\\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Pool 955,757 tokens (cap \num{RGCAP956} eliminates all trapped windows)}}\\
+\num{RGLV956L100} & \num{RGU956L100} & \num{RGF956L100POI} & \num{RGF956L100AGT} & \num{RGF956L100AZC} & \num{RGF956L100AZV} & \num{RGF956L100BGT} & \num{RGF956L100BGK}\\
+\num{RGLV956L195} & \num{RGU956L195} & \num{RGF956L195POI} & \num{RGF956L195AGT} & \num{RGF956L195AZC} & \num{RGF956L195AZV} & \num{RGF956L195BGT} & \num{RGF956L195BGK}\\
+\num{RGLV956L325} & \num{RGU956L325} & \num{RGF956L325POI} & \num{RGF956L325AGT} & \num{RGF956L325AZC} & \num{RGF956L325AZV} & \num{RGF956L325BGT} & \num{RGF956L325BGK}\\
+\num{RGLV956L400} & \num{RGU956L400} & \num{RGF956L400POI} & \num{RGF956L400AGT} & \num{RGF956L400AZC} & \num{RGF956L400AZV} & \num{RGF956L400BGT} & \num{RGF956L400BGK}\\
+\num{RGLV956L455} & \num{RGU956L455} & \num{RGF956L455POI} & \num{RGF956L455AGT} & \num{RGF956L455AZC} & \num{RGF956L455AZV} & \num{RGF956L455BGT} & \num{RGF956L455BGK}\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Detailed scope boundaries and relation to concurrent studies}\label{app:limits}\label{app:limitsfull}\label{app:further}\label{app:relatedlong}
+
+\paragraph{Consolidated technical scope boundaries.} Complementing Sec.~\ref{sec:limits}, twelve concrete boundary conditions govern interpretation of our theoretical and empirical results:
+(1)~\emph{Workload structure:} Synthetic benchmarks use Poisson arrivals, uniform token IDs, fixed greedy decode lengths (lognormal on shared prefix), and exponential tool times; SWE-bench Verified replays preserve recorded turn/token/tool structure across \num{TRTSESS} trajectories (\num{TRTSHORT} truncated, \num{TRTSHORTPCT}) from one agent scaffold without latency-adaptive client backoff.
+(2)~\emph{Model and hardware matrix:} Single-GPU benchmarks cover 7B--9B dense models across A100, H200, and 48\,GB A40 GPUs, complemented by four-GPU TP4 Qwen2.5-32B and a four-replica A100 fleet (host-DRAM KV offloading and disaggregated prefill--decode tiers are not tested).
+(3)~\emph{Scheduling policies:} Theorems assume FCFS admission without waiting-queue refresh; SGLang's LPM scheduler was evaluated at $\num{SEEDSRATE}\,\lref$ where waiting queues exceeded its \num{LPMTTHRESH}-request FCFS fallback threshold.
+(4)~\emph{Observation horizons and queue-growth slope:} Collapse persistence is observed over finite 8,700\,s--12\,h runs; positive active-session slope accompanied hit loss in \num{CLSLOPEHELD} initial single-GPU burst runs (\num{CLSLOPELLAMA} on Llama-3.1-8B at $\num{CLSLOPELLAMARATE}\,\lref$), \num{SEEDSCALLED} fresh-seed runs, and \num{CELLBTRAPN} of \num{CELLBBURSTN} 32B burst runs.
+(5)~\emph{Replication granularity:} Individual cells run 3--10 common-random-number seeds (exact Clopper--Pearson intervals reported where $N\ge4$), and separate hardware/fleet studies are never pooled.
+(6)~\emph{Model--engine abstractions:} Engines share pages/blocks by prefix content, evict from context tails during decode, and (on vLLM) preempt active requests; $\hat\mu_*$ is stationary in the mean at 300,000 tokens on A100 (\num{FINEL4CI}\,\lref{} fine-cut boundary; \num{T5ACLI}\,\lref{} on A40 300k), unresolved at SGLang's native pool and A40 200k, and supercritical backlog slope vs.\ load (\num{FINEK1R}) is shallower than idealized unit-slope accounting (deepest-cut hit-return timing matched fluid estimates in \num{CLDEEPCUTHELD} runs).
+(7)~\emph{Asymptotic threshold theorem:} Theorem~\ref{thm:threshold} does not cover exact criticality $\lambda=\lambda_c$, free mode with $P(T\ge2)=0$, or finite collapse/drain time bounds under general service and tool-time laws (post-cut time to first hit under exponential tool times, turn-count blindness, and conditional geometric cut turns is analyzed in App.~\ref{RCV:sec}), and requires $\poolM\ge\Emax$ (\clause{THM1POOL}).
+(8)~\emph{Burst-free persistence bounds:} Appendix~\ref{SH:sec} bounds time to first needed-entry eviction or blocked send on a unit-rate server (shifted from empty start by factor \num{LIFE3PI0} at $2.5\,\lref$) rather than full transition time to collapse.
+(9)~\emph{Cap certificates:}\label{app:pgate} Theorem~\ref{thm:capmain} proves weak queue-emptying recurrence under exponential tool times and turn-indexed sizes; cap \num{T3SAN956} destabilizes above \lref{} when mean tool time exceeds \num{CNZBAR12}\,s, static closed-loop cap \num{CAPSTD} at 300,000 tokens is certified only up to $\num{CNNOFIT20}\,\lref$, and at $\num{CRSRATE}\,\lref$ cap $n^*=\num{CSNSTAR300}$ bounded queues in \num{CRSCAP7KEEP} A100 vs.\ \num{CR2NSKEEP} A40 runs (an exploratory native-pool token-ledger gate also prevented collapse at one rate above its proved emptying bound).
+(10)~\emph{Goodput and waiting cost:} Lossless capping queued \num{OPWAITCAPPED} of arrivals across paired burst tests (\num{TRTWAIT} on replay, median \num{TRTWAITMED}), trailing shedding and parking on goodput and trailing \num{BSTAGAINSTFR} (\num{BS135AGAINSTFR}) policies on p95 first-reply latency at $\num{BSTRATE}$ ($\num{BS135RATE}\,\lref$).
+(11)~\emph{Rescue scope beyond pool-sized caps:} Proposition~\ref{appS:prop-rescue} certifies mid-overload pausing recovery and auto-release under processor sharing below $\lambda_B(n)$, leaving closed-loop caps above $\hat n_\poolM$ (such as cap \num{CAPSTD} at 300,000 tokens) and token-budget parking/headroom rescue without sufficient stability theorems.
+(12)~\emph{Multi-replica scope:} Empirical fleet routing uses a client-side router over four homogeneous replicas without cross-session shared prefixes, and mixed-traffic cap \num{FLTNCAP} lies outside Theorem~\ref{FT:thm-pooled}.
+
+\paragraph{Detailed comparison with published and concurrent studies.} Among recently published NeurIPS~2026 serving systems, \citet{pan2026kvflow} (\emph{KVFlow}) assume known multi-agent execution graphs to assign steps-to-execution priorities for tree-aware KV eviction and overlapped CPU-to-GPU prefetching, whereas Theorem~\ref{thm:threshold} analyzes open-loop arrivals of independent multi-turn sessions without static cross-session DAGs; and \citet{gandhi2026pacing} (\emph{PACE}) regulate intra-request parallel branch decoding to bound shared-batch decode-step latency externalities, whereas prefix-cache thrashing arises from inter-turn KV eviction across external tool dwell times $D$ and simultaneously multiplies both pre-first-token FCFS queueing and shared-batch streaming TPOT (Table~\ref{appH:tab-ttft}). First arXiv dates of the three concurrent preprints cited in Sec.~\ref{sec:related} are 2~Nov.\ 2026 for \citet{lu2026cachetrap}, 10~Nov.\ 2026 for \citet{huang2026bursts}, and 7~Dec.\ 2026 for \citet{dai2026salt}:
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,parsep=0pt,topsep=1pt]
+\item \emph{\citet{lu2026cachetrap}} observe post-surge collapse on prefill--decode-disaggregated SGLang (Qwen3.6-35B-A3B on H100/H200), restoring service by terminating burst sessions, and conjecture in an unproved fluid model that arrivals below collapsed departure throughput drain (recovering at $0.1\times$ vs.\ remaining trapped at $0.2\times$ a reference overload rate in 3-seed simulations; cf.\ classical cache-free bistability in slotted ALOHA~\citep{fayolle1975stability}).
+\item \emph{\citet{huang2026bursts}} observe burst-outlasting degradation on vLLM and SGLang (Qwen3-8B/32B with a shared system prompt, 9 of 12 pairs degraded, $p=0.0039$) and propose $\lambda<1/S$ (cache-disabled inverse session service time) heuristically without proof. Their empirical 2\,h break-even bracket of \num{HLBRKLO}--\num{HLBRKHI}$\times(1/S)$ ($0.83$--$1.17$ under an alternative fit) overlaps our 12\,h $0.80$--$1.15\,\lref$ coarse bracket and fine $0.971$--$1.037\,\lref$ threshold interval. Under collapsed traffic, their between-turn parking controls recovered 7 of 7 matched runs whereas a new-session-only cap ($K=16$ for $\sim$40\,min) recovered \num{HLCAPREC} runs (0 of 3 on 32B); this aligns with our pausing rescue cap (\num{CLRESCUEREC} on A100; \num{RR135K} and \num{RR200K} on A40; \num{T8RESCK} on TP4 32B), while our non-pausing native-pool cap $n=\num{T3SAN956}$ recovered \num{RQRESC} runs over 12\,h after cutting load to $1.15\,\lref$, and from $t=0$ both our non-pausing cap and our client implementation of their parking budgeter prevented collapse in \num{BS135PREVK} and \num{BSTPREVK} runs at $1.35$ and $1.65\,\lref$ (with cap goodput \num{BS135GRPARK} and \num{BSTGRPARK} of parking's; Table~\ref{appI:tab-base}).
+\item \emph{\citet{dai2026salt}} observe persistent degradation 30\,min after a 15-minute overload in 22 of 23 vLLM runs (including with a 56\,GiB host KV tier or 32-request running batch limit). Modeling sessions in a cache-free $M/G/W$ queue versus an $M/G/W/W$ loss system, they prove that entry-gate queuing (which they term ``parking,'' corresponding to our lossless session cap) leaves post-overload queue delay growing with surge duration whereas first-turn rejection (``fail-fast,'' our shedding) bounds residual work by $W$ lifetimes---consistent with shedding's higher on-time goodput in Table~\ref{appI:tab-base} at the expense of rejecting roughly a quarter of sessions---and size $W$ online via characteristic-time KV footprint tables without calibrating \lref{}, localizing post-overload rate-cut boundaries, testing SGLang or multi-replica escape cascades, or rescuing active traps losslessly.
+\end{itemize}
+\FloatBarrier

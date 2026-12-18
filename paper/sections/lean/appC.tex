@@ -1,0 +1,22 @@
+\providecommand{\supp}[1]{S.??}
+\providecommand{\twin}[1]{}
+\providecommand{\twinproved}[1]{}
+\providecommand{\provedin}[1]{\par\noindent\textit{Proof.} This paper does not print the proof; only the supplement does, under \ref{#1}.\par}
+\providecommand{\psref}[1]{\ifcsname r@#1\endcsname\ref{#1}\else\ref{#1}\fi}
+
+\section{The all-hit network and a variant of the model}\label{app:life}
+
+This appendix gives the setting and the product form that the time bounds of App.~\ref{app:time} use
+(App.~\ref{PR:sec-set}) together with the first-miss lower bounds and the full product-form stationarity proof (partial and shared-prefix variants appear in App.~\ref{PP:sec}). One
+miss is not the trap, and no upper bound of useful size on the time to the first miss or to the trap is proved in this
+appendix; App.~\ref{BU:sec} bounds the latter after a large burst, with probability at least an explicit bound, for
+servers of total rate at most one that obey (T9$^+$), and after the tests' burst only for the two classes of servers of
+Theorem~\ref{BU:W-thm}, defined there.
+Nothing in this appendix
+is about an engine.
+App.~\ref{app:time}, which follows, gives lower bounds on the time to absorption without a burst
+(Sec.~\ref{sec5:time} states them in words).
+
+
+\input{sections/lean/appLife}
+

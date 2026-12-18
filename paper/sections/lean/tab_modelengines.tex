@@ -1,0 +1,29 @@
+On the default configuration the test rates are, in sessions per second, \num{LREF135} ($1.35\,\lref$),
+\num{LREF165} ($1.65\,\lref$), \num{LREF080} ($0.80\,\lref$) and \num{LREF115} ($1.15\,\lref$), against the model's
+boundary $\mustar\lmiss=\num{LREFSTAR}$ under the identification of Sec.~\ref{sec:mapping}.
+\begin{table}[t]
+\caption{The model beside the engines: the model's rules. S: our reading of the engines' source; P: a probe, one
+request at a time on a small pool (App.~\ref{app:hypotheses}); SAT: the closed-loop saturation runs (SGLang, seed
+values \num{SATSEEDS}).}\label{tab:mapping}\label{tab:hypmap}
+\centering\scriptsize
+\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.15cm} >{\raggedright\arraybackslash}p{4.15cm}
+  >{\raggedright\arraybackslash}p{1.6cm}@{}}
+\toprule
+Model & Engines & Broken?\\
+\midrule
+FCFS admission & S: the same & no\\
+Keep mode & S, P: the same & no\\
+Whole-context entries & S: the longest cached prefix is reused; P: eviction cuts a context from its tail & yes;
+variant (App.~\ref{app:hypotheses})\\
+Eviction only at admission, no refresh & S: eviction at any allocation; SGLang refreshes waiting requests' prefixes
+(on in our script) & yes; not covered\\
+A running request runs to the end & S: both can stop one; logs: no SGLang retraction in \num{RTSGRUNS} runs, vLLM
+\num{RTVLPRE} preemptions in each burst run that lost its hits & yes on vLLM; part (ii) only, at first
+admission, keep mode, for a model with vLLM's order of preemption and re-entry, not its memory pressure
+(App.~\ref{PE:sec})\\
+(H3)--(H4), every instant & SAT, 300k: flat in the mean, $d={}$\num{SATD} \num{SATDCI}; windows: p5 \num{SATWP5},
+mean of the windows \num{SATWMEAN}; native pool: unresolved & mean only\\
+\bottomrule
+\end{tabular}
+\end{table}

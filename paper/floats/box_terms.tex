@@ -1,0 +1,14 @@
+\begin{statementbox}[t]
+\fbox{\begin{minipage}{\dimexpr\columnwidth-2\fboxsep-2\fboxrule\relax}
+\small
+\textbf{All-miss rate \lref.} Cache-disabled session throughput at 32 closed-loop sessions.
+\textbf{High-hit regime (hit state).} Over the final 300\,s, $>80\%$ of all turns (first turns included) hit and mean concurrency (active plus gated sessions) stays $<20$.
+\textbf{Collapsed regime (trap).} Over the final 3,000\,s, $<20\%$ of follow-up turns hit under KV-cache thrashing; a collapsed run \emph{recovers} if it ends in the high-hit regime.
+\textbf{Traffic surge (burst) and cut.} Injection of 200 extra sessions over 60\,s at 1,200\,s; step rate reduction at 2,400\,s.
+\textbf{Session cap $n$.} Lossless gate queuing new sessions at $n$ active (0 rejections); mid-overload recovery also pauses active sessions between turns and auto-releases once drained.
+\textbf{On-time goodput.} Sessions completing within deadline \num{BSTB} ($2\times$ baseline p95 duration) over a fixed window.
+
+\smallskip\noindent\textbf{Default platform} (Qwen2.5-7B, SGLang, A100 80GB, 300k KV pool): \num{GBMODG} tokens/follow-up (100 decoded + 550 fresh), \num{TURNMEAN} mean turns, $\lref=\num{LREFDEF3}$ sessions/s.
+\end{minipage}}
+\caption{Operational regime definitions and default platform.}\label{box:terms}
+\end{statementbox}

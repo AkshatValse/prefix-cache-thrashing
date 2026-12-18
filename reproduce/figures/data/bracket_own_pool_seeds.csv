@@ -1,0 +1,7 @@
+label,cut_level,seed,source
+bracket 0.80 own pool,0.80,48,paper_icml/v4/paper/sections/appG.tex: 'the cuts are to 0.80 and 1.15 (seeds 48 to 50 each)'
+bracket 0.80 own pool,0.80,49,paper_icml/v4/paper/sections/appG.tex: 'the cuts are to 0.80 and 1.15 (seeds 48 to 50 each)'
+bracket 0.80 own pool,0.80,50,paper_icml/v4/paper/sections/appG.tex: 'the cuts are to 0.80 and 1.15 (seeds 48 to 50 each)'
+bracket 1.15 own pool,1.15,48,paper_icml/v4/paper/sections/appG.tex: 'the cuts are to 0.80 and 1.15 (seeds 48 to 50 each)'
+bracket 1.15 own pool,1.15,49,paper_icml/v4/paper/sections/appG.tex: 'the cuts are to 0.80 and 1.15 (seeds 48 to 50 each)'
+bracket 1.15 own pool,1.15,50,paper_icml/v4/paper/sections/appG.tex: 'the cuts are to 0.80 and 1.15 (seeds 48 to 50 each)'

@@ -23,11 +23,11 @@ V4 = os.path.dirname(HERE)
 WT = os.path.dirname(os.path.dirname(V4))
 NRW = os.path.dirname(WT)
 
-FLEET_JSON = os.path.join(NRW, "fleet-reg", "paper_icml", "fleet_2026-12-03", "score", "FLEET_CRITERIA.json")
-FLEET_SHA = "36c4ca6765a535eb5116e845a02bcd1910c38d5548ec5a5354cc9ad101c7ca6b"
+FLEET_JSON = os.path.join(os.environ.get("NV_FLEET", os.path.join(NRW, "fleet-reg")), "paper_icml", "fleet_2026-12-03", "score", "FLEET_CRITERIA.json")
+FLEET_SHA = "a48a3a528c8c56d8ffdb7b62df85e04ad55c154502a9f1e16b3cad7cfe9e5da0"
 T8_JSON = os.path.join(V4, "analysis_2026-11-30", "t8_celle", "t8_summary.json")
 T8_SHA = "edb96c5f176952d6b3f78f463fe1b4c9f8d55fc98c115150381ed75de81f87a1"
-T8_PULLS = r"C:\Users\Akshat\delta_record_files\t8celle_pulls"
+T8_PULLS = os.environ.get("T8_PULLS", os.path.expanduser("~/delta_record_files/t8celle_pulls"))
 
 BIN = 100.0
 RUN_LEN = 8700.0
@@ -150,7 +150,7 @@ def main():
         "work_tree_head": head,
         "file": out_name,
         "made": "written by prep_fig_trajectories.py",
-        "source": "fleet-reg FLEET_CRITERIA.json (36c4ca67, F-E4/EC4 s820..822) and t8_summary.json (edb96c5f, t8 s1901..1904)",
+        "source": f"fleet-reg FLEET_CRITERIA.json ({FLEET_SHA[:8]}, F-E4/EC4 s820..822) and t8_summary.json ({T8_SHA[:8]}, t8 s1901..1904)",
         "sha256_source": T8_SHA,
         "sha256_file": f_sha,
         "bytes": str(f_bytes),

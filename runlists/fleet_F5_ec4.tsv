@@ -1,0 +1,4 @@
+# fleet_F5_ec4 | run ID, configuration, seed, arm, duration in seconds, overrides
+F-EC4-s820	configs/fleet/fleet_mix_run.yaml	820	capped	8700	arrivals.lambda_ref=0.841656 arrivals.uncached_tokens_ref=46874.8
+F-EC4-s821	configs/fleet/fleet_mix_run.yaml	821	capped	8700	arrivals.lambda_ref=0.841656 arrivals.uncached_tokens_ref=46874.8
+F-EC4-s822	configs/fleet/fleet_mix_run.yaml	822	capped	8700	arrivals.lambda_ref=0.841656 arrivals.uncached_tokens_ref=46874.8

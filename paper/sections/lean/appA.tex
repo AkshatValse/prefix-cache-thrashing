@@ -357,6 +357,21 @@ constants are those of~\eqref{A:LF-const} at $(b,\muone,\mub)=(1,\min(\mustar,\m
 =(1,\mustar-\epsilon,\mustar-\epsilon)$.
 \end{proof}
 
+\paragraph{Single-turn arrivals under fixed speed.}\phantomsection\label{A:singleturn}
+For the remaining case of Theorem~\ref{thm:threshold}(ii), suppose $G_2=0$.
+All fresh arrivals send one request immediately, with work $c_1^m$.
+By time $t$ at most $\mustar t/c_1^m$ such requests can have completed in either mode.
+The Poisson strong law gives
+\[
+  \liminf_{t\to\infty}\frac{\outreq(t)}{t}
+  \ge \lambda-\frac{\mustar}{c_1^m}
+  \ge \frac{\lambda-\lambda_c}{\lmiss\Wmax},
+\]
+since $\lmiss=1/c_1^m$, $\lambda>\lambda_c$ and $\Wmax\ge c_1^m$.
+Only the finitely many initial or burst sessions can send follow-ups, and each can send only finitely many.
+This proves both conclusions in the fixed-speed statement without imposing a lower bound on the probability of a follow-up.
+
+
 \begin{enumerate}[label={}, ref={1$'$}, leftmargin=0pt, labelwidth=0pt, labelsep=0pt, itemindent=0pt,
   topsep=\medskipamount]
 \item\label{A:thm1p}\label{A:TH1-Thm1p}\label{A:TH1-Thm1P}\textbf{Theorem~1$'$ (the general form, with two constants\qstatus{THM1P}{; }{}\twin{A:sec-model}).} Assume
@@ -2045,7 +2060,7 @@ Hence for $\delta<1/(1+\lambda G_2\bar z)$ no $v_\delta$ makes clause (ii)(c) ho
 \end{proposition}
 
 \begin{remark}[The case $G_2=0$, and what (a) does not say]\label{FM:rem}
-If $G_2=0$, no fresh session has a follow-up, and nothing is claimed for that case. A follow-up that is never admitted is not a hit
+For $G_2=0$ the present extension makes no claim. The fixed-speed case is covered separately after Corollary~\ref{A:TH1-CorS}. A follow-up that is never admitted is not a hit
 (App.~\ref{A:sub-trap}), so the first claim of (a) holds vacuously for follow-ups that are never sent or never
 admitted. The content about the server's progress is in the claims on $\outreq$, which say that the backlog grows at
 least linearly; they say nothing about throughput.
@@ -2360,7 +2375,7 @@ no quantitative content.
 \paragraph{Not proved.} (1) Clause (ii)(c) conditioned on the backlog event $\{\Lambda(t_0)\ge v_\delta\}\cap
 \{\sigma_0<t_0\}$ alone is false in free mode (Proposition~\ref{FM:prop-cx}); only the bound $1/2$ on the smaller
 event $D'_{t_0}$ is proved, and a bound $1-\delta$ on any event is not claimed. (2) For $G_2=0$, the claims on
-$\outreq$ are not proved. (3) No time scale: nothing bounds $t^*$, the size of a burst that starts the trap, or a
+$\outreq$ are outside this extension (see App.~\ref{A:singleturn} for fixed speed). (3) No time scale: nothing bounds $t^*$, the size of a burst that starts the trap, or a
 recovery time. (4) The hit claim of (a) says nothing about follow-ups that are never sent or never admitted, and the
 theorem says nothing about throughput.
 

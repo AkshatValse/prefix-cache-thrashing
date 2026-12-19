@@ -1,0 +1,74 @@
+{
+  "F-G-s820": {
+    "sessions": 10391,
+    "sha256": "fe6d8d879c737dd20a1c94827afcd12c68bfa01ab8a3ba0ab4942e855a1b14db"
+  },
+  "F-LO-s820": {
+    "sessions": 10391,
+    "sha256": "fe6d8d879c737dd20a1c94827afcd12c68bfa01ab8a3ba0ab4942e855a1b14db"
+  },
+  "F-N-s820": {
+    "sessions": 9991,
+    "sha256": "7257b85e39c854e6b921cf5e91595582b8edaa263a32435090bec313ba74a5d9"
+  },
+  "F-E2-s820": {
+    "sessions": 10191,
+    "sha256": "30d7fb160dc9b28501dc1b12f1ea37dc52386fbc83969798c6139c7322631feb"
+  },
+  "F-E4-s820": {
+    "sessions": 10391,
+    "sha256": "fe6d8d879c737dd20a1c94827afcd12c68bfa01ab8a3ba0ab4942e855a1b14db"
+  },
+  "F-S4-s820": {
+    "sessions": 10391,
+    "sha256": "fe6d8d879c737dd20a1c94827afcd12c68bfa01ab8a3ba0ab4942e855a1b14db"
+  },
+  "F-E2-s821": {
+    "sessions": 10155,
+    "sha256": "bfa2da2ac8654f0dc47c01f385448071a258fd90c511edf4f4d4d8e11a766f94"
+  },
+  "F-E4-s821": {
+    "sessions": 10355,
+    "sha256": "beaaeb0604a887b661f243375d64205ab3296072f9a58e4f47f7817e89dbdb3a"
+  },
+  "F-S4-s821": {
+    "sessions": 10355,
+    "sha256": "beaaeb0604a887b661f243375d64205ab3296072f9a58e4f47f7817e89dbdb3a"
+  },
+  "F-E2-s822": {
+    "sessions": 10038,
+    "sha256": "8324de4c058f6382f888d9264f7a07fb6b6eeef5d97b77dd43f15c5349371aee"
+  },
+  "F-E4-s822": {
+    "sessions": 10238,
+    "sha256": "834ba69d6e66316252e8cb60ff574859379135b7cf4ef1a07db8f738fa1f41d1"
+  },
+  "F-S4-s822": {
+    "sessions": 10238,
+    "sha256": "834ba69d6e66316252e8cb60ff574859379135b7cf4ef1a07db8f738fa1f41d1"
+  },
+  "F-EC4-s820": {
+    "sessions": 10391,
+    "sha256": "fe6d8d879c737dd20a1c94827afcd12c68bfa01ab8a3ba0ab4942e855a1b14db"
+  },
+  "F-EC4-s821": {
+    "sessions": 10355,
+    "sha256": "beaaeb0604a887b661f243375d64205ab3296072f9a58e4f47f7817e89dbdb3a"
+  },
+  "F-EC4-s822": {
+    "sessions": 10238,
+    "sha256": "834ba69d6e66316252e8cb60ff574859379135b7cf4ef1a07db8f738fa1f41d1"
+  },
+  "F-S2-s820": {
+    "sessions": 10191,
+    "sha256": "30d7fb160dc9b28501dc1b12f1ea37dc52386fbc83969798c6139c7322631feb"
+  },
+  "F-S2-s821": {
+    "sessions": 10155,
+    "sha256": "bfa2da2ac8654f0dc47c01f385448071a258fd90c511edf4f4d4d8e11a766f94"
+  },
+  "F-S2-s822": {
+    "sessions": 10038,
+    "sha256": "8324de4c058f6382f888d9264f7a07fb6b6eeef5d97b77dd43f15c5349371aee"
+  }
+}

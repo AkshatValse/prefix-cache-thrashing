@@ -14,7 +14,7 @@ Let $G_k=P(T\ge k)$ and define
 Starting from any finite initial state:
 \begin{enumerate}[leftmargin=1.5em,itemsep=1pt,parsep=0pt,partopsep=0pt,topsep=1pt,label=(\roman*)]
 \item If $\lambda<\lambda_c$, then in either retention mode, almost surely, the system is empty a positive fraction of time; if moreover $G_2=P(T\ge2)>0$ for a fresh session, a positive fraction of follow-ups hit.
-\item If $\lambda>\lambda_c$, in keep mode or whenever $G_2>0$, then almost surely there exists a finite random time after which no newly sent follow-up hits, and the queue grows at least linearly:
+\item If $\lambda>\lambda_c$, then in either mode almost surely there exists a finite random time after which no newly sent follow-up hits, and the queue grows at least linearly:
 \[
 \liminf_{t\to\infty}\frac{\outreq(t)}t\ \ge\ \frac{\lambda-\lambda_c}{\lmiss\Wmax}.
 \]
@@ -22,4 +22,4 @@ Starting from any finite initial state:
 \end{theorem}
 \endgroup
 \addtocounter{theorem}{-1}%
-The theorem leaves open the critical case $\lambda=\lambda_c$ and, above $\lambda_c$, free mode with $G_2=0$. Appendix~\ref{app:model} states and proves the theorem in full, with explicit constants, for any non-anticipating server whose total rate is at most $\mu_{\rm hi}$ and saturates at \mustar{}; part~(i) also needs a rate of at least $\mu_1>0$ when busy and admission of the head request when idle.
+The critical case $\lambda=\lambda_c$ remains open. For $G_2=0$ every fresh session is a single miss, so the fixed-speed upper side follows by counting completions (App.~\ref{A:singleturn}). Appendix~\ref{app:model} gives the multi-turn result under more general saturation conditions. Part~(i) also needs a positive minimum busy rate and admission of the head when idle.

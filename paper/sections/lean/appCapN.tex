@@ -1108,7 +1108,8 @@ every $\theta$. As $c$ was arbitrary, this holds for every class, and $X_-\ge\la
 \end{proof}
 
 \begin{lemma}[The mean number waiting outside is bounded]\label{appS:lem-queue}
-Assume \ref{appS:H5} and $\lambda<X_-(n,\poolM)$ (in particular $\lambda<\lambda_B(n)$). Let $\Delta$ and
+Assume \ref{appS:H5} and $\lambda<X_-(n,\poolM)$. Under \ref{appS:H6}, $\lambda<\lambda_B(n)$ suffices by
+Theorem~\ref{appS:thm-ps}(iii). Let $\Delta$ and
 $q_0=n+1+\lceil\Delta/c_{\min}\rceil$ be the constants of the paragraph ``The drift'' of the proof of
 Theorem~\ref{appS:thm-sat}, and put $c_0=n+\Delta/c_{\min}$,
 $B_1=c_0^2+\lambda\Delta+(\lambda\Delta)^2+2q_0(1+\lambda\Delta)$. Then for every $(\mathcal F'_t)$-stopping time
@@ -1555,8 +1556,8 @@ Since $\lambda W_m>1$, $Q(t)\to\infty$ linearly, so $Q(t_i)/t_i\to0$ fails along
 \end{proof}
 
 Theorem~\ref{appN:thm-trap}(a) is pathwise. It needs no hypothesis on the server or the tool times, and it holds for
-every gate and parking rule. Part (b) needs only $\sigma\le1$ and $\lambda>\lmiss$. The quantity that must stay small is
-the context mass of the requests \emph{outstanding in the engine} (sent and not completed). Proposition~\ref{A:UI-St2} proves that, without
+every gate and parking rule. Part (b) needs only $\sigma\le1$ and $\lambda>\lmiss$. For a follow-up to hit, the outstanding mass at its send
+must satisfy \eqref{appN:eq-good}. This leaves the mass at other sends unrestricted by that condition. Proposition~\ref{A:UI-St2} proves that, without
 control and under its hypotheses, the path is trapped ($\mathcal T$ occurs) almost surely above $\muinf\lmiss$. Whether
 the stronger event $\bigcup_m\mathcal E_m$ of bad sends also has probability one there is not claimed: the proof of
 Proposition~\ref{A:UI-St2} goes through a sub-event of $\mathcal T$, and we have not checked that it lies in
@@ -1624,25 +1625,26 @@ the strong law (this needs no assumption $W_h<W_m$). (e) This is Theorem~\ref{ap
 $t_0$.
 \end{proof}
 
-\paragraph{Reading.} A lossless remedy that keeps up at $\lambda>\lmiss$ must save, at hits, a share $h^*(\lambda)$ of
-the work that hits could save: in the calibrated model at $1.65\,\lref$, $h^*\ge\num{CNHSTAR165}$, and at least
-\num{CNGOOD165} good sends per session. Each of these hits had a send at which the engine's outstanding context mass was
-at most $\poolM-s_i$. This is a work balance combined with the hit rule's necessary condition. It does \emph{not}
-characterize caps: the uncontrolled engine in its hit state also sends well at nearly every send, so
-Theorem~\ref{appN:thm-work} does not say that a remedy must contain a cap.
+\paragraph{Reading.} Suppose $W_h<W_m$ and $\lambda>\lmiss$. On the event in (St), along its sequence of times, the fraction of potential work savings realized by hits has lower limit at least $h^*(\lambda)$ almost surely. At $1.65\,\lref$ in the calibrated model this is at least \num{CNHSTAR165}. The number of good sends per fresh arrival has lower limit at least \num{CNGOOD165}. These are aggregate bounds. Each hit requires a good send, but the work balance imposes no cap on the outstanding mass at all sends.
 
-A gated count cap $n$ makes \emph{every} send of a follow-up $(i,k+1)$ good once $(n-1)\Emax+\bar x_k\le\poolM$, by a
-direct count: every outstanding request of another session belongs to one of at most $n-1$ other active sessions
-(Lemma~\ref{C:G1-Lem12}(a)), and $x_q\le\Emax$ by (H1), (H2). A good send is not a hit: in keep mode a session's item can
-still be evicted during its tool call by the kept items of sessions that end. In the calibrated sizes this condition
-holds at $k=59$ only for $n\le\num{CNEVERYGOOD300}$ at 300{,}000 tokens, $n\le\num{CNEVERYGOOD600}$ at 600{,}000 and
-$n\le\num{CNEVERYGOOD956}$ at 955{,}757 tokens.
-\ At 300{,}000 tokens, $1.65\,\lref$ and $\bar z=5$\,s, Proposition~\ref{appN:prop-ceiling} requires
-$n\ge\num{CNS5D165}$. So in the model of that configuration no count cap both makes every send good and passes the
-ceiling, and the direct count does not show that the engine test's cap of \num{CAPSTD} makes every send good. Whether PARK
-does is a modelling question not settled here. The theorem is necessary only. It shows no remedy
-stable, and it does not say that the mass must be bounded at all times. Whether a time-uniform bound on the \emph{outstanding} mass is necessary
-is open (App.~\ref{appN:np}).
+A cap $n$ suffices for a good send of turn $k+1$ if $(n-1)\Emax+\bar x_k\le\poolM$. At most $n-1$ other sessions are active (Lemma~\ref{C:G1-Lem12}(a)), each with at most one outstanding request of size at most $\Emax$. For the calibrated sizes, $k=59$ is the most demanding case. This test gives $n\le\num{CNEVERYGOOD300}$, \num{CNEVERYGOOD600} and \num{CNEVERYGOOD956} at 300{,}000, 600{,}000 and 955{,}757 tokens, respectively. At 300{,}000 tokens, $1.65\,\lref$ and $\bar z=5$\,s, the cap ceiling (Proposition~\ref{appN:prop-ceiling}) requires $n\ge\num{CNS5D165}$ to keep up. No cap meets both inequalities. The sufficient test leaves open whether every send is good at the empirical cap of \num{CAPSTD}.
+
+\paragraph{A lossless control with unbounded peaks.}\phantomsection\label{appN:peaks}
+We construct a control in Definition~\ref{appN:def-L} that empties repeatedly above \lmiss{} even though the outstanding mass at follow-up sends is almost surely unbounded. Use the calibrated 300{,}000-token model in keep mode with greedy FCFS admission, unit-rate processor sharing, no external bursts and an empty start. Take $\lambda=1.1\,\lref<\num{CSRB300}\,\lref\le\lambda_B(7)$ (Corollary~\ref{appS:cor-cells}).
+
+\emph{Policy.} Collect arrivals for one second. At its end send their first turns together in arrival order. Until this batch finishes, hold all later arrivals outside in FIFO order. Then apply the seven-slot gate to them and new arrivals until no session remains, and repeat. Empty drain stages take zero time. The controller observes final completions and never delays follow-ups. These rules with fixed tie breaking are measurable and obey \ref{appN:L1} to~\ref{appN:L5}. Bounded intervals contain finitely many arrivals and cycle starts, and each session has at most $K$ turns. Items left by departed sessions are never reused. They precede all new inserts in eviction order and do not affect the admission test on running reservations. Thus removing those old items in a coupled copy leaves all subsequent hits and service times unchanged.
+
+\emph{Finite mean cycle.} In a cycle let $J$ be the Poisson count in the one-second window and $H$ the time from release until the batch finishes. Until it drains, either the server works or a batch member is in a tool call, apart from instantaneous events. Thus $H$ is at most $J\Wmax$ plus the batch's total tool time, with finite mean. The batch evolves independently of arrivals after release, so the number $m$ waiting at the switch is conditionally Poisson with mean $\lambda H$ given $H$.
+
+The switch is a stopping time for the arrival process marked by turn counts and tool times. Restart the clock there and condition only on $m$ and the waiting sessions' turn counts. Their tool times are unused and independent of this conditioning. Future marked arrivals are independent by the strong Markov property. The gate therefore starts with a given initial queue. Let $t_*$ be the first time all $m$ have passed the gate, zero if $m=0$. Under this conditioning Theorem~\ref{appS:thm-sat} gives
+\[
+ E t_* \le (7+m)(\Wmax+K\bar z).
+\]
+By FIFO, later arrivals cannot affect $t_*$. Only they can still be queued outside at $t_*$, so the mean number there is at most $\lambda E t_*$. Apply Theorem~\ref{appS:thm-ps}(iv) at $t_*$ in the gate filtration, which hides fresh turn counts until gate admission. Averaging its bound gives mean gate duration at most $C+(1+C\lambda)E t_*$, with $C$ independent of the initial queue. Since $E m=\lambda E H<\infty$ before conditioning, the cycle has finite mean.
+
+\emph{Peaks at follow-up sends.} Cycle ends are also stopping times for the marked Poisson process. Each cycle thus has fresh independent input. Cycles last at least one second and end with no sessions present, so (St) holds almost surely.
+
+Put $r=\lfloor 300{,}000/2100\rfloor=142$ and $c=c^m_1$. Fix an integer $a\ge1$. With positive probability $J\ge r+a$, the first session has at least two turns and its first tool wait is less than $c$. Its first request starts immediately and receives rate at least $1/r$ since every reservation is at least 2100 tokens. It completes within $rc$ of release, so the follow-up is sent less than $(r+1)c$ after release. At unit total speed at most $r$ first turns can have completed by then. At least $a$ other first turns remain outstanding, of mass at least $2100a$. For each $a$ this occurs infinitely often almost surely by independence, hence simultaneously for all $a$ by countability. Thus neither the active count nor outstanding mass has a uniform bound. For $a>L_M$ these sends are bad, consistent with Corollary~\ref{appN:cor-forms}(c). Running reservations always fit the pool.
 
 \subsection{What a cap must be told}\label{appN:told}
 
@@ -1757,10 +1759,7 @@ $\muinf\lmiss$ (stronger than the trap of Proposition~\ref{A:UI-St2}) is not pro
 budget keeps the sends good, are modelling readings, not proved. \emph{Sufficiency for PARK, HEADROOM, AIMD.} No
 stability theorem, and Theorem~\ref{GB:thm} gives none of them the cap's miss bound: HEADROOM bounds no count, and PARK and the AIMD windows pause admitted sessions and are not record gates. They
 are in $\mathfrak L$ only as model readings (an observation).
-\item \emph{A time-uniform form of Theorem~\ref{appN:thm-work}.} Is a bound on the outstanding context mass at
-\emph{all} large times necessary for (St) above \lref? Open. Theorem~\ref{appN:thm-work} constrains only the good sends.
-Whether a stable
-control with unbounded active mass exists above \lref{} is also open.
+\item \emph{Unbounded peaks.} The example in App.~\ref{appN:peaks} concerns (St) and permits arbitrarily large transient delays. It leaves open what stronger delay guarantees require.
 \item \emph{Conjecture~\ref{appN:conj-release}} (open-loop release is trapped) is not proved.
 \item \emph{Impossibility for every blind rule.} Proposition~\ref{appN:prop-blind} covers count caps, whatever they are
 computed from. A rule that reads nothing but scales with the pool (for example a token budget) is not covered.
@@ -1831,7 +1830,7 @@ good sends per session at $1.65\,\lref$ (Cor.~\ref{appN:cor-forms}(b)) & $\ge$ \
 $L_M$ at 300{,}000 tokens & \num{CNLM300} \\
 $\bar z(n)$ of Prop.~\ref{appN:prop-blind}(a), caps 9, 12, 20, 64 (s) & \num{CNZBAR9}, \num{CNZBAR12}, \num{CNZBAR20}, \num{CNZBAR64} \\
 caps unstable at every pool at $1.65\,\lref$, $\bar z=5$\,s & $n<\num{CNS5D165}$ \\
-count cap with every send good ($k=59$) & $n\le\num{CNEVERYGOOD300}$, \num{CNEVERYGOOD600}, \num{CNEVERYGOOD956} \\
+sufficient count test for good sends ($k=59$) & $n\le\num{CNEVERYGOOD300}$, \num{CNEVERYGOOD600}, \num{CNEVERYGOOD956} \\
 $\lambda_1$ of Prop.~\ref{appN:prop-blind}(b), calibrated costs & \num{CNLAMBDA1}\,\lref \\
 \bottomrule
 \end{tabular}

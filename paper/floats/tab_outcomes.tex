@@ -1,5 +1,5 @@
 \begin{table}[t]
-\caption{Burst tests ($k$ of $N$ runs; blank cells were not run). A run with the burst counts when it ends collapsed; runs with no burst and capped runs count when they end in the high-hit regime.}\label{tab:outcomes}
+\caption{Burst tests ($k$ of $N$ runs, blanks untested). Collapse counts hit loss alone. No-burst and capped columns count runs ending in the high-hit regime.}\label{tab:outcomes}
 \centering\small
 \setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{@{}llccc@{}}
@@ -13,9 +13,9 @@ A40, 300,000 tokens & \num{T1A40HRATE} & \num{T1A40HB1} & \num{T1A40HNB} & \\
  & \num{T1A40RATE} & \num{T1A40B1} & \num{T1A40NB} & \\
 Shared prefix & \num{SPRSTAR} & \num{SPPRIM} & \num{SPPRIM} & \num{SPPRIM}\\
 SWE-bench replay & \num{TRTR} & \num{TRTBURST} & \num{TRTNOBURST}$^b$ & \num{TRTCAP}\\
-32B, four GPUs$^c$ & \num{CELLBRATEONE} & \num{CELLBBTONE} & \num{CELLBNBONE} & \num{CELLBCRONE}\\
- & \num{CELLBRATETWO} & \num{CELLBBTTWO} & \num{CELLBNBTWO} & \num{CELLBCRTWO}\\
+32B, four GPUs$^c$ & \num{CELLBRATEONE} & 4 of 4 & \num{CELLBNBONE} & \num{CELLBCRONE}\\
+ & \num{CELLBRATETWO} & 4 of 4 & \num{CELLBNBTWO} & \num{CELLBCRTWO}\\
 \bottomrule
 \end{tabular}
-\par\raggedright\footnotesize $^a$Default, vLLM and Llama-3.1-8B at 1.35 and 1.65 (cap \num{CAPSTD}); H200 with a 600,000-token pool at 1.5 and 2.0 (cap \num{CAPH200}); native pool at 2.5 and 4.0 (cap \num{CAPOWN}); \num{CLCELLK} in each of the ten cells. $^b$The fourth run was undecided and ended with no hits. $^c$Qwen2.5-32B; only here does a collapse also require a growing queue. Caps: \num{CAPSTD} (shared prefix), \num{TRTNCAP} (replay), \num{CELLBNCAP} (32B).
+\par\raggedright\footnotesize $^a$Default, vLLM and Llama-3.1-8B at 1.35 and 1.65 (cap \num{CAPSTD}); H200 with a 600,000-token pool at 1.5 and 2.0 (cap \num{CAPH200}); native pool at 2.5 and 4.0 (cap \num{CAPOWN}); \num{CLCELLK} in each of the ten cells. $^b$The fourth run was undecided and ended with no hits. $^c$On 32B, \num{CELLBBTONE} and \num{CELLBBTTWO} also passed the growth threshold, respectively. Caps: \num{CAPSTD} (shared prefix), \num{TRTNCAP} (replay), \num{CELLBNCAP} (32B).
 \end{table}

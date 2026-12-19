@@ -1,5 +1,5 @@
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{figures/fig_trajectories.pdf}
-  \caption{Multi-GPU follow-up hit trajectories (100\,s bins; median and seed range; grey bar marks the $[1{,}200,1{,}260)$\,s burst). (a)~Four-replica A100 ($1.35\,\lref$/replica, 400-session burst on \texttt{e0}, 3 seeds): uncapped escape routing spreads the collapse to \texttt{e1}, \texttt{e2} and \texttt{e3}; escape routing with a cap of 32 per replica keeps hits on all four. (b)~Four-GPU TP4 32B ($1.50\,\lref$, 4 seeds): pausing cap~18 engaged at 1,800\,s restores hits and auto-releases at \num{T8RELRNG}.}\label{fig:trajectories}
+  \caption{Follow-up hit shares by completion time (100\,s bins, median and range). Grey marks the burst. (a)~On four A100 replicas ($1.35\,\lref$ each, 400-session burst at \texttt{e0}, 3 seeds), non-migrated follow-ups lose reuse across replicas under escape routing. A cap of 32 per replica preserves reuse. (b)~On four-GPU 32B ($1.50\,\lref$, 4 seeds), a pausing cap of 18 engaged at 1,800\,s restores hits before release.}\label{fig:trajectories}
 \end{figure}

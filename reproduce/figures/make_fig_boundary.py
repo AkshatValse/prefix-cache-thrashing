@@ -480,14 +480,14 @@ def draw_two(out, coarse=False):
         sys.exit("the 300k summary is not an x_* with S SATURATED")
     lo, hi = float(xs["lo"]), float(xs["hi"])
     l4c, l4lo, l4hi = float(fsum["centre"]), float(fsum["lo"]), float(fsum["hi"])
-    H = 2.75 if coarse else 1.34
-    yb0 = 1.02 if coarse else 0.74          # bottom of the fine-cut axes, inches
+    H = 3.36 if coarse else 1.99
+    yb0 = 1.40 if coarse else 1.13          # bottom of the fine-cut axes, inches
     fig = plt.figure(figsize=(S.W, H))
     left, right = 0.16, 0.965
 
     def ax_at(y0, h):
         return fig.add_axes([left, y0 / H, right - left, h / H])
-    axb = ax_at(yb0, 0.56)
+    axb = ax_at(yb0, 0.78)
     ink, soft = S.INK, S.SOFT
     if coarse:
         # ---- panel (a): a grid of counts. Rows = the four tests, columns = the cut levels that occur (equally spaced
@@ -542,14 +542,13 @@ def draw_two(out, coarse=False):
         ax.set_yticks(range(nrow))
         ax.set_yticklabels([name for _r, name in reversed(GRID)])
         ax.tick_params(axis="y", length=0, pad=3)
-        ax.set_xlabel("arrival rate after the cut (× cache-off rate)", fontsize=S.FS, labelpad=1.0)
+        ax.set_xlabel("nominal load after cut (× cache-off rate)", fontsize=S.FS, labelpad=1.0)
         fig.text(0.005, 1.0 - 0.02, "(a)", fontsize=S.FS_LAB, fontweight="bold", ha="left", va="top")
 
-    # ---- panel (b). One rule for the labels: the count of an open "classed below" mark stands above it, the count of a
-    # filled "hits back" mark stands under it, each clear of the lines; the exceptions (nudged sideways) are listed in LAB.
+    # Separate aligned count rows keep labels off the curves and confidence band.
     ax = axb
     S.open_axes(ax)
-    ymin, ymax = -1.45, 1.85
+    ymin, ymax = -0.61, 1.17
     ax.axvline(1.0, color=soft, lw=0.6, ls=(0, (1, 1.5)), zorder=0)
     ax.add_patch(Rectangle((lo, ymin), hi - lo, 1.0 - ymin + 0.1, color=S.BAND, lw=0, zorder=0))
     pts = sorted(((float(r["level"]), int(r["n"]), int(r["k_recovered"]), int(r["k_fell"]))
@@ -557,23 +556,16 @@ def draw_two(out, coarse=False):
     off = 0.0085
     ax.plot([p[0] + off for p in pts], [p[3] / p[1] for p in pts], color=soft, lw=0.6, zorder=1)
     ax.plot([p[0] - off for p in pts], [p[2] / p[1] for p in pts], color=soft, lw=0.6, ls=(0, (3, 1.5)), zorder=1)
-    # nudges (data units, x) of a label from the centre of its mark: the circle label at 0.90 and at 1.00 stands to the
-    # left of the dotted line, the diamond label at 1.00 stands to the right of the grey band
-    DX = {("o", 0.90): -0.006, ("o", 1.00): -0.006, ("D", 1.00): 0.0}
     for x, n, kb, kf in pts:
         yb, yf = kb / n, kf / n
         ax.plot([x - off], [yb], "o", ms=3.8, color=S.C_HITS, mec=S.C_HITS, zorder=3)
         ax.plot([x + off], [yf], "D", ms=4.2, mfc="white", mec=ink, mew=0.8, zorder=4)
-        ax.text(x - off + DX.get(("o", round(x, 2)), 0.0), yb - 0.20, "%d/%d" % (kb, n), ha="center", va="top",
-                fontsize=S.FS)
-        if abs(x - 1.00) < 1e-9:
-            # the diamond at 1.00 sits on the left edge of the band: its count stands right of the band, joined by a thin line
-            ax.plot([x + off + 0.002, hi + 0.003], [yf + 0.12, yf + 0.50], color=soft, lw=0.4, zorder=1)
-            ax.text(hi + 0.004, yf + 0.50, "%d/%d" % (kf, n), ha="left", va="center", fontsize=S.FS)
-        else:
-            ax.text(x + off + (0.006 if abs(x - 1.05) < 1e-9 else 0.0), yf + 0.20, "%d/%d" % (kf, n), ha="center",
-                    va="bottom", fontsize=S.FS)
-    by = -1.12
+        xf = left + (right - left) * ((x - 0.858) / (1.125 - 0.858))
+        for count, dy, color in [(kb, 0.49, S.C_HITS), (kf, 0.64, ink)]:
+            fig.text(xf, (yb0 - dy) / H, f"{count}/{n}", ha="center", va="center", fontsize=S.FS, color=color)
+    for label, dy, color in [("Hits back", 0.49, S.C_HITS), ("Below", 0.64, ink)]:
+        fig.text(0.036, (yb0 - dy) / H, label, ha="left", va="center", fontsize=S.FS, color=color)
+    by = -0.37
     ax.plot([l4lo, l4hi], [by, by], color=ink, lw=1.0, zorder=4)
     for e in (l4lo, l4hi):
         ax.plot([e, e], [by - 0.16, by + 0.16], color=ink, lw=1.0, zorder=4)
@@ -585,11 +577,11 @@ def draw_two(out, coarse=False):
     ax.set_yticks([0, 1])
     ax.set_yticklabels(["0", "1"])
     ax.spines["left"].set_bounds(0, 1)
-    ax.set_xlabel("arrival rate after the cut (× cache-off rate)", fontsize=S.FS, labelpad=1.0)
+    ax.set_xlabel("nominal load after cut (× cache-off rate)", fontsize=S.FS, labelpad=1.0)
     ax.set_ylabel("share" + chr(10) + "of runs", fontsize=S.FS, labelpad=2, linespacing=0.95)
-    ax.yaxis.set_label_coords(-0.115, 0.38)
+    ax.yaxis.set_label_coords(-0.115, 0.62)
     if coarse:
-        fig.text(0.005, (yb0 + 0.56) / H, "(b)", fontsize=S.FS_LAB, fontweight="bold", ha="left", va="top")
+        fig.text(0.005, (yb0 + 0.78) / H, "(b)", fontsize=S.FS_LAB, fontweight="bold", ha="left", va="top")
 
     # ---- one legend for the marks
     col = S.C_HITS
@@ -600,7 +592,7 @@ def draw_two(out, coarse=False):
                       label="classed below: hits back,\nor backlog falling" if wide else "classed below"),
                Line2D([], [], color=soft, lw=0.6, ls=(0, (1, 1.5)), label="cache-off rate"),
                Line2D([], [], color=ink, lw=1.0, marker="|", ms=7, mew=1.4,
-                      label="boundary of the fine\ncuts, 95%" if wide else "fitted boundary, 95%"),
+                      label="boundary of the fine\ncuts, 95%" if wide else "fitted crossover, 95%"),
                Patch(color=S.BAND, lw=0,
                      label="deep-queue\nthroughput, 95%" if wide else "deep-queue throughput, 95%")]
     fig.legend(handles=[handles[0], handles[2], handles[4], handles[1], handles[3]] if wide else

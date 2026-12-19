@@ -1,0 +1,122 @@
+research_question: How does capping active sessions per replica affect escape routing after a targeted burst?
+assumptions_note: The endpoints are placeholders on localhost. Planning works offline. For serving, use four compatible
+  engines and calibrate their rates.
+server:
+  base_url: http://127.0.0.1:8000
+  model: Qwen/Qwen2.5-7B-Instruct
+  request_timeout_s: 7200
+  extra_body:
+    ignore_eos: true
+    repetition_penalty: 1.0
+    top_p: 1.0
+  request_token_ids: true
+workload:
+  prompt_mode: tokens
+  initial_context_tokens: 2000
+  new_prompt_tokens: 550
+  decode_tokens: 100
+  mean_turns: 15
+  max_turns: 60
+  tool_time_mean_s: 5.0
+  tool_time_dist: exp
+  token_id_low: 1000
+  token_id_high: 100000
+  output_feedback: server
+  classes:
+  - name: chat
+    share: 0.5
+    kind: law
+    law:
+      initial_context_tokens: 70
+      new_prompt_tokens: 70
+      decode_tokens: 215
+      mean_turns: 2.0
+      max_turns: 60
+      tool_time_mean_s: 30.0
+      tool_time_dist: exp
+  - name: agent
+    share: 0.35
+    kind: law
+    law: {}
+  - name: oneshot
+    share: 0.15
+    kind: law
+    law:
+      initial_context_tokens: 8600
+      decode_tokens: 182
+      mean_turns: 1.0
+      max_turns: 1
+  burst_class: agent
+  content_salt: 1
+arrivals:
+  kind: constant
+  rate_mult: 1.35
+  lambda_ref: 0.841656
+  uncached_tokens_ref: 46874.8
+  burst:
+    n: 400
+    t_s: 1200
+    width_s: 60
+  analysis_t_burst_s: 1200
+gate:
+  n_cap: null
+run:
+  duration_s: 8700
+  seed: 820
+  max_inflight: 4000
+  max_errors: 100
+  preflight_wait_s: 120
+metrics:
+  enabled: true
+  interval_s: 5.0
+canary:
+  tokens: 1024
+  resident_min_frac: 0.5
+  max_cached_after_flush: 15
+  idle_wait_s: 120
+  idle_poll_s: 2
+  kv_in_use_max: 0.02
+meta:
+  hardware: 4 x A100 40 GB
+  engine_label: sglang
+  arm: capped
+  notes: Mixed traffic with a 400-session burst on e0
+output:
+  root: results
+  name: F-EC4-s820
+fleet:
+  servers:
+  - name: e0
+    base_url: http://127.0.0.1:30000
+    weight: 1.0
+    all_miss_tokens_per_s: 11718.7
+    lambda_ref: 0.210414
+    n_cap: 32
+    hardware: A100 40 GB
+  - name: e1
+    base_url: http://127.0.0.1:30001
+    weight: 1.0
+    all_miss_tokens_per_s: 11718.7
+    lambda_ref: 0.210414
+    n_cap: 32
+    hardware: A100 40 GB
+  - name: e2
+    base_url: http://127.0.0.1:30002
+    weight: 1.0
+    all_miss_tokens_per_s: 11718.7
+    lambda_ref: 0.210414
+    n_cap: 32
+    hardware: A100 40 GB
+  - name: e3
+    base_url: http://127.0.0.1:30003
+    weight: 1.0
+    all_miss_tokens_per_s: 11718.7
+    lambda_ref: 0.210414
+    n_cap: 32
+    hardware: A100 40 GB
+  router:
+    policy: sticky_escape
+    rel_factor: 2.0
+    abs_gap_s: 30.0
+  aimed_burst: e0
+  gate: per_engine

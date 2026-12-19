@@ -1,0 +1,4 @@
+# fleet_F1_controls | run ID, configuration, seed, arm, duration in seconds, overrides
+F-N-s820	configs/fleet/fleet_mix_run.yaml	820	noburst	8700	arrivals.burst=null fleet.aimed_burst=null arrivals.lambda_ref=0.841656 arrivals.uncached_tokens_ref=46874.8
+F-LO-s820	configs/fleet/fleet_mix_run.yaml	820	burst	8700	fleet.router.policy=least_outstanding arrivals.lambda_ref=0.841656 arrivals.uncached_tokens_ref=46874.8
+F-G-s820	configs/fleet/fleet_mix_run.yaml	820	burst	8700	fleet.gate=global gate.n_cap=128 arrivals.lambda_ref=0.841656 arrivals.uncached_tokens_ref=46874.8

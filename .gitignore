@@ -20,3 +20,11 @@ paper/*.log
 paper/*.out
 paper/*.toc
 *.pkl
+
+# Inputs for the public paper reproduction scripts
+!reproduce/analysis/regime/results/
+reproduce/analysis/regime/results/*
+!reproduce/analysis/regime/results/production/
+reproduce/analysis/regime/results/production/*
+!reproduce/analysis/regime/results/production/cells.csv
+!reproduce/analysis/regime/results/production/runs.csv

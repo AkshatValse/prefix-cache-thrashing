@@ -1,10 +1,10 @@
 \begin{table}[t]
-\caption{Deep-queue throughput, which Theorem~\ref{thm:threshold} predicts to be the limit, beside the boundary measured by rate cuts, in multiples of each platform's \lref{}. Brackets are 95\% intervals. The last column counts decided runs classed below and above.}\label{tab:predmeas}
+\caption{Deep-queue throughput and the crossover in backlog drift, in multiples of each platform's \lref{}. Brackets give nominal 95\% intervals. Counts omit undecided runs. The A40 200k row gives observed endpoints.}\label{tab:predmeas}
 \centering\small
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lccc@{}}
 \toprule
-Platform, & Deep-queue & Boundary & Runs below,\\
+Platform, & Deep-queue & Crossover & Runs below,\\
 pool (tokens) & throughput & from cuts & above\\
 \midrule
 A100, 300,000 & \num{SATXSTAR}$^a$ & \num{FINEL4C} & \num{FINEL3BELOW}, \num{FINEL3ABOVE}\\

@@ -106,16 +106,13 @@ Dong, Z. and Cao, J.
   stability guarantees.
 \newblock arXiv preprint arXiv:2604.11001, 2026.
 
-\bibitem[Fayolle et~al.(1976)Fayolle, Gelenbe, and
-  Labetoulle]{fayolle1975stability}
+\bibitem[Fayolle et~al.(1977)Fayolle, Gelenbe, and
+  Labetoulle]{fayolle1977stability}
 Fayolle, G., Gelenbe, E., and Labetoulle, J.
-\newblock Stability and control of packet-switching broadcast channels.
-\newblock In \emph{Proceedings of the Workshop on Data Communications,
-  September 15--19, 1975}, number CP-76-9 in IIASA Collaborative Paper, pp.\
-  117--140, Laxenburg, Austria, 1976. International Institute for Applied
-  Systems Analysis.
-\newblock Workshop version of the paper in Journal of the ACM 24(3):375--386,
-  1977.
+\newblock Stability and optimal control of the packet switching broadcast
+  channel.
+\newblock \emph{Journal of the ACM}, 24\penalty0 (3):\penalty0 375--386, 1977.
+\newblock \doi{10.1145/322017.322019}.
 
 \bibitem[Gandhi et~al.(2026)Gandhi, Hari, Dally, and
   Kozyrakis]{gandhi2026pacing}

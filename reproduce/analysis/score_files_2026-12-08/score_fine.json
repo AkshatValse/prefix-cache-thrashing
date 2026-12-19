@@ -1,0 +1,301 @@
+{
+  "per_run": [
+    {
+      "half": "P300",
+      "seed": 51,
+      "level": 0.95,
+      "x_load": 0.9778,
+      "cls": "BELOW",
+      "hits_back": false,
+      "slope": -0.0006059929824789338
+    },
+    {
+      "half": "P300",
+      "seed": 52,
+      "level": 0.95,
+      "x_load": 0.9519,
+      "cls": "BELOW",
+      "hits_back": false,
+      "slope": -0.001177069835591924
+    },
+    {
+      "half": "P300",
+      "seed": 53,
+      "level": 0.95,
+      "x_load": 0.9721,
+      "cls": "BELOW",
+      "hits_back": false,
+      "slope": -0.0017039902442263829
+    },
+    {
+      "half": "P300",
+      "seed": 51,
+      "level": 1.05,
+      "x_load": 1.0909,
+      "cls": "ABOVE",
+      "hits_back": false,
+      "slope": 0.003660587579902689
+    },
+    {
+      "half": "P300",
+      "seed": 52,
+      "level": 1.05,
+      "x_load": 1.0408,
+      "cls": "ABOVE",
+      "hits_back": false,
+      "slope": 0.002260681718445785
+    },
+    {
+      "half": "P300",
+      "seed": 53,
+      "level": 1.05,
+      "x_load": 1.0813,
+      "cls": "ABOVE",
+      "hits_back": false,
+      "slope": 0.00310380496617948
+    },
+    {
+      "half": "P300",
+      "seed": 54,
+      "level": 0.95,
+      "x_load": 0.9529,
+      "cls": "BELOW",
+      "hits_back": true,
+      "slope": -0.00371229927691686
+    },
+    {
+      "half": "P300",
+      "seed": 55,
+      "level": 0.95,
+      "x_load": 0.9505,
+      "cls": "BELOW",
+      "hits_back": false,
+      "slope": -0.002080897701494133
+    },
+    {
+      "half": "P300",
+      "seed": 56,
+      "level": 0.95,
+      "x_load": 1.0072,
+      "cls": "BELOW",
+      "hits_back": false,
+      "slope": -0.0018264474744898495
+    },
+    {
+      "half": "P300",
+      "seed": 54,
+      "level": 1.05,
+      "x_load": 1.0658,
+      "cls": "ABOVE",
+      "hits_back": false,
+      "slope": 0.003143952169283531
+    },
+    {
+      "half": "P300",
+      "seed": 55,
+      "level": 1.05,
+      "x_load": 1.0468,
+      "cls": "ABOVE",
+      "hits_back": false,
+      "slope": 0.0025666689589540397
+    },
+    {
+      "half": "P300",
+      "seed": 56,
+      "level": 1.05,
+      "x_load": 1.0898,
+      "cls": "ABOVE",
+      "hits_back": false,
+      "slope": 0.0024662684362031645
+    },
+    {
+      "half": "P300",
+      "seed": 51,
+      "level": 1.0,
+      "x_load": 1.0376,
+      "cls": "ABOVE",
+      "hits_back": false,
+      "slope": 0.0012599970144634093
+    },
+    {
+      "half": "P300",
+      "seed": 52,
+      "level": 1.0,
+      "x_load": 0.9925,
+      "cls": "ABOVE",
+      "hits_back": false,
+      "slope": 0.006259789688047025
+    },
+    {
+      "half": "P300",
+      "seed": 53,
+      "level": 1.0,
+      "x_load": 1.0353,
+      "cls": "BELOW",
+      "hits_back": false,
+      "slope": -0.000596455874967751
+    },
+    {
+      "half": "NAT",
+      "seed": 57,
+      "level": 1.05,
+      "x_load": 1.0452,
+      "cls": "ABOVE",
+      "hits_back": false,
+      "slope": 0.0018335565755985554
+    },
+    {
+      "half": "NAT",
+      "seed": 58,
+      "level": 1.05,
+      "x_load": 1.0217,
+      "cls": "ABOVE",
+      "hits_back": false,
+      "slope": 0.0008741848339523012
+    },
+    {
+      "half": "NAT",
+      "seed": 59,
+      "level": 1.05,
+      "x_load": 0.9982,
+      "cls": "BELOW",
+      "hits_back": false,
+      "slope": -0.0010389735962380285
+    },
+    {
+      "half": "P300",
+      "seed": 54,
+      "level": 1.0,
+      "x_load": 1.0121,
+      "cls": "UNDECIDED",
+      "hits_back": false,
+      "slope": -3.320087320918914e-05
+    },
+    {
+      "half": "P300",
+      "seed": 55,
+      "level": 1.0,
+      "x_load": 0.997,
+      "cls": "ABOVE",
+      "hits_back": false,
+      "slope": 0.0008117723556317655
+    },
+    {
+      "half": "P300",
+      "seed": 56,
+      "level": 1.0,
+      "x_load": 1.0454,
+      "cls": "ABOVE",
+      "hits_back": false,
+      "slope": 0.0005705173187532538
+    },
+    {
+      "half": "NAT",
+      "seed": 60,
+      "level": 1.05,
+      "x_load": 1.0115,
+      "cls": "BELOW",
+      "hits_back": true,
+      "slope": -0.004260417577265499
+    },
+    {
+      "half": "NAT",
+      "seed": 61,
+      "level": 1.05,
+      "x_load": 1.0735,
+      "cls": "ABOVE",
+      "hits_back": false,
+      "slope": 0.0019575275587555194
+    },
+    {
+      "half": "NAT",
+      "seed": 62,
+      "level": 1.05,
+      "x_load": 1.0204,
+      "cls": "BELOW",
+      "hits_back": true,
+      "slope": -0.0033099002691703325
+    },
+    {
+      "half": "P300",
+      "seed": 51,
+      "level": 0.9,
+      "x_load": 0.9214,
+      "cls": "BELOW",
+      "hits_back": true,
+      "slope": -0.002623323320616278
+    },
+    {
+      "half": "P300",
+      "seed": 52,
+      "level": 0.9,
+      "x_load": 0.8995,
+      "cls": "BELOW",
+      "hits_back": true,
+      "slope": -0.003145588944483097
+    },
+    {
+      "half": "P300",
+      "seed": 53,
+      "level": 0.9,
+      "x_load": 0.9241,
+      "cls": "BELOW",
+      "hits_back": true,
+      "slope": -0.004419536597207158
+    },
+    {
+      "half": "P300",
+      "seed": 51,
+      "level": 1.1,
+      "x_load": 1.147,
+      "cls": "ABOVE",
+      "hits_back": false,
+      "slope": 0.005915551263085652
+    },
+    {
+      "half": "P300",
+      "seed": 52,
+      "level": 1.1,
+      "x_load": 1.0919,
+      "cls": "ABOVE",
+      "hits_back": false,
+      "slope": 0.005029772652290242
+    },
+    {
+      "half": "P300",
+      "seed": 53,
+      "level": 1.1,
+      "x_load": 1.1191,
+      "cls": "ABOVE",
+      "hits_back": false,
+      "slope": 0.005027989923290774
+    },
+    {
+      "half": "NAT",
+      "seed": 57,
+      "level": 1.0,
+      "x_load": 0.9866,
+      "cls": "UNDECIDED",
+      "hits_back": false,
+      "slope": -0.00021389860060652956
+    },
+    {
+      "half": "NAT",
+      "seed": 58,
+      "level": 1.0,
+      "x_load": 0.9679,
+      "cls": "BELOW",
+      "hits_back": true,
+      "slope": -0.00485278604484137
+    },
+    {
+      "half": "NAT",
+      "seed": 59,
+      "level": 1.0,
+      "x_load": 0.9641,
+      "cls": "BELOW",
+      "hits_back": true,
+      "slope": -0.006566890097464733
+    }
+  ]
+}

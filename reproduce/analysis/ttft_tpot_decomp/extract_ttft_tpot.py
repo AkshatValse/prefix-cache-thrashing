@@ -1,6 +1,6 @@
 import hashlib
 import json
-import os
+import argparse
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -59,6 +59,7 @@ def summarize_raw(d):
     q_cnt = max(d["q_cnt"], 1.0)
     e2e_mean = d["e2e_sum"] / max(d["e2e_cnt"], 1.0)
     ttft_mean = d["ttft_sum"] / cnt
+    # Approximate residual of independently sampled window means, not a matched request latency.
     decode_mean = max(e2e_mean - ttft_mean, 0.0)
     tpot_ms = 1000.0 * d["tpot_sum"] / max(d["tpot_cnt"], 1.0)
     q_mean = d["q_sum"] / q_cnt
@@ -79,9 +80,16 @@ def summarize_raw(d):
 
 def main():
     here = Path(__file__).resolve().parent
-    v4_root = here.parent.parent
-    wt_parent = v4_root.parent.parent.parent
-    delta_rec = Path(r"C:\Users\Akshat\delta_record_files")
+    parser = argparse.ArgumentParser(description="Rebuild the 91 telemetry windows from archived raw scrapes.")
+    parser.add_argument("--delta-root", type=Path, required=True,
+                        help="Directory containing runs_<job> and t8celle_pulls")
+    parser.add_argument("--fleet-root", type=Path, required=True,
+                        help="Directory containing <job>/F-<arm>-s<seed>/<timestamp>/metrics_e*.csv")
+    parser.add_argument("--out", type=Path, default=here.parents[2] / "results/telemetry")
+    args = parser.parse_args()
+    delta_rec = args.delta_root
+    if not delta_rec.is_dir() or not args.fleet_root.is_dir():
+        parser.error("Both roots must be existing directories containing the archived run logs.")
 
     per_run_rows = []
     summary = {"window_single_and_tp4_s": [3000.0, 7000.0], "window_fleet_s": [1800.0, 7000.0], "cells": {}}
@@ -127,14 +135,14 @@ def main():
     }
 
     # 3. 4-GPU TP4 Qwen2.5-32B (T8, 4 seeds/arm at 1.50 lref)
-    t8_json = v4_root / "analysis_2026-11-30" / "t8_celle" / "t8_summary.json"
+    t8_json = here.parent / "t8_celle" / "t8_summary.json"
     ts = json.loads(t8_json.read_text(encoding="utf-8"))
     t8_root = delta_rec / "t8celle_pulls"
     tp4_32b = {}
     for arm in ("noburst", "burst", "rescue"):
         rows = []
         for r in sorted([x for x in ts["per_run_score"] if x["arm"] == arm], key=lambda x: x["seed"]):
-            sub = r["dir"].split("agentload_e2_burst/")[-1]
+            sub = Path(r["dir"].replace("\\", "/")).name
             mcsv = t8_root / f"t8_s{r['seed']}_{r['slurm_job']}" / "agentload_e2_burst" / sub / "metrics.csv"
             s = summarize_raw(extract_window_metrics(mcsv, 3000.0, 7000.0))
             row = {"cell": "tp4_32b_150", "arm": arm, "seed": int(r["seed"]), "slurm_job": int(r["slurm_job"]), **s}
@@ -147,15 +155,17 @@ def main():
     summary["cells"]["tp4_32b_150"] = tp4_32b
 
     # 4. 4-Replica A100 Mixed-Traffic Cluster (FLEET, 3 seeds/arm pooled across e0..e3)
-    fleet_json = wt_parent / "fleet-reg" / "paper_icml" / "fleet_2026-12-03" / "score" / "FLEET_CRITERIA.json"
-    fs = json.loads(fleet_json.read_text(encoding="utf-8"))
+    # S2 was excluded from this telemetry comparison. All arms enter the fleet cost analysis.
     flt = {}
     for arm in ("N", "S4", "E2", "E4", "EC4", "LO", "G"):
         rows = []
-        for r in sorted([x for x in fs["runs"] if x["arm"] == arm], key=lambda x: x["seed"]):
+        for seed in ((820,) if arm in ("N", "LO", "G") else (820, 821, 822)):
+            dirs = list(args.fleet_root.glob(f"*/F-{arm}-s{seed}/*/metrics_e0.csv"))
+            if len(dirs) != 1:
+                raise ValueError(f"Expected one archived F-{arm}-s{seed} run, found {len(dirs)}")
             agg = None
             for eng in ("e0", "e1", "e2", "e3"):
-                d = extract_window_metrics(os.path.join(r["run_dir"], f"metrics_{eng}.csv"), 1800.0, 7000.0)
+                d = extract_window_metrics(dirs[0].with_name(f"metrics_{eng}.csv"), 1800.0, 7000.0)
                 if agg is None:
                     agg = dict(d)
                 else:
@@ -163,7 +173,7 @@ def main():
                         if k != "dt":
                             agg[k] += d[k]
             s = summarize_raw(agg)
-            row = {"cell": "fleet_4xa100", "arm": arm, "seed": int(r["seed"]), "slurm_job": 0, **s}
+            row = {"cell": "fleet_4xa100", "arm": arm, "seed": seed, "slurm_job": 0, **s}
             per_run_rows.append(row)
             rows.append(row)
         flt[arm] = {
@@ -172,10 +182,19 @@ def main():
         }
     summary["cells"]["fleet_4xa100"] = flt
 
-    per_run_csv = here / "ttft_tpot_per_run.csv"
+    expected = pd.read_csv(here / "ttft_tpot_per_run.csv")
+    keys = ["cell", "arm", "seed", "slurm_job"]
+    frame = pd.DataFrame(per_run_rows)
+    if len(frame) != 91 or frame.duplicated(keys).any():
+        raise ValueError("Expected 91 distinct telemetry runs")
+    pd.testing.assert_frame_equal(frame.set_index(keys).sort_index(), expected.set_index(keys).sort_index(),
+                                  check_exact=False, rtol=1e-8, atol=1e-6)
+    print("All 91 windows agree with the distributed telemetry summary.")
+    args.out.mkdir(parents=True, exist_ok=True)
+    per_run_csv = args.out / "ttft_tpot_per_run.csv"
     pd.DataFrame(per_run_rows).to_csv(per_run_csv, index=False, lineterminator="\n")
 
-    sum_json = here / "ttft_tpot_summary.json"
+    sum_json = args.out / "ttft_tpot_summary.json"
     sum_bytes = (json.dumps(summary, indent=2, sort_keys=True) + "\n").encode("utf-8")
     sum_json.write_bytes(sum_bytes)
     sha = hashlib.sha256(sum_bytes).hexdigest()

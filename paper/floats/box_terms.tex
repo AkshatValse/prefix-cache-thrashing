@@ -4,9 +4,9 @@
 \textbf{Cache-off rate \lref.} Closed-loop throughput at 32 sessions with prefix caching disabled; arrival rates are multiples of \lref.
 \textbf{Cache-off capacity $\lambda_c$.} Model capacity when every turn misses (Sec.~\ref{sec:model}), estimated on engines by \emph{deep-queue throughput} $\hat\mu_*\lref$ at up to \num{SATNHI} sessions (Sec.~\ref{sec:wheredrain}).
 \textbf{Hit.} Follow-up turn ($k\ge2$) with $>50\%$ of prompt tokens cached.
-\textbf{High-hit / collapsed regimes.} \emph{High-hit}: $>80\%$ of all turns hit over the final 300\,s and mean outstanding requests plus gated sessions $<20$. \emph{Collapsed}: $<20\%$ of follow-ups hit over the final 3,000\,s; \emph{recovery} reaches the high-hit regime.
+\textbf{High-hit and collapsed regimes.} High-hit requires $>80\%$ hits across all turns and mean outstanding requests plus gated sessions $<20$ over the final 300\,s. Collapse requires $<20\%$ of follow-ups hitting over the final 3,000\,s. Recovery reaches the high-hit regime after collapse.
 \textbf{Burst.} 200 extra sessions arriving over $[1{,}200,1{,}260)$\,s.
-\textbf{Session cap $n$.} Lossless gate queueing new arrivals while $n$ sessions are active; the \emph{pausing} cap also parks active sessions between turns and auto-releases after 300\,s empty.
+\textbf{Session cap $n$.} A gate queues arrivals while $n$ sessions are active. The pausing rescue also parks sessions between turns and releases the cap after 300\,s of empty queues.
 \textbf{On-time goodput.} Arrival-window sessions whose total serving time (arrival to finish minus tool waits) is within twice its no-burst p95 (\num{BSTB} at $\num{BSTRATE}\,\lref$).
 
 \smallskip\noindent\textbf{Default platform.} Qwen2.5-7B, SGLang, A100 80\,GB, 300k-token pool; \num{TURNMEAN} mean turns, $\lref=\num{LREFDEF3}$\,sess/s.

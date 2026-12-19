@@ -1,0 +1,4 @@
+# fleet_F3_s821 | run ID, configuration, seed, arm, duration in seconds, overrides
+F-S4-s821	configs/fleet/fleet_mix_run.yaml	821	burst	8700	arrivals.lambda_ref=0.841656 arrivals.uncached_tokens_ref=46874.8
+F-E2-s821	configs/fleet/fleet_mix_run.yaml	821	burst	8700	fleet.router.policy=sticky_escape arrivals.burst.n=200 arrivals.lambda_ref=0.841656 arrivals.uncached_tokens_ref=46874.8
+F-E4-s821	configs/fleet/fleet_mix_run.yaml	821	burst	8700	fleet.router.policy=sticky_escape arrivals.lambda_ref=0.841656 arrivals.uncached_tokens_ref=46874.8

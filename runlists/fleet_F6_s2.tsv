@@ -1,0 +1,4 @@
+# fleet_F6_s2 | run ID, configuration, seed, arm, duration in seconds, overrides
+F-S2-s820	configs/fleet/fleet_mix_run.yaml	820	burst	8700	arrivals.burst.n=200 arrivals.lambda_ref=0.841656 arrivals.uncached_tokens_ref=46874.8
+F-S2-s821	configs/fleet/fleet_mix_run.yaml	821	burst	8700	arrivals.burst.n=200 arrivals.lambda_ref=0.841656 arrivals.uncached_tokens_ref=46874.8
+F-S2-s822	configs/fleet/fleet_mix_run.yaml	822	burst	8700	arrivals.burst.n=200 arrivals.lambda_ref=0.841656 arrivals.uncached_tokens_ref=46874.8

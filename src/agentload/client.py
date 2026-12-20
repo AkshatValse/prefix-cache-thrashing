@@ -344,7 +344,7 @@ class LoadGenerator:
         self.gate_mode = cfg.gate.mode
         self.rescue = gate_rescue_params(cfg.gate) if self.gate_mode == "rescue" else None
         self.pause_at_turns = bool(self.rescue and self.rescue["pause_at_turns"])
-        self.gate = SessionGate(self.n_cap if self.gate_mode == "static" else None, self.now)
+        self.gate = SessionGate(self.n_cap if self.gate_mode in ("static", "shed") else None, self.now)
         self.t_engage: Optional[float] = None
         self.t_release: Optional[float] = None
         self.gate_control_error: Optional[str] = None
@@ -603,6 +603,11 @@ class LoadGenerator:
         admitted = False                                         # True while the session holds a gate slot
         ever_admitted = False
         try:
+            if self.gate_mode == "shed":
+                if not self.gate.can_admit_now():
+                    st.status = "rejected"
+                    st.gate_wait_s = 0.0
+                    return
             if self.gate.max_active is not None:
                 st.status = "gated"
             st.gate_wait_s = await self.gate.acquire()           # FIFO; returns at once when there is no cap / room
@@ -673,7 +678,7 @@ class LoadGenerator:
             raise
         finally:
             st.t_end = self.now()
-            if not ever_admitted:                                # cancelled while queued: censored wait
+            if not ever_admitted and st.status != "rejected":    # cancelled while queued: censored wait
                 st.gate_wait_s = st.t_end - sp.arrival_s
             if st.paused_since is not None:                      # ended while paused: censored pause
                 st.n_pauses += 1
@@ -1402,6 +1407,8 @@ class LoadGenerator:
                   "metrics_scrapes": poller.n_scrapes if poller else 0,
                   "metrics_scrape_failures": poller.n_failures if poller else 0,
                   "metrics_skipped_ticks": poller.n_skipped_ticks if poller else 0}
+        if self.gate_mode == "shed":
+            counts["sessions_rejected"] = sum(s.status == "rejected" for s in self.states.values())
         if self.fleet is not None:                     # fleet: scrapes are the engines' (the fleet-wide poller only writes gauges)
             if self.fleet.gate == "per_engine_shed":
                 counts["sessions_rejected"] = sum(s.status == "rejected" for s in self.states.values())

@@ -996,17 +996,24 @@ def tool_slowdown_add_s(ts: Optional[ToolSlowdownCfg], t_start: float) -> float:
 
 def validate_gate(cfg: Config) -> None:
     """``gate.mode`` and the rescue keys (see :class:`GateCfg`). A static gate is exactly the CAPPED gate: the rescue
-    keys must be unset. A rescue gate needs ``n_cap``, ``t_on_s`` and ``pause_at_turns``, open-loop arrivals, and
-    ``meta.arm`` rescue (or "" outside a paired set); ``meta.arm`` rescue needs ``gate.mode`` rescue."""
+    keys must be unset. A shed gate rejects arrivals immediately when active >= n_cap. A rescue gate needs ``n_cap``,
+    ``t_on_s`` and ``pause_at_turns``, open-loop arrivals, and ``meta.arm`` rescue (or "" outside a paired set)."""
     g = cfg.gate
-    if g.mode not in ("static", "rescue"):
-        raise ValueError(f"gate.mode must be static|rescue, got {g.mode!r}")
-    if g.mode == "static":
+    if g.mode not in ("static", "rescue", "shed"):
+        raise ValueError(f"gate.mode must be static|rescue|shed, got {g.mode!r}")
+    if g.mode in ("static", "shed"):
         set_keys = [k for k in _GATE_RESCUE_KEYS if getattr(g, k) is not None]
         if set_keys:
-            raise ValueError(f"gate.{', gate.'.join(set_keys)} only apply to gate.mode=rescue (mode is static)")
+            raise ValueError(f"gate.{', gate.'.join(set_keys)} only apply to gate.mode=rescue (mode is {g.mode})")
         if cfg.meta.arm == "rescue":
             raise ValueError("meta.arm=rescue needs gate.mode=rescue")
+        if g.mode == "shed":
+            if g.n_cap is None:
+                raise ValueError("gate.mode=shed requires gate.n_cap")
+            if cfg.arrivals.kind == "closed":
+                raise ValueError("gate.mode=shed is for open-loop arrivals")
+            if cfg.fleet is not None:
+                raise ValueError("gate.mode=shed is single-engine only (for fleet use fleet.gate=per_engine_shed)")
         return
     if cfg.meta.arm not in ("", "rescue"):
         raise ValueError(f"gate.mode=rescue is the rescue arm; meta.arm must be rescue (or ''), got {cfg.meta.arm!r}")

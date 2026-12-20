@@ -1,0 +1,85 @@
+{
+  "experiment": "B4-S_SWEbench_Verified_A40_300k_rate_cuts",
+  "platform": "SGLang 0.5.22, Qwen2.5-7B-Instruct, 48 GB A40, 300,000-token KV pool",
+  "horizon_s": 39600,
+  "horizon_h": 11,
+  "cut_time_s": 2400,
+  "n_total_runs": 12,
+  "n_seeds_per_level": 4,
+  "recovered_total": 5,
+  "post_cut_hit_h_min": 7.37,
+  "post_cut_hit_h_max": 9.65,
+  "empty_to_hit_s_min": 10.0,
+  "empty_to_hit_s_max": 205.0,
+  "levels": {
+    "060": {
+      "level": 0.6,
+      "n_runs": 4,
+      "n_below": 4,
+      "below_ci": [
+        0.3976,
+        1.0
+      ],
+      "n_above": 0,
+      "above_ci": [
+        0.0,
+        0.6024
+      ],
+      "n_hits_back": 3,
+      "hits_ci": [
+        0.1941,
+        0.9937
+      ],
+      "slope_min": -0.004042,
+      "slope_max": -0.002618,
+      "post_cut_hit_h_min": 7.37,
+      "post_cut_hit_h_max": 8.88
+    },
+    "070": {
+      "level": 0.7,
+      "n_runs": 4,
+      "n_below": 4,
+      "below_ci": [
+        0.3976,
+        1.0
+      ],
+      "n_above": 0,
+      "above_ci": [
+        0.0,
+        0.6024
+      ],
+      "n_hits_back": 2,
+      "hits_ci": [
+        0.0676,
+        0.9324
+      ],
+      "slope_min": -0.003611,
+      "slope_max": -0.001433,
+      "post_cut_hit_h_min": 9.18,
+      "post_cut_hit_h_max": 9.65
+    },
+    "115": {
+      "level": 1.15,
+      "n_runs": 4,
+      "n_below": 0,
+      "below_ci": [
+        0.0,
+        0.6024
+      ],
+      "n_above": 3,
+      "above_ci": [
+        0.1941,
+        0.9937
+      ],
+      "n_hits_back": 0,
+      "hits_ci": [
+        0.0,
+        0.6024
+      ],
+      "slope_min": 0.000442,
+      "slope_max": 0.002535,
+      "post_cut_hit_h_min": null,
+      "post_cut_hit_h_max": null
+    }
+  }
+}

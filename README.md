@@ -62,6 +62,7 @@ python reproduce/analysis/fleet_cost/extract_fleet_cost.py --check
 python reproduce/analysis/ttft_tpot_decomp/verify_queue.py
 python reproduce/verify_fleet_plans.py
 python reproduce/analysis/fleet_cost/verify_service.py
+python reproduce/analysis/rcut/extract_rcut_b4s.py --check
 ```
 
 The figure driver draws all eight paper PDFs from the input tables in a temporary directory, embeds Type 1 fonts, checks the plotted cohorts and simulation summaries, and saves the PDFs in `results/redrawn/`. It compares each output to `paper/figures/`. Add `--strict` to fail on a byte difference. Different platforms, compression libraries or font tools may change PDF bytes. To check an existing redraw, run `python reproduce/figures/check_figs.py --strict`. The checker compares 324 simulation cells. The additional 36 high-volume BurstGPT subset rows require separate trace filtering. Trace origins and licences are recorded in [the derived data notes](reproduce/analysis/regime/derived/README.md).
